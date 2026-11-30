@@ -97,6 +97,15 @@ public sealed class ChatService(
     private static string Truncate(string? text, int max) =>
         text is null ? "(none)" : text.Length <= max ? text : text[..max] + "…";
 
+    /// <summary>What Claude gets from <c>get_user_votes</c> without <c>process</c>: only what the client shows.</summary>
+    private static string ConfirmUserVotes(UserVotesCast votes)
+    {
+        var kind = votes.Vote switch { "up" => "upvotes", "down" => "downvotes", _ => "upvotes and downvotes" };
+        return $"Attached: the client shows the {kind} of user {votes.UserId} on comments posted from " +
+               $"{votes.From:O} to {votes.To:O}, with the statistics and the voted comments. You do not see them, " +
+               "so do not give numbers or describe them; say in one sentence what is shown.";
+    }
+
     /// <summary>The <c>get_user_votes</c> result without the comment list, and what the client shows.</summary>
     private static string DescribeUserVotes(JsonElement structured, UserVotesCast votes)
     {
@@ -438,11 +447,14 @@ public sealed class ChatService(
                         selection.AddUserVotes(votes);
                     }
 
-                    // The client shows the statistics and the comments; Claude gets the statistics only.
+                    // The client shows the statistics and the comments. Claude gets the statistics only when it was
+                    // asked to work with them (process), otherwise just what is shown, to save tokens.
                     return new BetaToolResultBlockParam
                     {
                         ToolUseID = toolUse.ID,
-                        Content = DescribeUserVotes(votesJson, votes)
+                        Content = IsTrue(toolUse.Input, "process")
+                            ? DescribeUserVotes(votesJson, votes)
+                            : ConfirmUserVotes(votes)
                     };
                 }
             }

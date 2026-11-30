@@ -18,7 +18,8 @@ public sealed class VoteTools(IMongoDao mongoDao)
      Description("What a user upvoted and/or downvoted (Hungarian: ápvót = upvote, dánvót = downvote): the votes the user cast on comments posted in a time window (at most 31 days), " +
                  "with statistics (totals, the authors, forums and threads voted on most, a timeline) and the voted comments, newest first, as IDs only. " +
                  "The window is applied to the post time of the comments, because votes carry no time of their own. " +
-                 "Use either lastHours (for example 5, or 120 for 5 days) or from/to, not both. Defaults to the last 24 hours.")]
+                 "Use either lastHours (for example 5, or 120 for 5 days) or from/to, not both. Defaults to the last 24 hours. " +
+                 "By default (process false) the client shows the result and you do not see it.")]
     public async Task<UserVotesCast> GetUserVotes(
         [Description("Disqus user ID of the voter. Use search_users to find it when only a name is known.")] string userId,
         [Description("all (default), up (only upvotes) or down (only downvotes).")] string vote = "all",
@@ -26,6 +27,11 @@ public sealed class VoteTools(IMongoDao mongoDao)
         [Description("Window start (inclusive), ISO 8601, for example 2026-11-26T10:00:00Z. Values without an offset are read as UTC. Required when to is given.")] string? from = null,
         [Description("Window end (exclusive), ISO 8601. Defaults to now. The window from-to must not exceed 31 days.")] string? to = null,
         [Description("Maximum number of voted comments to list (0-200, default 50). The statistics always count every vote.")] int limit = DefaultCommentLimit,
+        [Description("Leave false: the client shows the statistics and the comments, and you only get a confirmation. " +
+                     "Set true only when the user explicitly asks you to work with the votes: analyse, compare, explain or judge them, " +
+                     "or answer a question about the numbers (\"hány\", \"kiket a legtöbbször\", \"elemezd\"). Showing or listing them is never a reason. " +
+                     "When true, the statistics are returned to you.")]
+        bool process = false,
         CancellationToken cancellationToken = default)
     {
         var id = userId?.Trim() ?? string.Empty;

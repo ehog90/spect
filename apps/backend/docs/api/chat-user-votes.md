@@ -9,8 +9,15 @@ Users can ask the chat ([`POST /api/chat`](chat.md)) what someone upvoted or dow
 
 Claude finds the user, then calls the MCP tool `get_user_votes`. Its result comes to the UI as a `userVotes` block in
 the answer (and in the `done` event). The UI shows the **statistics** and the **voted comments** from the block.
-Claude's `text` only sums up the numbers ("Jinks az elmúlt 5 órában 14 kommentet upvote-olt és 3-at downvote-olt,
-legtöbbször X-et"). Claude does not see the comments, so the text never describes what they say.
+
+By default Claude does not see the data, to save tokens. Like comment and regoring searches, Claude only hands the
+block to the client, and the `text` is one sentence about what is shown ("Fókaúr elmúlt 12 órájának upvote-jai
+láthatók."). It has no numbers. The UI must show the numbers from the block.
+
+Claude reads the statistics only when the user explicitly asks it to work with the votes: to analyse, compare or
+explain them, or to answer a question from the numbers ("Hány upvote-ot adott Jinks ma?", "Kiket downvote-olt a
+legtöbbször?", "Elemezd Jinks szavazatait"). Then the `text` also answers from the numbers. The block is the same in
+both cases. Claude never sees the comments, so the text never describes what they say.
 
 Unlike most blocks, this one carries all its data. **The UI does not have to load anything**: the comments are
 already full `Comment` objects, the same shape `GET /api/comments/{commentId}` returns.
@@ -129,7 +136,7 @@ Rules:
   szavazott Jinks és Kitler ma?") has two. Show each one separately.
 - Author names: `authorDisplayName` is only the Disqus display name. When the UI has the user's own name (custom name,
   then the first of `otherNames`, then the Disqus name), for example from its user cache or `GET /api/users/{id}`,
-  show that instead, as everywhere else. The answer `text` already uses that name.
+  show that instead, as everywhere else. When the answer `text` names someone, it already uses that name.
 
 ## Example `done` payload
 
@@ -138,7 +145,7 @@ Rules:
 ```json
 {
   "conversationId": "0aa1…",
-  "text": "Jinks az elmúlt 5 órában 14 kommentet upvote-olt, legtöbbször Kitlert (5).",
+  "text": "Jinks elmúlt 5 órájának upvote-jai láthatók.",
   "users": [], "comments": [], "threads": [],
   "userImages": [], "cadreSheets": [], "wordClouds": [], "slidingWordClouds": [], "heatmaps": [],
   "commentSearches": [], "regoringSearches": [], "forumActivities": [],
@@ -202,12 +209,13 @@ Show the block under the answer text, as one card per block:
 ## How it works (for reference)
 
 - MCP `get_user_votes` (parameters: `userId`, `vote` = `all` | `up` | `down`, `lastHours` or `from`/`to`, `limit`
-  0-200, default 50) runs one aggregation on `comments-all`. It matches the comments posted in the window that have the
+  0-200, default 50, `process`) runs one aggregation on `comments-all`. It matches the comments posted in the window that have the
   user in `votes.up` or `votes.down`, walks the `comment.time` index newest first, and projects each match to a few
   fields: comment ID, time, forum, thread, author, and the direction. No text, no images, no other voters.
 - The result is read with a **cursor**, batch by batch, and **reduced** into the counters. Only the counters and the
   first `limit` comment IDs stay in memory, so a long window does not load every voted comment.
-- The chat keeps the comment list away from Claude, which gets the statistics only. It loads the listed comments from
-  the Spect API (`GET /api/comments/{id}`) and puts them into the block.
+- The chat puts the result into the block. Without `process` Claude gets only a one-line confirmation. With
+  `process` it gets the statistics, but never the comment list. The chat loads the listed comments from the Spect API
+  (`GET /api/comments/{id}`) and puts them into the block.
 - `votes.up` / `votes.down` are not indexed, so every comment posted in the window is checked. A 31-day window
   takes noticeably longer than 5 hours. Show the `tool` event (`get_user_votes`) as progress.

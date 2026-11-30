@@ -319,8 +319,9 @@ export type CommentTextQuery =
   - `userVotes` are filled when the user asks what someone upvoted or downvoted in a period ("Mit upvote-olt Jinks
     az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). Unlike the other blocks, it carries the
     data itself: the vote statistics (totals, top authors, forums, threads, timeline) and the voted comments as full
-    `Comment` objects with the vote. Nothing has to be loaded. The text summarises the numbers only. The type and the
-    UI are in [`chat-user-votes.md`](chat-user-votes.md).
+    `Comment` objects with the vote. Nothing has to be loaded. By default Claude does not see the data and the text
+    only says what is shown, without numbers. Claude reads the statistics only when the user asks it to analyse
+    them or answer from the numbers. The type and the UI are in [`chat-user-votes.md`](chat-user-votes.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30-4
+
+Incremental to 2026-11-30-3.
+
+### Changed
+- Chat: by default Claude no longer reads the vote data. `get_user_votes` has a `process` flag, like `build_comment_search`. Without it, Claude only hands the `userVotes` block to the client, and the text is one sentence about what is shown, with no numbers. The UI must show the numbers from the block. Claude reads the statistics (never the comments) only when the user asks it to analyse them or answer from the numbers ("Hány upvote-ot adott Jinks ma?", "Elemezd Jinks szavazatait"). The block is the same in both cases.
+
 ## 2026-11-30-3
 
 Incremental to 2026-11-30-2.
