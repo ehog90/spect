@@ -183,7 +183,7 @@ $phone: 575.98px;
    flex-direction: column;
    align-items: center;
    justify-content: center;
-   // The bottom padding keeps the floating "Új beszélgetés" button clear of the facts card.
+   // The bottom padding keeps the floating bar clear of the facts card.
    padding: 1.5rem 0 3.6rem;
    text-align: center;
 
@@ -908,46 +908,178 @@ $phone: 575.98px;
    }
 }
 
-// New conversation: a round button pinned to the top left, under the navbar.
-.chat-new {
+// The chat's header: one floating glass pill under the navbar, as wide as its content, with the history, the
+// conversation's title and a new conversation. At rest it has its own room above the log, so it covers nothing;
+// while the log scrolls, the messages pass under the glass.
+.chat-bar {
    position: sticky;
-   top: 0.5rem;
+   top: 0.6rem;
    z-index: 6;
-   align-self: flex-start;
+   display: flex;
    flex: none;
-   // Takes no room, so the content starts at the top as before.
-   margin-bottom: -2.75rem;
+   justify-content: center;
+   // At rest it sits where it sticks, so it does not jump when the log starts to scroll.
+   margin: calc(0.6rem - #{$content-padding-top}) 0 1rem;
+   pointer-events: none;
+}
+
+.chat-bar-pill {
+   display: flex;
+   align-items: center;
+   gap: 0.125rem;
+   min-width: 0;
+   max-width: min(100%, 38rem);
+   height: 2.75rem;
+   padding: 0.25rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.14);
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--bs-body-bg) 62%, transparent);
+   backdrop-filter: blur(20px) saturate(1.6);
+   -webkit-backdrop-filter: blur(20px) saturate(1.6);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 0.75rem 2rem -1rem rgba(0, 0, 0, 0.65);
+   pointer-events: auto;
+}
+
+.chat-bar-btn {
    display: inline-flex;
+   flex: none;
    align-items: center;
    justify-content: center;
-   width: 2.75rem;
-   height: 2.75rem;
+   width: 2.25rem;
+   height: 2.25rem;
    padding: 0;
+   border: 0;
    border-radius: 50%;
-   border: 1px solid var(--hairline);
-   background: var(--raised);
+   background: transparent;
    color: var(--bs-primary);
    font-size: 0.9rem;
-   box-shadow: 0 0.6rem 1.4rem -0.8rem rgba(0, 0, 0, 0.6);
    cursor: pointer;
    transition:
-      background 0.2s ease,
-      opacity 0.2s ease;
+      background 0.15s ease,
+      opacity 0.15s ease,
+      transform 0.15s ease;
 
    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--bs-body-bg) 82%, var(--bs-primary));
+      background: var(--tint-strong);
    }
 
-   // Always shown; faded while there is no conversation to clear.
+   &:active:not(:disabled) {
+      transform: scale(0.9);
+   }
+
+   // Always shown; faded while there is no conversation to leave.
    &:disabled {
-      opacity: 0.4;
-      box-shadow: none;
+      opacity: 0.35;
       cursor: default;
    }
 
    &:focus-visible {
       outline: 2px solid var(--bs-primary);
-      outline-offset: 2px;
+      outline-offset: 1px;
+   }
+}
+
+// The title between the buttons, on one line; it opens the history too.
+.chat-bar-title {
+   display: flex;
+   flex: 0 1 auto;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   height: 2.25rem;
+   margin: 0;
+   padding: 0 0.6rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: var(--bs-primary);
+   font-size: 0.85rem;
+   font-weight: 800;
+   letter-spacing: -0.01em;
+   cursor: pointer;
+   transition: background 0.15s ease;
+
+   > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   &:is(button):hover {
+      background: var(--tint);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+// No title yet: the same place, quieter.
+.chat-bar-title-muted {
+   font-weight: 700;
+   opacity: 0.55;
+}
+
+.chat-bar-loading {
+   font-weight: 700;
+   opacity: 0.7;
+}
+
+// Not a button: no pointer.
+.chat-bar-loading,
+.chat-bar-static {
+   cursor: default;
+}
+
+// While a stored conversation loads, the old one steps back.
+.chat-opening .chat-log,
+.chat-opening .chat-welcome {
+   opacity: 0.35;
+   pointer-events: none;
+   transition: opacity 0.2s ease;
+}
+
+.chat-open-error {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin: 0.25rem 0 1rem;
+   padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+   border: 1px solid color-mix(in srgb, var(--bs-danger) 45%, transparent);
+   border-radius: 0.9rem;
+   background: color-mix(in srgb, var(--bs-danger) 10%, transparent);
+   font-size: 0.8rem;
+   font-weight: 700;
+
+   > fa-icon {
+      color: var(--bs-danger);
+   }
+
+   > span {
+      flex: 1 1 auto;
+      min-width: 0;
+   }
+}
+
+.chat-open-error-close {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   cursor: pointer;
+
+   &:hover {
+      background: var(--tint);
    }
 }
 
@@ -1097,7 +1229,9 @@ kbd {
       animation: none;
    }
 
-   .chat-new,
+   .chat-bar-btn,
+   .chat-bar-title,
+   .chat-open-error,
    .composer,
    .composer-btn,
    .msg-steps-chevron {

@@ -43,6 +43,37 @@ export type ChatResponse = {
    /** At most one block. Empty when there is nothing to choose. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    stopReason: ChatStopReason;
+   /** Short title of the conversation, written from its first prompt; the same in every answer of it. */
+   summary?: string | null;
+};
+
+/** A stored conversation as `GET /api/chat/conversations` lists it. */
+export type ChatConversationSummary = {
+   id: string;
+   /** Null only while the first answer is running. */
+   summary: string | null;
+   /** ISO date. */
+   createdAt: string;
+   /** ISO date of the last question. */
+   lastUsedAt: string;
+   /** Questions asked so far. */
+   turnCount: number;
+   model: string | null;
+};
+
+/** One question of a stored conversation and the answer it got. */
+export type ChatConversationTurn = {
+   index: number;
+   /** ISO date, when the question was asked. */
+   createdAt: string;
+   message: string;
+   response: ChatResponse;
+};
+
+/** `GET /api/chat/conversations/{id}`: a stored conversation with its turns, oldest first. */
+export type ChatConversation = {
+   conversation: ChatConversationSummary;
+   turns: ChatConversationTurn[];
 };
 
 /** The user has to choose how long to block a user on Disqus; the UI sends the choice back as the next message. */
@@ -196,5 +227,7 @@ export type ChatMessage = ChatUserMessage | ChatAssistantMessage;
 export type StoredChat = {
    version: 1;
    conversationId: string | null;
+   /** Title of the conversation; absent in chats saved before titles existed. */
+   summary?: string | null;
    messages: ChatMessage[];
 };

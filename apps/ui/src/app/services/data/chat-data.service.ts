@@ -1,5 +1,12 @@
-import { Injectable } from '@angular/core';
-import type { ChatEvent, ChatResponse, ChatToolStatus } from '@app/types/chat.type';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import type {
+   ChatConversation,
+   ChatConversationSummary,
+   ChatEvent,
+   ChatResponse,
+   ChatToolStatus,
+} from '@app/types/chat.type';
 import { Observable } from 'rxjs';
 
 const CHAT_URL = '/api/chat';
@@ -12,6 +19,8 @@ const CHAT_URL = '/api/chat';
    providedIn: 'root',
 })
 export class ChatDataService {
+   private readonly http = inject(HttpClient);
+
    /**
     * Sends one message and streams the answer. The observable completes after `done` and errors with a message that
     * can be shown to the user. Unsubscribing cancels the answer; the server then keeps nothing from the turn.
@@ -103,10 +112,22 @@ export class ChatDataService {
       });
    }
 
-   /** Forgets a conversation on the server. Unknown IDs (404) are fine: there is nothing left to forget. */
-   public forget(conversationId: string): void {
-      void fetch(`${CHAT_URL}/${encodeURIComponent(conversationId)}`, { method: 'DELETE' }).catch(
-         () => undefined,
+   /** Stored conversations, most recently used first; `before` is the `lastUsedAt` of the last one shown. */
+   public conversations(limit: number, before: string | null = null): Observable<ChatConversationSummary[]> {
+      let params = new HttpParams().set('limit', limit);
+      if (before) params = params.set('before', before);
+      return this.http.get<ChatConversationSummary[]>(`${CHAT_URL}/conversations`, { params });
+   }
+
+   /** One stored conversation with its turns; errors with status 404 when it is gone. */
+   public conversation(conversationId: string): Observable<ChatConversation> {
+      return this.http.get<ChatConversation>(
+         `${CHAT_URL}/conversations/${encodeURIComponent(conversationId)}`,
       );
+   }
+
+   /** Deletes a stored conversation with all its turns. */
+   public deleteConversation(conversationId: string): Observable<void> {
+      return this.http.delete<void>(`${CHAT_URL}/conversations/${encodeURIComponent(conversationId)}`);
    }
 }

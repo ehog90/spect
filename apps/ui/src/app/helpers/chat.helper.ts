@@ -1,6 +1,10 @@
 import type {
+   ChatAssistantMessage,
    ChatCommentSearch,
+   ChatConversation,
+   ChatConversationSummary,
    ChatMessage,
+   ChatResponse,
    StoredChat,
 } from '@app/types/chat.type';
 import { simpleQuery } from '@helpers/comment-query.helper';
@@ -142,7 +146,12 @@ export function loadChat(): StoredChat | null {
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });
-      return { version: 1, conversationId: parsed.conversationId ?? null, messages };
+      return {
+         version: 1,
+         conversationId: parsed.conversationId ?? null,
+         summary: parsed.summary ?? null,
+         messages,
+      };
    } catch {
       return null;
    }
@@ -162,13 +171,22 @@ function migrateCommentSearch(search: LegacyCommentSearch): ChatCommentSearch {
    };
 }
 
-export function saveChat(conversationId: string | null, messages: readonly ChatMessage[]): void {
+export function saveChat(
+   conversationId: string | null,
+   summary: string | null,
+   messages: readonly ChatMessage[],
+): void {
    try {
       if (messages.length === 0) {
          localStorage.removeItem(STORAGE_KEY);
          return;
       }
-      const stored: StoredChat = { version: 1, conversationId, messages: messages.slice(-STORED_MESSAGES) };
+      const stored: StoredChat = {
+         version: 1,
+         conversationId,
+         summary,
+         messages: messages.slice(-STORED_MESSAGES),
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
    } catch {
       // Private mode or a full quota: the chat still works, it just will not survive a reload.
@@ -176,3 +194,194 @@ export function saveChat(conversationId: string | null, messages: readonly ChatM
 }
 
 // #endregion Persistence
+
+// #region Conversations
+
+/** The blocks of an answer as a message keeps them; missing lists (older servers) become empty. */
+export function responseFields(r: ChatResponse): Partial<ChatAssistantMessage> {
+   return {
+      text: r.text ?? '',
+      users: r.users ?? [],
+      comments: r.comments ?? [],
+      threads: r.threads ?? [],
+      userImages: r.userImages ?? [],
+      cadreSheets: r.cadreSheets ?? [],
+      wordClouds: r.wordClouds ?? [],
+      slidingWordClouds: r.slidingWordClouds ?? [],
+      heatmaps: r.heatmaps ?? [],
+      commentSearches: r.commentSearches ?? [],
+      regoringSearches: r.regoringSearches ?? [],
+      forumActivities: r.forumActivities ?? [],
+      backfillChoices: r.backfillChoices ?? [],
+      disqusBlockChoices: r.disqusBlockChoices ?? [],
+      stopReason: r.stopReason ?? null,
+   };
+}
+
+/** An answer that has not started yet, to fill in as it streams. */
+export function emptyAnswer(id: string, question: string, now: number): ChatAssistantMessage {
+   return {
+      id,
+      role: 'assistant',
+      state: 'streaming',
+      text: '',
+      tools: [],
+      users: [],
+      comments: [],
+      threads: [],
+      userImages: [],
+      cadreSheets: [],
+      wordClouds: [],
+      slidingWordClouds: [],
+      heatmaps: [],
+      commentSearches: [],
+      regoringSearches: [],
+      forumActivities: [],
+      backfillChoices: [],
+      disqusBlockChoices: [],
+      stopReason: null,
+      error: null,
+      question,
+      startedAt: now,
+      finishedAt: null,
+   };
+}
+
+/**
+ * A stored conversation as chat messages. The server keeps neither the tool runs nor when an answer ended, so the
+ * answers have no steps and show the time of their question.
+ */
+export function conversationMessages(conversation: ChatConversation): ChatMessage[] {
+   return [...conversation.turns]
+      .sort((a, b) => a.index - b.index)
+      .flatMap((turn): ChatMessage[] => {
+         const id = `${conversation.conversation.id}-${turn.index}`;
+         const asked = Date.parse(turn.createdAt) || Date.now();
+         const answer: ChatAssistantMessage = {
+            ...emptyAnswer(`${id}-a`, turn.message, asked),
+            ...responseFields(turn.response),
+            state: 'done',
+            finishedAt: asked,
+         };
+         return [{ id: `${id}-q`, role: 'user', text: turn.message, sentAt: asked }, answer];
+      });
+}
+
+export type ChatConversationGroup = {
+   label: string;
+   items: ChatConversationSummary[];
+};
+
+const monthFormat = new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long' });
+
+/** Conversations under "Ma", "Tegnap", "Előző 7 nap", "Előző 30 nap", then by month; the list is newest first. */
+export function groupConversations(
+   list: readonly ChatConversationSummary[],
+   now = new Date(),
+): ChatConversationGroup[] {
+   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+   const day = 86_400_000;
+   const groups: ChatConversationGroup[] = [];
+   for (const item of list) {
+      const at = new Date(item.lastUsedAt);
+      const time = at.getTime();
+      const label =
+         time >= today
+            ? 'Ma'
+            : time >= today - day
+              ? 'Tegnap'
+              : time >= today - 7 * day
+                ? 'Előző 7 nap'
+                : time >= today - 30 * day
+                  ? 'Előző 30 nap'
+                  : capitalize(monthFormat.format(at));
+      const last = groups.at(-1);
+      if (last?.label === label) last.items.push(item);
+      else groups.push({ label, items: [item] });
+   }
+   return groups;
+}
+
+function capitalize(text: string): string {
+   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// #endregion Conversations
+
+// #region Collapsed sources
+
+/**
+ * Which source parts the user folded, kept in this browser only, per conversation, apart from the chat itself: the
+ * chat's own entry carries whole comments and can run out of quota, and a conversation opened again from the server
+ * has no folds. The server does not know the answers' message IDs, so an answer is identified by a hash of its
+ * question and text, which a reloaded conversation gives back the same.
+ */
+const COLLAPSED_KEY = 'spect-chat-collapsed';
+/** Conversations whose folds are kept; the least recently changed are dropped first. */
+const COLLAPSED_CONVERSATIONS = 300;
+
+type CollapsedStore = Record<string, Record<string, string[]>>;
+
+function readCollapsed(): CollapsedStore {
+   try {
+      const parsed = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '{}') as CollapsedStore | null;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+   } catch {
+      return {};
+   }
+}
+
+function writeCollapsed(store: CollapsedStore): void {
+   try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(store));
+   } catch {
+      // Private mode or a full quota: the folds just will not be remembered.
+   }
+}
+
+function answerKey(message: Pick<ChatAssistantMessage, 'question' | 'text'>): string {
+   // FNV-1a over the question and the answer: short, stable, and enough to tell a conversation's answers apart.
+   const text = `${message.question}\n${message.text}`;
+   let hash = 0x811c9dc5;
+   for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+   }
+   return `${(hash >>> 0).toString(36)}-${text.length.toString(36)}`;
+}
+
+/** The stored folds of a conversation's answers, set on its messages. */
+export function withCollapsed(conversationId: string | null, messages: ChatMessage[]): ChatMessage[] {
+   const folds = conversationId ? readCollapsed()[conversationId] : undefined;
+   if (!folds) return messages;
+   return messages.map((m) => {
+      if (m.role !== 'assistant') return m;
+      const collapsed = folds[answerKey(m)];
+      return collapsed ? { ...m, collapsed } : m;
+   });
+}
+
+export function saveCollapsed(
+   conversationId: string,
+   message: Pick<ChatAssistantMessage, 'question' | 'text'>,
+   collapsed: string[],
+): void {
+   const store = readCollapsed();
+   // An empty list is kept too: it overrides older folds still saved with the message.
+   const folds = { ...store[conversationId], [answerKey(message)]: collapsed };
+   // Re-inserted last, so the least recently changed conversations come first when trimming.
+   delete store[conversationId];
+   store[conversationId] = folds;
+   const ids = Object.keys(store);
+   for (const id of ids.slice(0, Math.max(0, ids.length - COLLAPSED_CONVERSATIONS))) delete store[id];
+   writeCollapsed(store);
+}
+
+export function forgetCollapsed(conversationId: string): void {
+   const store = readCollapsed();
+   if (!(conversationId in store)) return;
+   delete store[conversationId];
+   writeCollapsed(store);
+}
+
+// #endregion Collapsed sources

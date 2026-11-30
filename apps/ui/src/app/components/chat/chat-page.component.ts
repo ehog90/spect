@@ -15,12 +15,24 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type {
    ChatAssistantMessage,
+   ChatConversationSummary,
    ChatEvent,
    ChatMessage,
    ChatToolStep,
    ChatUserMessage,
 } from '@app/types/chat.type';
-import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat } from '@helpers/chat.helper';
+import {
+   CHAT_WAITING_QUIPS,
+   conversationMessages,
+   emptyAnswer,
+   forgetCollapsed,
+   loadChat,
+   nextQuip,
+   responseFields,
+   saveChat,
+   saveCollapsed,
+   withCollapsed,
+} from '@helpers/chat.helper';
 import { applyToolEvent, toolSteps } from '@helpers/chat-tool.helper';
 import { AppScrollService } from '@services/app-scroll.service';
 import { ChatDataService } from '@services/data/chat-data.service';
@@ -29,6 +41,7 @@ import { Subscription, fromEvent } from 'rxjs';
 import { ChatBackfillChoiceComponent } from './chat-backfill-choice.component';
 import { ChatDisqusBlockChoiceComponent } from './chat-disqus-block-choice.component';
 import { ChatEntitiesComponent } from './chat-entities.component';
+import { ChatHistoryComponent } from './chat-history.component';
 import { ChatMarkdownPipe } from './chat-markdown.pipe';
 
 /** Distance from the bottom (px) within which new text keeps the view pinned to the end. */
@@ -49,7 +62,14 @@ type StopNotice = { icon: 'scissors' | 'hand' | 'filter'; text: string };
    selector: 'regor-chat-page',
    templateUrl: './chat-page.component.html',
    styleUrls: ['./chat-page.component.scss'],
-   imports: [FaIconComponent, ChatBackfillChoiceComponent, ChatDisqusBlockChoiceComponent, ChatEntitiesComponent, ChatMarkdownPipe],
+   imports: [
+      FaIconComponent,
+      ChatBackfillChoiceComponent,
+      ChatDisqusBlockChoiceComponent,
+      ChatEntitiesComponent,
+      ChatHistoryComponent,
+      ChatMarkdownPipe,
+   ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatPageComponent {
@@ -63,10 +83,17 @@ export class ChatPageComponent {
    public readonly keyboardOpen = inject(VisualViewportService).keyboardOpen;
 
    private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
+   private readonly history = viewChild.required(ChatHistoryComponent);
 
    public readonly messages = signal<ChatMessage[]>([]);
    public readonly draft = signal('');
    public readonly conversationId = signal<string | null>(null);
+   /** The conversation's title, from the server; null until the first answer is done. */
+   public readonly summary = signal<string | null>(null);
+   /** A stored conversation is being fetched to replace the one on screen. */
+   public readonly opening = signal<string | null>(null);
+   /** Why a stored conversation could not be opened. */
+   public readonly openError = signal<string | null>(null);
    /** False when the reader scrolled up; new text then no longer drags the view down. */
    public readonly following = signal(true);
    public readonly copiedId = signal<string | null>(null);
@@ -103,6 +130,7 @@ export class ChatPageComponent {
    });
 
    private turn: Subscription | null = null;
+   private openSub: Subscription | null = null;
    private quipTimer: ReturnType<typeof setInterval> | null = null;
    /** Text deltas wait here and are applied once per frame: re-rendering Markdown per token would stutter. */
    private pendingText = '';
@@ -111,11 +139,12 @@ export class ChatPageComponent {
    constructor() {
       const stored = loadChat();
       if (stored) {
-         this.messages.set(stored.messages);
+         this.messages.set(withCollapsed(stored.conversationId, stored.messages));
          this.conversationId.set(stored.conversationId);
+         this.summary.set(stored.summary ?? null);
       }
 
-      effect(() => saveChat(this.conversationId(), this.messages()));
+      effect(() => saveChat(this.conversationId(), this.summary(), this.messages()));
 
       // `#content` (the page's scroll container) exists before routed pages are created.
       this.appScroll
@@ -137,6 +166,7 @@ export class ChatPageComponent {
       this.destroyRef.onDestroy(() => {
          this.stopQuips();
          this.turn?.unsubscribe();
+         this.openSub?.unsubscribe();
          if (this.frame !== null) cancelAnimationFrame(this.frame);
       });
 
@@ -163,35 +193,12 @@ export class ChatPageComponent {
 
    public send(text = this.draft()): void {
       const question = text.trim();
-      if (!question || this.busy()) return;
+      if (!question || this.busy() || this.opening()) return;
+      this.openError.set(null);
 
       const now = Date.now();
       const user: ChatUserMessage = { id: newId(), role: 'user', text: question, sentAt: now };
-      const answer: ChatAssistantMessage = {
-         id: newId(),
-         role: 'assistant',
-         state: 'streaming',
-         text: '',
-         tools: [],
-         users: [],
-         comments: [],
-         threads: [],
-         userImages: [],
-         cadreSheets: [],
-         wordClouds: [],
-         slidingWordClouds: [],
-         heatmaps: [],
-         commentSearches: [],
-         regoringSearches: [],
-         forumActivities: [],
-         backfillChoices: [],
-         disqusBlockChoices: [],
-         stopReason: null,
-         error: null,
-         question,
-         startedAt: now,
-         finishedAt: null,
-      };
+      const answer = emptyAnswer(newId(), question, now);
       this.messages.update((list) => [...list, user, answer]);
       this.draft.set('');
       this.recalled = null;
@@ -234,11 +241,14 @@ export class ChatPageComponent {
       this.send(message.question);
    }
 
+   /** Starts over. The conversation stays on the server and can be opened again from the history. */
    public newChat(): void {
       this.stop();
-      const id = this.conversationId();
-      if (id) this.chat.forget(id);
+      this.openSub?.unsubscribe();
+      this.opening.set(null);
+      this.openError.set(null);
       this.conversationId.set(null);
+      this.summary.set(null);
       this.messages.set([]);
       this.draft.set('');
       this.recalled = null;
@@ -246,6 +256,52 @@ export class ChatPageComponent {
          this.resizeInput();
          this.input()?.nativeElement.focus();
       });
+   }
+
+   public openHistory(): void {
+      this.history().open();
+   }
+
+   /** Shows a stored conversation; the next question continues it. */
+   public openConversation(item: ChatConversationSummary): void {
+      if (this.busy()) return;
+      if (item.id === this.conversationId() && !this.empty()) return;
+      this.openSub?.unsubscribe();
+      this.opening.set(item.id);
+      this.openError.set(null);
+      this.openSub = this.chat.conversation(item.id).subscribe({
+         next: (conversation) => {
+            this.opening.set(null);
+            this.openSub = null;
+            this.conversationId.set(conversation.conversation.id);
+            this.summary.set(conversation.conversation.summary);
+            this.messages.set(
+               withCollapsed(conversation.conversation.id, conversationMessages(conversation)),
+            );
+            this.draft.set('');
+            this.recalled = null;
+            this.following.set(true);
+            this.afterRender(() => {
+               this.resizeInput();
+               this.scrollToEnd('instant');
+            });
+         },
+         error: (error: { status?: number }) => {
+            this.opening.set(null);
+            this.openSub = null;
+            this.openError.set(
+               error?.status === 404
+                  ? 'Ez a beszélgetés már nem létezik.'
+                  : 'Nem sikerült megnyitni a beszélgetést.',
+            );
+         },
+      });
+   }
+
+   /** A conversation was deleted in the history; if it is the one on screen, the chat starts over. */
+   public onDeleted(id: string): void {
+      forgetCollapsed(id);
+      if (id === this.conversationId()) this.newChat();
    }
 
    public async copy(message: ChatAssistantMessage): Promise<void> {
@@ -373,6 +429,8 @@ export class ChatPageComponent {
    private apply(id: string, event: ChatEvent): void {
       switch (event.type) {
          case 'conversation':
+            // An unknown ID (deleted meanwhile) starts a new conversation, with a title of its own.
+            if (event.conversationId !== this.conversationId()) this.summary.set(null);
             this.conversationId.set(event.conversationId);
             break;
          case 'tool':
@@ -391,24 +449,11 @@ export class ChatPageComponent {
             this.pendingText = '';
             const r = event.response;
             this.conversationId.set(r.conversationId);
+            if (r.summary) this.summary.set(r.summary);
             this.patch(id, {
-               state: 'done',
+               ...responseFields(r),
                // The full text equals the joined deltas; take it as the final word.
-               text: r.text,
-               users: r.users ?? [],
-               comments: r.comments ?? [],
-               threads: r.threads ?? [],
-               userImages: r.userImages ?? [],
-               cadreSheets: r.cadreSheets ?? [],
-               wordClouds: r.wordClouds ?? [],
-               slidingWordClouds: r.slidingWordClouds ?? [],
-               heatmaps: r.heatmaps ?? [],
-               commentSearches: r.commentSearches ?? [],
-               regoringSearches: r.regoringSearches ?? [],
-               forumActivities: r.forumActivities ?? [],
-               backfillChoices: r.backfillChoices ?? [],
-               disqusBlockChoices: r.disqusBlockChoices ?? [],
-               stopReason: r.stopReason,
+               state: 'done',
                finishedAt: Date.now(),
             });
             this.followAfterRender();
@@ -423,6 +468,13 @@ export class ChatPageComponent {
       this.pendingText = '';
       this.update(id, (m) => ({ ...m, text: m.text + chunk }));
       this.followAfterRender();
+   }
+
+   /** Folded source parts: kept on the message and, per conversation, in this browser on their own. */
+   public setCollapsed(message: ChatAssistantMessage, collapsed: string[]): void {
+      this.patch(message.id, { collapsed });
+      const id = this.conversationId();
+      if (id) saveCollapsed(id, message, collapsed);
    }
 
    public patch(id: string, changes: Partial<ChatAssistantMessage>): void {

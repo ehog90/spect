@@ -1,0 +1,579 @@
+$phone: 575.98px;
+
+// Only the theme's own colours, like the chat itself: the primary ink and tints of it.
+:host {
+   --tint: rgba(var(--bs-primary-rgb), 0.07);
+   --tint-strong: rgba(var(--bs-primary-rgb), 0.13);
+   --hairline: rgba(var(--bs-primary-rgb), 0.16);
+   --raised: color-mix(in srgb, var(--bs-body-bg) 94%, var(--bs-primary));
+   --panel: color-mix(in srgb, var(--bs-body-bg) 97%, var(--bs-primary));
+
+   display: contents;
+}
+
+.visually-hidden {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   overflow: hidden;
+   clip-path: inset(50%);
+   white-space: nowrap;
+}
+
+// #region Dialog
+
+// The dialog is the box the panel lives in: on wide screens a drawer from the left, on phones a bottom sheet.
+.history {
+   --drag: 0px;
+
+   position: fixed;
+   inset: 0 auto 0 0;
+   width: min(23rem, calc(100vw - 3rem));
+   max-width: none;
+   height: 100%;
+   max-height: none;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   background: transparent;
+   color: var(--bs-primary);
+   overflow: visible;
+
+   &::backdrop {
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(6px) saturate(1.1);
+      -webkit-backdrop-filter: blur(6px) saturate(1.1);
+   }
+
+   &[open] {
+      animation: drawer-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+
+      &::backdrop {
+         animation: fade-in 0.25s ease-out;
+      }
+   }
+
+   @media (max-width: $phone) {
+      inset: auto 0 0 0;
+      width: 100%;
+      // Above the on-screen keyboard when the search is focused.
+      height: min(88dvh, calc(var(--vv-height, 100dvh) - 1.5rem));
+      transform: translateY(var(--drag));
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+
+      &[open] {
+         animation-name: sheet-in;
+      }
+   }
+}
+
+.history-dragging {
+   transition: none;
+}
+
+.history-panel {
+   display: flex;
+   flex-direction: column;
+   height: 100%;
+   border-right: 1px solid var(--hairline);
+   background: var(--panel);
+   box-shadow: 1.5rem 0 3rem -2rem rgba(0, 0, 0, 0.6);
+   padding-top: env(safe-area-inset-top, 0px);
+
+   @media (max-width: $phone) {
+      padding-top: 0;
+      border-right: 0;
+      border-top: 1px solid var(--hairline);
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: 0 -1.5rem 3rem -2rem rgba(0, 0, 0, 0.6);
+   }
+}
+
+.history-handle {
+   display: none;
+
+   @media (max-width: $phone) {
+      display: flex;
+      flex: none;
+      justify-content: center;
+      padding: 0.6rem 0 0.2rem;
+      touch-action: none;
+      cursor: grab;
+
+      > span {
+         width: 2.5rem;
+         height: 0.3rem;
+         border-radius: 999px;
+         background: var(--hairline);
+      }
+   }
+}
+
+@keyframes drawer-in {
+   from {
+      transform: translateX(-100%);
+   }
+}
+
+@keyframes sheet-in {
+   from {
+      transform: translateY(100%);
+   }
+}
+
+@keyframes fade-in {
+   from {
+      opacity: 0;
+   }
+}
+
+// #endregion Dialog
+
+// #region Head
+
+.history-head {
+   display: flex;
+   flex: none;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+   padding: 1rem 0.75rem 0.4rem 1.25rem;
+
+   @media (max-width: $phone) {
+      padding-top: 0.25rem;
+   }
+}
+
+.history-title {
+   margin: 0;
+   font-size: 1.15rem;
+   font-weight: 800;
+   letter-spacing: -0.01em;
+}
+
+.history-icon-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.5rem;
+   height: 2.5rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   font-size: 1.05rem;
+   cursor: pointer;
+
+   &:hover {
+      background: var(--tint);
+   }
+}
+
+.history-tools {
+   display: flex;
+   flex: none;
+   flex-direction: column;
+   gap: 0.6rem;
+   padding: 0.4rem 1rem 0.75rem;
+   border-bottom: 1px solid var(--hairline);
+}
+
+.history-search {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   height: 2.75rem;
+   padding: 0 0.5rem 0 0.9rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   background: var(--raised);
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.45);
+      box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
+   }
+
+   input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      // 16px keeps iOS from zooming in on focus.
+      font-size: 1rem;
+      font-weight: 600;
+
+      &::placeholder {
+         color: rgba(var(--bs-primary-rgb), 0.5);
+      }
+
+      &::-webkit-search-cancel-button {
+         display: none;
+      }
+   }
+}
+
+.history-search-icon {
+   opacity: 0.55;
+   font-size: 0.85rem;
+}
+
+.history-search-clear {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   opacity: 0.6;
+   cursor: pointer;
+}
+
+.history-new {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.55rem;
+   height: 2.75rem;
+   border: 0;
+   border-radius: 999px;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 0.875rem;
+   font-weight: 800;
+   cursor: pointer;
+   transition:
+      transform 0.15s ease,
+      opacity 0.2s ease;
+
+   &:hover {
+      opacity: 0.9;
+   }
+
+   &:active {
+      transform: scale(0.98);
+   }
+}
+
+// #endregion Head
+
+// #region List
+
+.history-list {
+   flex: 1 1 auto;
+   min-height: 0;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   padding: 0.25rem 0.5rem calc(1rem + env(safe-area-inset-bottom, 0px));
+   scrollbar-width: thin;
+}
+
+.history-group {
+   padding-top: 0.5rem;
+}
+
+.history-group-label {
+   position: sticky;
+   top: 0;
+   z-index: 1;
+   margin: 0;
+   padding: 0.5rem 0.75rem 0.35rem;
+   background: var(--panel);
+   font-size: 0.7rem;
+   font-weight: 800;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   opacity: 0.6;
+}
+
+.history-item {
+   position: relative;
+   display: flex;
+   align-items: center;
+   border-radius: 0.9rem;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: var(--tint);
+   }
+
+   // The delete button only shows on hover where there is a pointer to hover with; touch always shows it, faintly.
+   @media (hover: hover) {
+      .history-delete {
+         opacity: 0;
+      }
+
+      &:hover .history-delete,
+      .history-delete:focus-visible {
+         opacity: 0.7;
+      }
+   }
+}
+
+.history-item-active {
+   background: var(--tint-strong);
+
+   &::before {
+      content: '';
+      position: absolute;
+      top: 0.7rem;
+      bottom: 0.7rem;
+      left: 0;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--bs-primary);
+   }
+
+   &:hover {
+      background: var(--tint-strong);
+   }
+}
+
+.history-item-confirm {
+   background: color-mix(in srgb, var(--bs-danger) 9%, transparent);
+
+   &:hover {
+      background: color-mix(in srgb, var(--bs-danger) 9%, transparent);
+   }
+}
+
+.history-item-main {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   gap: 0.2rem;
+   min-width: 0;
+   min-height: 3.6rem;
+   justify-content: center;
+   padding: 0.55rem 0.25rem 0.55rem 0.8rem;
+   border: 0;
+   background: transparent;
+   color: inherit;
+   text-align: left;
+   cursor: pointer;
+
+   &:disabled {
+      cursor: default;
+   }
+
+   .history-item-confirm & {
+      opacity: 0.55;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+      border-radius: 0.9rem;
+   }
+}
+
+.history-item-title {
+   display: -webkit-box;
+   overflow: hidden;
+   font-size: 0.9rem;
+   font-weight: 700;
+   line-height: 1.35;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 2;
+   line-clamp: 2;
+}
+
+.history-item-meta {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   font-size: 0.74rem;
+   font-weight: 600;
+   opacity: 0.6;
+   font-variant-numeric: tabular-nums;
+}
+
+.history-dot {
+   width: 3px;
+   height: 3px;
+   border-radius: 50%;
+   background: currentColor;
+}
+
+.history-delete {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2.5rem;
+   height: 2.5rem;
+   margin-right: 0.25rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   font-size: 0.85rem;
+   opacity: 0.45;
+   cursor: pointer;
+   transition:
+      opacity 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
+
+   &:hover {
+      background: color-mix(in srgb, var(--bs-danger) 12%, transparent);
+      color: var(--bs-danger);
+      opacity: 1 !important;
+   }
+}
+
+.history-confirm {
+   display: flex;
+   flex: none;
+   align-items: center;
+   gap: 0.35rem;
+   padding-right: 0.45rem;
+   animation: fade-in 0.15s ease-out;
+}
+
+.history-confirm-text {
+   font-size: 0.78rem;
+   font-weight: 700;
+}
+
+.history-chip {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.4rem;
+   min-width: 2.5rem;
+   min-height: 2.25rem;
+   padding: 0.25rem 0.8rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   background: var(--raised);
+   color: var(--bs-primary);
+   font-size: 0.76rem;
+   font-weight: 800;
+   cursor: pointer;
+
+   &:hover:not(:disabled) {
+      background: var(--tint-strong);
+   }
+
+   &:disabled {
+      opacity: 0.6;
+      cursor: default;
+   }
+}
+
+.history-chip-danger {
+   border-color: transparent;
+   background: var(--bs-danger);
+   color: #fff;
+
+   &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--bs-danger) 85%, #000);
+   }
+}
+
+// #endregion List
+
+// #region States
+
+.history-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.35rem;
+   padding: 0.5rem 0.8rem;
+}
+
+.history-skeleton {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   padding: 0.6rem 0;
+
+   span {
+      height: 0.75rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--tint) 0%, var(--tint-strong) 50%, var(--tint) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+
+      &:first-child {
+         width: 78%;
+      }
+
+      &:last-child {
+         width: 32%;
+         height: 0.55rem;
+      }
+   }
+
+   &:nth-child(2n) span:first-child {
+      width: 62%;
+   }
+}
+
+@keyframes shimmer {
+   from {
+      background-position: 100% 0;
+   }
+
+   to {
+      background-position: -100% 0;
+   }
+}
+
+.history-state {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 0.6rem;
+   padding: 2.5rem 1.5rem;
+   text-align: center;
+
+   > fa-icon {
+      font-size: 1.6rem;
+      opacity: 0.35;
+   }
+
+   p {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.5;
+      opacity: 0.7;
+   }
+}
+
+.history-error > fa-icon {
+   color: var(--bs-danger);
+   opacity: 0.8;
+}
+
+.history-sentinel {
+   display: block;
+   height: 1px;
+}
+
+// #endregion States
+
+@media (prefers-reduced-motion: reduce) {
+   .history,
+   .history[open],
+   .history[open]::backdrop,
+   .history-skeleton span,
+   .history-confirm {
+      animation: none;
+      transition: none;
+   }
+}
