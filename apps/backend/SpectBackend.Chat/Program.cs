@@ -1,9 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using Anthropic;
 using Anthropic.Exceptions;
-using MongoDB.Bson;
+using MongoDB.Driver;
 using SpectBackend.Chat;
 using SpectBackend.Chat.Conversations;
 using SpectBackend.Chat.Mcp;
@@ -18,25 +17,7 @@ if (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null)
 
 var spectApiUrl = builder.Configuration["SPECT_API_URL"] ?? "http://localhost:5003";
 
-// Same JSON as the Spect API (camelCase, enums as strings), minus Mongo ObjectIds, which mean nothing to clients.
-var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-{
-    Converters = { new JsonStringEnumConverter() },
-    MaxDepth = 512,
-    TypeInfoResolver = new DefaultJsonTypeInfoResolver
-    {
-        Modifiers =
-        {
-            typeInfo =>
-            {
-                foreach (var property in typeInfo.Properties.Where(p => p.PropertyType == typeof(ObjectId)).ToList())
-                {
-                    typeInfo.Properties.Remove(property);
-                }
-            }
-        }
-    }
-};
+var jsonOptions = ChatJson.Options;
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -47,7 +28,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // Reads ANTHROPIC_API_KEY (or another configured Anthropic credential) from the environment.
 builder.Services.AddSingleton(_ => new AnthropicClient());
 builder.Services.AddSingleton<SpectMcpTools>();
+builder.Services.AddSingleton<ConversationRepository>();
 builder.Services.AddSingleton<ConversationStore>();
+builder.Services.AddSingleton<ConversationSummarizer>();
 builder.Services.AddHttpClient<EntityResolver>(client =>
 {
     client.BaseAddress = new Uri(spectApiUrl.TrimEnd('/') + "/");
@@ -125,8 +108,36 @@ app.MapPost("/api/chat", async (ChatRequest request, HttpContext context, ChatSe
     return Results.Empty;
 });
 
-app.MapDelete("/api/chat/{conversationId}", (string conversationId, ConversationStore store) =>
-    store.Remove(conversationId) ? Results.NoContent() : Results.NotFound());
+// Stored conversations, most recently used first. Page with before = the lastUsedAt of the last one shown.
+app.MapGet("/api/chat/conversations", async (int? limit, DateTimeOffset? before, ConversationRepository repository,
+    CancellationToken cancellationToken) =>
+{
+    var conversations = await repository.ListAsync(Math.Clamp(limit ?? 50, 1, 200), before?.UtcDateTime,
+        cancellationToken);
+    return Results.Json(conversations.Select(ConversationSummaryDto.From), jsonOptions);
+});
+
+// One conversation with its turns: each question and the ChatResponse it got, to show the conversation again.
+app.MapGet("/api/chat/conversations/{conversationId}", async (string conversationId,
+    ConversationRepository repository, CancellationToken cancellationToken) =>
+{
+    if (await repository.GetAsync(conversationId, cancellationToken) is not { } conversation)
+    {
+        return Results.NotFound();
+    }
+
+    var turns = await repository.GetTurnsAsync(conversationId, cancellationToken);
+    return Results.Json(new ConversationDto(ConversationSummaryDto.From(conversation),
+        turns.Select(ConversationTurnDto.From).ToList()), jsonOptions);
+});
+
+async Task<IResult> DeleteConversation(string conversationId, ConversationStore store,
+    CancellationToken cancellationToken) =>
+    await store.RemoveAsync(conversationId, cancellationToken) ? Results.NoContent() : Results.NotFound();
+
+app.MapDelete("/api/chat/conversations/{conversationId}", DeleteConversation);
+// The original route, kept for existing clients.
+app.MapDelete("/api/chat/{conversationId}", DeleteConversation);
 
 app.MapGet("/health/ready", () => Results.Ok("ready"));
 
@@ -141,5 +152,6 @@ static string? ErrorMessage(Exception exception) => exception switch
     Anthropic5xxException => "Claude is temporarily unavailable. Try again shortly.",
     AnthropicApiException api => $"The Claude API rejected the request: {api.Message}",
     HttpRequestException => "A backend service (Claude API, MCP server or Spect API) could not be reached.",
+    MongoException or TimeoutException => "The conversation store (MongoDB) could not be reached.",
     _ => null
 };

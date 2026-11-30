@@ -25,6 +25,7 @@ public sealed class ChatService(
     SpectMcpTools mcp,
     ConversationStore conversations,
     EntityResolver entityResolver,
+    ConversationSummarizer summarizer,
     ChatOptions options,
     ILogger<ChatService> logger)
 {
@@ -42,12 +43,17 @@ public sealed class ChatService(
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
         CancellationToken cancellationToken)
     {
-        var conversation = conversations.GetOrCreate(request.ConversationId);
+        var conversation = await conversations.GetOrCreateAsync(request.ConversationId, cancellationToken);
         await conversation.Lock.WaitAsync(cancellationToken);
         var historyLength = conversation.Messages.Count;
+        var startedAt = DateTime.UtcNow;
         try
         {
             await emit(ChatEvents.Conversation, new ChatEvents.ConversationEvent(conversation.Id));
+            // The summary needs only the first prompt, so it is written while the turn runs.
+            var summaryTask = conversation.Summary is null
+                ? summarizer.SummarizeAsync(request.Message, cancellationToken)
+                : null;
             var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
             // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
             // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
@@ -152,13 +158,21 @@ public sealed class ChatService(
             var (users, comments, threads) =
                 await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
+            if (summaryTask is not null)
+            {
+                conversation.Summary = await summaryTask;
+            }
+
             conversation.LastUsed = DateTimeOffset.UtcNow;
-            return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
+            var response = new ChatResponse(conversation.Id, text.ToString(), users, comments, threads,
+                selection.UserImages,
                 cadreSheets,
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
-                stopReason);
+                stopReason, conversation.Summary);
+            await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
+            return response;
         }
         catch
         {
@@ -171,6 +185,27 @@ public sealed class ChatService(
         {
             conversation.Lock.Release();
         }
+    }
+
+    /// <summary>
+    /// Stores the finished turn. It is not cancelled with the request: the answer is complete, so a client that
+    /// disconnects now must not lose it from the history.
+    /// </summary>
+    private Task SaveTurnAsync(Conversation conversation, string message, ChatResponse response, int historyLength,
+        DateTime startedAt)
+    {
+        var index = conversation.TurnCount++;
+        var turn = new ConversationTurnDocument
+        {
+            Id = $"{conversation.Id}-{index}",
+            ConversationId = conversation.Id,
+            Index = index,
+            CreatedAt = startedAt,
+            Message = message,
+            ResponseJson = JsonSerializer.Serialize(response, ChatJson.Options),
+            MessagesJson = ConversationRepository.SerializeMessages(conversation.Messages.Skip(historyLength))
+        };
+        return conversations.SaveTurnAsync(conversation, turn, options.Model, CancellationToken.None);
     }
 
     private Task<BetaMessage> StreamAsync(MessageCreateParams parameters, StreamedText streamed, EmitEvent emit,

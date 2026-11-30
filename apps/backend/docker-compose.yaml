@@ -490,6 +490,8 @@ services:
         - 5040:5040
     networks:
         - spect-ui
+        # Conversations are stored in MongoDB.
+        - spect-db
     volumes:
         # Edit the prompt and restart the container to apply it, no rebuild needed.
         - ./spect-backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
@@ -499,8 +501,12 @@ services:
           condition: service_started
         spect-api:
           condition: service_started
+        spect-mongo:
+          condition: service_healthy
     environment:
         - ASPNETCORE_URLS=http://+:5040
+        - MONGO_HOST=spect-mongo
+        - MONGO_PORT=27017
         - MCP_URL=http://spect-mcp:5030/mcp
         - SPECT_API_URL=http://spect-api:5010
         # Claude API directly, with the API key from the host environment (or .env).

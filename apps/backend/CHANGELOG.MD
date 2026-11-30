@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30-1
+
+Incremental to 2026-11-29-3.
+
+### Added
+- Chat: conversations are stored in MongoDB (`chat-conversations` and `chat-conversation-turns` collections) after every answer, so they survive restarts and can be continued later. The `spect-chat` container now needs `MONGO_HOST` / `MONGO_PORT` and the `spect-db` network.
+- Chat: a `summary` in the answer (and the `done` event): a short title of the conversation, written from the first prompt.
+- Chat: `GET /api/chat/conversations` (summary, `createdAt`, `lastUsedAt`, `turnCount`, `model`; most recently used first, paged with `limit` and `before`) and `GET /api/chat/conversations/{id}` (the conversation with each question and the `ChatResponse` it got).
+- Chat: `DELETE /api/chat/conversations/{id}` deletes a stored conversation. `DELETE /api/chat/{id}` now also deletes it from the database.
+
 ## 2026-11-29-3
 
 Incremental to 2026-11-29-2.

@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -128,6 +128,8 @@ export type ChatResponse = {
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
+   /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */
+   summary: string | null;
 };
 
 /** Query of `GET /api/media/by-user/{userId}`: a user's last `limit` pictures. */
@@ -336,18 +338,65 @@ export type CommentTextQuery =
 
 - A conversation is identified by `conversationId`. Send it with every follow-up so Claude remembers the earlier
   questions and answers, for example "and in the last week?".
-- **Always use the `conversationId` from the latest response.** If the server does not know the ID you send (it
-  restarted, or the conversation was idle for more than 6 hours), it starts a new conversation and returns a new ID,
-  without an error. The answer then has no memory of the earlier messages.
-- Conversations live only in the server's memory. They are not saved and cannot be listed or reloaded. If the chat
-  history needs to survive a page reload, keep the messages on the client.
+- **Always use the `conversationId` from the latest response.** If the server does not know the ID you send (for
+  example the conversation was deleted), it starts a new conversation and returns a new ID, without an error. The
+  answer then has no memory of the earlier messages.
+- Conversations are stored on the server (MongoDB) after every answer, so they survive restarts and can be listed,
+  reloaded and continued later. Nothing is stored for a turn that failed (an `error` event).
+- After the first prompt the server writes a short `summary` (a title in the language of the prompt, at most 120
+  characters), returned in every answer and in the conversation list. If it cannot be written, the start of the first
+  prompt is used.
 - One conversation runs one turn at a time. A second message sent while an answer is still streaming waits until the
   first one finishes. Disable the send button while an answer is running.
-- To start over, drop the `conversationId`, and optionally delete the old conversation:
+- To start over, drop the `conversationId`.
+- There is no authentication: every client sees every conversation.
 
-### `DELETE /api/chat/{conversationId}`
+### `GET /api/chat/conversations`
 
-Forgets a conversation. Returns `204 No Content`, or `404 Not Found` when the ID is unknown.
+Stored conversations, most recently used first.
+
+| Query    | Default | Description |
+|----------|---------|-------------|
+| `limit`  | 50      | 1-200. |
+| `before` | —       | ISO date. Only conversations last used before it: pass the `lastUsedAt` of the last one shown to get the next page. |
+
+```ts
+export type ConversationSummary = {
+   id: string;
+   /** null only while the first answer is running. */
+   summary: string | null;
+   createdAt: string;   // ISO date
+   lastUsedAt: string;  // ISO date, when the last question was asked
+   /** Questions asked so far. */
+   turnCount: number;
+   model: string | null;
+};
+```
+
+### `GET /api/chat/conversations/{conversationId}`
+
+One conversation with its turns, to show it again. `404 Not Found` when the ID is unknown. To continue it, send the
+next message with this `conversationId`.
+
+```ts
+export type Conversation = {
+   conversation: ConversationSummary;
+   /** In order, oldest first. */
+   turns: {
+      index: number;
+      createdAt: string;      // ISO date, when the question was asked
+      message: string;        // the user's question
+      response: ChatResponse; // the answer, as it was returned then
+   }[];
+};
+```
+
+Users, comments and threads in `response` are as they were when the answer was given.
+
+### `DELETE /api/chat/conversations/{conversationId}`
+
+Deletes a conversation and all its turns. Returns `204 No Content`, or `404 Not Found` when the ID is unknown.
+`DELETE /api/chat/{conversationId}` does the same and is kept for existing clients.
 
 ---
 
@@ -365,6 +414,7 @@ messages:
 - "Claude is temporarily unavailable. Try again shortly."
 - "The Claude API rejected the request: …"
 - "A backend service (Claude API, MCP server or Spect API) could not be reached."
+- "The conversation store (MongoDB) could not be reached."
 
 ---
 
