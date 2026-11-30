@@ -15,9 +15,8 @@ export type WordCloudRendererOptions = {
 
 type Ease = (t: number) => number;
 
-// Same curves as the former CSS: ease-out starts at full speed, so a move interrupting another does not halt first.
-export const easeOut: Ease = (t) => 1 - (1 - t) ** 3;
-export const linear: Ease = (t) => t;
+const easeOut: Ease = (t) => 1 - (1 - t) ** 3;
+const linear: Ease = (t) => t;
 const easeIn: Ease = (t) => t ** 3;
 // A slight overshoot for words growing in.
 const backOut: Ease = (t) => {
@@ -38,6 +37,11 @@ const ALPHA_EASE_MS = 90;
 const MODE_SWITCH_MS = 280;
 const LABEL_WIDTH_MS = 250;
 const DIM_OPACITY = 0.15;
+/**
+ * The backing store's height grows and shrinks in steps of this many device pixels, so a cloud whose height animates
+ * does not reallocate the canvas on every frame; the canvas is taller than the stage and clipped by it.
+ */
+const BACKING_HEIGHT_STEP = 128;
 
 const CHART_PADDING_Y = 6;
 const CHART_MIN_ROW = 18;
@@ -47,39 +51,46 @@ const CHART_AUTO_ROW = 24;
 const CHART_GAP = 8;
 const CHART_BAR_OPACITY = 0.8;
 
-/** Numbers eased from wherever they are now towards a target; a new target takes over a move still under way. */
+/** Numbers eased from wherever they are now towards a target. Writes into its own buffers: no garbage per frame. */
 class Tween {
-   private from: number[];
-   private to: number[];
+   private readonly from: Float64Array;
+   private readonly to: Float64Array;
+   /** The values of the last `at` call. */
+   public readonly current: Float64Array;
    private start = 0;
    private duration = 0;
    private ease: Ease = linear;
 
-   constructor(value: number[]) {
-      this.from = value;
-      this.to = value;
+   constructor(value: ArrayLike<number>) {
+      this.from = Float64Array.from(value);
+      this.to = Float64Array.from(value);
+      this.current = Float64Array.from(value);
    }
 
-   public get target(): number[] {
+   public get target(): Float64Array {
       return this.to;
    }
 
-   public at(now: number): number[] {
+   public at(now: number): Float64Array {
       const t = this.duration <= 0 ? 1 : Math.min(1, Math.max(0, (now - this.start) / this.duration));
       if (t >= 1) {
-         return this.to;
+         this.current.set(this.to);
+         return this.current;
       }
       const eased = this.ease(t);
-      return this.from.map((value, i) => value + (this.to[i] - value) * eased);
+      for (let i = 0; i < this.current.length; i++) {
+         this.current[i] = this.from[i] + (this.to[i] - this.from[i]) * eased;
+      }
+      return this.current;
    }
 
    public done(now: number): boolean {
       return now >= this.start + this.duration;
    }
 
-   public set(to: number[], now: number, duration: number, ease: Ease) {
-      this.from = this.at(now);
-      this.to = to;
+   public set(to: ArrayLike<number>, now: number, duration: number, ease: Ease) {
+      this.from.set(this.at(now));
+      this.to.set(to);
       this.start = now;
       this.duration = duration;
       this.ease = ease;
@@ -90,76 +101,88 @@ class Tween {
  * Moves numbers towards a target along a cubic Hermite curve that starts at the speed they already had, so a new
  * target bends a move under way instead of restarting it: positions and speeds both stay continuous. With `cruise`
  * the move ends at its average speed rather than at rest, so back-to-back moves (playing) glide on without slowing
- * down between them.
+ * down between them. Writes into its own buffers: no garbage per frame.
  */
 class MotionTween {
-   private from: number[];
-   private to: number[];
-   private startVelocity: number[];
-   private endVelocity: number[];
+   private readonly from: Float64Array;
+   private readonly to: Float64Array;
+   private readonly startVelocity: Float64Array;
+   private readonly endVelocity: Float64Array;
+   private readonly velocity: Float64Array;
+   /** The values of the last `at` call. */
+   public readonly current: Float64Array;
    private start = 0;
    private duration = 0;
 
-   constructor(value: number[]) {
-      this.from = value;
-      this.to = value;
-      this.startVelocity = value.map(() => 0);
-      this.endVelocity = this.startVelocity;
+   constructor(value: ArrayLike<number>) {
+      this.from = Float64Array.from(value);
+      this.to = Float64Array.from(value);
+      this.current = Float64Array.from(value);
+      this.startVelocity = new Float64Array(value.length);
+      this.endVelocity = new Float64Array(value.length);
+      this.velocity = new Float64Array(value.length);
    }
 
-   public get target(): number[] {
+   public get target(): Float64Array {
       return this.to;
    }
 
-   public at(now: number): number[] {
+   public at(now: number): Float64Array {
       const t = this.progress(now);
       if (t >= 1) {
-         return this.to;
+         this.current.set(this.to);
+         return this.current;
       }
       const t2 = t * t;
       const t3 = t2 * t;
       const h00 = 2 * t3 - 3 * t2 + 1;
-      const h10 = t3 - 2 * t2 + t;
+      const h10 = (t3 - 2 * t2 + t) * this.duration;
       const h01 = -2 * t3 + 3 * t2;
-      const h11 = t3 - t2;
-      const d = this.duration;
-      return this.from.map(
-         (value, i) => h00 * value + h10 * d * this.startVelocity[i] + h01 * this.to[i] + h11 * d * this.endVelocity[i],
-      );
+      const h11 = (t3 - t2) * this.duration;
+      for (let i = 0; i < this.current.length; i++) {
+         this.current[i] =
+            h00 * this.from[i] + h10 * this.startVelocity[i] + h01 * this.to[i] + h11 * this.endVelocity[i];
+      }
+      return this.current;
    }
 
    public done(now: number): boolean {
       return now >= this.start + this.duration;
    }
 
-   public set(to: number[], now: number, duration: number, cruise: boolean) {
-      const from = this.at(now);
-      const velocity = this.velocity(now);
-      this.from = from;
-      this.to = to;
+   public set(to: ArrayLike<number>, now: number, duration: number, cruise: boolean) {
+      // Position and speed now, before the curve changes.
+      this.at(now);
+      this.velocityAt(now);
+      this.from.set(this.current);
+      if (to !== this.to) {
+         this.to.set(to);
+      }
       this.start = now;
       this.duration = duration;
-      this.startVelocity = duration > 0 ? velocity : to.map(() => 0);
-      this.endVelocity =
-         cruise && duration > 0 ? to.map((value, i) => (value - from[i]) / duration) : to.map(() => 0);
+      for (let i = 0; i < this.to.length; i++) {
+         this.startVelocity[i] = duration > 0 ? this.velocity[i] : 0;
+         this.endVelocity[i] = cruise && duration > 0 ? (this.to[i] - this.from[i]) / duration : 0;
+      }
    }
 
-   /** Units per millisecond. */
-   private velocity(now: number): number[] {
+   /** Units per millisecond, into `velocity`. */
+   private velocityAt(now: number) {
       const t = this.progress(now);
       if (t >= 1 || this.duration <= 0) {
-         return this.to.map(() => 0);
+         this.velocity.fill(0);
+         return;
       }
       const t2 = t * t;
-      const d00 = 6 * t2 - 6 * t;
-      const d10 = 3 * t2 - 4 * t + 1;
-      const d01 = -6 * t2 + 6 * t;
-      const d11 = 3 * t2 - 2 * t;
       const d = this.duration;
-      return this.from.map(
-         (value, i) =>
-            (d00 * value + d10 * d * this.startVelocity[i] + d01 * this.to[i] + d11 * d * this.endVelocity[i]) / d,
-      );
+      const d00 = (6 * t2 - 6 * t) / d;
+      const d10 = 3 * t2 - 4 * t + 1;
+      const d01 = (-6 * t2 + 6 * t) / d;
+      const d11 = 3 * t2 - 2 * t;
+      for (let i = 0; i < this.velocity.length; i++) {
+         this.velocity[i] =
+            d00 * this.from[i] + d10 * this.startVelocity[i] + d01 * this.to[i] + d11 * this.endVelocity[i];
+      }
    }
 
    private progress(now: number): number {
@@ -170,7 +193,7 @@ class MotionTween {
 type Sprite = {
    word: string;
    count: number;
-   /** Cloud: `[x, y, fontSize, angle]` in view box units. Chart: `[rank, count / top count]`. */
+   /** Cloud: `[x, y, fontSize, angle]` in view box units. Chart: `[rank, count / top count]`. Its `current` is what was drawn last. */
    pose: MotionTween;
    /** 0 while entering or after leaving, 1 when shown; may overshoot 1 while growing in. */
    presence: Tween;
@@ -179,8 +202,10 @@ type Sprite = {
    base: number;
    /** Opacity drawn, eased towards the target. */
    alpha: number;
-   /** The pose drawn last, for hit testing. */
-   shown: number[];
+   // Per frame scratch values of the chart, so its passes need no temporary objects.
+   drawAlpha: number;
+   drawMiddle: number;
+   drawWidth: number;
 };
 
 type SpriteTarget = { word: string; count: number; pose: number[]; base: number };
@@ -189,7 +214,8 @@ type ChartGeometry = { top: number; rowHeight: number; plotX: number; plotWidth:
 
 /**
  * Draws a word cloud, or the same words as a ranked bar chart, on a canvas sized to the device's pixels. Changes are
- * animated in one `requestAnimationFrame` loop that only runs while something moves.
+ * animated in one `requestAnimationFrame` loop that only runs while something visible moves, and never reads the
+ * layout back from the DOM: the stage's size comes from a ResizeObserver.
  */
 export class WordCloudRenderer {
    private readonly context: CanvasRenderingContext2D | null;
@@ -201,9 +227,15 @@ export class WordCloudRenderer {
    private readonly checkedFonts = new Set<string>();
    private readonly labelWidth = new MotionTween([0]);
    private barCount = 0;
+   private chartVersion = 0;
+   private chartStats = { version: -1, rows: -1, longest: 0, topCount: 0 };
+   private countWidth = { font: '', topCount: -1, width: 0 };
+   private readonly visibleBars: Sprite[] = [];
    /** 0 shows the cloud, 1 the chart; in between they cross-fade. */
    private readonly modeMix = new Tween([0]);
    private mode: WordCloudMode = 'cloud';
+   private cloudWasShown = true;
+   private chartWasShown = false;
 
    private matches: ReadonlySet<string> = new Set();
    private hasQuery = false;
@@ -213,11 +245,15 @@ export class WordCloudRenderer {
 
    private frame = 0;
    private lastTime: number | null = null;
+   private observedWidth = 0;
+   private observedHeight = 0;
    private autoHeightPx = -1;
+   private ratio = 0;
    private cssWidth = 0;
    private cssHeight = 0;
    private cloudGeometry: CloudGeometry | null = null;
    private chartGeometry: ChartGeometry | null = null;
+   private readonly resizeObserver: ResizeObserver;
    private resolutionQuery: MediaQueryList | null = null;
    private readonly onResolutionChange = () => {
       this.watchResolution();
@@ -231,6 +267,12 @@ export class WordCloudRenderer {
    ) {
       this.context = canvas.getContext('2d');
       this.window = canvas.ownerDocument.defaultView;
+      this.resizeObserver = new ResizeObserver(([entry]) => {
+         this.observedWidth = entry.contentRect.width;
+         this.observedHeight = entry.contentRect.height;
+         this.requestDraw();
+      });
+      this.resizeObserver.observe(stage);
       this.refreshColors();
       this.watchResolution();
    }
@@ -240,6 +282,7 @@ export class WordCloudRenderer {
          this.window?.cancelAnimationFrame(this.frame);
       }
       this.frame = 0;
+      this.resizeObserver.disconnect();
       this.resolutionQuery?.removeEventListener('change', this.onResolutionChange);
    }
 
@@ -258,7 +301,12 @@ export class WordCloudRenderer {
          return;
       }
       this.mode = mode;
-      this.modeMix.set([mode === 'chart' ? 1 : 0], performance.now(), motion.duration > 0 ? MODE_SWITCH_MS : 0, easeOut);
+      this.modeMix.set(
+         [mode === 'chart' ? 1 : 0],
+         performance.now(),
+         motion.duration > 0 ? MODE_SWITCH_MS : 0,
+         easeOut,
+      );
       this.requestDraw();
    }
 
@@ -287,6 +335,7 @@ export class WordCloudRenderer {
    public setChart(words: WordCount[], motion: WordCloudMotion) {
       const top = words[0]?.count || 1;
       this.barCount = words.length;
+      this.chartVersion++;
       const targets = words.map((word, rank) => ({
          word: word.word,
          count: word.count,
@@ -326,6 +375,16 @@ export class WordCloudRenderer {
       }
    }
 
+   private readonly tick = (now: number) => {
+      this.frame = 0;
+      const dt = this.lastTime === null ? 16 : Math.min(now - this.lastTime, 64);
+      const busy = this.draw(now, dt);
+      this.lastTime = busy ? now : null;
+      if (busy) {
+         this.requestDraw();
+      }
+   };
+
    /**
     * A canvas silently falls back to another font for a face that is not loaded, and never redraws when it arrives.
     * So every font drawn with is checked once, and loaded (then redrawn) when Manrope is not ready for it yet.
@@ -344,16 +403,6 @@ export class WordCloudRenderer {
       return font;
    }
 
-   private readonly tick = (now: number) => {
-      this.frame = 0;
-      const dt = this.lastTime === null ? 16 : Math.min(now - this.lastTime, 64);
-      const busy = this.draw(now, dt);
-      this.lastTime = busy ? now : null;
-      if (busy) {
-         this.requestDraw();
-      }
-   };
-
    // A window moved to a screen with another pixel ratio needs a sharper (or lighter) backing store.
    private watchResolution() {
       this.resolutionQuery?.removeEventListener('change', this.onResolutionChange);
@@ -367,28 +416,35 @@ export class WordCloudRenderer {
       targets: SpriteTarget[],
       motion: WordCloudMotion,
       behavior: {
-         enterFrom: (target: SpriteTarget) => number[];
-         leaveTo: (sprite: Sprite) => number[];
+         enterFrom: (target: SpriteTarget) => ArrayLike<number>;
+         leaveTo: (sprite: Sprite) => ArrayLike<number>;
          enterEase: Ease;
       },
    ) {
       const now = performance.now();
       const move = motion.duration;
+      // Words that have finished leaving are dropped here too, as a hidden view does not step its sprites.
+      for (const sprite of sprites.values()) {
+         if (sprite.leaving && sprite.presence.done(now)) {
+            sprites.delete(sprite.word);
+         }
+      }
       const kept = new Set<string>();
       for (const target of targets) {
          kept.add(target.word);
          let sprite = sprites.get(target.word);
          if (!sprite) {
-            const from = behavior.enterFrom(target);
             sprite = {
                word: target.word,
                count: target.count,
-               pose: new MotionTween(from),
+               pose: new MotionTween(behavior.enterFrom(target)),
                presence: new Tween([0]),
                leaving: false,
                base: target.base,
                alpha: target.base,
-               shown: from,
+               drawAlpha: 0,
+               drawMiddle: 0,
+               drawWidth: 0,
             };
             sprites.set(target.word, sprite);
             sprite.presence.set([1], now, move * 0.85, behavior.enterEase);
@@ -409,8 +465,11 @@ export class WordCloudRenderer {
       }
    }
 
-   /** Eases the opacities and drops the words that have left; true while anything still moves. */
-   private step(sprites: Map<string, Sprite>, now: number, dt: number): boolean {
+   /**
+    * Eases the opacities and drops the words that have left; true while anything still moves. A view that was hidden
+    * jumps straight to its opacities instead of fading from stale ones.
+    */
+   private step(sprites: Map<string, Sprite>, now: number, dt: number, snap: boolean): boolean {
       let busy = false;
       const blend = 1 - Math.exp(-dt / ALPHA_EASE_MS);
       for (const sprite of sprites.values()) {
@@ -420,7 +479,7 @@ export class WordCloudRenderer {
          }
          const target = this.targetAlpha(sprite);
          const diff = target - sprite.alpha;
-         if (Math.abs(diff) < 0.004) {
+         if (snap || Math.abs(diff) < 0.004) {
             sprite.alpha = target;
          } else {
             sprite.alpha += diff * blend;
@@ -442,24 +501,32 @@ export class WordCloudRenderer {
 
    private draw(now: number, dt: number): boolean {
       const [mix] = this.modeMix.at(now);
+      const cloudShown = mix < 1;
+      const chartShown = mix > 0;
       let busy = !this.modeMix.done(now);
-      busy = this.step(this.cloudSprites, now, dt) || busy;
-      busy = this.step(this.barSprites, now, dt) || busy;
-      busy = !this.viewBox.done(now) || busy;
+      // The hidden view is left alone: its tweens run on the clock, so it is where it should be once shown again.
+      if (cloudShown) {
+         busy = this.step(this.cloudSprites, now, dt, !this.cloudWasShown) || busy;
+         busy = !this.viewBox.done(now) || busy;
+      }
+      if (chartShown) {
+         busy = this.step(this.barSprites, now, dt, !this.chartWasShown) || busy;
+      }
+      this.cloudWasShown = cloudShown;
+      this.chartWasShown = chartShown;
 
       const context = this.context;
       if (!context || !this.resize(now, mix)) {
          return busy;
       }
-      const ratioX = this.canvas.width / this.cssWidth;
-      const ratioY = this.canvas.height / this.cssHeight;
       context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = 1;
       context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      if (mix < 1) {
-         this.drawCloud(context, now, 1 - mix, ratioX, ratioY);
+      if (cloudShown) {
+         this.drawCloud(context, now, 1 - mix);
       }
-      if (mix > 0) {
-         busy = this.drawChart(context, now, mix, ratioX, ratioY) || busy;
+      if (chartShown) {
+         busy = this.drawChart(context, now, mix) || busy;
       }
       context.globalAlpha = 1;
       return busy;
@@ -467,72 +534,100 @@ export class WordCloudRenderer {
 
    /** Sizes the backing store to the stage's device pixels; false when the stage is not shown. */
    private resize(now: number, mix: number): boolean {
+      const width = this.observedWidth;
+      let height = this.observedHeight;
+      if (width < 1) {
+         return false;
+      }
       if (this.options.autoHeight()) {
-         const width = this.stage.clientWidth;
-         const [, , viewWidth, viewHeight] = this.viewBox.at(now);
-         const cloudHeight = this.hasViewBox ? (width * viewHeight) / viewWidth : 0;
-         const rows = Math.min(this.barCount, CHART_AUTO_ROWS);
-         const chartHeight = rows * CHART_AUTO_ROW + CHART_PADDING_Y * 2;
-         const height = Math.round(cloudHeight + (chartHeight - cloudHeight) * mix);
-         if (height !== this.autoHeightPx) {
-            this.autoHeightPx = height;
-            this.stage.style.setProperty('--wc-auto-h', `${height}px`);
+         // The stage took the height set in the last frame unless a parent's CSS sets its own; the observer has
+         // reported the result of that frame's layout by now, so no layout has to be read back here.
+         const overridden = this.autoHeightPx >= 0 && Math.abs(this.observedHeight - this.autoHeightPx) > 1;
+         const first = this.autoHeightPx < 0;
+         const target = this.naturalHeight(width, now, mix);
+         if (target !== this.autoHeightPx) {
+            this.autoHeightPx = target;
+            this.stage.style.setProperty('--wc-auto-h', `${target}px`);
+         }
+         if (first) {
+            // Only once: whether a parent overrides the height is not known before the first layout.
+            height = this.stage.getBoundingClientRect().height;
+         } else if (!overridden) {
+            height = target;
          }
       } else if (this.autoHeightPx !== -1) {
          this.autoHeightPx = -1;
          this.stage.style.removeProperty('--wc-auto-h');
       }
-      // Read back rather than computed, so a height set from outside (CSS) wins and the drawing follows it.
-      const rect = this.stage.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) {
+      if (height < 1) {
          return false;
       }
+
       const ratio = this.window?.devicePixelRatio || 1;
-      const pixelWidth = Math.max(1, Math.round(rect.width * ratio));
-      const pixelHeight = Math.max(1, Math.round(rect.height * ratio));
-      if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const needed = Math.max(1, Math.ceil(height * ratio));
+      let pixelHeight = this.canvas.height;
+      if (ratio !== this.ratio || pixelHeight < needed || pixelHeight > needed + BACKING_HEIGHT_STEP * 2) {
+         pixelHeight = Math.ceil(needed / BACKING_HEIGHT_STEP) * BACKING_HEIGHT_STEP;
+      }
+      if (ratio !== this.ratio || this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
          this.canvas.width = pixelWidth;
          this.canvas.height = pixelHeight;
+         // Exactly the backing store at the pixel ratio, so one canvas pixel is one device pixel.
+         this.canvas.style.width = `${pixelWidth / ratio}px`;
+         this.canvas.style.height = `${pixelHeight / ratio}px`;
+         this.ratio = ratio;
       }
-      this.cssWidth = rect.width;
-      this.cssHeight = rect.height;
+      this.cssWidth = width;
+      this.cssHeight = height;
       return true;
    }
 
-   private drawCloud(context: CanvasRenderingContext2D, now: number, weight: number, ratioX: number, ratioY: number) {
+   private naturalHeight(width: number, now: number, mix: number): number {
+      const viewBox = this.viewBox.at(now);
+      const cloudHeight = this.hasViewBox ? (width * viewBox[3]) / viewBox[2] : 0;
+      const rows = Math.min(this.barCount, CHART_AUTO_ROWS);
+      const chartHeight = rows * CHART_AUTO_ROW + CHART_PADDING_Y * 2;
+      return Math.round(cloudHeight + (chartHeight - cloudHeight) * mix);
+   }
+
+   private drawCloud(context: CanvasRenderingContext2D, now: number, weight: number) {
       if (!this.hasViewBox) {
          return;
       }
       // Fitted like an SVG view box with `xMidYMid meet`.
-      const [viewX, viewY, viewWidth, viewHeight] = this.viewBox.at(now);
+      const viewBox = this.viewBox.at(now);
+      const [viewX, viewY, viewWidth, viewHeight] = viewBox;
       const scale = Math.min(this.cssWidth / viewWidth, this.cssHeight / viewHeight);
       const offsetX = (this.cssWidth - viewWidth * scale) / 2 - viewX * scale;
       const offsetY = (this.cssHeight - viewHeight * scale) / 2 - viewY * scale;
       this.cloudGeometry = { scale, offsetX, offsetY };
+      const ratio = this.ratio;
 
-      context.font = this.useFont(`${this.options.fontWeight} ${DRAW_FONT_SIZE}px ${this.options.fontFamily}`);
+      context.font = this.useFont(
+         `${this.options.fontWeight} ${DRAW_FONT_SIZE}px ${this.options.fontFamily}`,
+      );
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       for (const sprite of this.cloudSprites.values()) {
          const pose = sprite.pose.at(now);
-         const [presence] = sprite.presence.at(now);
-         sprite.shown = pose;
+         const presence = sprite.presence.at(now)[0];
          const alpha = Math.min(1, Math.max(0, presence)) * sprite.alpha * weight;
          if (alpha < 0.003) {
             continue;
          }
-         const [x, y, fontSize, angle] = pose;
-         const size = ((fontSize * (ENTER_SCALE + (1 - ENTER_SCALE) * presence)) / DRAW_FONT_SIZE) * scale;
-         const radians = (angle * Math.PI) / 180;
+         const size =
+            ((pose[2] * (ENTER_SCALE + (1 - ENTER_SCALE) * presence)) / DRAW_FONT_SIZE) * scale * ratio;
+         const radians = (pose[3] * Math.PI) / 180;
          const cos = Math.cos(radians) * size;
          const sin = Math.sin(radians) * size;
          context.setTransform(
-            cos * ratioX,
-            sin * ratioY,
-            -sin * ratioX,
-            cos * ratioY,
-            (offsetX + x * scale) * ratioX,
-            (offsetY + y * scale) * ratioY,
+            cos,
+            sin,
+            -sin,
+            cos,
+            (offsetX + pose[0] * scale) * ratio,
+            (offsetY + pose[1] * scale) * ratio,
          );
          context.globalAlpha = alpha;
          context.fillStyle = this.matches.has(sprite.word) ? this.accentColor : this.textColor;
@@ -540,13 +635,7 @@ export class WordCloudRenderer {
       }
    }
 
-   private drawChart(
-      context: CanvasRenderingContext2D,
-      now: number,
-      weight: number,
-      ratioX: number,
-      ratioY: number,
-   ): boolean {
+   private drawChart(context: CanvasRenderingContext2D, now: number, weight: number): boolean {
       const width = this.cssWidth;
       const innerHeight = this.cssHeight - CHART_PADDING_Y * 2;
       const rows = Math.max(1, Math.min(this.barCount, Math.floor(innerHeight / CHART_MIN_ROW)));
@@ -557,71 +646,99 @@ export class WordCloudRenderer {
          `${WORD_CLOUD_BOLD_WEIGHT} ${Math.round(fontSize * 1.7) / 2}px ${this.options.fontFamily}`,
       );
 
-      // The label column fits the longest word shown, up to 40% of the width; its changes are eased too.
-      let longest = 0;
-      let topCount = 0;
-      for (const sprite of this.barSprites.values()) {
-         if (!sprite.leaving && sprite.pose.target[0] < rows) {
-            longest = Math.max(longest, this.options.measure(sprite.word));
-            topCount = Math.max(topCount, sprite.count);
+      // The longest word shown and the top count only change with the words or the number of rows.
+      const stats = this.chartStats;
+      if (stats.version !== this.chartVersion || stats.rows !== rows) {
+         let longest = 0;
+         let topCount = 0;
+         for (const sprite of this.barSprites.values()) {
+            if (!sprite.leaving && sprite.pose.target[0] < rows) {
+               longest = Math.max(longest, this.options.measure(sprite.word));
+               topCount = Math.max(topCount, sprite.count);
+            }
          }
+         this.chartStats = { version: this.chartVersion, rows, longest, topCount };
       }
-      const labelTarget = Math.min(longest * fontSize, width * 0.4);
-      let busy = false;
+      // The label column fits the longest word shown, up to 40% of the width; its changes are eased too.
+      const labelTarget = Math.min(this.chartStats.longest * fontSize, width * 0.4);
       if (Math.abs(this.labelWidth.target[0] - labelTarget) > 0.5) {
          const first = this.labelWidth.target[0] === 0;
          this.labelWidth.set([labelTarget], now, first ? 0 : LABEL_WIDTH_MS, false);
       }
-      busy = !this.labelWidth.done(now);
-      const [labelWidth] = this.labelWidth.at(now);
-      context.font = countFont;
-      const countWidth = context.measureText(`${topCount}×`).width + CHART_GAP;
+      const busy = !this.labelWidth.done(now);
+      const labelWidth = this.labelWidth.at(now)[0];
+      const countWidth = this.measureCountWidth(context, countFont, this.chartStats.topCount);
       const plotX = labelWidth + CHART_GAP;
       const plotWidth = Math.max(width - plotX - countWidth, 10);
       const top = CHART_PADDING_Y;
+      const bottom = top + rows * rowHeight;
       this.chartGeometry = { top, rowHeight, plotX, plotWidth, rows };
 
+      const visible = this.visibleBars;
+      visible.length = 0;
+      for (const sprite of this.barSprites.values()) {
+         const pose = sprite.pose.at(now);
+         const presence = sprite.presence.at(now)[0];
+         const rowTop = top + pose[0] * rowHeight;
+         const alpha = Math.min(1, Math.max(0, presence)) * sprite.alpha * weight;
+         if (alpha < 0.003 || rowTop > bottom || rowTop + rowHeight < top) {
+            continue;
+         }
+         sprite.drawAlpha = alpha;
+         sprite.drawMiddle = rowTop + rowHeight / 2;
+         sprite.drawWidth = Math.max(pose[1] * plotWidth, 1);
+         visible.push(sprite);
+      }
+
+      const ratio = this.ratio;
       const barHeight = Math.max(rowHeight * 0.62, 4);
       const radius = Math.min(barHeight / 2, 4);
-      context.setTransform(ratioX, 0, 0, ratioY, 0, 0);
+      const rounded = typeof context.roundRect === 'function';
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.save();
       context.beginPath();
       context.rect(0, top, width, rows * rowHeight);
       context.clip();
       context.textBaseline = 'middle';
-      for (const sprite of this.barSprites.values()) {
-         const pose = sprite.pose.at(now);
-         const [presence] = sprite.presence.at(now);
-         sprite.shown = pose;
-         const [rank, share] = pose;
-         const rowTop = top + rank * rowHeight;
-         const alpha = Math.min(1, Math.max(0, presence)) * sprite.alpha * weight;
-         if (alpha < 0.003 || rowTop > top + rows * rowHeight || rowTop + rowHeight < top) {
-            continue;
-         }
-         const middle = rowTop + rowHeight / 2;
-         const barWidth = Math.max(share * plotWidth, 1);
-         const hit = this.matches.has(sprite.word);
-         context.globalAlpha = alpha;
-         context.fillStyle = hit ? this.accentColor : this.textColor;
+
+      // Three passes (bars, labels, counts), so the font is set twice per frame rather than twice per bar.
+      for (const sprite of visible) {
+         context.globalAlpha = sprite.drawAlpha;
+         context.fillStyle = this.matches.has(sprite.word) ? this.accentColor : this.textColor;
          context.beginPath();
-         if (typeof context.roundRect === 'function') {
-            context.roundRect(plotX, middle - barHeight / 2, barWidth, barHeight, radius);
+         const y = sprite.drawMiddle - barHeight / 2;
+         if (rounded) {
+            context.roundRect(plotX, y, sprite.drawWidth, barHeight, radius);
          } else {
-            context.rect(plotX, middle - barHeight / 2, barWidth, barHeight);
+            context.rect(plotX, y, sprite.drawWidth, barHeight);
          }
          context.fill();
-
-         context.font = font;
-         context.textAlign = 'right';
-         context.fillText(sprite.word, labelWidth, middle);
-         context.font = countFont;
-         context.textAlign = 'left';
-         context.globalAlpha = alpha * 0.75;
-         context.fillText(`${sprite.count}×`, plotX + barWidth + 5, middle);
+      }
+      context.font = font;
+      context.textAlign = 'right';
+      for (const sprite of visible) {
+         context.globalAlpha = sprite.drawAlpha;
+         context.fillStyle = this.matches.has(sprite.word) ? this.accentColor : this.textColor;
+         context.fillText(sprite.word, labelWidth, sprite.drawMiddle);
+      }
+      context.font = countFont;
+      context.textAlign = 'left';
+      for (const sprite of visible) {
+         context.globalAlpha = sprite.drawAlpha * 0.75;
+         context.fillStyle = this.matches.has(sprite.word) ? this.accentColor : this.textColor;
+         context.fillText(`${sprite.count}×`, plotX + sprite.drawWidth + 5, sprite.drawMiddle);
       }
       context.restore();
       return busy;
+   }
+
+   private measureCountWidth(context: CanvasRenderingContext2D, font: string, topCount: number): number {
+      const cached = this.countWidth;
+      if (cached.font !== font || cached.topCount !== topCount) {
+         context.font = font;
+         this.countWidth = { font, topCount, width: context.measureText(`${topCount}×`).width + CHART_GAP };
+      }
+      return this.countWidth.width;
    }
 
    private hitTestCloud(x: number, y: number): WordCloudHit | null {
@@ -638,7 +755,7 @@ export class WordCloudRenderer {
          if (sprite.leaving) {
             continue;
          }
-         const [wordX, wordY, fontSize, angle] = sprite.shown;
+         const [wordX, wordY, fontSize, angle] = sprite.pose.current;
          const radians = (angle * Math.PI) / 180;
          const cos = Math.cos(radians);
          const sin = Math.sin(radians);
@@ -670,11 +787,11 @@ export class WordCloudRenderer {
          return null;
       }
       for (const sprite of this.barSprites.values()) {
-         if (!sprite.leaving && Math.round(sprite.shown[0]) === row) {
+         if (!sprite.leaving && Math.round(sprite.pose.current[0]) === row) {
             return {
                word: sprite.word,
                count: sprite.count,
-               x: plotX + Math.max(sprite.shown[1] * plotWidth, 1) / 2,
+               x: plotX + Math.max(sprite.pose.current[1] * plotWidth, 1) / 2,
                y: top + row * rowHeight,
             };
          }

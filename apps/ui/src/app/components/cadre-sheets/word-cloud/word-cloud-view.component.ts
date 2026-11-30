@@ -7,7 +7,6 @@ import {
    effect,
    inject,
    input,
-   linkedSignal,
    signal,
    untracked,
    viewChild,
@@ -15,8 +14,8 @@ import {
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { WordCloudLayout, WordCloudMode, WordCount } from '@app/types/word-cloud.type';
 import { normalizeSearchText } from '@helpers/chronology.helper';
-import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
 import { isWordCloudMatch } from '@helpers/word-cloud.helper';
+import { WordCloudLayoutClient } from './word-cloud-layout.client';
 import {
    FONT_SAMPLE_TEXT,
    ViewBox,
@@ -29,61 +28,15 @@ import {
 const FONT_FAMILY = 'Manrope, sans-serif';
 const FONT_WEIGHT = 500;
 const MEASURE_FONT_SIZE = 100;
-const SECTION_PADDING_PX = 40;
 const DEFAULT_WIDTH_PX = 800;
 const WIDTH_STEP_PX = 40;
 const HEIGHT_STEP_PX = 20;
-// Height taken by the search row above the cloud (field, gap and margin).
-const SEARCH_ROW_PX = 46;
-const MARGIN_PX = 10;
 const ARIA_WORDS = 15;
 const MODE_STORAGE_KEY = 'regor.wordCloud.mode';
 /** Default length of a move. */
 export const WORD_CLOUD_MOVE_MS = 550;
 
-type Frame = { layout: WordCloudLayout | null; width: number; height: number | null };
-type FrameSource = {
-   words: WordCount[];
-   width: number;
-   height: number | null;
-   ready: boolean;
-   mode: WordCloudMode;
-};
-
 const parseViewBox = (viewBox: string) => viewBox.split(' ').map(Number) as ViewBox;
-
-/**
- * Centers the view box on the origin, where the most frequent word sits, so that word stays in the middle of the
- * drawing while the others move around it.
- */
-function centerOnTopWord(layout: WordCloudLayout): WordCloudLayout {
-   const [minX, minY, width, height] = parseViewBox(layout.viewBox);
-   const viewWidth = 2 * Math.max(-minX, minX + width);
-   const viewHeight = 2 * Math.max(-minY, minY + height);
-   return {
-      ...layout,
-      viewBox: `${-viewWidth / 2} ${-viewHeight / 2} ${viewWidth} ${viewHeight}`,
-      width: viewWidth,
-      height: viewHeight,
-   };
-}
-
-/**
- * Gives the layout a view box of the box's size centered on the top word, so the scale stays the same from frame to
- * frame. It only grows (keeping the box's aspect) when the words still overflow the box.
- */
-function fitToBox(layout: WordCloudLayout, box: { width: number; height: number }): WordCloudLayout {
-   const { width, height } = centerOnTopWord(layout);
-   const aspect = box.width / box.height;
-   const viewWidth = Math.max(box.width, width, height * aspect) + MARGIN_PX * 2;
-   const viewHeight = viewWidth / aspect;
-   return {
-      ...layout,
-      viewBox: `${-viewWidth / 2} ${-viewHeight / 2} ${viewWidth} ${viewHeight}`,
-      width: viewWidth,
-      height: viewHeight,
-   };
-}
 
 function readStoredMode(storage: Storage | undefined): WordCloudMode {
    try {
@@ -169,50 +122,14 @@ export class WordCloudViewComponent {
       return top ? `${kind}: ${top}` : kind;
    });
 
+   /** Bumped when a Manrope face arrives late, so the words are measured and laid out again. */
+   private readonly fontsVersion = signal(0);
    /**
-    * Laid out from the previous frame, so the words that stay keep their spot when it is still free. Not re-run
-    * while the chart is shown; switching back lays the cloud out again.
+    * The cloud's layout, computed off the main thread from the previous one, so the words that stay keep their spot
+    * when it is still free. Not re-run while the chart is shown; switching back lays the cloud out again.
     */
-   private readonly frame = linkedSignal<FrameSource, Frame | null>({
-      source: () => ({
-         words: this.words(),
-         width: this.hostWidth(),
-         height: this.fixedHeight(),
-         ready: this.fontReady(),
-         mode: this.mode(),
-      }),
-      computation: ({ words, width, height, ready, mode }, previous) => {
-         if (!ready) {
-            return null;
-         }
-         const before = previous?.value;
-         if (mode === 'chart' && before) {
-            return before;
-         }
-         const anchors =
-            before?.layout && before.width === width && before.height === height
-               ? new Map(before.layout.words.map((word) => [word.word, word]))
-               : undefined;
-         const maxWidth = Math.max(width - SECTION_PADDING_PX, 240);
-         const box =
-            height === null ? null : { width: maxWidth, height: Math.max(height - SEARCH_ROW_PX, 120) };
-         const layout = layoutWordCloud(words, {
-            measure: (text) => this.measureText(text),
-            maxWidth,
-            maxHeight: box?.height,
-            // Spread the words like the box, so a narrow box is filled top to bottom rather than left empty.
-            spiralAspect: box ? Math.min(Math.max(box.width / box.height, 0.8), 2.5) : undefined,
-            minFontSize: Math.min(Math.max(maxWidth * 0.016, 11), 15),
-            maxFontSize: Math.min(Math.max(maxWidth * 0.15, 40), 130),
-            anchors,
-         });
-         if (!layout) {
-            return { layout, width, height };
-         }
-         return { layout: box ? fitToBox(layout, box) : centerOnTopWord(layout), width, height };
-      },
-   });
-   private readonly cloud = computed(() => this.frame()?.layout ?? null);
+   private readonly cloud = signal<WordCloudLayout | null>(null);
+   private readonly layoutClient = new WordCloudLayoutClient((layout) => this.cloud.set(layout));
 
    private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
    private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
@@ -228,12 +145,31 @@ export class WordCloudViewComponent {
          }
          const height = Math.round(entry.contentRect.height / HEIGHT_STEP_PX) * HEIGHT_STEP_PX;
          this.hostHeight.set(height > 0 ? height : null);
-         this.renderer()?.requestDraw();
       });
       observer.observe(this.host.nativeElement);
-      inject(DestroyRef).onDestroy(() => observer.disconnect());
+      inject(DestroyRef).onDestroy(() => {
+         observer.disconnect();
+         this.layoutClient.dispose();
+      });
 
       this.loadFont().then(() => this.fontReady.set(true));
+
+      effect(() => {
+         if (!this.fontReady() || this.mode() === 'chart') {
+            return;
+         }
+         this.fontsVersion();
+         const words = this.words();
+         const width = this.hostWidth();
+         const height = this.fixedHeight();
+         untracked(() => {
+            const widths: Record<string, number> = {};
+            for (const { word } of words) {
+               widths[word] = this.measureText(word);
+            }
+            this.layoutClient.request({ words, widths, width, height });
+         });
+      });
 
       // The canvas appears once the font is loaded and stays, so the words can animate in and out of an empty cloud.
       effect((onCleanup) => {
@@ -248,8 +184,6 @@ export class WordCloudViewComponent {
             measure: (text) => this.measureText(text),
             autoHeight: () => this.height() === null,
          });
-         const stageObserver = new ResizeObserver(() => renderer.requestDraw());
-         stageObserver.observe(stage);
          const themeObserver = new MutationObserver(() => renderer.refreshColors());
          themeObserver.observe(this.document.documentElement, {
             attributes: true,
@@ -258,10 +192,14 @@ export class WordCloudViewComponent {
          const schemeQuery = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
          const onScheme = () => renderer.refreshColors();
          schemeQuery?.addEventListener('change', onScheme);
-         // A face that arrives later (another subset) changes the widths, so measure again and redraw.
-         const onFontsLoaded = () => {
-            this.measureCache.clear();
-            renderer.requestDraw();
+         // A Manrope face that arrives later (another subset) changes the widths, so measure and lay out again.
+         const onFontsLoaded = (event: Event) => {
+            const faces = (event as FontFaceSetLoadEvent).fontfaces ?? [];
+            if (faces.some((face) => face.family.replace(/["']/g, '').toLowerCase() === 'manrope')) {
+               this.measureCache.clear();
+               untracked(() => this.fontsVersion.update((version) => version + 1));
+               renderer.requestDraw();
+            }
          };
          this.document.fonts?.addEventListener('loadingdone', onFontsLoaded);
          untracked(() => {
@@ -270,7 +208,6 @@ export class WordCloudViewComponent {
             this.renderer.set(renderer);
          });
          onCleanup(() => {
-            stageObserver.disconnect();
             themeObserver.disconnect();
             schemeQuery?.removeEventListener('change', onScheme);
             this.document.fonts?.removeEventListener('loadingdone', onFontsLoaded);
@@ -325,12 +262,11 @@ export class WordCloudViewComponent {
 
    public onPointerMove(event: PointerEvent) {
       const renderer = this.renderer();
-      const stage = this.stage()?.nativeElement;
-      if (!renderer || !stage) {
+      // The canvas sits at the stage's top left corner, so its offsets are the stage's; nothing is read from layout.
+      if (!renderer || event.target !== this.canvas()?.nativeElement) {
          return;
       }
-      const rect = stage.getBoundingClientRect();
-      const hit = renderer.hitTest(event.clientX - rect.left, event.clientY - rect.top);
+      const hit = renderer.hitTest(event.offsetX, event.offsetY);
       if (hit?.word !== this.hovered()?.word) {
          renderer.setHover(hit?.word ?? null);
          this.hovered.set(hit);

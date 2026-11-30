@@ -21,12 +21,18 @@
    height: var(--wc-auto-h, 18rem);
 }
 
-.wc-canvas {
+// The canvas is sized by the renderer to its backing store, which grows in steps and may be taller than the stage.
+.wc-viewport {
    position: absolute;
    inset: 0;
+   overflow: hidden;
+}
+
+.wc-canvas {
+   position: absolute;
+   top: 0;
+   left: 0;
    display: block;
-   width: 100%;
-   height: 100%;
    // Read by the renderer as the color of search hits.
    color: var(--bs-primary);
 }

@@ -15,11 +15,16 @@ export type WordCloudLayoutOptions = {
     * animated cloud moves only the words that have to move instead of reshuffling everything.
     */
    anchors?: ReadonlyMap<string, { x: number; y: number }>;
+   /**
+    * The scale to try first, typically the previous frame's. Saves the shrink-and-retry passes when the words still
+    * need about the same room.
+    */
+   initialScale?: number;
 };
 
 type Circle = { x: number; y: number; r: number };
 type Bounds = { minX: number; maxX: number; minY: number; maxY: number };
-type Placement = { bounds: Bounds; circles: Circle[] };
+type Placement = { bounds: Bounds; circles: Circle[]; stamp: number };
 
 // Mostly horizontal words, with some vertical and diagonal ones for the dense, hand-made look.
 const ANGLES = [0, 0, 0, 0, -90, 90, -65, 65, -30, 30];
@@ -32,24 +37,35 @@ const SPIRAL_ASPECT = 1.5;
 const SPIRAL_GROWTH = 1.2;
 const SPIRAL_ARC_STEP = 7;
 const MAX_SPIRAL_STEPS = 30000;
+/**
+ * The spiral is given up once its whole turn lies this far outside the box (in half diagonals): a word placed there
+ * would only shrink the cloud, so it is dropped instead of being searched for until the step limit.
+ */
+const SPIRAL_REACH = 1.25;
 const MIN_READABLE_FONT_SIZE = 10;
 const MAX_FIT_ATTEMPTS = 3;
+const GRID_CELL = 48;
 
 /**
  * Packs the words into a tight cloud: the biggest words go to the center and the smaller ones are placed along an
- * outward spiral at the first free spot. Collisions are tested with chains of circles along each (rotated) word.
+ * outward spiral at the first free spot. Collisions are tested with chains of circles along each (rotated) word,
+ * against only the words in the nearby cells of a grid.
  */
 export function layoutWordCloud(words: WordCount[], options: WordCloudLayoutOptions): WordCloudLayout | null {
    if (words.length === 0) {
       return null;
    }
-   let scale = 1;
+   let scale = Math.min(1, Math.max(options.initialScale ?? 1, 0.05));
    let layout = packWords(words, options, scale);
    for (let attempt = 1; attempt < MAX_FIT_ATTEMPTS && overflow(layout, options) > 1.03; attempt++) {
       scale *= (1 / overflow(layout, options)) * 0.98;
       layout = packWords(words, options, scale);
    }
-   return layout;
+   // The scale for the next frame: the same when the words filled the box, a bit bigger when they left room, so a
+   // cloud that had to shrink grows back without a second packing pass on every frame.
+   const fill = overflow(layout, options);
+   const next = fill < 0.92 ? Math.min(1, scale * Math.min(1.08, 0.98 / Math.max(fill, 0.01))) : scale;
+   return { ...layout, scale: next };
 }
 
 /** How many times the layout exceeds the allowed box; 1 or less means it fits. */
@@ -64,30 +80,41 @@ function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: n
    const minFontSize = Math.min(Math.max(options.minFontSize * scale, MIN_READABLE_FONT_SIZE), maxFontSize);
    const maxCount = words[0].count;
    const minCount = words[words.length - 1].count;
-   const placements: Placement[] = [];
+   const grid = new PlacementGrid();
    const placedWords: PlacedWord[] = [];
+   const bounds: Bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+   const spiralAspect = options.spiralAspect ?? SPIRAL_ASPECT;
+   const reach = (Math.hypot(options.maxWidth, options.maxHeight ?? options.maxWidth) / 2) * SPIRAL_REACH;
+   const maxRadius = reach / Math.min(spiralAspect, 1);
 
    words.forEach((entry, index) => {
       // Square root keeps the mid-frequency words readable instead of letting one word dominate.
       const ratio = maxCount === minCount ? 0.4 : Math.sqrt((entry.count - minCount) / (maxCount - minCount));
       const fontSize = minFontSize + ratio * (maxFontSize - minFontSize);
-      const angle = index === 0 ? 0 : ANGLES[hash(entry.word) % ANGLES.length];
+      const seed = hash(entry.word);
+      const angle = index === 0 ? 0 : ANGLES[seed % ANGLES.length];
       const width = options.measure(entry.word) * fontSize;
       const height = fontSize * GLYPH_HEIGHT;
       const spot = findSpot(
          width,
          height,
          angle,
-         hash(entry.word),
-         placements,
-         options.spiralAspect ?? SPIRAL_ASPECT,
+         seed,
+         grid,
+         spiralAspect,
+         maxRadius,
          // The most frequent word always takes the center; the others keep their old spot when it is still free.
          index === 0 ? undefined : options.anchors?.get(entry.word),
       );
       if (!spot) {
          return;
       }
-      placements.push(spot.placement);
+      grid.insert(spot.placement);
+      const b = spot.placement.bounds;
+      bounds.minX = Math.min(bounds.minX, b.minX);
+      bounds.maxX = Math.max(bounds.maxX, b.maxX);
+      bounds.minY = Math.min(bounds.minY, b.minY);
+      bounds.maxY = Math.max(bounds.maxY, b.maxY);
       placedWords.push({
          ...entry,
          x: spot.x,
@@ -98,15 +125,6 @@ function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: n
       });
    });
 
-   const bounds = placements.reduce(
-      (total, { bounds: b }) => ({
-         minX: Math.min(total.minX, b.minX),
-         maxX: Math.max(total.maxX, b.maxX),
-         minY: Math.min(total.minY, b.minY),
-         maxY: Math.max(total.maxY, b.maxY),
-      }),
-      { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity },
-   );
    const viewWidth = bounds.maxX - bounds.minX + MARGIN * 2;
    const viewHeight = bounds.maxY - bounds.minY + MARGIN * 2;
    return {
@@ -122,8 +140,9 @@ function findSpot(
    height: number,
    angle: number,
    seed: number,
-   placed: Placement[],
+   grid: PlacementGrid,
    spiralAspect: number,
+   maxRadius: number,
    anchor?: { x: number; y: number },
 ): { x: number; y: number; placement: Placement } | null {
    const radians = (angle * Math.PI) / 180;
@@ -134,14 +153,13 @@ function findSpot(
    const phase = (seed % 628) / 100;
    const radiusOfCircle = height / 2 + PADDING;
    const offsets = circleOffsets(width, height, radiusOfCircle);
+   const bounds: Bounds = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
    const tryAt = (x: number, y: number) => {
-      const bounds: Bounds = {
-         minX: x - halfWidth,
-         maxX: x + halfWidth,
-         minY: y - halfHeight,
-         maxY: y + halfHeight,
-      };
-      if (collides(bounds, x, y, offsets, radiusOfCircle, cos, sin, placed)) {
+      bounds.minX = x - halfWidth;
+      bounds.maxX = x + halfWidth;
+      bounds.minY = y - halfHeight;
+      bounds.maxY = y + halfHeight;
+      if (grid.collides(bounds, x, y, offsets, radiusOfCircle, cos, sin)) {
          return null;
       }
       const circles = offsets.map((offset) => ({
@@ -149,7 +167,7 @@ function findSpot(
          y: y + offset * sin,
          r: radiusOfCircle,
       }));
-      return { x, y, placement: { bounds, circles } };
+      return { x, y, placement: { bounds: { ...bounds }, circles, stamp: 0 } };
    };
 
    const kept = anchor ? tryAt(anchor.x, anchor.y) : null;
@@ -159,6 +177,9 @@ function findSpot(
    let t = 0;
    for (let step = 0; step < MAX_SPIRAL_STEPS; step++) {
       const radius = SPIRAL_GROWTH * t;
+      if (radius > maxRadius) {
+         return null;
+      }
       const spot = tryAt(radius * Math.cos(t + phase) * spiralAspect, radius * Math.sin(t + phase));
       if (spot) {
          return spot;
@@ -175,28 +196,87 @@ function circleOffsets(width: number, height: number, r: number): number[] {
    return Array.from({ length: count }, (_, i) => (count === 1 ? 0 : -span / 2 + (i * span) / (count - 1)));
 }
 
-function collides(
-   bounds: Bounds,
+/** The placed words, filed under every grid cell their bounds touch, so a test only looks at the near ones. */
+class PlacementGrid {
+   private readonly cells = new Map<number, Placement[]>();
+   private stamp = 0;
+
+   public insert(placement: Placement) {
+      const { minX, maxX, minY, maxY } = this.cellRange(placement.bounds);
+      for (let cx = minX; cx <= maxX; cx++) {
+         for (let cy = minY; cy <= maxY; cy++) {
+            const key = cellKey(cx, cy);
+            const cell = this.cells.get(key);
+            if (cell) {
+               cell.push(placement);
+            } else {
+               this.cells.set(key, [placement]);
+            }
+         }
+      }
+   }
+
+   public collides(
+      bounds: Bounds,
+      x: number,
+      y: number,
+      offsets: number[],
+      r: number,
+      cos: number,
+      sin: number,
+   ): boolean {
+      // A word spanning several cells is met once per test.
+      const stamp = ++this.stamp;
+      const range = this.cellRange(bounds);
+      for (let cx = range.minX; cx <= range.maxX; cx++) {
+         for (let cy = range.minY; cy <= range.maxY; cy++) {
+            const cell = this.cells.get(cellKey(cx, cy));
+            if (!cell) {
+               continue;
+            }
+            for (const other of cell) {
+               if (other.stamp === stamp) {
+                  continue;
+               }
+               other.stamp = stamp;
+               if (overlaps(bounds, other.bounds) && circlesHit(x, y, offsets, r, cos, sin, other.circles)) {
+                  return true;
+               }
+            }
+         }
+      }
+      return false;
+   }
+
+   private cellRange(bounds: Bounds): Bounds {
+      return {
+         minX: Math.floor(bounds.minX / GRID_CELL),
+         maxX: Math.floor(bounds.maxX / GRID_CELL),
+         minY: Math.floor(bounds.minY / GRID_CELL),
+         maxY: Math.floor(bounds.maxY / GRID_CELL),
+      };
+   }
+}
+
+// Exact for cells within ±2^20 of the center, far more than any cloud needs.
+const cellKey = (cx: number, cy: number) => (cx + 1048576) * 2097152 + (cy + 1048576);
+
+function circlesHit(
    x: number,
    y: number,
    offsets: number[],
    r: number,
    cos: number,
    sin: number,
-   placed: Placement[],
+   circles: Circle[],
 ): boolean {
-   for (const other of placed) {
-      if (!overlaps(bounds, other.bounds)) {
-         continue;
-      }
-      for (const offset of offsets) {
-         const ax = x + offset * cos;
-         const ay = y + offset * sin;
-         for (const b of other.circles) {
-            const limit = r + b.r;
-            if ((ax - b.x) ** 2 + (ay - b.y) ** 2 < limit * limit) {
-               return true;
-            }
+   for (const offset of offsets) {
+      const ax = x + offset * cos;
+      const ay = y + offset * sin;
+      for (const b of circles) {
+         const limit = r + b.r;
+         if ((ax - b.x) ** 2 + (ay - b.y) ** 2 < limit * limit) {
+            return true;
          }
       }
    }

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '@components/range-selector/range-selector.component';
-import { SlidingWordCounts, WORD_CLOUD_MAX_WORDS, topWordCounts } from '@helpers/word-cloud.helper';
+import { SlidingWordCounts, WORD_CLOUD_MAX_WORDS } from '@helpers/word-cloud.helper';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { WORD_CLOUD_MOVE_MS, WordCloudViewComponent } from './word-cloud-view.component';
 
@@ -58,7 +58,7 @@ export class SlidingWordCloudComponent {
 
    public readonly words = computed(() => {
       const timeline = this.timeline();
-      return timeline ? topWordCounts(timeline.counts.at(this.offset()), WORD_CLOUD_MAX_WORDS) : null;
+      return timeline ? timeline.counts.top(this.offset(), WORD_CLOUD_MAX_WORDS) : null;
    });
 
    /** The days in the window, e.g. "nov. 19. – nov. 23.", with the year when it is not this year. */
