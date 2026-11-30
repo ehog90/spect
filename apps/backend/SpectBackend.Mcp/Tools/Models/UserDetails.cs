@@ -3,12 +3,14 @@ using SpectBackend.Mcp.Clients;
 
 namespace SpectBackend.Mcp.Tools;
 
-[Description("Details of a Disqus user from the user cache. The name to use for the user is, in this order: CustomName, then the first of OtherNames, then the names Disqus reports. The Disqus display name is not a former name, just the name Disqus reports, and must not be preferred over CustomName or OtherNames.")]
+[Description("Details of a Disqus user from the user cache. Name the user like this: when CustomName is set, \"CustomName (DisqusName)\"; otherwise, when OtherNames is set, \"the OtherNames entry that matched the searched name, or the first one (DisqusName)\"; otherwise just DisqusName. DisqusName is the name the user chose on Disqus, not a former name. Leave out the brackets when they would repeat the name.")]
 public sealed record UserDetails(
     [property: Description("Disqus user ID.")]
     string UserId,
-    [property: Description("Name to use for the user: the custom name when set, otherwise the first of the other names, otherwise the most recent Disqus display name. Null when unknown.")]
+    [property: Description("Main name of the user: the custom name when set, otherwise the first of the other names, otherwise the Disqus name. Null when unknown.")]
     string? DisplayName,
+    [property: Description("The name the user chose on Disqus (the most recent Disqus display name). Shown in brackets after the custom name or the other name; the name to use when neither is set. Null when unknown.")]
+    string? DisqusName,
     [property: Description("Account status as recorded in the user cache. Null when unknown.")]
     string? Status,
     [property: Description("True when the user is blocked.")]
@@ -17,9 +19,9 @@ public sealed record UserDetails(
     bool Flagbot,
     [property: Description("Free-form label assigned to the user. Null when none is set.")]
     string? Label,
-    [property: Description("Custom name assigned to the user. When set, it takes priority and must be used as the user's name instead of the Disqus display name; the Disqus display name is not a former name of the user. Null when none is set.")]
+    [property: Description("Custom name assigned to the user. When set, it is the user's name, followed by DisqusName in brackets. Null when none is set.")]
     string? CustomName,
-    [property: Description("Other names the user goes by, most important first. Use them after the custom name and before the Disqus names: when no custom name is set, the first one is the user's name. Do not mention the other ones in answers. Null when the user has none.")]
+    [property: Description("Other names the user goes by, most important first. Search also matches them. When no custom name is set, the entry that matched the searched name (or the first one) is the user's name, followed by DisqusName in brackets. Null when the user has none.")]
     IReadOnlyList<string>? OtherNames,
     [property: Description("When the user joined Disqus, ISO 8601. Null when unknown.")]
     DateTime? JoinDate,
@@ -41,7 +43,9 @@ public sealed record UserDetails(
         var ordered = OrderNames(customName, otherNames, knownNames);
         // The field may be missing for a user: then it stays null instead of becoming an empty array.
         var displayName = ordered.FirstOrDefault()?.DisplayName;
-        return new UserDetails(user.UserId, displayName, user.Status, user.Blocked, user.Flagbot ?? false,
+        var disqusName = knownNames.Select(n => n.DisplayName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
+                         ?? knownNames.Select(n => n.UserName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n));
+        return new UserDetails(user.UserId, displayName, disqusName, user.Status, user.Blocked, user.Flagbot ?? false,
             user.Label, customName, otherNames.Count > 0 ? otherNames : null, user.JoinDate, user.LastSeen, ordered);
     }
 

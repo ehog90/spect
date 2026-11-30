@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30-6
+
+Incremental to 2026-11-30-5.
+
+### Changed
+- Chat: users are named in the answer text as "customName (Disqus name)". When there is no custom name, the `otherNames` entry that matched the searched name (or the first one) is used, followed by the Disqus name in brackets. When there is neither, only the Disqus name is used. The Disqus name is the name the user chose on Disqus. The system prompt, the MCP server instructions and the user tool descriptions all say this. Fields Claude fills in, such as `disqusBlockChoice.userName`, get only the main name.
+- Chat: Claude no longer drops a `search_users` result just because its Disqus name differs from the searched name. It checks `customName`, every `otherNames` entry and `lastKnownNames`, and ignores punctuation, spaces, hyphens, accents and case.
+- MCP users (`search_users`, `get_user_details`) have a new `disqusName` field: the most recent Disqus display name (or the Disqus username when there is none).
+
 ## 2026-11-30-5
 
 Incremental to 2026-11-30-4.

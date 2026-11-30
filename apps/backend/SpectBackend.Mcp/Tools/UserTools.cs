@@ -9,7 +9,7 @@ public sealed class UserTools(UserWorkerApiClient userWorker)
 {
     [McpServerTool(Name = "search_users", UseStructuredContent = true, Title = "Search users", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
-     Description("Search Disqus users by display name or username. Returns matching users with their IDs, which the other tools need. The display name is the custom name if set, otherwise the first of the other names (OtherNames), otherwise the Disqus name; it must be used as the user's name, and the Disqus display name is not a former name. Only cached users are found.")]
+     Description("Search Disqus users by display name or username. Also matches the custom name and the other names (OtherNames), so a result's Disqus name may differ from the keyword: a result whose CustomName or an OtherNames entry matches the keyword is the user searched for. Returns matching users with their IDs, which the other tools need. Name a user as \"CustomName (DisqusName)\", else \"matching OtherNames entry (DisqusName)\", else DisqusName. Only cached users are found.")]
     public async Task<IReadOnlyList<UserDetails>> SearchUsers(
         [Description("Text to match against display name or username.")] string keyword,
         [Description("Maximum number of users to return (1-100, default 10).")] int limit = 10,
@@ -21,7 +21,7 @@ public sealed class UserTools(UserWorkerApiClient userWorker)
 
     [McpServerTool(Name = "get_user_details", UseStructuredContent = true, Title = "Get user details", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
-     Description("Get the details of a Disqus user by user ID: status, label, custom name, join date, last seen and other names and known names. Use the custom name as the user's name if set, otherwise the first of the other names, otherwise the Disqus name; the Disqus display name is not a former name. Fails when the user is not in the cache.")]
+     Description("Get the details of a Disqus user by user ID: status, label, custom name, join date, last seen and other names and known names. Name the user as \"CustomName (DisqusName)\", else \"OtherNames entry (DisqusName)\", else DisqusName; DisqusName is the name the user chose on Disqus, not a former name. Fails when the user is not in the cache.")]
     public async Task<UserDetails> GetUserDetails(
         [Description("Disqus user ID, for example 278741749.")] string userId,
         CancellationToken cancellationToken = default)

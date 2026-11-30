@@ -60,7 +60,7 @@ builder.Services.AddMcpServer(options =>
             "Set its process flag, or read comments with search_comments, get_last_comments or get_user_comments, only when the user explicitly asks you to summarise, analyse, quote or find the context of comments. " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
             "get_forum_threads returns the newest threads of one forum. " +
-            "A user's name is, in this order: the custom name, the first of the other names (otherNames), then the Disqus display name, which is not a former name. Refer to a user only by that one name and never mention the user's other names, unless the user explicitly asks what other names the user has. " +
+            "Name a user like this: when CustomName is set, \"CustomName (DisqusName)\"; otherwise, when OtherNames is set, the OtherNames entry that matched the searched name (or the first one) followed by \"(DisqusName)\"; otherwise just DisqusName. DisqusName is the name the user chose on Disqus, not a former name; leave out the brackets when they would repeat the name. Do not mention the user's further names unless asked. search_users also matches CustomName and OtherNames, so a result whose CustomName or OtherNames entry matches the searched name is that user even when its Disqus name differs. " +
             "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601; use format_date to show them to the user in the language of the prompt.";
     })
     .WithHttpTransport(options => options.Stateless = true)
