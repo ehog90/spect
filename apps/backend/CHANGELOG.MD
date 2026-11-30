@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30-3
+
+Incremental to 2026-11-30-2.
+
+### Fixed
+- Chat: the `userVotes` block was sometimes missing and Claude answered in text instead. The chat now re-reads the MCP tool list every minute, so a redeployed MCP server's new tools (such as `get_user_votes`) are picked up without restarting `spect-chat`. When the structured result is missing, the block is read from the text result, and a result that cannot be read is logged.
+- Chat: "X elmúlt 12 órányi upvote-ja"-style requests, and the synonyms ápvót (upvote) and dánvót (downvote), always go to `get_user_votes`. The answer text stays a short summary, because the block shows the details.
+
 ## 2026-11-30-2
 
 Incremental to 2026-11-30-1.

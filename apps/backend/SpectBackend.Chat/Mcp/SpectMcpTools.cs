@@ -25,12 +25,39 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
     public async Task<(IReadOnlyList<BetaToolUnion> Tools, string? Instructions)> GetToolsAsync(
         IReadOnlySet<string> exclude, CancellationToken cancellationToken)
     {
-        await EnsureConnectedAsync(cancellationToken);
+        var client = await EnsureConnectedAsync(cancellationToken);
+        if (DateTime.UtcNow - _listedAt > ToolListMaxAge)
+        {
+            // The MCP server can be redeployed with new tools while this connection lives on (the transport is
+            // stateless), so the list is refreshed instead of kept from the first connection.
+            try
+            {
+                await ListToolsAsync(client, cancellationToken);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or IOException
+                                                  or ModelContextProtocol.McpException)
+            {
+                _logger.LogWarning(exception, "Could not refresh the MCP tool list, using the previous one");
+            }
+        }
+
         var tools = _definitions
             .Where(tool => !exclude.Contains(tool.Name))
             .Select(tool => tool.Definition)
             .ToList();
         return (tools, _instructions);
+    }
+
+    private static readonly TimeSpan ToolListMaxAge = TimeSpan.FromMinutes(1);
+    private DateTime _listedAt = DateTime.MinValue;
+
+    private async Task ListToolsAsync(McpClient client, CancellationToken cancellationToken)
+    {
+        var tools = await client.ListToolsAsync(cancellationToken: cancellationToken);
+        _definitions = tools
+            .Select(tool => (tool.ProtocolTool.Name, (BetaToolUnion)ToDefinition(tool.ProtocolTool)))
+            .ToList();
+        _listedAt = DateTime.UtcNow;
     }
 
     /// <summary>Runs a tool on the MCP server. A failed call is returned as a result with <c>IsError</c> set.</summary>
@@ -85,13 +112,10 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
                 ClientInfo = new Implementation { Name = "spect-chat", Version = "1.0.0" }
             }, loggerFactory, cancellationToken);
 
-            var tools = await client.ListToolsAsync(cancellationToken: cancellationToken);
-            _definitions = tools
-                .Select(tool => (tool.ProtocolTool.Name, (BetaToolUnion)ToDefinition(tool.ProtocolTool)))
-                .ToList();
+            await ListToolsAsync(client, cancellationToken);
             _instructions = client.ServerInstructions;
             _client = client;
-            _logger.LogInformation("Connected to MCP server {Endpoint} with {Count} tools", Endpoint, tools.Count);
+            _logger.LogInformation("Connected to MCP server {Endpoint} with {Count} tools", Endpoint, _definitions.Count);
             return client;
         }
         finally

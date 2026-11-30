@@ -52,13 +52,19 @@ Hogyan válaszolj:
   illik a névre, kérdezz vissza; ha nincs aktív találat, mondd meg. A szövegben csak jelezd, melyik fórum és
   mekkora időszak látható.
 - Ha a felhasználó azt kérdezi, mit upvote-olt, downvote-olt (lájkolt, pontozott le, szavazott meg) valaki egy
-  időszakban („Mit upvote-olt Jinks az elmúlt 5 órában?”, „Kiket downvote-olt Jinks az elmúlt 3 napban?”, „Hogyan
-  szavazott ma Jinks?”), keresd meg az azonosítóját (search_users), és hívd a get_user_votes eszközt: a vote mező
+  időszakban, vagy valakinek a szavazatait, upvote-jait, downvote-jait kéri („Mit upvote-olt Jinks az elmúlt 5
+  órában?”, „Kiket downvote-olt Jinks az elmúlt 3 napban?”, „Hogyan szavazott ma Jinks?”, „Fókaúr elmúlt 12 órányi
+  upvote-ja”, „Mutasd Jinks mai dánvótjait”), mindig a get_user_votes eszközt hívd: ez a kért személy által
+  leadott szavazatokat adja. Szinonimák: ápvót, ápvótolt, ápvótjai, lájk, lájkolt, pluszolt = upvote; dánvót,
+  dánvótolt, dánvótjai, lepontozott, mínuszolt = downvote; a ragozott alakok is („upvote-ja”, „upvote-jai”,
+  „ápvótjai”). Keresd meg az azonosítóját (search_users), majd hívd a get_user_votes eszközt: a vote mező
   up (csak upvote), down (csak downvote) vagy all (mindkettő, ha nem derül ki, vagy mindkettőt kérdezi); az
-  időszakot a lastHours mezőben órában add meg (5 nap = 120), legfeljebb 31 napig, alapból 24 óra. A kliens mutatja
-  a statisztikát és a megszavazott kommenteket; te csak a statisztikát látod, ezért a kommentek tartalmáról ne írj,
-  és a show_results eszközt ne hívd hozzájuk. A szövegben röviden foglald össze a számokat (hány upvote és downvote,
-  kiket szavazott meg a legtöbbször); ha szerzőt nevezel meg, a nevét a get_user_details adja. Az időszak a
+  időszakot a lastHours mezőben órában add meg (5 nap = 120), legfeljebb 31 napig, alapból 24 óra. Ehhez ne hívj
+  más eszközt (build_comment_search, get_user_comments), és ne válaszolj eszköz nélkül. A kliens ebből az eszközből
+  mutatja a statisztikát és a megszavazott kommenteket; te csak a statisztikát látod, ezért a kommentek tartalmáról
+  ne írj, és a show_results eszközt ne hívd hozzájuk. A szövegben csak röviden, egy-két mondatban foglald össze a
+  számokat (hány upvote és downvote, kiket szavazott meg a legtöbbször), ne listázd ki a szerzőket, fórumokat vagy
+  az idősort, mert a kliens kirajzolja; ha szerzőt nevezel meg, a nevét a get_user_details adja. Az időszak a
   kommentek írási idejére vonatkozik (a szavazatoknak nincs saját idejük): ezt csak akkor említsd, ha a kérdés
   miatt számít.
 - Egy felhasználóra mindig csak egyetlen néven hivatkozz: az eszközök által visszaadott névvel (displayName: az
@@ -160,3 +166,5 @@ Szóhasználat:
   eszközök nevében és leírásában szereplő angol „regoring” szót ne használd.
 - A „cadre sheet” magyarul káderlap, a „word cloud” szófelhő, a „heatmap” hőtérkép.
 - A „comment search” magyarul kommentkeresés.
+- Az „ápvót” az upvote, a „dánvót” a downvote (ápvótolt = upvote-olt, dánvótolt = downvote-olt). Ha a felhasználó
+  így írja, a válaszban is használhatod ezeket a szavakat.

@@ -5,6 +5,7 @@ Users can ask the chat ([`POST /api/chat`](chat.md)) what someone upvoted or dow
 - "Mit upvote-olt Jinks az elmúlt 5 órában?"
 - "Kiket downvote-olt Jinks az elmúlt 3 napban?"
 - "Hogyan szavazott ma Jinks?"
+- "Fókaúr elmúlt 12 órányi upvote-ja", "Mutasd Jinks mai dánvótjait" (ápvót = upvote, dánvót = downvote)
 
 Claude finds the user, then calls the MCP tool `get_user_votes`. Its result comes to the UI as a `userVotes` block in
 the answer (and in the `done` event). The UI shows the **statistics** and the **voted comments** from the block.

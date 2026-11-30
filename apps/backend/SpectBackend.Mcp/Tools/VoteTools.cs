@@ -15,7 +15,7 @@ public sealed class VoteTools(IMongoDao mongoDao)
 
     [McpServerTool(Name = "get_user_votes", UseStructuredContent = true, Title = "Get a user's votes",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("What a user upvoted and/or downvoted: the votes the user cast on comments posted in a time window (at most 31 days), " +
+     Description("What a user upvoted and/or downvoted (Hungarian: ápvót = upvote, dánvót = downvote): the votes the user cast on comments posted in a time window (at most 31 days), " +
                  "with statistics (totals, the authors, forums and threads voted on most, a timeline) and the voted comments, newest first, as IDs only. " +
                  "The window is applied to the post time of the comments, because votes carry no time of their own. " +
                  "Use either lastHours (for example 5, or 120 for 5 days) or from/to, not both. Defaults to the last 24 hours.")]

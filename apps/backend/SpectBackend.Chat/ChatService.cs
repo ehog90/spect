@@ -45,7 +45,30 @@ public sealed class ChatService(
     /// <summary>MCP tool whose result also becomes a <see cref="UserVotesBlock"/>.</summary>
     private const string GetUserVotesToolName = "get_user_votes";
 
-    private static UserVotesCast? ReadUserVotes(JsonElement? structured)
+    /// <summary>
+    /// The <c>get_user_votes</c> result, from the structured content or, when a server sends none, from the JSON of
+    /// its text content. Null when neither can be read.
+    /// </summary>
+    private static (UserVotesCast Votes, JsonElement Json)? ReadUserVotes(CallToolResult result)
+    {
+        if (TryReadUserVotes(result.StructuredContent) is { } fromStructured)
+        {
+            return fromStructured;
+        }
+
+        try
+        {
+            return FirstText(result) is { Length: > 0 } text && TryReadUserVotes(JsonDocument.Parse(text).RootElement) is { } fromText
+                ? fromText
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static (UserVotesCast Votes, JsonElement Json)? TryReadUserVotes(JsonElement? structured)
     {
         if (structured is not { ValueKind: JsonValueKind.Object } value)
         {
@@ -55,14 +78,24 @@ public sealed class ChatService(
         try
         {
             return value.Deserialize<UserVotesCast>(JsonSerializerOptions.Web) is { UserId: not null } votes
-                ? votes with { Comments = votes.Comments ?? [] }
+                ? (votes with
+                {
+                    Comments = votes.Comments ?? [], Authors = votes.Authors ?? [], Forums = votes.Forums ?? [],
+                    Threads = votes.Threads ?? [], Timeline = votes.Timeline ?? []
+                }, value)
                 : null;
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
             return null;
         }
     }
+
+    private static string? FirstText(CallToolResult result) =>
+        result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text;
+
+    private static string Truncate(string? text, int max) =>
+        text is null ? "(none)" : text.Length <= max ? text : text[..max] + "…";
 
     /// <summary>The <c>get_user_votes</c> result without the comment list, and what the client shows.</summary>
     private static string DescribeUserVotes(JsonElement structured, UserVotesCast votes)
@@ -391,20 +424,27 @@ public sealed class ChatService(
 
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 result.IsError == true ? "failed" : "succeeded"));
-            if (toolUse.Name == GetUserVotesToolName && result.IsError != true &&
-                ReadUserVotes(result.StructuredContent) is { } votes)
+            if (toolUse.Name == GetUserVotesToolName && result.IsError != true)
             {
-                lock (selection)
+                if (ReadUserVotes(result) is not ({ } votes, var votesJson))
                 {
-                    selection.AddUserVotes(votes);
+                    logger.LogWarning("The get_user_votes result could not be read, no userVotes block: {Result}",
+                        Truncate(result.StructuredContent?.GetRawText() ?? FirstText(result), 1000));
                 }
-
-                // The client shows the statistics and the comments; Claude gets the statistics only.
-                return new BetaToolResultBlockParam
+                else
                 {
-                    ToolUseID = toolUse.ID,
-                    Content = DescribeUserVotes(result.StructuredContent!.Value, votes)
-                };
+                    lock (selection)
+                    {
+                        selection.AddUserVotes(votes);
+                    }
+
+                    // The client shows the statistics and the comments; Claude gets the statistics only.
+                    return new BetaToolResultBlockParam
+                    {
+                        ToolUseID = toolUse.ID,
+                        Content = DescribeUserVotes(votesJson, votes)
+                    };
+                }
             }
 
             return new BetaToolResultBlockParam
