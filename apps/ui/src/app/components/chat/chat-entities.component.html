@@ -15,6 +15,16 @@
    </h4>
    <div [regorChatCollapse]="sectionOpen()" [id]="bodyId('all')">
       <div class="src-all">
+         @for (votes of userVotes(); track votes.userId + '/' + votes.vote + '/' + votes.from) {
+            @let key = 'votes-' + $index;
+            <regor-chat-user-votes
+               [block]="votes"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+               (userOpened)="openCadreSheet($event)"
+            />
+         }
+
          @if (heatmaps().length > 0) {
             <div class="src-heatmaps">
                @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {

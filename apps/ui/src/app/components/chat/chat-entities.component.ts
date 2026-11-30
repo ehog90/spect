@@ -22,6 +22,7 @@ import type {
    ChatUserImages,
    ChatSlidingWordCloud,
    ChatWordCloud,
+   UserVotesBlock,
 } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
 import type { Media } from '@app/types/media.type';
@@ -37,6 +38,7 @@ import { ChatCollapseDirective } from './chat-collapse.directive';
 import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
+import { ChatUserVotesComponent } from './chat-user-votes.component';
 import { ForumRelations3dComponent } from '../interactions/forum-relations-3d/forum-relations-3d.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
@@ -66,6 +68,7 @@ let nextInstance = 0;
       ChatHeatmapComponent,
       ChatCommentSearchComponent,
       ChatUserImagesComponent,
+      ChatUserVotesComponent,
       ForumRelations3dComponent,
       ChatCollapseDirective,
    ],
@@ -83,6 +86,7 @@ export class ChatEntitiesComponent implements OnInit {
    public readonly commentSearches = input<ChatCommentSearch[]>([]);
    public readonly regoringSearches = input<ChatCommentSearch[]>([]);
    public readonly forumActivities = input<ChatForumActivity[]>([]);
+   public readonly userVotes = input<UserVotesBlock[]>([]);
    /** Keys of the folded parts (`all` is the whole list), as saved with the message. */
    public readonly closedKeys = input<readonly string[]>([]);
    /** The folded parts changed; the owner stores them. */
@@ -135,7 +139,8 @@ export class ChatEntitiesComponent implements OnInit {
          this.heatmaps().length +
          this.commentSearches().length +
          this.regoringSearches().length +
-         this.forumActivities().length,
+         this.forumActivities().length +
+         this.userVotes().length,
    );
 
    public isOpen(key: string): boolean {

@@ -143,6 +143,7 @@ export function loadChat(): StoredChat | null {
             forumActivities: rest.forumActivities ?? [],
             backfillChoices: rest.backfillChoices ?? [],
             disqusBlockChoices: rest.disqusBlockChoices ?? [],
+            userVotes: rest.userVotes ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });
@@ -214,6 +215,7 @@ export function responseFields(r: ChatResponse): Partial<ChatAssistantMessage> {
       forumActivities: r.forumActivities ?? [],
       backfillChoices: r.backfillChoices ?? [],
       disqusBlockChoices: r.disqusBlockChoices ?? [],
+      userVotes: r.userVotes ?? [],
       stopReason: r.stopReason ?? null,
    };
 }
@@ -239,6 +241,7 @@ export function emptyAnswer(id: string, question: string, now: number): ChatAssi
       forumActivities: [],
       backfillChoices: [],
       disqusBlockChoices: [],
+      userVotes: [],
       stopReason: null,
       error: null,
       question,

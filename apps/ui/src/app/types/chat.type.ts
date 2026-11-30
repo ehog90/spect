@@ -42,6 +42,8 @@ export type ChatResponse = {
    backfillChoices: BackfillChoiceBlock[];
    /** At most one block. Empty when there is nothing to choose. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   /** A user's votes in a period (`get_user_votes`), with all their data. Empty when the answer is not about votes. */
+   userVotes: UserVotesBlock[];
    stopReason: ChatStopReason;
    /** Short title of the conversation, written from its first prompt; the same in every answer of it. */
    summary?: string | null;
@@ -151,7 +153,79 @@ export type ChatSlidingWordCloud = {
    hungarianStem: boolean;
 };
 
-export type ChatToolStatus = 'started' | 'succeeded' | 'failed';
+export type UserVoteDirection = 'up' | 'down';
+
+/**
+ * A user's votes in a period. The window applies to the post time of the voted comments, not to the vote itself.
+ * The block carries all its data; the UI loads nothing.
+ */
+export type UserVotesBlock = {
+   /** Disqus user ID of the voter. */
+   userId: string;
+   /** Window start (inclusive), ISO 8601 UTC. */
+   from: string;
+   /** Window end (exclusive), ISO 8601 UTC. */
+   to: string;
+   /** Which votes were collected. */
+   vote: 'all' | UserVoteDirection;
+   /** `0` when `vote` is `down`. */
+   upvotes: number;
+   /** `0` when `vote` is `up`. */
+   downvotes: number;
+   /** Different authors voted on, also those not in `authors`. */
+   authorCount: number;
+   /** The authors voted on most, at most 20. */
+   authors: VotedAuthor[];
+   /** Votes per forum, most votes first. */
+   forums: VotedForum[];
+   /** The threads voted in most, at most 10. */
+   threads: VotedThread[];
+   /** `1` for windows up to 48 hours, otherwise `24` (whole UTC days). */
+   bucketHours: 1 | 24;
+   /** Votes per bucket of comment post time, oldest first, contiguous. */
+   timeline: VoteBucket[];
+   /** The voted comments, newest first. Never compute statistics from it. */
+   comments: UserVoteComment[];
+   /** More comments were voted on than listed. */
+   commentsTruncated: boolean;
+};
+
+export type VotedAuthor = {
+   authorUserId: string;
+   /** Disqus display name on the newest voted comment; the user's own name is preferred over it. */
+   authorDisplayName: string | null;
+   upvotes: number;
+   downvotes: number;
+};
+
+export type VotedForum = {
+   forumId: string;
+   upvotes: number;
+   downvotes: number;
+};
+
+export type VotedThread = {
+   threadId: string;
+   threadName: string | null;
+   threadLink: string | null;
+   forumId: string | null;
+   upvotes: number;
+   downvotes: number;
+};
+
+export type VoteBucket = {
+   /** Bucket start, ISO 8601 UTC; it ends `bucketHours` later. */
+   start: string;
+   upvotes: number;
+   downvotes: number;
+};
+
+export type UserVoteComment = {
+   vote: UserVoteDirection;
+   comment: Comment;
+};
+
+export type ChatToolStatus ='started' | 'succeeded' | 'failed';
 
 /** The `tool` event: a tool Claude runs started, succeeded or failed. */
 export type ChatToolEvent = {
@@ -210,6 +284,7 @@ export type ChatAssistantMessage = {
    forumActivities: ChatForumActivity[];
    backfillChoices: BackfillChoiceBlock[];
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   userVotes: UserVotesBlock[];
    stopReason: ChatStopReason;
    /** Keys of the folded source parts (`all` is the whole list); absent in older messages. */
    collapsed?: string[];
