@@ -8,7 +8,7 @@ RUN LEFTHOOK=0 npm ci
 COPY --exclude=.git --exclude=Caddyfile . .
 RUN npm run build
 
-FROM caddy:2.11.9-debian
+FROM caddy:2
 
 RUN apk add --no-cache wget
 
