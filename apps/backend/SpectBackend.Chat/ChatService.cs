@@ -9,7 +9,7 @@ using SpectBackend.Chat.Conversations;
 using SpectBackend.Chat.Mcp;
 using SpectBackend.Chat.Responses;
 using SpectBackend.Chat.Responses.Blocks;
-using SpectBackend.Entities.Intermediate;
+using SpectBackend.Extensions;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Utils;
 
@@ -42,74 +42,91 @@ public sealed class ChatService(
 
     private const string BuildRegoringSearchToolName = "build_regoring_search";
 
-    /// <summary>MCP tool whose result also becomes a <see cref="UserVotesBlock"/>.</summary>
+    /// <summary>
+    /// MCP tool that, without <c>process</c>, is not called: its arguments become a <see cref="UserVotesBlock"/> and
+    /// the client loads the votes. With <c>process</c> it runs, and Claude also gets the statistics.
+    /// </summary>
     private const string GetUserVotesToolName = "get_user_votes";
 
+    private const int DefaultUserVotesLimit = 50;
+
     /// <summary>
-    /// The <c>get_user_votes</c> result, from the structured content or, when a server sends none, from the JSON of
-    /// its text content. Null when neither can be read.
+    /// The block from Claude's <c>get_user_votes</c> arguments, with the same rules as the MCP tool and the API (the
+    /// window is fixed now, so the stored answer shows the same period later). Null, with <paramref name="error"/>,
+    /// when they are invalid.
     /// </summary>
-    private static (UserVotesCast Votes, JsonElement Json)? ReadUserVotes(CallToolResult result)
+    private static UserVotesBlock? ReadUserVotesBlock(IReadOnlyDictionary<string, JsonElement> input,
+        out string? error)
     {
-        if (TryReadUserVotes(result.StructuredContent) is { } fromStructured)
+        error = null;
+        if (!input.TryGetValue("userId", out var userIdValue) || ReadScalar(userIdValue) is not { } userId)
         {
-            return fromStructured;
+            error = "userId is required: use the Disqus user ID (search_users finds it from a name).";
+            return null;
         }
 
+        var vote = input.TryGetValue("vote", out var voteValue) && voteValue.ValueKind == JsonValueKind.String
+            ? voteValue.GetString()
+            : null;
+        if (!MongoDaoExtensions.TryParseVoteFilter(vote, out var upvotes))
+        {
+            error = "vote must be all, up or down.";
+            return null;
+        }
+
+        double? lastHours = input.TryGetValue("lastHours", out var hoursValue) &&
+                            hoursValue.ValueKind == JsonValueKind.Number
+            ? hoursValue.GetDouble()
+            : null;
+        var from = input.TryGetValue("from", out var fromValue) ? ReadScalar(fromValue) : null;
+        var to = input.TryGetValue("to", out var toValue) ? ReadScalar(toValue) : null;
+        DateTimeOffset start, end;
         try
         {
-            return FirstText(result) is { Length: > 0 } text && TryReadUserVotes(JsonDocument.Parse(text).RootElement) is { } fromText
-                ? fromText
-                : null;
+            (start, end) = TimeRange.Resolve(lastHours, from, to);
         }
-        catch (JsonException)
+        catch (ArgumentException exception)
         {
+            error = exception.Message;
             return null;
         }
+
+        var limit = input.TryGetValue("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
+            ? Math.Clamp(parsed, 0, 200)
+            : DefaultUserVotesLimit;
+        return new UserVotesBlock(userId, MongoDaoExtensions.VoteFilterName(upvotes), start, end,
+            from is null && to is null ? lastHours ?? 24 : null, limit);
     }
 
-    private static (UserVotesCast Votes, JsonElement Json)? TryReadUserVotes(JsonElement? structured)
-    {
-        if (structured is not { ValueKind: JsonValueKind.Object } value)
-        {
-            return null;
-        }
-
-        try
-        {
-            return value.Deserialize<UserVotesCast>(JsonSerializerOptions.Web) is { UserId: not null } votes
-                ? (votes with
-                {
-                    Comments = votes.Comments ?? [], Authors = votes.Authors ?? [], Forums = votes.Forums ?? [],
-                    Threads = votes.Threads ?? [], Timeline = votes.Timeline ?? []
-                }, value)
-                : null;
-        }
-        catch (Exception exception) when (exception is JsonException or NotSupportedException)
-        {
-            return null;
-        }
-    }
-
-    private static string? FirstText(CallToolResult result) =>
-        result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text;
-
-    private static string Truncate(string? text, int max) =>
-        text is null ? "(none)" : text.Length <= max ? text : text[..max] + "…";
+    private static string? ReadScalar(JsonElement value) =>
+        value.ValueKind is JsonValueKind.String or JsonValueKind.Number && value.ToString().Trim() is { Length: > 0 } text
+            ? text
+            : null;
 
     /// <summary>What Claude gets from <c>get_user_votes</c> without <c>process</c>: only what the client shows.</summary>
-    private static string ConfirmUserVotes(UserVotesCast votes)
+    private static string ConfirmUserVotes(UserVotesBlock votes)
     {
         var kind = votes.Vote switch { "up" => "upvotes", "down" => "downvotes", _ => "upvotes and downvotes" };
-        return $"Attached: the client shows the {kind} of user {votes.UserId} on comments posted from " +
+        return $"Attached: the client loads and shows the {kind} of user {votes.UserId} on comments posted from " +
                $"{votes.From:O} to {votes.To:O}, with the statistics and the voted comments. You do not see them, " +
                "so do not give numbers or describe them; say in one sentence what is shown.";
     }
 
-    /// <summary>The <c>get_user_votes</c> result without the comment list, and what the client shows.</summary>
-    private static string DescribeUserVotes(JsonElement structured, UserVotesCast votes)
+    /// <summary>The <c>get_user_votes</c> result (with <c>process</c>) without the comment list.</summary>
+    private static string DescribeUserVotes(CallToolResult result)
     {
-        var statistics = JsonNode.Parse(structured.GetRawText()) as JsonObject ?? new JsonObject();
+        var json = result.StructuredContent?.GetRawText() ??
+                   result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "{}";
+        JsonObject statistics;
+        try
+        {
+            statistics = JsonNode.Parse(json) as JsonObject ?? new JsonObject();
+        }
+        catch (JsonException)
+        {
+            statistics = new JsonObject();
+        }
+
         foreach (var key in statistics.Select(pair => pair.Key)
                      .Where(key => string.Equals(key, "comments", StringComparison.OrdinalIgnoreCase)).ToList())
         {
@@ -117,9 +134,8 @@ public sealed class ChatService(
         }
 
         return statistics.ToJsonString() + "\n\n" +
-               $"Attached: the client shows these statistics and the {votes.Comments.Count} voted comments " +
-               $"(newest first{(votes.CommentsTruncated ? ", not all of them" : "")}). You do not see the comments, " +
-               "so do not describe their content; answer from the statistics.";
+               "Attached: the client also shows these statistics and the voted comments. You do not see the " +
+               "comments, so do not describe their content; answer from the statistics, briefly.";
     }
 
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
@@ -239,8 +255,6 @@ public sealed class ChatService(
 
             var (users, comments, threads) =
                 await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
-            var userVotes = await Task.WhenAll(selection.UserVotes.Select(votes =>
-                entityResolver.ResolveUserVotesAsync(votes, cancellationToken)));
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             if (summaryTask is not null)
             {
@@ -254,7 +268,7 @@ public sealed class ChatService(
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
-                userVotes,
+                selection.UserVotes,
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -378,6 +392,38 @@ public sealed class ChatService(
         }
 
         await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "started"));
+        if (toolUse.Name == GetUserVotesToolName)
+        {
+            // The block carries only the parameters: the client loads the votes from the API. Built here from
+            // Claude's arguments, so without process the MCP server and the database are not touched.
+            var votesBlock = ReadUserVotesBlock(toolUse.Input, out var votesError);
+            if (votesBlock is null)
+            {
+                await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "failed"));
+                return new BetaToolResultBlockParam
+                {
+                    ToolUseID = toolUse.ID,
+                    Content = $"The votes were not attached: {votesError}",
+                    IsError = true
+                };
+            }
+
+            lock (selection)
+            {
+                selection.AddUserVotes(votesBlock);
+            }
+
+            if (!IsTrue(toolUse.Input, "process"))
+            {
+                await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "succeeded"));
+                return new BetaToolResultBlockParam
+                {
+                    ToolUseID = toolUse.ID,
+                    Content = ConfirmUserVotes(votesBlock)
+                };
+            }
+        }
+
         if (toolUse.Name is BuildCommentSearchToolName or BuildRegoringSearchToolName &&
             !IsTrue(toolUse.Input, "process"))
         {
@@ -435,28 +481,12 @@ public sealed class ChatService(
                 result.IsError == true ? "failed" : "succeeded"));
             if (toolUse.Name == GetUserVotesToolName && result.IsError != true)
             {
-                if (ReadUserVotes(result) is not ({ } votes, var votesJson))
+                // With process: Claude works from the statistics, but never gets the comment list.
+                return new BetaToolResultBlockParam
                 {
-                    logger.LogWarning("The get_user_votes result could not be read, no userVotes block: {Result}",
-                        Truncate(result.StructuredContent?.GetRawText() ?? FirstText(result), 1000));
-                }
-                else
-                {
-                    lock (selection)
-                    {
-                        selection.AddUserVotes(votes);
-                    }
-
-                    // The client shows the statistics and the comments. Claude gets the statistics only when it was
-                    // asked to work with them (process), otherwise just what is shown, to save tokens.
-                    return new BetaToolResultBlockParam
-                    {
-                        ToolUseID = toolUse.ID,
-                        Content = IsTrue(toolUse.Input, "process")
-                            ? DescribeUserVotes(votesJson, votes)
-                            : ConfirmUserVotes(votes)
-                    };
-                }
+                    ToolUseID = toolUse.ID,
+                    Content = DescribeUserVotes(result)
+                };
             }
 
             return new BetaToolResultBlockParam

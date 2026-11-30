@@ -196,6 +196,49 @@ namespace SpectBackend.Extensions
         }
 
         /// <summary>
+        /// The votes a user cast on comments posted in [from, to): the vote cursor reduced into statistics and the
+        /// newest <paramref name="commentLimit"/> voted comment IDs. Shared by <c>GET /api/votes/user-votes</c> and
+        /// the MCP tool <c>get_user_votes</c>.
+        /// </summary>
+        public static async Task<UserVotesCast> GetUserVotesCastAsync(this IMongoDao mongoDao, string userId,
+            DateTimeOffset from, DateTimeOffset to, bool? upvotes, int commentLimit,
+            CancellationToken cancellationToken = default)
+        {
+            var reducer = await mongoDao
+                .GetVotesCastByUserCursorAsync(userId, from.UtcDateTime, to.UtcDateTime, upvotes, cancellationToken)
+                .ReduceAsync(new CastVoteReducer(from, to, commentLimit),
+                    (accumulator, vote) => accumulator.Add(vote), cancellationToken);
+            return reducer.Build(userId, VoteFilterName(upvotes));
+        }
+
+        /// <summary>Parses the vote filter: <c>all</c> (or empty) = null, <c>up</c> = true, <c>down</c> = false.</summary>
+        public static bool TryParseVoteFilter(string vote, out bool? upvotes)
+        {
+            switch ((vote ?? "all").Trim().ToLowerInvariant())
+            {
+                case "all" or "":
+                    upvotes = null;
+                    return true;
+                case "up":
+                    upvotes = true;
+                    return true;
+                case "down":
+                    upvotes = false;
+                    return true;
+                default:
+                    upvotes = null;
+                    return false;
+            }
+        }
+
+        public static string VoteFilterName(bool? upvotes) => upvotes switch
+        {
+            true => "up",
+            false => "down",
+            null => "all"
+        };
+
+        /// <summary>
         /// Folds every document of a cursor into <paramref name="seed"/> batch by batch, then disposes the cursor. Only
         /// the current batch and the accumulator are held in memory.
         /// </summary>

@@ -56,7 +56,7 @@ export type ChatToolEvent = {
 | `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |
 | `set_disqus_block` | Blocking the user on Disqus | `failed` for the owner's profile. Re-blocking restarts the period. |
 | `lift_disqus_block` | Lifting the Disqus block | |
-| `get_user_votes` | Collecting the votes | Its result becomes a `userVotes` block of the answer. Longer windows (days) take longer. |
+| `get_user_votes` | Collecting the votes | Adds a `userVotes` block. Without processing it only builds the block, so `succeeded` follows at once. |
 
 New tools can be added to the MCP server at any time. Show a generic label ("Working…") for a name that is not in the
 table.

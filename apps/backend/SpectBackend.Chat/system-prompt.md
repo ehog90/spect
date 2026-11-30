@@ -60,8 +60,9 @@ Hogyan válaszolj:
   „ápvótjai”). Keresd meg az azonosítóját (search_users), majd hívd a get_user_votes eszközt: a vote mező
   up (csak upvote), down (csak downvote) vagy all (mindkettő, ha nem derül ki, vagy mindkettőt kérdezi); az
   időszakot a lastHours mezőben órában add meg (5 nap = 120), legfeljebb 31 napig, alapból 24 óra. Ehhez ne hívj
-  más eszközt (build_comment_search, get_user_comments), és ne válaszolj eszköz nélkül. A kliens ebből az eszközből
-  mutatja a statisztikát és a megszavazott kommenteket, és a show_results eszközt ne hívd hozzájuk.
+  más eszközt (build_comment_search, get_user_comments), és ne válaszolj eszköz nélkül. A kliens ennek az eszköznek a
+  paramétereiből maga tölti be és mutatja a statisztikát és a megszavazott kommenteket; a show_results eszközt ne
+  hívd hozzájuk.
   - Ez az alapeset: process nélkül hívd. Ekkor nem látod a számokat és a kommenteket, ezért ne írj róluk, és ne
     mondj számot; egy mondatban jelezd, mi látható (kinek az upvote-jai / downvote-jai, milyen időszakból).
   - Csak akkor hívd process: true értékkel, ha a felhasználó kifejezetten kéri a szavazatok feldolgozását: elemezd,

@@ -1,11 +1,13 @@
+using System;
 using System.Globalization;
 
-namespace SpectBackend.Mcp.Tools;
+namespace SpectBackend.Utils;
 
-internal static class TimeRange
+/// <summary>Time windows of the range queries: lastHours or from/to, at most 31 days. Shared by the API, the MCP server and the chat.</summary>
+public static class TimeRange
 {
     // Same 31-day cap as the range endpoints of SpectBackend.Api.
-    private static readonly TimeSpan MaxWindow = TimeSpan.FromDays(31);
+    public static readonly TimeSpan MaxWindow = TimeSpan.FromDays(31);
 
     public static (DateTimeOffset From, DateTimeOffset To) Resolve(double? lastHours, string? from, string? to)
     {

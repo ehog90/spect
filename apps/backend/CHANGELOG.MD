@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30-5
+
+Incremental to 2026-11-30-4.
+
+### Added
+- `GET /api/votes/user-votes?userId=&vote=all|up|down&from=&to=` (or `lastHours=` instead of `from`/`to`), plus `limit=` (0-200, default 50). It returns what a user upvoted and/or downvoted on comments posted in the window, at most 31 days: totals, top authors, forums, threads, a timeline, and the newest voted comments as full `Comment` objects with their `vote`. See [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+
+### Changed
+- **Breaking:** Chat: the `userVotes` block now holds only the parameters: `userId`, `vote`, `from`, `to`, `lastHours`, `limit`. The UI loads the data from `GET /api/votes/user-votes` with the block's `from`/`to`. The chat no longer loads votes or comments for it. Without `process`, `get_user_votes` does not reach the MCP server or the database.
+
 ## 2026-11-30-4
 
 Incremental to 2026-11-30-3.

@@ -159,6 +159,10 @@ namespace SpectBackend.Interfaces
         Task<Dictionary<string, int>> GetParticipatedUsersAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default);
         Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default);
+
+        /// <summary>The comments with these Disqus IDs, in no particular order; unknown IDs are skipped.</summary>
+        Task<List<Comment>> GetCommentsByIdsAsync(IReadOnlyCollection<string> commentIds,
+            CancellationToken cancellationToken = default);
         Task<List<Comment>> GetRepliesToCommentsAsync(string threadId, IReadOnlyCollection<string> parentCommentIds,
             int limit, CancellationToken cancellationToken = default);
         Task<List<Comment>> GetThreadCommentsInRangeAsync(string threadId, DateTime fromUtc, DateTime toUtc,

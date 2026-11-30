@@ -126,7 +126,7 @@ export type ChatResponse = {
    backfillChoices: BackfillChoiceBlock[];
    /** At most one: the user asked to block a user on Disqus without saying the type. Ask them, then send the answer. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
-   /** What a user upvoted / downvoted in a period: statistics and the voted comments. See `chat-user-votes.md`. */
+   /** What a user upvoted / downvoted in a period. Load each from `GET /api/votes/user-votes`; see `chat-user-votes.md`. */
    userVotes: UserVotesBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
@@ -317,11 +317,12 @@ export type CommentTextQuery =
     message in the same conversation. When the user names the type, no block is sent and Claude blocks at once.
     The full UI flow is in [`chat-disqus-block.md`](chat-disqus-block.md).
   - `userVotes` are filled when the user asks what someone upvoted or downvoted in a period ("Mit upvote-olt Jinks
-    az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). Unlike the other blocks, it carries the
-    data itself: the vote statistics (totals, top authors, forums, threads, timeline) and the voted comments as full
-    `Comment` objects with the vote. Nothing has to be loaded. By default Claude does not see the data and the text
-    only says what is shown, without numbers. Claude reads the statistics only when the user asks it to analyse
-    them or answer from the numbers. The type and the UI are in [`chat-user-votes.md`](chat-user-votes.md).
+    az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). The block holds only the parameters
+    (`userId`, `vote`, `from`, `to`, `lastHours`, `limit`). The chat does not load the votes: load
+    `GET /api/votes/user-votes` with them and show the statistics and the voted comments. By default Claude does not
+    see the votes, and the text only says what is shown, without numbers. Claude reads the statistics only when the
+    user asks it to analyse them or answer from the numbers. The type, the endpoint and the UI are in
+    [`chat-user-votes.md`](chat-user-votes.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

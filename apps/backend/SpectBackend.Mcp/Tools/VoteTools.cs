@@ -19,7 +19,7 @@ public sealed class VoteTools(IMongoDao mongoDao)
                  "with statistics (totals, the authors, forums and threads voted on most, a timeline) and the voted comments, newest first, as IDs only. " +
                  "The window is applied to the post time of the comments, because votes carry no time of their own. " +
                  "Use either lastHours (for example 5, or 120 for 5 days) or from/to, not both. Defaults to the last 24 hours. " +
-                 "By default (process false) the client shows the result and you do not see it.")]
+                 "By default (process false) nothing is loaded: the client loads and shows the votes from these parameters, and you do not see them.")]
     public async Task<UserVotesCast> GetUserVotes(
         [Description("Disqus user ID of the voter. Use search_users to find it when only a name is known.")] string userId,
         [Description("all (default), up (only upvotes) or down (only downvotes).")] string vote = "all",
@@ -27,7 +27,7 @@ public sealed class VoteTools(IMongoDao mongoDao)
         [Description("Window start (inclusive), ISO 8601, for example 2026-11-26T10:00:00Z. Values without an offset are read as UTC. Required when to is given.")] string? from = null,
         [Description("Window end (exclusive), ISO 8601. Defaults to now. The window from-to must not exceed 31 days.")] string? to = null,
         [Description("Maximum number of voted comments to list (0-200, default 50). The statistics always count every vote.")] int limit = DefaultCommentLimit,
-        [Description("Leave false: the client shows the statistics and the comments, and you only get a confirmation. " +
+        [Description("Leave false: the client loads and shows the statistics and the comments. " +
                      "Set true only when the user explicitly asks you to work with the votes: analyse, compare, explain or judge them, " +
                      "or answer a question about the numbers (\"hány\", \"kiket a legtöbbször\", \"elemezd\"). Showing or listing them is never a reason. " +
                      "When true, the statistics are returned to you.")]
@@ -40,21 +40,15 @@ public sealed class VoteTools(IMongoDao mongoDao)
             throw new ArgumentException("userId is required: use the Disqus user ID (search_users finds it from a name).");
         }
 
-        var filter = (vote ?? "all").Trim().ToLowerInvariant();
-        bool? upvotes = filter switch
+        if (!MongoDaoExtensions.TryParseVoteFilter(vote, out var upvotes))
         {
-            "all" or "" => null,
-            "up" => true,
-            "down" => false,
-            _ => throw new ArgumentException("vote must be all, up or down.")
-        };
+            throw new ArgumentException("vote must be all, up or down.");
+        }
 
         var (start, end) = TimeRange.Resolve(lastHours, from, to);
-        // Cursor + reduce: the database streams only the projected votes, and each batch is folded into the counters.
-        var reducer = await mongoDao
-            .GetVotesCastByUserCursorAsync(id, start.UtcDateTime, end.UtcDateTime, upvotes, cancellationToken)
-            .ReduceAsync(new CastVoteReducer(start, end, Math.Clamp(limit, 0, MaxCommentLimit)),
-                (accumulator, castVote) => accumulator.Add(castVote), cancellationToken);
-        return reducer.Build(id, upvotes switch { true => "up", false => "down", null => "all" });
+        // The SPECT chat does not call this without process: it hands the parameters to its client, which loads the
+        // same result from GET /api/votes/user-votes.
+        return await mongoDao.GetUserVotesCastAsync(id, start, end, upvotes,
+            Math.Clamp(limit, 0, MaxCommentLimit), cancellationToken);
     }
 }

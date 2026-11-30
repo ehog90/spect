@@ -1303,6 +1303,14 @@ namespace SpectBackend.Services
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetCommentsByIdsAsync(IReadOnlyCollection<string> commentIds,
+            CancellationToken cancellationToken = default)
+        {
+            if (commentIds.Count == 0) return [];
+            return await _comments.Find(Builders<Comment>.Filter.In(x => x.CommentBody.DisqusId, commentIds))
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<List<Comment>> GetRepliesToCommentsAsync(string threadId,
             IReadOnlyCollection<string> parentCommentIds, int limit, CancellationToken cancellationToken = default)
         {

@@ -7,79 +7,131 @@ Users can ask the chat ([`POST /api/chat`](chat.md)) what someone upvoted or dow
 - "Hogyan szavazott ma Jinks?"
 - "Fókaúr elmúlt 12 órányi upvote-ja", "Mutasd Jinks mai dánvótjait" (ápvót = upvote, dánvót = downvote)
 
-Claude finds the user, then calls the MCP tool `get_user_votes`. Its result comes to the UI as a `userVotes` block in
-the answer (and in the `done` event). The UI shows the **statistics** and the **voted comments** from the block.
+The answer (and the `done` event) carries a `userVotes` block with the **parameters** only. The chat loads no
+data. **The UI loads the votes itself** from [`GET /api/votes/user-votes`](#get-apivotesuser-votes) and shows the
+statistics and the voted comments.
 
-By default Claude does not see the data, to save tokens. Like comment and regoring searches, Claude only hands the
-block to the client, and the `text` is one sentence about what is shown ("Fókaúr elmúlt 12 órájának upvote-jai
-láthatók."). It has no numbers. The UI must show the numbers from the block.
-
-Claude reads the statistics only when the user explicitly asks it to work with the votes: to analyse, compare or
-explain them, or to answer a question from the numbers ("Hány upvote-ot adott Jinks ma?", "Kiket downvote-olt a
-legtöbbször?", "Elemezd Jinks szavazatait"). Then the `text` also answers from the numbers. The block is the same in
-both cases. Claude never sees the comments, so the text never describes what they say.
-
-Unlike most blocks, this one carries all its data. **The UI does not have to load anything**: the comments are
-already full `Comment` objects, the same shape `GET /api/comments/{commentId}` returns.
-
-## What the window means
-
-Votes in the comment archive have no time of their own. The window is applied to the **post time of the comments**
-the user voted on. "The last 5 hours" means "votes on comments posted in the last 5 hours". A vote cast today on a
-comment from last week is not counted. When this matters, say it in the UI, for example as a hint under the title:
-*"A kommentek írási ideje alapján"*.
-
-Each comment counts once: a user has at most one vote on a comment, up or down. Votes are the current state. A vote
-that was removed is not counted, and a vote that was switched counts only as its new direction.
-
-The window is at most 31 days. Claude picks it from the question (5 hours, 3 days = 72 hours, and so on). When the
-user names no period, the window is the last 24 hours.
+By default Claude does not see the votes either, to save tokens. Like comment and regoring searches, it only hands
+the block to the client. The `text` is one sentence about what is shown ("Fókaúr elmúlt 12 órájának upvote-jai
+láthatók."), with no numbers. Claude reads the statistics only when the user explicitly asks it to work with the
+votes ("Hány upvote-ot adott Jinks ma?", "Kiket downvote-olt a legtöbbször?", "Elemezd Jinks szavazatait"). Then the
+`text` also answers from the numbers. The block is the same in both cases, and the UI loads and shows it either way.
 
 ## `UserVotesBlock`
 
 New field of [`ChatResponse`](chat.md#chatresponse):
 
 ```ts
-import { Comment } from '@app/types/comment.type';
-
 export type ChatResponse = {
    // …existing fields…
    /** Empty array when the answer is not about votes; never null. */
    userVotes: UserVotesBlock[];
 };
 
+/** Parameters of `GET /api/votes/user-votes`. */
 export type UserVotesBlock = {
    /** Disqus user ID of the voter. */
    userId: string;
-   /** Window start (inclusive), ISO 8601 UTC. Applied to the post time of the comments. */
+   /** `up` = upvotes only, `down` = downvotes only, `all` = both. */
+   vote: 'all' | 'up' | 'down';
+   /** Window start (inclusive), ISO 8601. Fixed when the answer was written. */
    from: string;
-   /** Window end (exclusive), ISO 8601 UTC. */
+   /** Window end (exclusive), ISO 8601. */
    to: string;
-   /** Which votes were collected: `up` = upvotes only, `down` = downvotes only, `all` = both. */
+   /** The hours the user asked for ("az elmúlt 5 órában" → 5), for the label. `null` when a fixed period was given. */
+   lastHours: number | null;
+   /** How many voted comments to list (0-200, 50 by default). */
+   limit: number;
+};
+```
+
+Load it with the block's `from` and `to`, **not** with `lastHours`. That way a conversation reopened later
+(`GET /api/chat/conversations/{id}`) shows the same period as when it was answered:
+
+```
+GET /api/votes/user-votes?userId={userId}&vote={vote}&from={from}&to={to}&limit={limit}
+```
+
+Use `lastHours` only for the title ("elmúlt 5 óra"). A "Frissítés" button can reload it with
+`lastHours={lastHours}` instead of `from`/`to`, to get the window ending now.
+
+There is one block per user and `vote`. A question about two users ("Hogyan szavazott Jinks és Kitler ma?") has two
+blocks; show each one separately.
+
+Example `done` payload for "Mit upvote-olt Jinks az elmúlt 5 órában?":
+
+```json
+{
+  "conversationId": "0aa1…",
+  "text": "Jinks elmúlt 5 órájának upvote-jai láthatók.",
+  "users": [], "comments": [], "threads": [],
+  "userImages": [], "cadreSheets": [], "wordClouds": [], "slidingWordClouds": [], "heatmaps": [],
+  "commentSearches": [], "regoringSearches": [], "forumActivities": [],
+  "backfillChoices": [], "disqusBlockChoices": [],
+  "userVotes": [{
+    "userId": "12345",
+    "vote": "up",
+    "from": "2026-11-30T07:30:00+00:00",
+    "to": "2026-11-30T12:30:00+00:00",
+    "lastHours": 5,
+    "limit": 50
+  }],
+  "stopReason": "end_turn",
+  "summary": "Jinks upvote-jai"
+}
+```
+
+## `GET /api/votes/user-votes`
+
+Returns what a user upvoted and/or downvoted on comments posted in a window: statistics and the newest voted
+comments.
+
+| Name        | Type    | Required | Default | Description |
+|-------------|---------|----------|---------|-------------|
+| `userId`    | string  | yes      | —       | Disqus user ID of the voter. |
+| `vote`      | string  | no       | `all`   | `all`, `up` or `down`. |
+| `from`      | string  | no       | —       | Window start (inclusive), ISO 8601. Values without an offset are read as UTC. |
+| `to`        | string  | no       | now     | Window end (exclusive), ISO 8601. Needs `from`. |
+| `lastHours` | number  | no       | `24`    | Look back this many hours from now. Use either `lastHours` or `from`/`to`, not both. |
+| `limit`     | int     | no       | `50`    | Voted comments to return, 0-200. The statistics always count every vote. |
+
+The window is at most 31 days. `400 Bad Request` (plain text message) for a missing `userId`, an invalid `vote`,
+both `lastHours` and `from`/`to`, `from` not before `to`, or a window over 31 days.
+
+### Response `200 OK`
+
+```ts
+import { Comment } from '@app/types/comment.type';
+
+export type UserVotes = {
+   userId: string;
+   /** The window actually used, ISO 8601 UTC. */
+   from: string;
+   to: string;
    vote: 'all' | 'up' | 'down';
 
-   /** Number of comments the user upvoted in the window. `0` when vote is `down`. */
+   /** Comments the user upvoted in the window. `0` when vote is `down`. */
    upvotes: number;
-   /** Number of comments the user downvoted in the window. `0` when vote is `up`. */
+   /** Comments the user downvoted in the window. `0` when vote is `up`. */
    downvotes: number;
-   /** Number of different authors the user voted on (also those not in `authors`). */
+   /** Different authors the user voted on (also those not in `authors`). */
    authorCount: number;
 
    /** The authors voted on most (upvotes + downvotes, then upvotes), at most 20. */
    authors: VotedAuthor[];
-   /** Votes per forum, most votes first. All forums with a vote. */
+   /** Votes per forum, most votes first. Every forum with a vote. */
    forums: VotedForum[];
    /** The threads voted in most, at most 10. */
    threads: VotedThread[];
 
    /** Hours per timeline bucket: `1` for windows up to 48 hours, otherwise `24` (whole UTC days). */
    bucketHours: 1 | 24;
-   /** Votes per bucket of comment post time, oldest first. Contiguous: empty buckets are included with zeros. */
+   /** Votes per bucket of comment post time, oldest first. Contiguous: empty buckets have zeros. */
    timeline: VoteBucket[];
 
-   /** The voted comments, newest first: 50 by default, at most 200. */
+   /** The voted comments, newest first, at most `limit`. */
    comments: UserVoteComment[];
-   /** `true` when more comments were voted on than listed. The statistics above still count all of them. */
+   /** `true` when more comments were voted on than listed. */
    commentsTruncated: boolean;
 };
 
@@ -91,12 +143,7 @@ export type VotedAuthor = {
    downvotes: number;
 };
 
-export type VotedForum = {
-   /** Disqus forum ID, for example `preshaz-1`. */
-   forumId: string;
-   upvotes: number;
-   downvotes: number;
-};
+export type VotedForum = { forumId: string; upvotes: number; downvotes: number };
 
 export type VotedThread = {
    threadId: string;
@@ -115,107 +162,58 @@ export type VoteBucket = {
 };
 
 export type UserVoteComment = {
-   /** How the user voted on this comment. */
    vote: 'up' | 'down';
-   /** The comment, as `GET /api/comments/{commentId}` returns it (text, author, thread, images, votesData). */
+   /** The comment, the same object `GET /api/comments/{commentId}` returns (text, author, thread, images, votesData). */
    comment: Comment;
 };
 ```
 
 Rules:
 
-- `upvotes + downvotes` is the number of voted comments in the window. The `upvotes` and `downvotes` of `forums` and
-  of `timeline` add up to the same totals. Those of `authors` and `threads` add up to them only when nothing was cut
-  off: compare `authors.length` with `authorCount`.
-- `comments` can be shorter than `upvotes + downvotes`. That happens when `commentsTruncated` is set, or when the
-  API no longer has a comment (it is left out). Never compute statistics from `comments`; use the numbers of the
-  block.
-- An unknown user, or one with no votes in the window, gets a block with zeros, empty lists and a `timeline` of
-  zero buckets. Show an empty state ("Nincs szavazat ebben az időszakban"), not an error.
-- There is one block per user and `vote`. Usually an answer has one block. A question about two users ("Hogyan
-  szavazott Jinks és Kitler ma?") has two. Show each one separately.
-- Author names: `authorDisplayName` is only the Disqus display name. When the UI has the user's own name (custom name,
-  then the first of `otherNames`, then the Disqus name), for example from its user cache or `GET /api/users/{id}`,
-  show that instead, as everywhere else. When the answer `text` names someone, it already uses that name.
-
-## Example `done` payload
-
-"Mit upvote-olt Jinks az elmúlt 5 órában?"
-
-```json
-{
-  "conversationId": "0aa1…",
-  "text": "Jinks elmúlt 5 órájának upvote-jai láthatók.",
-  "users": [], "comments": [], "threads": [],
-  "userImages": [], "cadreSheets": [], "wordClouds": [], "slidingWordClouds": [], "heatmaps": [],
-  "commentSearches": [], "regoringSearches": [], "forumActivities": [],
-  "backfillChoices": [], "disqusBlockChoices": [],
-  "userVotes": [{
-    "userId": "12345",
-    "from": "2026-11-30T07:30:00+00:00",
-    "to": "2026-11-30T12:30:00+00:00",
-    "vote": "up",
-    "upvotes": 14,
-    "downvotes": 0,
-    "authorCount": 6,
-    "authors": [
-      { "authorUserId": "777", "authorDisplayName": "Kitler", "upvotes": 5, "downvotes": 0 },
-      { "authorUserId": "888", "authorDisplayName": "Koloska", "upvotes": 3, "downvotes": 0 }
-    ],
-    "forums": [{ "forumId": "preshaz-1", "upvotes": 14, "downvotes": 0 }],
-    "threads": [
-      { "threadId": "99001", "threadName": "Reggeli hírek", "threadLink": "https://…", "forumId": "preshaz-1", "upvotes": 9, "downvotes": 0 }
-    ],
-    "bucketHours": 1,
-    "timeline": [
-      { "start": "2026-11-30T07:00:00+00:00", "upvotes": 1, "downvotes": 0 },
-      { "start": "2026-11-30T08:00:00+00:00", "upvotes": 4, "downvotes": 0 },
-      { "start": "2026-11-30T09:00:00+00:00", "upvotes": 0, "downvotes": 0 },
-      { "start": "2026-11-30T10:00:00+00:00", "upvotes": 6, "downvotes": 0 },
-      { "start": "2026-11-30T11:00:00+00:00", "upvotes": 2, "downvotes": 0 },
-      { "start": "2026-11-30T12:00:00+00:00", "upvotes": 1, "downvotes": 0 }
-    ],
-    "comments": [
-      { "vote": "up", "comment": { "forumId": "preshaz-1", "commentBody": { "disqusId": "6100…", "time": "2026-11-30T12:10:00Z", "…": "…" }, "…": "…" } }
-    ],
-    "commentsTruncated": false
-  }],
-  "stopReason": "end_turn",
-  "summary": "Jinks upvote-jai"
-}
-```
+- **The window is the comments' post time.** Votes have no time of their own. "The last 5 hours" means votes on
+  comments posted in the last 5 hours; a vote cast today on a comment from last week is not counted. Show it as a
+  hint under the title: *"A kommentek írási ideje alapján"*.
+- Each comment counts once: a user has at most one vote on a comment. Votes are the current state. A removed vote is
+  not counted, and a switched vote counts as its new direction.
+- `upvotes + downvotes` is the number of voted comments. The values in `forums` and `timeline` add up to these
+  totals. The values in `authors` and `threads` add up to them only when nothing was cut off (compare
+  `authors.length` with `authorCount`).
+- `comments` can be shorter than `upvotes + downvotes`: when `commentsTruncated` is set, or when a comment is no
+  longer in the archive. Never compute statistics from `comments`.
+- An unknown user, or one with no votes in the window, gets zeros, empty lists and a timeline of zero buckets. Show
+  an empty state ("Nincs szavazat ebben az időszakban"), not an error.
+- `authorDisplayName` is only the Disqus display name. When the UI has the user's own name (custom name, then the
+  first of `otherNames`, then the Disqus name), show that, as everywhere else.
+- The query checks every comment posted in the window (`votes.up` / `votes.down` are not indexed). A 31-day window
+  takes noticeably longer than 5 hours, so show a loading state.
 
 ## Suggested UI
 
-Show the block under the answer text, as one card per block:
+One card per block, under the answer text:
 
-1. **Header**: the voter's name (from `userId`), the period (`from` – `to` in the viewer's time zone, or "elmúlt 5
-   óra" when `to` is about now) and the filter (`vote`: *Upvote-ok* / *Downvote-ok* / *Szavazatok*). Add the hint
-   that the period means the comments' post time.
-2. **Totals**: two stat tiles, upvotes (green, ▲) and downvotes (red, ▼). Hide the tile that the filter excludes
-   (`vote: 'up'` → no downvote tile). Show the number of authors (`authorCount`) as a third, smaller figure.
-3. **Timeline**: a stacked bar chart of `timeline` (up above the axis, down below, or stacked). Use hour labels
-   for `bucketHours: 1` and day labels for `24`. Bucket starts are UTC: convert them to the viewer's time zone for the
-   labels.
-4. **Top authors**: a horizontal bar list of `authors` (name, up and down bars). A click opens the author's cadre
-   sheet (`/cadre-sheet/{authorUserId}`). When `authorCount > authors.length`, add "+ N további".
-5. **Forums / threads**: compact lists of `forums` (forum name from the watched forums) and `threads` (title linked
-   to `threadLink`). Hide the forum list when there is only one forum.
-6. **Comments**: the `comments` list with the existing comment component, newest first, each marked with the vote
-   (▲ / ▼ badge or a coloured left border). With `vote: 'all'`, offer a filter (Mind / Upvote / Downvote) on the
-   client side. When `commentsTruncated` is set, end the list with "Az utolsó {comments.length} szavazott komment
-   látható a {upvotes + downvotes}-ból". To see more, the user can ask the chat for a shorter period.
+1. **Header**: the voter's name (from `userId`), the period ("elmúlt {lastHours} óra", or `from` – `to` in the
+   viewer's time zone when `lastHours` is `null`) and the filter (`vote`: *Upvote-ok* / *Downvote-ok* /
+   *Szavazatok*), with the post-time hint.
+2. **Totals**: two stat tiles, upvotes (green, ▲) and downvotes (red, ▼). Hide the tile the filter excludes
+   (`vote: 'up'` → no downvote tile). Show `authorCount` as a third, smaller figure.
+3. **Timeline**: a bar chart of `timeline` (up and down stacked, or down below the axis). Hour labels for
+   `bucketHours: 1`, day labels for `24`, converted from UTC to the viewer's time zone.
+4. **Top authors**: a horizontal bar list of `authors`. A click opens `/cadre-sheet/{authorUserId}`. When
+   `authorCount > authors.length`, add "+ N további".
+5. **Forums / threads**: compact lists of `forums` (names from the watched forums) and `threads` (title linked to
+   `threadLink`). Hide the forum list when there is only one forum.
+6. **Comments**: `comments` with the existing comment component, newest first, each marked with its vote (▲ / ▼
+   badge or a coloured left border). With `vote: 'all'`, offer a client-side filter (Mind / Upvote / Downvote). When
+   `commentsTruncated` is set, end the list with "Az utolsó {comments.length} szavazott komment látható a
+   {upvotes + downvotes}-ból"; a "Több" button can reload with a higher `limit` (up to 200).
 
 ## How it works (for reference)
 
-- MCP `get_user_votes` (parameters: `userId`, `vote` = `all` | `up` | `down`, `lastHours` or `from`/`to`, `limit`
-  0-200, default 50, `process`) runs one aggregation on `comments-all`. It matches the comments posted in the window that have the
-  user in `votes.up` or `votes.down`, walks the `comment.time` index newest first, and projects each match to a few
-  fields: comment ID, time, forum, thread, author, and the direction. No text, no images, no other voters.
+- One aggregation on `comments-all` matches the comments posted in the window that have the user in `votes.up` or
+  `votes.down`. It walks the `comment.time` index newest first and projects each match to a few fields: comment ID,
+  time, forum, thread, author, and the direction. No text, no images, no other voters.
 - The result is read with a **cursor**, batch by batch, and **reduced** into the counters. Only the counters and the
-  first `limit` comment IDs stay in memory, so a long window does not load every voted comment.
-- The chat puts the result into the block. Without `process` Claude gets only a one-line confirmation. With
-  `process` it gets the statistics, but never the comment list. The chat loads the listed comments from the Spect API
-  (`GET /api/comments/{id}`) and puts them into the block.
-- `votes.up` / `votes.down` are not indexed, so every comment posted in the window is checked. A 31-day window
-  takes noticeably longer than 5 hours. Show the `tool` event (`get_user_votes`) as progress.
+  first `limit` comment IDs stay in memory. The API then loads those comments in one query.
+- The chat does not call it without `process`: it builds the block from Claude's `get_user_votes` arguments. With
+  `process`, it calls the MCP tool `get_user_votes` (the same query), and Claude gets the statistics without the
+  comment list.

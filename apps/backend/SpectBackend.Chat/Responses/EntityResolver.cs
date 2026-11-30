@@ -38,28 +38,6 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         return (await users, await comments, threads);
     }
 
-    /// <summary>
-    /// Builds the <see cref="UserVotesBlock"/> of a <c>get_user_votes</c> result: the statistics as they are, and
-    /// each voted comment loaded from the Spect API, in the same order.
-    /// </summary>
-    public async Task<UserVotesBlock> ResolveUserVotesAsync(UserVotesCast votes, CancellationToken cancellationToken)
-    {
-        var ids = votes.Comments.Select(comment => comment.CommentId).Where(id => !string.IsNullOrEmpty(id))
-            .Distinct(StringComparer.Ordinal).ToList();
-        var loaded = await FetchAllAsync<Comment>(ids, id => $"api/comments/{Uri.EscapeDataString(id)}",
-            cancellationToken);
-        var byId = loaded.Where(comment => comment.CommentBody?.DisqusId is not null)
-            .GroupBy(comment => comment.CommentBody.DisqusId, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        var comments = votes.Comments
-            .Where(voted => voted.CommentId is not null && byId.ContainsKey(voted.CommentId))
-            .Select(voted => new UserVoteComment(voted.Vote, byId[voted.CommentId]))
-            .ToList();
-        return new UserVotesBlock(votes.UserId, votes.From, votes.To, votes.Vote, votes.Upvotes, votes.Downvotes,
-            votes.AuthorCount, votes.Authors, votes.Forums, votes.Threads, votes.BucketHours, votes.Timeline,
-            comments, votes.CommentsTruncated);
-    }
-
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
         CancellationToken cancellationToken) where T : class
     {
@@ -251,15 +229,12 @@ public sealed class EntitySelection
         _disqusBlockChoices.Add(choice);
     }
 
-    private readonly List<UserVotesCast> _userVotes = [];
+    private readonly List<UserVotesBlock> _userVotes = [];
 
-    /// <summary>
-    /// The <c>get_user_votes</c> results of the turn, one per user and vote filter (a later call replaces the
-    /// earlier); the comments are loaded when the answer is built.
-    /// </summary>
-    public IReadOnlyList<UserVotesCast> UserVotes => _userVotes;
+    /// <summary>Vote blocks the client loads itself, one per user and vote filter (a later call replaces the earlier).</summary>
+    public IReadOnlyList<UserVotesBlock> UserVotes => _userVotes;
 
-    public void AddUserVotes(UserVotesCast votes)
+    public void AddUserVotes(UserVotesBlock votes)
     {
         _userVotes.RemoveAll(existing => existing.UserId == votes.UserId && existing.Vote == votes.Vote);
         _userVotes.Add(votes);
