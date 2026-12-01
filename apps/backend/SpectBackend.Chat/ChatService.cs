@@ -43,20 +43,29 @@ public sealed class ChatService(
     private const string BuildRegoringSearchToolName = "build_regoring_search";
 
     /// <summary>
-    /// MCP tool that, without <c>process</c>, is not called: its arguments become a <see cref="UserVotesBlock"/> and
-    /// the client loads the votes. With <c>process</c> it runs, and Claude also gets the statistics.
+    /// MCP tools that, without <c>process</c>, are not called: their arguments become a vote block
+    /// (<see cref="UserVotesBlock"/>, <see cref="UserVotesReceivedBlock"/>, <see cref="UserVoteBalanceBlock"/>) and the
+    /// client loads the votes. With <c>process</c> they run, and Claude also gets the statistics.
     /// </summary>
     private const string GetUserVotesToolName = "get_user_votes";
 
+    private const string GetUserVotesReceivedToolName = "get_user_votes_received";
+    private const string GetUserVoteBalanceToolName = "get_user_vote_balance";
+
+    private static bool IsVoteTool(string name) =>
+        name is GetUserVotesToolName or GetUserVotesReceivedToolName or GetUserVoteBalanceToolName;
+
     private const int DefaultUserVotesLimit = 50;
 
+    /// <summary>The validated arguments of a vote tool.</summary>
+    private sealed record VoteQuery(string UserId, string Vote, DateTimeOffset From, DateTimeOffset To,
+        double? LastHours, int Limit);
+
     /// <summary>
-    /// The block from Claude's <c>get_user_votes</c> arguments, with the same rules as the MCP tool and the API (the
-    /// window is fixed now, so the stored answer shows the same period later). Null, with <paramref name="error"/>,
-    /// when they are invalid.
+    /// The arguments of a vote tool, with the same rules as the MCP tools and the API (the window is fixed now, so the
+    /// stored answer shows the same period later). Null, with <paramref name="error"/>, when they are invalid.
     /// </summary>
-    private static UserVotesBlock? ReadUserVotesBlock(IReadOnlyDictionary<string, JsonElement> input,
-        out string? error)
+    private static VoteQuery? ReadVoteQuery(IReadOnlyDictionary<string, JsonElement> input, out string? error)
     {
         error = null;
         if (!input.TryGetValue("userId", out var userIdValue) || ReadScalar(userIdValue) is not { } userId)
@@ -94,8 +103,42 @@ public sealed class ChatService(
         var limit = input.TryGetValue("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
             ? Math.Clamp(parsed, 0, 200)
             : DefaultUserVotesLimit;
-        return new UserVotesBlock(userId, MongoDaoExtensions.VoteFilterName(upvotes), start, end,
+        return new VoteQuery(userId, MongoDaoExtensions.VoteFilterName(upvotes), start, end,
             from is null && to is null ? lastHours ?? 24 : null, limit);
+    }
+
+    /// <summary>Adds the block of a vote tool call; returns what Claude gets without <c>process</c>.</summary>
+    private static string AttachVoteBlock(string toolName, VoteQuery query, EntitySelection selection)
+    {
+        var kind = query.Vote switch { "up" => "upvotes", "down" => "downvotes", _ => "upvotes and downvotes" };
+        string shown;
+        lock (selection)
+        {
+            switch (toolName)
+            {
+                case GetUserVotesReceivedToolName:
+                    selection.AddUserVotesReceived(new UserVotesReceivedBlock(query.UserId, query.Vote, query.From,
+                        query.To, query.LastHours, query.Limit));
+                    shown = $"the {kind} the comments of user {query.UserId} posted from {query.From:O} to " +
+                            $"{query.To:O} received, with the statistics (the voters) and the voted comments";
+                    break;
+                case GetUserVoteBalanceToolName:
+                    selection.AddUserVoteBalance(new UserVoteBalanceBlock(query.UserId, query.Vote, query.From,
+                        query.To, query.LastHours));
+                    shown = $"the {kind} user {query.UserId} gave and received on comments posted from " +
+                            $"{query.From:O} to {query.To:O}, side by side, with the users on the other end";
+                    break;
+                default:
+                    selection.AddUserVotes(new UserVotesBlock(query.UserId, query.Vote, query.From, query.To,
+                        query.LastHours, query.Limit));
+                    shown = $"the {kind} of user {query.UserId} on comments posted from {query.From:O} to " +
+                            $"{query.To:O}, with the statistics and the voted comments";
+                    break;
+            }
+        }
+
+        return $"Attached: the client loads and shows {shown}. You do not see them, so do not give numbers or " +
+               "describe them; say in one sentence what is shown.";
     }
 
     private static string? ReadScalar(JsonElement value) =>
@@ -103,16 +146,7 @@ public sealed class ChatService(
             ? text
             : null;
 
-    /// <summary>What Claude gets from <c>get_user_votes</c> without <c>process</c>: only what the client shows.</summary>
-    private static string ConfirmUserVotes(UserVotesBlock votes)
-    {
-        var kind = votes.Vote switch { "up" => "upvotes", "down" => "downvotes", _ => "upvotes and downvotes" };
-        return $"Attached: the client loads and shows the {kind} of user {votes.UserId} on comments posted from " +
-               $"{votes.From:O} to {votes.To:O}, with the statistics and the voted comments. You do not see them, " +
-               "so do not give numbers or describe them; say in one sentence what is shown.";
-    }
-
-    /// <summary>The <c>get_user_votes</c> result (with <c>process</c>) without the comment list.</summary>
+    /// <summary>The result of a vote tool (with <c>process</c>) without the comment list.</summary>
     private static string DescribeUserVotes(CallToolResult result)
     {
         var json = result.StructuredContent?.GetRawText() ??
@@ -134,8 +168,8 @@ public sealed class ChatService(
         }
 
         return statistics.ToJsonString() + "\n\n" +
-               "Attached: the client also shows these statistics and the voted comments. You do not see the " +
-               "comments, so do not describe their content; answer from the statistics, briefly.";
+               "Attached: the client also shows these statistics (and the voted comments, if any). You do not see " +
+               "the comments, so do not describe their content; answer from the statistics, briefly.";
     }
 
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
@@ -269,6 +303,8 @@ public sealed class ChatService(
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
                 selection.UserVotes,
+                selection.UserVotesReceived,
+                selection.UserVoteBalances,
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -392,12 +428,12 @@ public sealed class ChatService(
         }
 
         await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "started"));
-        if (toolUse.Name == GetUserVotesToolName)
+        if (IsVoteTool(toolUse.Name))
         {
             // The block carries only the parameters: the client loads the votes from the API. Built here from
             // Claude's arguments, so without process the MCP server and the database are not touched.
-            var votesBlock = ReadUserVotesBlock(toolUse.Input, out var votesError);
-            if (votesBlock is null)
+            var voteQuery = ReadVoteQuery(toolUse.Input, out var votesError);
+            if (voteQuery is null)
             {
                 await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "failed"));
                 return new BetaToolResultBlockParam
@@ -408,18 +444,14 @@ public sealed class ChatService(
                 };
             }
 
-            lock (selection)
-            {
-                selection.AddUserVotes(votesBlock);
-            }
-
+            var confirmation = AttachVoteBlock(toolUse.Name, voteQuery, selection);
             if (!IsTrue(toolUse.Input, "process"))
             {
                 await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "succeeded"));
                 return new BetaToolResultBlockParam
                 {
                     ToolUseID = toolUse.ID,
-                    Content = ConfirmUserVotes(votesBlock)
+                    Content = confirmation
                 };
             }
         }
@@ -479,7 +511,7 @@ public sealed class ChatService(
 
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 result.IsError == true ? "failed" : "succeeded"));
-            if (toolUse.Name == GetUserVotesToolName && result.IsError != true)
+            if (IsVoteTool(toolUse.Name) && result.IsError != true)
             {
                 // With process: Claude works from the statistics, but never gets the comment list.
                 return new BetaToolResultBlockParam

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-01-1
+
+Incremental to 2026-11-30-6.
+
+### Added
+- `GET /api/votes/user-votes-received?userId=&vote=&from=&to=` (or `lastHours=`), `limit=`: the upvotes and/or downvotes a user's comments posted in the window received: totals, the top voters, forums, threads, a timeline, and the newest voted comments as full `Comment` objects with their counts.
+- `GET /api/votes/user-vote-balance?userId=&vote=&from=&to=` (or `lastHours=`): the votes a user gave and received in the window, side by side, with the top vote partners (given to / received from) and a timeline of both directions.
+- MCP tools `get_user_votes_received` and `get_user_vote_balance`. They use the same cursor-and-reduce approach as `get_user_votes`, and have the same `process` flag.
+- Chat: two new `ChatResponse` block lists, `userVotesReceived` and `userVoteBalances`. They hold only the parameters, like `userVotes`. "Hány upvote-ot kapott Jinks?" / "Kitől kapott dánvótot?" goes to the received tool. "Adott és kapott szavazatai", "szavazatmérlege" goes to the balance tool. "Mit upvote-olt?" stays `get_user_votes`. See [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+
 ## 2026-11-30-6
 
 Incremental to 2026-11-30-5.

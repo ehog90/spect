@@ -217,3 +217,151 @@ One card per block, under the answer text:
 - The chat does not call it without `process`: it builds the block from Claude's `get_user_votes` arguments. With
   `process`, it calls the MCP tool `get_user_votes` (the same query), and Claude gets the statistics without the
   comment list.
+
+---
+
+# Chat — votes a user received (`userVotesReceived`) and the vote balance (`userVoteBalances`)
+
+Two more vote blocks work the same way as `userVotes`: the block carries only the parameters, the UI loads the data
+itself, and by default Claude does not see it (the `text` is one sentence, with no numbers). Claude reads the
+statistics only when the user asks it to work with the numbers. The window rules are the same: `from`/`to` (or
+`lastHours`), at most 31 days, applied to the **post time of the comments** voted on.
+
+| Block | When | Endpoint |
+|-------|------|----------|
+| `userVotesReceived` | How many upvotes / downvotes someone **got**, and from whom ("Hány upvote-ot kapott Jinks ma?", "Kik downvote-olták Jinks-et az elmúlt 3 napban?", "Kitől kapott dánvótot Jinks?") | [`GET /api/votes/user-votes-received`](#get-apivotesuser-votes-received) |
+| `userVoteBalances` | The votes someone **gave and got** in a period, side by side ("Jinks adott és kapott szavazatai az elmúlt héten", "Jinks szavazatmérlege ma", "Kikkel szavaznak egymásra Jinks-szel?") | [`GET /api/votes/user-vote-balance`](#get-apivotesuser-vote-balance) |
+
+"Mit upvote-olt Jinks?" and the undirected "Jinks upvote-jai" stay `userVotes` (the votes Jinks cast).
+
+```ts
+export type ChatResponse = {
+   // …existing fields…
+   /** Empty array when the answer is not about received votes; never null. */
+   userVotesReceived: UserVotesReceivedBlock[];
+   /** Empty array when the answer is not about a vote balance; never null. */
+   userVoteBalances: UserVoteBalanceBlock[];
+};
+
+/** Parameters of `GET /api/votes/user-votes-received`. Same fields as `UserVotesBlock`. */
+export type UserVotesReceivedBlock = {
+   /** Disqus user ID of the author whose comments received the votes. */
+   userId: string;
+   vote: 'all' | 'up' | 'down';
+   from: string;
+   to: string;
+   lastHours: number | null;
+   limit: number;
+};
+
+/** Parameters of `GET /api/votes/user-vote-balance`. No `limit`: the balance lists no comments. */
+export type UserVoteBalanceBlock = {
+   userId: string;
+   vote: 'all' | 'up' | 'down';
+   from: string;
+   to: string;
+   lastHours: number | null;
+};
+```
+
+Load them with the block's `from` and `to` (not `lastHours`), as with `userVotes`. There is one block per user and
+`vote` of each kind.
+
+## `GET /api/votes/user-votes-received`
+
+Same query parameters, defaults and `400` rules as [`GET /api/votes/user-votes`](#get-apivotesuser-votes); `userId`
+is the author.
+
+```ts
+export type UserVotesReceived = {
+   userId: string;
+   from: string;
+   to: string;
+   vote: 'all' | 'up' | 'down';
+
+   /** Upvotes the user's comments received. `0` when vote is `down`. */
+   upvotes: number;
+   /** Downvotes the user's comments received. `0` when vote is `up`. */
+   downvotes: number;
+   /** The user's comments in the window with at least one counted vote. */
+   commentCount: number;
+   /** Different users who voted (also those not in `voters`). */
+   voterCount: number;
+
+   /** The users who voted on the user most (upvotes + downvotes, then upvotes), at most 20. Names: load the users. */
+   voters: { voterUserId: string; upvotes: number; downvotes: number }[];
+   /** Received votes per forum, most first. Same shape as in `UserVotes`. */
+   forums: VotedForum[];
+   /** The threads with the most received votes, at most 10. */
+   threads: VotedThread[];
+
+   bucketHours: 1 | 24;
+   /** Received votes per bucket of the user's comment post time, oldest first, contiguous. */
+   timeline: VoteBucket[];
+
+   /** The user's voted comments, newest first, at most `limit`, with the votes each received (by the filter). */
+   comments: { upvotes: number; downvotes: number; comment: Comment }[];
+   commentsTruncated: boolean;
+};
+```
+
+- `upvotes + downvotes` is the number of votes (not comments); `forums`, `threads`, `timeline` and `comments` count
+  votes too. Each voter counts once per comment.
+- The query is cheap: it seeks the user's comments of the window on the per-author index, so unlike `user-votes` a
+  31-day window is fast.
+- Suggested UI: like `userVotes`, with "Kapott upvote-ok / downvote-ok" in the header, a **top voters** bar list
+  instead of top authors (a click opens `/cadre-sheet/{voterUserId}`), and each comment with its ▲ / ▼ counts.
+
+## `GET /api/votes/user-vote-balance`
+
+Same query parameters as `user-votes`, without `limit`.
+
+```ts
+export type UserVoteBalance = {
+   userId: string;
+   from: string;
+   to: string;
+   vote: 'all' | 'up' | 'down';
+
+   /** Votes the user cast. `userCount` = different authors voted on. */
+   given: { upvotes: number; downvotes: number; userCount: number };
+   /** Votes the user's comments received. `userCount` = different voters. */
+   received: { upvotes: number; downvotes: number; userCount: number };
+
+   /** Different users votes were exchanged with, in either direction. */
+   partnerCount: number;
+   /** The users the most votes were exchanged with (given + received), at most 20. */
+   partners: {
+      userId: string;
+      /** The user → this partner's comments. */
+      givenUpvotes: number;
+      givenDownvotes: number;
+      /** This partner → the user's comments. */
+      receivedUpvotes: number;
+      receivedDownvotes: number;
+   }[];
+
+   bucketHours: 1 | 24;
+   /** Both directions per bucket of comment post time, oldest first, contiguous. */
+   timeline: { start: string; givenUpvotes: number; givenDownvotes: number; receivedUpvotes: number; receivedDownvotes: number }[];
+};
+```
+
+- Given votes are bucketed by the post time of the comment voted on, received votes by the post time of the user's
+  own comment.
+- It runs both queries (the `user-votes` scan and the `user-votes-received` seek) at the same time, so it takes about
+  as long as `user-votes`. Show a loading state.
+- Suggested UI: two columns *Adott* / *Kapott* with ▲ / ▼ tiles, a mirrored timeline (given above the axis,
+  received below), and a partner table with a diverging bar per row (given left, received right). A click opens
+  `/cadre-sheet/{userId}`.
+
+## How it works (for reference)
+
+- `user-votes-received`: one aggregation on `comments-all` matches the user's comments posted in the window that have
+  at least one vote of the requested direction, on the `{ comment.author.userId, comment.time, comment.disqusId }`
+  index, newest first, and projects the voter IDs plus comment ID, time, forum and thread. The cursor is reduced batch
+  by batch, as for `user-votes`.
+- `user-vote-balance`: the `user-votes` cursor and the `user-votes-received` cursor, reduced at the same time into the
+  two halves of one balance, then merged per partner.
+- In the chat, the MCP tools are `get_user_votes_received` and `get_user_vote_balance`. Without `process` the chat
+  builds the block from Claude's arguments and touches neither the MCP server nor the database.

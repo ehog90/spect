@@ -198,6 +198,14 @@ namespace SpectBackend.Interfaces
         Task<IAsyncCursor<CastVote>> GetVotesCastByUserCursorAsync(string userId, DateTime fromUtc, DateTime toUtc,
             bool? upvotes, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// A cursor over the comments <paramref name="userId"/> posted in [from, to) that received votes, newest first,
+        /// projected to <see cref="ReceivedVoteComment"/> with the voter IDs. <paramref name="upvotes"/>: true = only
+        /// upvotes, false = only downvotes, null = both (the excluded direction comes back empty).
+        /// </summary>
+        Task<IAsyncCursor<ReceivedVoteComment>> GetVotesReceivedByUserCursorAsync(string userId, DateTime fromUtc,
+            DateTime toUtc, bool? upvotes, CancellationToken cancellationToken = default);
+
         Task<ForumEngagementRelations> GetForumEngagementRelationsAsync(CancellationToken cancellationToken,
             string forumId, TimeSpan timeSpan);
 

@@ -1570,6 +1570,51 @@ namespace SpectBackend.Services
             }, cancellationToken);
         }
 
+        // The per-user index { comment.author.userId, comment.time } seeks straight to the user's comments of the window
+        // in newest-first order, so the cursor streams without an in-memory sort. Only comments with at least one vote
+        // of the requested direction match; the projection keeps the voter IDs and the few fields the reduce needs.
+        public Task<IAsyncCursor<ReceivedVoteComment>> GetVotesReceivedByUserCursorAsync(string userId,
+            DateTime fromUtc, DateTime toUtc, bool? upvotes, CancellationToken cancellationToken = default)
+        {
+            var voted = new BsonArray();
+            if (upvotes != false) voted.Add(new BsonDocument("votes.up.0", new BsonDocument("$exists", true)));
+            if (upvotes != true) voted.Add(new BsonDocument("votes.down.0", new BsonDocument("$exists", true)));
+
+            BsonValue Voters(string field, bool included) => included
+                ? new BsonDocument("$ifNull", new BsonArray { "$votes." + field, new BsonArray() })
+                : new BsonDocument("$literal", new BsonArray());
+
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument
+                {
+                    { "comment.author.userId", userId },
+                    { "comment.time", new BsonDocument { { "$gte", fromUtc }, { "$lt", toUtc } } },
+                    { "$or", voted }
+                }),
+                new BsonDocument("$sort", new BsonDocument("comment.time", -1)),
+                new BsonDocument("$project", new BsonDocument
+                {
+                    { "_id", 0 },
+                    { "id", "$comment.disqusId" },
+                    { "t", "$comment.time" },
+                    { "f", "$forum" },
+                    { "th", "$thread.threadId" },
+                    { "tn", "$thread.name" },
+                    { "tl", "$thread.link" },
+                    { "up", Voters("up", upvotes != false) },
+                    { "down", Voters("down", upvotes != true) }
+                })
+            };
+
+            return _comments.AggregateAsync<ReceivedVoteComment>(pipeline, new AggregateOptions
+            {
+                BatchSize = 1000,
+                AllowDiskUse = true,
+                Hint = UserTimeDisqusIndexHint
+            }, cancellationToken);
+        }
+
         public async Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan)
         {

@@ -240,6 +240,28 @@ public sealed class EntitySelection
         _userVotes.Add(votes);
     }
 
+    private readonly List<UserVotesReceivedBlock> _userVotesReceived = [];
+
+    /// <summary>Received-vote blocks the client loads itself, one per user and vote filter (a later call replaces the earlier).</summary>
+    public IReadOnlyList<UserVotesReceivedBlock> UserVotesReceived => _userVotesReceived;
+
+    public void AddUserVotesReceived(UserVotesReceivedBlock votes)
+    {
+        _userVotesReceived.RemoveAll(existing => existing.UserId == votes.UserId && existing.Vote == votes.Vote);
+        _userVotesReceived.Add(votes);
+    }
+
+    private readonly List<UserVoteBalanceBlock> _userVoteBalances = [];
+
+    /// <summary>Vote balance blocks the client loads itself, one per user and vote filter (a later call replaces the earlier).</summary>
+    public IReadOnlyList<UserVoteBalanceBlock> UserVoteBalances => _userVoteBalances;
+
+    public void AddUserVoteBalance(UserVoteBalanceBlock balance)
+    {
+        _userVoteBalances.RemoveAll(existing => existing.UserId == balance.UserId && existing.Vote == balance.Vote);
+        _userVoteBalances.Add(balance);
+    }
+
     private static void AddDistinct(List<string> target, IEnumerable<string> values)
     {
         foreach (var value in values.Select(v => v.Trim()).Where(v => v.Length > 0))

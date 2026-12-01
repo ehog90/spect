@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userVotes":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -128,6 +128,10 @@ export type ChatResponse = {
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    /** What a user upvoted / downvoted in a period. Load each from `GET /api/votes/user-votes`; see `chat-user-votes.md`. */
    userVotes: UserVotesBlock[];
+   /** The votes a user's comments received, and from whom. Load each from `GET /api/votes/user-votes-received`; see `chat-user-votes.md`. */
+   userVotesReceived: UserVotesReceivedBlock[];
+   /** A user's given and received votes side by side. Load each from `GET /api/votes/user-vote-balance`; see `chat-user-votes.md`. */
+   userVoteBalances: UserVoteBalanceBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */
@@ -323,6 +327,10 @@ export type CommentTextQuery =
     see the votes, and the text only says what is shown, without numbers. Claude reads the statistics only when the
     user asks it to analyse them or answer from the numbers. The type, the endpoint and the UI are in
     [`chat-user-votes.md`](chat-user-votes.md).
+  - `userVotesReceived` are filled when the user asks how many upvotes or downvotes someone got and from whom
+    ("Hány upvote-ot kapott Jinks ma?", "Kik downvote-olták Jinks-et?"); `userVoteBalances` when they ask for the
+    votes someone gave and got side by side ("Jinks adott és kapott szavazatai az elmúlt héten"). Both carry only
+    the parameters and work like `userVotes`; see [`chat-user-votes.md`](chat-user-votes.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

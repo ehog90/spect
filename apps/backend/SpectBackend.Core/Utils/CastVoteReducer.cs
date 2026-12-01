@@ -15,10 +15,8 @@ namespace SpectBackend.Utils
         public const int MaxAuthors = 20;
         public const int MaxThreads = 10;
 
-        private readonly DateTimeOffset _from;
-        private readonly DateTimeOffset _to;
+        private readonly VoteBuckets _window;
         private readonly int _commentLimit;
-        private readonly DateTimeOffset _firstBucket;
         private readonly Counter[] _buckets;
         private readonly Dictionary<string, AuthorCounter> _authors = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Counter> _forums = new(StringComparer.Ordinal);
@@ -30,17 +28,12 @@ namespace SpectBackend.Utils
 
         public CastVoteReducer(DateTimeOffset from, DateTimeOffset to, int commentLimit)
         {
-            if (from >= to) throw new ArgumentException("from must be earlier than to.");
-            _from = from.ToUniversalTime();
-            _to = to.ToUniversalTime();
+            _window = new VoteBuckets(from, to);
             _commentLimit = Math.Max(0, commentLimit);
-            BucketHours = _to - _from <= TimeSpan.FromHours(48) ? 1 : 24;
-            _firstBucket = Floor(_from);
-            var count = (int) Math.Ceiling((_to - _firstBucket).TotalHours / BucketHours);
-            _buckets = Enumerable.Range(0, Math.Max(1, count)).Select(_ => new Counter()).ToArray();
+            _buckets = Enumerable.Range(0, _window.Count).Select(_ => new Counter()).ToArray();
         }
 
-        public int BucketHours { get; }
+        public int BucketHours => _window.Hours;
 
         /// <summary>Folds one vote in. Returns the reducer itself, so it can be the accumulator of a reduce.</summary>
         public CastVoteReducer Add(CastVote vote)
@@ -67,9 +60,7 @@ namespace SpectBackend.Utils
 
             thread.Add(vote.Up);
 
-            var time = new DateTimeOffset(DateTime.SpecifyKind(vote.Time, DateTimeKind.Utc));
-            var index = (int) Math.Floor((time - _firstBucket).TotalHours / BucketHours);
-            _buckets[Math.Clamp(index, 0, _buckets.Length - 1)].Add(vote.Up);
+            _buckets[_window.IndexOf(vote.Time)].Add(vote.Up);
 
             if (_comments.Count < _commentLimit)
             {
@@ -85,7 +76,7 @@ namespace SpectBackend.Utils
         }
 
         public UserVotesCast Build(string userId, string voteFilter) =>
-            new(userId, _from, _to, voteFilter, _upvotes, _downvotes, _authors.Count,
+            new(userId, _window.From, _window.To, voteFilter, _upvotes, _downvotes, _authors.Count,
                 _authors
                     .OrderByDescending(pair => pair.Value.Total)
                     .ThenByDescending(pair => pair.Value.Up)
@@ -107,15 +98,10 @@ namespace SpectBackend.Utils
                     .ToList(),
                 BucketHours,
                 _buckets
-                    .Select((bucket, i) => new VoteBucket(_firstBucket.AddHours((double) i * BucketHours), bucket.Up,
-                        bucket.Down))
+                    .Select((bucket, i) => new VoteBucket(_window.StartOf(i), bucket.Up, bucket.Down))
                     .ToList(),
                 _comments,
                 _truncated);
-
-        private DateTimeOffset Floor(DateTimeOffset time) => BucketHours == 1
-            ? new DateTimeOffset(time.Year, time.Month, time.Day, time.Hour, 0, 0, TimeSpan.Zero)
-            : new DateTimeOffset(time.Year, time.Month, time.Day, 0, 0, 0, TimeSpan.Zero);
 
         private static Counter Get(Dictionary<string, Counter> counters, string key)
         {

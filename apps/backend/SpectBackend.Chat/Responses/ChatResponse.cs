@@ -34,6 +34,8 @@ public sealed record ChatResponse(
     IReadOnlyList<BackfillChoiceBlock> BackfillChoices,
     IReadOnlyList<DisqusBlockChoiceBlock> DisqusBlockChoices,
     IReadOnlyList<UserVotesBlock> UserVotes,
+    IReadOnlyList<UserVotesReceivedBlock> UserVotesReceived,
+    IReadOnlyList<UserVoteBalanceBlock> UserVoteBalances,
     string? StopReason,
     string? Summary);
 

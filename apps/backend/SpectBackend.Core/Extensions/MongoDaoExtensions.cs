@@ -211,6 +211,43 @@ namespace SpectBackend.Extensions
             return reducer.Build(userId, VoteFilterName(upvotes));
         }
 
+        /// <summary>
+        /// The votes a user's comments posted in [from, to) received: the cursor over the user's voted comments reduced
+        /// into statistics and the newest <paramref name="commentLimit"/> voted comment IDs. Shared by
+        /// <c>GET /api/votes/user-votes-received</c> and the MCP tool <c>get_user_votes_received</c>.
+        /// </summary>
+        public static async Task<UserVotesReceived> GetUserVotesReceivedAsync(this IMongoDao mongoDao, string userId,
+            DateTimeOffset from, DateTimeOffset to, bool? upvotes, int commentLimit,
+            CancellationToken cancellationToken = default)
+        {
+            var reducer = await mongoDao
+                .GetVotesReceivedByUserCursorAsync(userId, from.UtcDateTime, to.UtcDateTime, upvotes, cancellationToken)
+                .ReduceAsync(new ReceivedVoteReducer(from, to, commentLimit),
+                    (accumulator, comment) => accumulator.Add(comment), cancellationToken);
+            return reducer.Build(userId, VoteFilterName(upvotes));
+        }
+
+        /// <summary>
+        /// The votes a user gave and received on comments posted in [from, to), side by side: the given and the
+        /// received cursors are reduced at the same time, each into its own half of one
+        /// <see cref="VoteBalanceReducer"/>. Shared by <c>GET /api/votes/user-vote-balance</c> and the MCP tool
+        /// <c>get_user_vote_balance</c>.
+        /// </summary>
+        public static async Task<UserVoteBalance> GetUserVoteBalanceAsync(this IMongoDao mongoDao, string userId,
+            DateTimeOffset from, DateTimeOffset to, bool? upvotes, CancellationToken cancellationToken = default)
+        {
+            var reducer = new VoteBalanceReducer(from, to);
+            // The given scan (votes are not indexed) dominates; the received one is an index seek and runs alongside.
+            await Task.WhenAll(
+                mongoDao.GetVotesCastByUserCursorAsync(userId, from.UtcDateTime, to.UtcDateTime, upvotes,
+                        cancellationToken)
+                    .ReduceAsync(reducer.Given, (side, vote) => side.Add(vote), cancellationToken),
+                mongoDao.GetVotesReceivedByUserCursorAsync(userId, from.UtcDateTime, to.UtcDateTime, upvotes,
+                        cancellationToken)
+                    .ReduceAsync(reducer.Received, (side, comment) => side.Add(comment), cancellationToken));
+            return reducer.Build(userId, VoteFilterName(upvotes));
+        }
+
         /// <summary>Parses the vote filter: <c>all</c> (or empty) = null, <c>up</c> = true, <c>down</c> = false.</summary>
         public static bool TryParseVoteFilter(string vote, out bool? upvotes)
         {
