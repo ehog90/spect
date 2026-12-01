@@ -63,7 +63,7 @@ public sealed class CommentSearchTools(IServiceProvider services)
 
     [McpServerTool(Name = "build_regoring_search", UseStructuredContent = true, Title = "Build a regoring search for the client",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Build a regoring search that the client runs and shows to the user. Regorings are comments that mention the watched regor keywords; Spect saves them separately. " +
+     Description("Build a regoring search that the client runs and shows to the user. Regorings are comments that mention the watched regor keywords; Spect saves them separately. A bare \"regor\" in a request (\"regor szófelhője\", \"regor kommentjei\") is the user called regor, not a regoring: find that user with search_users and do not use this tool. Only the words regorozás / regorozott / regoring mean regorings. " +
                  "By default (process false) no regorings are loaded and you do not see them. " +
                  "Use it for every request about regorings: showing, listing or searching them, a user's regorings (userIds only), the regorings of a forum (forumIds only), or regorings by their text (query). " +
                  "All criteria are optional: without any, the client lists the newest regorings of all forums. " +

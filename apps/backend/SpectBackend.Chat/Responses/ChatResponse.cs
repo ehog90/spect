@@ -33,6 +33,7 @@ public sealed record ChatResponse(
     IReadOnlyList<ForumActivityBlock> ForumActivities,
     IReadOnlyList<BackfillChoiceBlock> BackfillChoices,
     IReadOnlyList<DisqusBlockChoiceBlock> DisqusBlockChoices,
+    IReadOnlyList<UserChoiceBlock> UserChoices,
     IReadOnlyList<UserVotesBlock> UserVotes,
     IReadOnlyList<UserVotesReceivedBlock> UserVotesReceived,
     IReadOnlyList<UserVoteBalanceBlock> UserVoteBalances,

@@ -38,6 +38,36 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         return (await users, await comments, threads);
     }
 
+    /// <summary>
+    /// Hydrates the user choices: loads every candidate from <c>GET /api/users/{userId}</c> and builds the
+    /// <c>displayName / username</c> reply of each. Candidates the API does not know are dropped, and a choice with no
+    /// candidate left is dropped too.
+    /// </summary>
+    public async Task<List<UserChoiceBlock>> ResolveUserChoicesAsync(IReadOnlyList<UserChoiceRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        var blocks = new List<UserChoiceBlock>(requests.Count);
+        foreach (var request in requests)
+        {
+            var users = await FetchAllAsync<User>(request.UserIds, id => $"api/users/{Uri.EscapeDataString(id)}",
+                cancellationToken);
+            var options = users
+                .Where(user => !string.IsNullOrEmpty(user.UserId))
+                .Select(user => new UserChoiceOption(user.UserId, user.LastKnownNames?.DisplayName,
+                    user.LastKnownNames?.UserName,
+                    UserChoiceOption.BuildReply(user.UserId, user.LastKnownNames?.DisplayName,
+                        user.LastKnownNames?.UserName),
+                    user))
+                .ToList();
+            if (options.Count > 0)
+            {
+                blocks.Add(new UserChoiceBlock(request.Query, options));
+            }
+        }
+
+        return blocks;
+    }
+
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
         CancellationToken cancellationToken) where T : class
     {
@@ -251,6 +281,21 @@ public sealed class EntitySelection
         _userVotesReceived.Add(votes);
     }
 
+    private readonly List<UserChoiceRequest> _userChoices = [];
+
+    /// <summary>User choices Claude asked for, one per name (a later one for the same name replaces the earlier); hydrated by <see cref="EntityResolver.ResolveUserChoicesAsync"/>.</summary>
+    public IReadOnlyList<UserChoiceRequest> UserChoices => _userChoices;
+
+    public void AddUserChoices(IEnumerable<UserChoiceRequest> choices)
+    {
+        foreach (var choice in choices)
+        {
+            _userChoices.RemoveAll(existing =>
+                string.Equals(existing.Query, choice.Query, StringComparison.OrdinalIgnoreCase));
+            _userChoices.Add(choice);
+        }
+    }
+
     private readonly List<UserVoteBalanceBlock> _userVoteBalances = [];
 
     /// <summary>Vote balance blocks the client loads itself, one per user and vote filter (a later call replaces the earlier).</summary>
@@ -273,3 +318,6 @@ public sealed class EntitySelection
         }
     }
 }
+
+/// <summary>A user choice as Claude gave it in <c>show_results</c>: the name and the candidate user IDs, not yet loaded.</summary>
+public sealed record UserChoiceRequest(string Query, IReadOnlyList<string> UserIds);

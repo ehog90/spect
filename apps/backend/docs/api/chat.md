@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -126,6 +126,8 @@ export type ChatResponse = {
    backfillChoices: BackfillChoiceBlock[];
    /** At most one: the user asked to block a user on Disqus without saying the type. Ask them, then send the answer. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   /** The name in the question matched several users. Show the candidates and send the chosen one's `reply`; see `chat-user-choice.md`. */
+   userChoices: UserChoiceBlock[];
    /** What a user upvoted / downvoted in a period. Load each from `GET /api/votes/user-votes`; see `chat-user-votes.md`. */
    userVotes: UserVotesBlock[];
    /** The votes a user's comments received, and from whom. Load each from `GET /api/votes/user-votes-received`; see `chat-user-votes.md`. */
@@ -277,8 +279,8 @@ export type CommentTextQuery =
     Comment pictures are unchanged: they are still in each comment's `images`.
   - `cadreSheets` are filled when the user asks for someone's cadre sheet (káderlap), for example "Mutasd Kovács
     Péter káderlapját". Each block only carries the `userId`: show that user's cadre sheet, for example by opening
-    `/cadre-sheet/{userId}` or embedding the cadre sheet component. When a name matches several users, Claude asks
-    back instead of sending a block. Usually there is one block; show each when there are more.
+    `/cadre-sheet/{userId}` or embedding the cadre sheet component. When a name matches several users, Claude sends
+    a `userChoices` block instead. Usually there is one block; show each when there are more.
   - `wordClouds` are filled when the user asks for someone's word cloud (szófelhő), for example "Mutasd Kovács Péter
     szófelhőjét az elmúlt két hétből". The chat does not count the words: load them with
     `GET /api/comments/by-user/{userId}/word-cloud?days={days}&hungarianStem={hungarianStem}`, the call the cadre
@@ -320,6 +322,12 @@ export type CommentTextQuery =
     ("Blokkold Jinks-et"). Nothing has been blocked. Show the four types as buttons and send the choice as the next
     message in the same conversation. When the user names the type, no block is sent and Claude blocks at once.
     The full UI flow is in [`chat-disqus-block.md`](chat-disqus-block.md).
+  - `userChoices` hold one block per ambiguous name when a name in the question matched several users and Claude
+    cannot tell which one is meant ("Mutasd Jinks káderlapját" with two users called Jinks). Unlike the other
+    blocks, it is **hydrated**: each option carries the full `User` (the same object `GET /api/users/{userId}`
+    returns), so the UI needs no further requests. Nothing was done for that name: show the candidates and send the
+    chosen option's `reply` (`displayName / username`) as the next message. Claude then answers the original
+    question for that user. The type and the UI flow are in [`chat-user-choice.md`](chat-user-choice.md).
   - `userVotes` are filled when the user asks what someone upvoted or downvoted in a period ("Mit upvote-olt Jinks
     az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). The block holds only the parameters
     (`userId`, `vote`, `from`, `to`, `lastHours`, `limit`). The chat does not load the votes: load
@@ -339,7 +347,7 @@ export type CommentTextQuery =
 - **"Who is …?" questions** ("Kicsoda Mr.Jinks?", "Ki az a Jinks?") return the person's cadre sheet: a
   `cadreSheets` block with their `userId` and the same user in `users`, plus a short introduction in `text` (name,
   label, member since, last seen). Show the cadre sheet as for an explicit cadre sheet request. When the name
-  matches several users, Claude asks back and sends no block.
+  matches several users, Claude sends a `userChoices` block instead.
 - **`stopReason`**:
 
   | Value        | Meaning |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-01-2
+
+Incremental to 2026-12-01-1.
+
+### Fixed
+- Chat: a bare "regor" in a request ("Mutasd meg regor 1 napos szófelhőjét") now means the user called regor, not regorings. Only regorozás / regorozott / regoring mean regorings. The system prompt, the `build_regoring_search` description and the MCP server instructions all say this.
+
+### Added
+- Chat: a new `userChoices` field in `ChatResponse`. When a name in the question matches several users and Claude cannot tell which one is meant, it no longer asks back in plain text. It sends a `UserChoiceBlock` (`query` plus `options`) and does nothing else with that name in the turn. The block is **hydrated**: every option has the full `User` from `GET /api/users/{userId}`, plus `displayName`, `username` and `reply`. The UI sends the chosen option's `reply` (`displayName / username`) as the next message, and Claude answers the original question for that user. See [`docs/api/chat-user-choice.md`](docs/api/chat-user-choice.md).
+
 ## 2026-12-01-1
 
 Incremental to 2026-11-30-6.

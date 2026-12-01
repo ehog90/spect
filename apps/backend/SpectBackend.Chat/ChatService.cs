@@ -287,8 +287,9 @@ public sealed class ChatService(
                 text.Append(refusalNote);
             }
 
-            var (users, comments, threads) =
-                await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
+            var resolveTask = entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
+            var userChoices = await entityResolver.ResolveUserChoicesAsync(selection.UserChoices, cancellationToken);
+            var (users, comments, threads) = await resolveTask;
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             if (summaryTask is not null)
             {
@@ -302,6 +303,7 @@ public sealed class ChatService(
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
+                userChoices,
                 selection.UserVotes,
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
@@ -418,6 +420,7 @@ public sealed class ChatService(
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
                 selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
                 selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
+                selection.AddUserChoices(ReadUserChoices(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -768,6 +771,40 @@ public sealed class ChatService(
         return string.IsNullOrEmpty(userId) ? null : new DisqusBlockChoiceBlock(userId, DisqusBlockChoiceBlock.AllOptions);
     }
 
+    /// <summary>
+    /// The <c>userChoices</c> of <c>show_results</c>: each name with its candidate user IDs (trimmed, distinct, at most
+    /// <see cref="UserChoiceBlock.MaxOptions"/>). Entries without a name or without an ID are skipped.
+    /// </summary>
+    private static IEnumerable<UserChoiceRequest> ReadUserChoices(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("userChoices", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object
+                || !item.TryGetProperty("query", out var queryValue) || queryValue.ValueKind != JsonValueKind.String
+                || queryValue.GetString()?.Trim() is not { Length: > 0 } query
+                || !item.TryGetProperty("userIds", out var idsValue) || idsValue.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            var userIds = idsValue.EnumerateArray()
+                .Select(ReadScalar)
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Take(UserChoiceBlock.MaxOptions)
+                .ToList();
+            if (userIds.Count > 0)
+            {
+                yield return new UserChoiceRequest(query, userIds);
+            }
+        }
+    }
+
     private static IEnumerable<HeatmapBlock> ReadHeatmaps(IReadOnlyDictionary<string, JsonElement> input)
     {
         if (!input.TryGetValue("heatmaps", out var value) || value.ValueKind != JsonValueKind.Array)
@@ -904,7 +941,7 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "heatmaps and forum activity graphs the user asked for, and the backfill and Disqus block choices. (Comment lists and searches are not attached here: use " +
+            "heatmaps and forum activity graphs the user asked for, and the backfill and Disqus block choices, and the user choices when it is unclear which user is meant. (Comment lists and searches are not attached here: use " +
             BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not " +
@@ -1040,6 +1077,36 @@ public sealed class ChatService(
                         ["hours"] = new { type = "integer", minimum = 1, maximum = MaxBackfillHours, description = "The hours the user named. Omit when none was named; the client then asks for it too." }
                     },
                     additionalProperties = false
+                },
+                ["userChoices"] = new
+                {
+                    type = "array",
+                    maxItems = 5,
+                    description =
+                        "Ask the user which user they meant, when a name matched several users (search_users) and " +
+                        "you cannot tell which one is meant: no exact match, or several exact matches. One entry per " +
+                        "ambiguous name. The client loads and shows the candidates and sends the choice as the next " +
+                        "message, as \"displayName / username\"; then carry on with the original question for that " +
+                        "user. Do nothing else with the name in this turn, and do not list the candidates in the text. " +
+                        "Do not use it when one user is clearly meant.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["query"] = new { type = "string", description = "The name the user wrote, in its dictionary form (Jinks-et → Jinks)." },
+                            ["userIds"] = new
+                            {
+                                type = "array",
+                                items = new { type = "string" },
+                                minItems = 2,
+                                maxItems = UserChoiceBlock.MaxOptions,
+                                description = "Disqus user IDs of the candidates from search_users, most likely first."
+                            }
+                        },
+                        required = new[] { "query", "userIds" },
+                        additionalProperties = false
+                    }
                 },
                 ["disqusBlockChoice"] = new
                 {
