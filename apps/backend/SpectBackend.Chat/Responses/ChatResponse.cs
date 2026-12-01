@@ -7,7 +7,13 @@ namespace SpectBackend.Chat.Responses;
 /// <summary>Body of <c>POST /api/chat</c>.</summary>
 /// <param name="ConversationId">ID returned by an earlier answer to continue that conversation. Omit to start a new one.</param>
 /// <param name="Message">The user's message.</param>
-public sealed record ChatRequest(string? ConversationId, string Message);
+/// <param name="Command">Set when the user ran a slash command (an MCP prompt of <c>GET /api/chat/prompts</c>), for example <c>/user @paulina</c>; <c>Message</c> is then the text as typed.</param>
+public sealed record ChatRequest(string? ConversationId, string Message, ChatCommand? Command = null);
+
+/// <summary>A slash command: an MCP prompt and its arguments.</summary>
+/// <param name="Prompt">Prompt name, for example <c>user</c>.</param>
+/// <param name="Arguments">Prompt arguments by name, for example <c>{ "userId": "12345" }</c> (a <c>spect://users/{userId}</c> URI is also accepted there).</param>
+public sealed record ChatCommand(string Prompt, IReadOnlyDictionary<string, string>? Arguments);
 
 /// <summary>
 /// The standard answer of the chat: Claude's text plus the users, comments and threads it refers to, in the same
@@ -34,6 +40,7 @@ public sealed record ChatResponse(
     IReadOnlyList<BackfillChoiceBlock> BackfillChoices,
     IReadOnlyList<DisqusBlockChoiceBlock> DisqusBlockChoices,
     IReadOnlyList<UserChoiceBlock> UserChoices,
+    IReadOnlyList<UserActionsBlock> UserActions,
     IReadOnlyList<UserVotesBlock> UserVotes,
     IReadOnlyList<UserVotesReceivedBlock> UserVotesReceived,
     IReadOnlyList<UserVoteBalanceBlock> UserVoteBalances,

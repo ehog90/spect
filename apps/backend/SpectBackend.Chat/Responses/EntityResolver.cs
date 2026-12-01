@@ -68,6 +68,10 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         return blocks;
     }
 
+    /// <summary>One user from <c>GET /api/users/{userId}</c>; null when the API does not know them.</summary>
+    public Task<User?> FetchUserAsync(string userId, CancellationToken cancellationToken) =>
+        FetchAsync<User>($"api/users/{Uri.EscapeDataString(userId)}", cancellationToken);
+
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
         CancellationToken cancellationToken) where T : class
     {

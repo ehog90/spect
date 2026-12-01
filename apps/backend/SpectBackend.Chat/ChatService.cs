@@ -182,6 +182,17 @@ public sealed class ChatService(
         try
         {
             await emit(ChatEvents.Conversation, new ChatEvents.ConversationEvent(conversation.Id));
+            if (request.Command is { Prompt: UserPromptName } userCommand)
+            {
+                // Answered here without Claude: the picked user and the actions to choose from.
+                return await RunUserCommandAsync(request, userCommand, conversation, historyLength, startedAt, emit,
+                    cancellationToken);
+            }
+
+            // Any other slash command: Claude gets the MCP prompt's text instead of the typed one.
+            var claudeMessage = request.Command is { } command
+                ? await PromptTextAsync(command, cancellationToken)
+                : request.Message;
             // The summary needs only the first prompt, so it is written while the turn runs.
             var summaryTask = conversation.Summary is null
                 ? summarizer.SummarizeAsync(request.Message, cancellationToken)
@@ -203,7 +214,7 @@ public sealed class ChatService(
             var text = new StringBuilder();
             string? stopReason = null;
             // The user turn to send next: the question first, then the results of each round of tool calls.
-            List<BetaContentBlockParam> pending = [new BetaTextBlockParam { Text = request.Message }];
+            List<BetaContentBlockParam> pending = [new BetaTextBlockParam { Text = claudeMessage }];
 
             for (var call = 0; call < MaxModelCalls; call++)
             {
@@ -304,6 +315,7 @@ public sealed class ChatService(
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
                 userChoices,
+                [],
                 selection.UserVotes,
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
@@ -321,6 +333,139 @@ public sealed class ChatService(
         finally
         {
             conversation.Lock.Release();
+        }
+    }
+
+    /// <summary>The MCP prompt behind the <c>/user</c> command.</summary>
+    private const string UserPromptName = "user";
+
+    /// <summary>
+    /// Answers <c>/user @name</c>: gets the MCP prompt <c>user</c>, takes the user from its embedded
+    /// <c>spect://users/{userId}</c> resource, hydrates them from the Spect API and returns a
+    /// <see cref="UserActionsBlock"/>. Claude is not called; the history gets the turn, with the user's data, so a
+    /// later question ("és mit írt ma?") still knows who was picked.
+    /// </summary>
+    private async Task<ChatResponse> RunUserCommandAsync(ChatRequest request, ChatCommand command,
+        Conversation conversation, int historyLength, DateTime startedAt, EmitEvent emit,
+        CancellationToken cancellationToken)
+    {
+        var userId = command.Arguments?.GetValueOrDefault("userId")?.Trim();
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("user-command", UserPromptName, "started"));
+        TextResourceContents? resource = null;
+        if (!string.IsNullOrEmpty(userId))
+        {
+            try
+            {
+                var prompt = await mcp.GetPromptAsync(UserPromptName,
+                    new Dictionary<string, string> { ["userId"] = userId }, cancellationToken);
+                resource = prompt.Messages.Select(message => message.Content).OfType<EmbeddedResourceBlock>()
+                    .Select(block => block.Resource).OfType<TextResourceContents>().FirstOrDefault();
+            }
+            catch (ModelContextProtocol.McpException exception)
+            {
+                // Unknown user: answered in the text, not as an error.
+                logger.LogInformation("The user prompt failed for {UserId}: {Message}", userId, exception.Message);
+            }
+        }
+
+        var picked = resource is null ? null : PickedUser.Read(resource.Text);
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("user-command", UserPromptName,
+            picked is null ? "failed" : "succeeded"));
+
+        List<UserActionsBlock> blocks = [];
+        string text;
+        if (picked is null)
+        {
+            text = "Nem találom ezt a felhasználót. Válaszd ki újra, vagy írd be a nevét.";
+        }
+        else
+        {
+            var user = await entityResolver.FetchUserAsync(picked.UserId, cancellationToken);
+            blocks.Add(new UserActionsBlock(picked.UserId, picked.Name, user,
+                UserActionsBlock.For(picked.UserId, picked.Name, user?.DisqusBlocked is not null)));
+            text = $"{picked.Name}: mit csináljak vele?";
+        }
+
+        await emit(ChatEvents.Text, new ChatEvents.TextEvent(text));
+        var context = resource is null
+            ? $"[/user parancs, a kiválasztott felhasználó ({userId}) nem található.]"
+            : $"[/user parancs: a felhasználó ezt a felhasználót választotta ki ({resource.Uri}), és a kliens " +
+              $"felkínálta a vele végezhető műveleteket. A felhasználó adatai:]\n{resource.Text}";
+        conversation.Messages.Add(new BetaUserMessageParam
+        {
+            Content = new List<BetaContentBlockParam>
+            {
+                new BetaTextBlockParam { Text = request.Message + "\n\n" + context }
+            }
+        });
+        conversation.Messages.Add(new BetaAssistantMessageParam
+        {
+            Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
+        });
+        conversation.Summary ??= picked is null ? request.Message : $"/user {picked.Name}";
+        conversation.LastUsed = DateTimeOffset.UtcNow;
+
+        var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
+            blocks, [], [], [], "end_turn", conversation.Summary);
+        await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
+        return response;
+    }
+
+    /// <summary>The text of an MCP prompt, as Claude's message for a slash command other than <c>/user</c>.</summary>
+    private async Task<string> PromptTextAsync(ChatCommand command, CancellationToken cancellationToken)
+    {
+        var prompt = await mcp.GetPromptAsync(command.Prompt,
+            command.Arguments ?? new Dictionary<string, string>(), cancellationToken);
+        var parts = prompt.Messages.Select(message => message.Content switch
+        {
+            TextContentBlock textBlock => textBlock.Text,
+            EmbeddedResourceBlock { Resource: TextResourceContents embedded } =>
+                $"[{embedded.Uri}]\n{embedded.Text}",
+            _ => null
+        }).OfType<string>();
+        return string.Join("\n\n", parts);
+    }
+
+    /// <summary>The user of a <c>spect://users/{userId}</c> resource (the MCP <c>UserDetails</c> JSON).</summary>
+    private sealed record PickedUser(string UserId, string Name)
+    {
+        public static PickedUser? Read(string json)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(json);
+                var root = document.RootElement;
+                string? Get(string name) =>
+                    root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                        ? value.GetString()
+                        : null;
+                var userId = Get("userId");
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return null;
+                }
+
+                var otherName = root.TryGetProperty("otherNames", out var others) &&
+                                others.ValueKind == JsonValueKind.Array
+                    ? others.EnumerateArray().Where(n => n.ValueKind == JsonValueKind.String)
+                        .Select(n => n.GetString()).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
+                    : null;
+                return new PickedUser(userId, FormatName(Get("customName") ?? otherName, Get("disqusName"), userId));
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The naming rule of the chat: <c>main (disqusName)</c>, without repeating the same name.</summary>
+        public static string FormatName(string? main, string? disqusName, string userId)
+        {
+            var disqus = string.IsNullOrWhiteSpace(disqusName) ? null : disqusName.Trim();
+            var first = string.IsNullOrWhiteSpace(main) ? null : main.Trim();
+            return first is null ? disqus ?? userId
+                : disqus is null || string.Equals(first, disqus, StringComparison.Ordinal) ? first
+                : $"{first} ({disqus})";
         }
     }
 

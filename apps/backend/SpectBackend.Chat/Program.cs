@@ -139,6 +139,45 @@ app.MapDelete("/api/chat/conversations/{conversationId}", DeleteConversation);
 // The original route, kept for existing clients.
 app.MapDelete("/api/chat/{conversationId}", DeleteConversation);
 
+// Slash commands: the prompts of the MCP server (for example /user), for the UI's "/" menu.
+app.MapGet("/api/chat/prompts", async (SpectMcpTools mcp, CancellationToken cancellationToken) =>
+{
+    var prompts = await mcp.ListPromptsAsync(cancellationToken);
+    return Results.Json(prompts.Select(prompt => new
+    {
+        name = prompt.Name,
+        title = prompt.Title,
+        description = prompt.Description,
+        arguments = (prompt.Arguments ?? []).Select(argument => new
+        {
+            name = argument.Name,
+            description = argument.Description,
+            required = argument.Required ?? false
+        })
+    }), jsonOptions);
+});
+
+// "@" mentions of the /user command: users matching the typed name, as spect://users/{userId} resources.
+app.MapGet("/api/chat/mentions/users", async (string? q, int? limit, SpectMcpTools mcp,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(q))
+    {
+        return Results.Json(Array.Empty<UserMention>(), jsonOptions);
+    }
+
+    try
+    {
+        var mentions = await mcp.SearchUserMentionsAsync(q.Trim(), Math.Clamp(limit ?? 10, 1, 50), cancellationToken);
+        return Results.Json(mentions, jsonOptions);
+    }
+    catch (ModelContextProtocol.McpException exception)
+    {
+        return Results.Json(new { error = exception.Message }, jsonOptions,
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+});
+
 app.MapGet("/health/ready", () => Results.Ok("ready"));
 
 await app.RunAsync();
@@ -153,5 +192,7 @@ static string? ErrorMessage(Exception exception) => exception switch
     AnthropicApiException api => $"The Claude API rejected the request: {api.Message}",
     HttpRequestException => "A backend service (Claude API, MCP server or Spect API) could not be reached.",
     MongoException or TimeoutException => "The conversation store (MongoDB) could not be reached.",
+    // A slash command whose MCP prompt is unknown or got a bad argument.
+    ModelContextProtocol.McpException mcp => $"The command could not be run: {mcp.Message}",
     _ => null
 };

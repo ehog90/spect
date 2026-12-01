@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01-3
+
+Incremental to 2026-12-01-2.
+
+### Added
+- MCP: users are resources. The resource template `spect://users/{userId}` (`application/json`) returns the user's details. `completion/complete` offers matching user IDs for its `userId`. A new prompt, `user` (`userId`: an ID or a `spect://users/…` URI), embeds the user resource and asks for the actions.
+- Chat: slash commands. `POST /api/chat` takes an optional `command: { prompt, arguments }`. `/user @name` (`command.prompt = "user"`) is answered without Claude. It returns a new `userActions` block: the picked user, hydrated from `GET /api/users/{userId}`, plus the actions to offer (cadre sheet, pictures, heatmap, word clouds, last comments and regorings, cast / received votes and the vote balance for 24 hours, Disqus block, and lifting the block when the user is blocked). The UI sends the chosen action's `message` as the next message. Other prompts (`last_active_users`, `last_active_threads`) send the prompt's text to Claude.
+- Chat: `GET /api/chat/prompts` lists the slash commands for the `/` menu. `GET /api/chat/mentions/users?q=&limit=` gives the users for the `@` menu, as `spect://users/{userId}` resources (through `search_users`).
+- Chat: a `command` whose prompt is unknown fails the turn with "The command could not be run: …".
+
+See [`docs/api/chat-user-command.md`](docs/api/chat-user-command.md).
+
 ## 2026-12-01-2
 
 Incremental to 2026-12-01-1.

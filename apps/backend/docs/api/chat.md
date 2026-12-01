@@ -18,6 +18,7 @@ The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-
 |------------------|--------|----------|-------------|
 | `message`        | string | yes      | The user's question. Must not be empty. |
 | `conversationId` | string | no       | The `conversationId` from an earlier answer, to ask a follow-up in the same conversation. Omit it to start a new conversation. |
+| `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. Other commands send the prompt's text to Claude. |
 
 ```json
 { "conversationId": "0aa195ff6a184370b1abdbc366cc0f01", "message": "Mit írt ma Kovács Péter?" }
@@ -56,7 +57,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userActions":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -128,6 +129,8 @@ export type ChatResponse = {
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    /** The name in the question matched several users. Show the candidates and send the chosen one's `reply`; see `chat-user-choice.md`. */
    userChoices: UserChoiceBlock[];
+   /** The answer to `/user`: the picked user and the actions to offer. At most one. See `chat-user-command.md`. */
+   userActions: UserActionsBlock[];
    /** What a user upvoted / downvoted in a period. Load each from `GET /api/votes/user-votes`; see `chat-user-votes.md`. */
    userVotes: UserVotesBlock[];
    /** The votes a user's comments received, and from whom. Load each from `GET /api/votes/user-votes-received`; see `chat-user-votes.md`. */
@@ -328,6 +331,11 @@ export type CommentTextQuery =
     returns), so the UI needs no further requests. Nothing was done for that name: show the candidates and send the
     chosen option's `reply` (`displayName / username`) as the next message. Claude then answers the original
     question for that user. The type and the UI flow are in [`chat-user-choice.md`](chat-user-choice.md).
+  - `userActions` hold one block when the request was the `/user` command (`/user @Paulina`). Claude is not called.
+    The block is **hydrated** (the full `User`), and it lists the actions for that user: cadre sheet, pictures,
+    heatmap, word clouds, last comments and regorings, votes, and Disqus block. Show them as buttons, and send the
+    chosen action's `message` as the next message. The commands, the `@` mention search and the UI flow are in
+    [`chat-user-command.md`](chat-user-command.md).
   - `userVotes` are filled when the user asks what someone upvoted or downvoted in a period ("Mit upvote-olt Jinks
     az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). The block holds only the parameters
     (`userId`, `vote`, `from`, `to`, `lastHours`, `limit`). The chat does not load the votes: load
@@ -440,6 +448,7 @@ messages:
 - "The Claude API rejected the request: …"
 - "A backend service (Claude API, MCP server or Spect API) could not be reached."
 - "The conversation store (MongoDB) could not be reached."
+- "The command could not be run: …" (a `command` whose prompt is unknown or got a bad argument)
 
 ---
 

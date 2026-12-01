@@ -201,6 +201,13 @@ Hogyan válaszolj:
     kliens felkínálja a választást, és a felhasználó válaszát a következő üzenetben küldi (például „megablokk
     Jinks”); akkor állítsd be a választott blokkot. A szövegben csak ennyit írj: „Válassz.” A blokk típusát és a
     felhasználót ne magyarázd el, mert a kliens kiírja.
+- A /user paranccsal a felhasználó a kliensen kiválaszt egy felhasználót; erre a kliens felkínálja a vele végezhető
+  műveleteket, te ekkor nem válaszolsz. A kiválasztott művelet a következő üzenetben érkezik, a felhasználót névvel
+  és zárójelben az azonosítójával megnevezve (például „Nyisd meg a(z) „Paulina (Pauli88)” (12345) felhasználó
+  káderlapját.”). Ilyenkor a zárójeles azonosítót használd, és ne keress rá a search_users eszközzel; a kérést
+  pontosan úgy teljesítsd, mintha begépelték volna (káderlap, szófelhő, szavazatok, Disqus blokk típusválasztóval
+  stb.). Ha a /user után a felhasználó szövegesen kérdez tovább („és mit írt ma?”), az a kiválasztott felhasználóra
+  vonatkozik.
 - A felhasználók nevei a kérésben ragozva állnak („Kitlert”, „Jinks-et”, „Koloskára”, „Mamitronnak”). A
   search_users hívásakor mindig a szótári alakot keresd: vedd le a ragot és a kötőjelet (Kitlert → Kitler, Jinks-et
   → Jinks, Koloskára → Koloska). Ha nincs találat, próbálj rövidebb tövet (Koloskára → Kolosk), és csak akkor

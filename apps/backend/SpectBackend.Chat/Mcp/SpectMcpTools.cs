@@ -87,6 +87,74 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
         }
     }
 
+    /// <summary>The prompts of the MCP server (name, title, description, arguments), for the chat's slash commands.</summary>
+    public async Task<IReadOnlyList<Prompt>> ListPromptsAsync(CancellationToken cancellationToken)
+    {
+        var client = await EnsureConnectedAsync(cancellationToken);
+        var prompts = await RunAsync(() => client.ListPromptsAsync(cancellationToken: cancellationToken).AsTask(),
+            "prompts/list");
+        return prompts.Select(prompt => prompt.ProtocolPrompt).ToList();
+    }
+
+    /// <summary>Gets a prompt of the MCP server with its arguments. An unknown prompt or bad argument throws <see cref="ModelContextProtocol.McpException"/>.</summary>
+    public async Task<GetPromptResult> GetPromptAsync(string name, IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var client = await EnsureConnectedAsync(cancellationToken);
+        var values = arguments.ToDictionary(pair => pair.Key, object? (pair) => pair.Value);
+        return await RunAsync(
+            () => client.GetPromptAsync(name, values, cancellationToken: cancellationToken).AsTask(),
+            "prompts/get " + name);
+    }
+
+    /// <summary>
+    /// Users matching a typed name, as <c>spect://users/{userId}</c> resources, for the <c>@</c> mention of the
+    /// <c>/user</c> command. Runs the MCP tool <c>search_users</c>, which also matches custom and other names.
+    /// </summary>
+    public async Task<IReadOnlyList<UserMention>> SearchUserMentionsAsync(string query, int limit,
+        CancellationToken cancellationToken)
+    {
+        var result = await CallAsync("search_users", new Dictionary<string, JsonElement>
+        {
+            ["keyword"] = JsonSerializer.SerializeToElement(query),
+            ["limit"] = JsonSerializer.SerializeToElement(limit)
+        }, cancellationToken);
+        if (result.IsError == true)
+        {
+            throw new ModelContextProtocol.McpException(
+                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "search_users failed.");
+        }
+
+        // A list result is wrapped as { "result": [...] } in the structured content; the text holds the plain array.
+        var json = result.StructuredContent is { } structured
+            ? structured
+            : JsonSerializer.Deserialize<JsonElement>(
+                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "[]");
+        if (json.ValueKind == JsonValueKind.Object && json.TryGetProperty("result", out var wrapped))
+        {
+            json = wrapped;
+        }
+
+        return json.ValueKind != JsonValueKind.Array
+            ? []
+            : json.EnumerateArray().Select(UserMention.Read).OfType<UserMention>().ToList();
+    }
+
+    // Like CallAsync: a dropped connection is reset so the next use reconnects.
+    private async Task<T> RunAsync<T>(Func<Task<T>> request, string what)
+    {
+        try
+        {
+            return await request();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException)
+        {
+            _logger.LogWarning(exception, "MCP {Request} failed, reconnecting on next use", what);
+            await ResetAsync();
+            throw;
+        }
+    }
+
     private async Task<McpClient> EnsureConnectedAsync(CancellationToken cancellationToken)
     {
         if (_client is { } connected)
@@ -147,4 +215,39 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
     }
 
     public async ValueTask DisposeAsync() => await ResetAsync();
+}
+
+/// <summary>A user offered for an <c>@</c> mention: the MCP resource URI and what the menu shows.</summary>
+/// <param name="Uri"><c>spect://users/{userId}</c>.</param>
+/// <param name="UserId">Disqus user ID, the <c>userId</c> argument of the <c>user</c> prompt.</param>
+/// <param name="Name">Main name: the custom name, else the first other name, else the Disqus name.</param>
+/// <param name="DisqusName">The name the user chose on Disqus; null when unknown.</param>
+/// <param name="Username">The Disqus username; null when unknown.</param>
+/// <param name="Label">The user's label; null when none.</param>
+public sealed record UserMention(string Uri, string UserId, string Name, string? DisqusName, string? Username,
+    string? Label)
+{
+    public const string UriPrefix = "spect://users/";
+
+    public static UserMention? Read(JsonElement user)
+    {
+        string? Get(JsonElement element, string name) =>
+            element.ValueKind == JsonValueKind.Object &&
+            element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+
+        var userId = Get(user, "userId");
+        if (string.IsNullOrEmpty(userId))
+        {
+            return null;
+        }
+
+        var username = user.TryGetProperty("lastKnownNames", out var names) && names.ValueKind == JsonValueKind.Array
+            ? names.EnumerateArray().Select(n => Get(n, "userName")).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
+            : null;
+        var disqusName = Get(user, "disqusName");
+        return new UserMention(UriPrefix + System.Uri.EscapeDataString(userId), userId,
+            Get(user, "displayName") ?? disqusName ?? username ?? userId, disqusName, username, Get(user, "label"));
+    }
 }
