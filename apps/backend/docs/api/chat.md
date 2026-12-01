@@ -18,7 +18,7 @@ The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-
 |------------------|--------|----------|-------------|
 | `message`        | string | yes      | The user's question. Must not be empty. |
 | `conversationId` | string | no       | The `conversationId` from an earlier answer, to ask a follow-up in the same conversation. Omit it to start a new conversation. |
-| `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. Other commands send the prompt's text to Claude. |
+| `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. `/last_active_users` and `/last_active_threads` are answered without Claude too, with a [`lastActiveUsers` / `lastActiveThreads`](chat-activity-commands.md) block that the UI loads. |
 
 ```json
 { "conversationId": "0aa195ff6a184370b1abdbc366cc0f01", "message": "Mit írt ma Kovács Péter?" }
@@ -57,7 +57,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userActions":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userActions":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"lastActiveUsers":[],"lastActiveThreads":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -137,6 +137,10 @@ export type ChatResponse = {
    userVotesReceived: UserVotesReceivedBlock[];
    /** A user's given and received votes side by side. Load each from `GET /api/votes/user-vote-balance`; see `chat-user-votes.md`. */
    userVoteBalances: UserVoteBalanceBlock[];
+   /** The answer to `/last_active_users`. Load it from `GET /api/users/recent-user-activity`; see `chat-activity-commands.md`. */
+   lastActiveUsers: LastActiveUsersBlock[];
+   /** The answer to `/last_active_threads`. Load it from `GET /api/threads`; see `chat-activity-commands.md`. */
+   lastActiveThreads: LastActiveThreadsBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */
@@ -347,6 +351,10 @@ export type CommentTextQuery =
     ("Hány upvote-ot kapott Jinks ma?", "Kik downvote-olták Jinks-et?"); `userVoteBalances` when they ask for the
     votes someone gave and got side by side ("Jinks adott és kapott szavazatai az elmúlt héten"). Both carry only
     the parameters and work like `userVotes`; see [`chat-user-votes.md`](chat-user-votes.md).
+  - `lastActiveUsers` / `lastActiveThreads` hold one block when the request was the `/last_active_users` or
+    `/last_active_threads` command. Claude is not called. The block holds only the parameters (`forumId`, `count`;
+    `hours`, `count`, `search`): load `GET /api/users/recent-user-activity` or `GET /api/threads` with them and show
+    the list. See [`chat-activity-commands.md`](chat-activity-commands.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

@@ -189,6 +189,13 @@ public sealed class ChatService(
                     cancellationToken);
             }
 
+            if (ActivityCommand(request) is { } activityCommand)
+            {
+                // Answered here without Claude: a block with the parameters, the client loads the list.
+                return await RunActivityCommandAsync(request, activityCommand, conversation, historyLength, startedAt,
+                    emit);
+            }
+
             // Any other slash command: Claude gets the MCP prompt's text instead of the typed one.
             var claudeMessage = request.Command is { } command
                 ? await PromptTextAsync(command, cancellationToken)
@@ -319,6 +326,7 @@ public sealed class ChatService(
                 selection.UserVotes,
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
+                [], [],
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -406,10 +414,110 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            blocks, [], [], [], "end_turn", conversation.Summary);
+            blocks, [], [], [], [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
+
+    /// <summary>The MCP prompts behind <c>/last_active_users</c> and <c>/last_active_threads</c>.</summary>
+    private const string LastActiveUsersPromptName = "last_active_users";
+    private const string LastActiveThreadsPromptName = "last_active_threads";
+
+    /// <summary>
+    /// The activity command of a request: its <c>command</c>, or, when none was sent, a message that is only
+    /// <c>/last_active_users</c> or <c>/last_active_threads</c> (then without arguments). Null for anything else.
+    /// </summary>
+    private static ChatCommand? ActivityCommand(ChatRequest request)
+    {
+        if (request.Command is { } command)
+        {
+            return command.Prompt is LastActiveUsersPromptName or LastActiveThreadsPromptName ? command : null;
+        }
+
+        var typed = request.Message.Trim();
+        return typed.StartsWith('/') && typed[1..] is LastActiveUsersPromptName or LastActiveThreadsPromptName
+            ? new ChatCommand(typed[1..], null)
+            : null;
+    }
+
+    /// <summary>
+    /// Answers <c>/last_active_users</c> and <c>/last_active_threads</c> with a block of parameters only
+    /// (<see cref="LastActiveUsersBlock"/>, <see cref="LastActiveThreadsBlock"/>): the client loads and shows the list.
+    /// Claude is not called, so it costs no tokens; the history gets the turn, so a follow-up question knows what
+    /// was shown. A bad argument throws <see cref="ModelContextProtocol.McpException"/>, which fails the turn.
+    /// </summary>
+    private async Task<ChatResponse> RunActivityCommandAsync(ChatRequest request, ChatCommand command,
+        Conversation conversation, int historyLength, DateTime startedAt, EmitEvent emit)
+    {
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("activity-command", command.Prompt, "started"));
+        List<LastActiveUsersBlock> users = [];
+        List<LastActiveThreadsBlock> threads = [];
+        string text;
+        string context;
+        try
+        {
+            var count = IntArgument(command, "count", 10);
+            if (command.Prompt == LastActiveUsersPromptName)
+            {
+                var forumId = StringArgument(command, "forumId");
+                users.Add(new LastActiveUsersBlock(forumId, Math.Clamp(count, 1, 200)));
+                text = forumId is null
+                    ? "A legutóbb aktív felhasználók láthatók."
+                    : $"A(z) {forumId} fórum legutóbb aktív felhasználói láthatók.";
+                context = $"[/last_active_users parancs: a kliens a legutóbb aktív felhasználókat mutatja " +
+                          $"(forumId: {forumId ?? "mind"}, fórumonként legfeljebb {users[0].Count}). Te nem látod a listát.]";
+            }
+            else
+            {
+                var hours = Math.Clamp(IntArgument(command, "hours", 24), 1, 168);
+                var search = StringArgument(command, "search");
+                threads.Add(new LastActiveThreadsBlock(hours, Math.Clamp(count, 1, 100), search));
+                text = search is null
+                    ? $"Az elmúlt {hours} óra aktív szálai láthatók."
+                    : $"Az elmúlt {hours} óra „{search}” szálai láthatók.";
+                context = $"[/last_active_threads parancs: a kliens az elmúlt {hours} óra aktív szálait mutatja " +
+                          $"(legfeljebb {threads[0].Count}, keresés: {search ?? "nincs"}). Te nem látod a listát.]";
+            }
+        }
+        catch (ModelContextProtocol.McpException)
+        {
+            await emit(ChatEvents.ToolCall,
+                new ChatEvents.ToolCallEvent("activity-command", command.Prompt, "failed"));
+            throw;
+        }
+
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("activity-command", command.Prompt, "succeeded"));
+        await emit(ChatEvents.Text, new ChatEvents.TextEvent(text));
+        conversation.Messages.Add(new BetaUserMessageParam
+        {
+            Content = new List<BetaContentBlockParam>
+            {
+                new BetaTextBlockParam { Text = request.Message + "\n\n" + context }
+            }
+        });
+        conversation.Messages.Add(new BetaAssistantMessageParam
+        {
+            Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
+        });
+        conversation.Summary ??= "/" + command.Prompt;
+        conversation.LastUsed = DateTimeOffset.UtcNow;
+
+        var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
+            [], [], [], [], users, threads, "end_turn", conversation.Summary);
+        await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
+        return response;
+    }
+
+    private static string? StringArgument(ChatCommand command, string name) =>
+        command.Arguments?.GetValueOrDefault(name) is { } value && !string.IsNullOrWhiteSpace(value)
+            ? value.Trim()
+            : null;
+
+    private static int IntArgument(ChatCommand command, string name, int defaultValue) =>
+        StringArgument(command, name) is not { } value ? defaultValue
+        : int.TryParse(value, System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out var number) ? number
+        : throw new ModelContextProtocol.McpException($"{name} must be a whole number, got '{value}'.");
 
     /// <summary>The text of an MCP prompt, as Claude's message for a slash command other than <c>/user</c>.</summary>
     private async Task<string> PromptTextAsync(ChatCommand command, CancellationToken cancellationToken)

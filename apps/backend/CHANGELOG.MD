@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-01-4
+
+Incremental to 2026-12-01-3.
+
+### Changed
+- Chat: `/last_active_users` and `/last_active_threads` are answered without Claude. They always return a block with the parameters only, and the UI loads the list: `lastActiveUsers` (`forumId`, `count`) from `GET /api/users/recent-user-activity`, `lastActiveThreads` (`hours`, `count`, `search`) from `GET /api/threads`. A message that is only `/last_active_users` or `/last_active_threads`, sent without `command`, is treated the same way. A `count` or `hours` that is not a whole number fails the turn with "The command could not be run: …".
+- Chat: `ChatResponse` has two new arrays, `lastActiveUsers` and `lastActiveThreads` (empty otherwise, never null).
+
+### Added
+- API: `GET /api/users/recent-user-activity` takes optional `forumId` and `limit` (users per forum, 1-200). Without them it works as before.
+
+See [`docs/api/chat-activity-commands.md`](docs/api/chat-activity-commands.md).
+
 ## 2026-12-01-3
 
 Incremental to 2026-12-01-2.

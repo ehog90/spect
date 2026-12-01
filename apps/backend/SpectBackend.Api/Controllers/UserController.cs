@@ -108,11 +108,30 @@ namespace SpectBackend.Controllers
         }
 
         /// <summary>Returns a compact list of recently active users derived from the latest ingested comments.</summary>
+        /// <param name="forumId">Only this forum (Disqus forum ID); omit for all forums.</param>
+        /// <param name="limit">At most this many users per forum (1-200); omit for all of them.</param>
         [HttpGet("recent-user-activity")]
-        public async Task<List<RecentUserActivity>> GetRecentUserActivity(CancellationToken cancellationToken)
+        public async Task<List<RecentUserActivity>> GetRecentUserActivity(CancellationToken cancellationToken,
+            [FromQuery] string forumId = null, [FromQuery] int? limit = null)
         {
             var comments = await _mongoDao.GetRecentCommentsAsync(cancellationToken);
-            return comments.GetRecentAciivityEntries();
+            var activity = comments.GetRecentAciivityEntries();
+            if (!string.IsNullOrWhiteSpace(forumId))
+            {
+                activity = activity
+                    .Where(a => string.Equals(a.ForumId, forumId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            if (limit is { } take)
+            {
+                foreach (var forum in activity)
+                {
+                    forum.Activity = forum.Activity.Take(Math.Clamp(take, 1, 200)).ToList();
+                }
+            }
+
+            return activity;
         }
     }
 }
