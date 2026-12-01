@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01-5
+
+Incremental to 2026-12-01-4.
+
+### Added
+- MCP: forums are resources. The resource template `spect://forums/{forumId}` (`application/json`) returns the watched forum (`disqusId`, `name`, `deactivated`). `completion/complete` offers matching forum IDs for its `forumId`. A new prompt, `forum` (`forumId`: an ID or a `spect://forums/…` URI), embeds the forum resource and asks for the actions.
+- Chat: `/forum @name` (`command.prompt = "forum"`) is answered without Claude. It returns a new `forumActions` block: the picked forum, hydrated from `GET /api/watched-forums/{disqusId}`, plus the actions to offer (activity graph for 1 or 7 days, last active users, last comments, last regorings, newest threads). The UI sends the chosen action's `message`, and its `command` when set (the last active users action runs `/last_active_users` for the forum, without Claude).
+- Chat: `GET /api/chat/mentions/forums?q=&limit=` gives the active forums for the `@` menu of `/forum`, as `spect://forums/{forumId}` resources (through `search_forums`). An empty `q` returns all active forums.
+- Chat: `ChatResponse` has a new array, `forumActions` (empty otherwise, never null).
+
+See [`docs/api/chat-forum-command.md`](docs/api/chat-forum-command.md) and the UI guide [`docs/api/chat-commands-ui-guide.md`](docs/api/chat-commands-ui-guide.md).
+
 ## 2026-12-01-4
 
 Incremental to 2026-12-01-3.

@@ -72,6 +72,10 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
     public Task<User?> FetchUserAsync(string userId, CancellationToken cancellationToken) =>
         FetchAsync<User>($"api/users/{Uri.EscapeDataString(userId)}", cancellationToken);
 
+    /// <summary>One watched forum from <c>GET /api/watched-forums/{disqusId}</c>; null when the API does not know it.</summary>
+    public Task<WatchedForum?> FetchForumAsync(string forumId, CancellationToken cancellationToken) =>
+        FetchAsync<WatchedForum>($"api/watched-forums/{Uri.EscapeDataString(forumId)}", cancellationToken);
+
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
         CancellationToken cancellationToken) where T : class
     {

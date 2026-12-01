@@ -119,10 +119,35 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
             ["keyword"] = JsonSerializer.SerializeToElement(query),
             ["limit"] = JsonSerializer.SerializeToElement(limit)
         }, cancellationToken);
+        return ListResult(result, "search_users").EnumerateArray().Select(UserMention.Read).OfType<UserMention>()
+            .ToList();
+    }
+
+    /// <summary>
+    /// Active forums whose name or ID contains the typed text (all active forums for an empty text), as
+    /// <c>spect://forums/{forumId}</c> resources, for the <c>@</c> mention of the <c>/forum</c> command. Runs the MCP
+    /// tool <c>search_forums</c>, which ignores case and accents.
+    /// </summary>
+    public async Task<IReadOnlyList<ForumMention>> SearchForumMentionsAsync(string? query, int limit,
+        CancellationToken cancellationToken)
+    {
+        var arguments = new Dictionary<string, JsonElement>();
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            arguments["name"] = JsonSerializer.SerializeToElement(query.Trim());
+        }
+
+        var json = ListResult(await CallAsync("search_forums", arguments, cancellationToken), "search_forums");
+        return json.EnumerateArray().Select(ForumMention.Read).OfType<ForumMention>().Take(limit).ToList();
+    }
+
+    /// <summary>The array of a tool result that returns a list; throws when the tool failed.</summary>
+    private static JsonElement ListResult(CallToolResult result, string tool)
+    {
         if (result.IsError == true)
         {
             throw new ModelContextProtocol.McpException(
-                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "search_users failed.");
+                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? tool + " failed.");
         }
 
         // A list result is wrapped as { "result": [...] } in the structured content; the text holds the plain array.
@@ -135,9 +160,7 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
             json = wrapped;
         }
 
-        return json.ValueKind != JsonValueKind.Array
-            ? []
-            : json.EnumerateArray().Select(UserMention.Read).OfType<UserMention>().ToList();
+        return json.ValueKind == JsonValueKind.Array ? json : JsonSerializer.SerializeToElement(Array.Empty<object>());
     }
 
     // Like CallAsync: a dropped connection is reset so the next use reconnects.
@@ -249,5 +272,29 @@ public sealed record UserMention(string Uri, string UserId, string Name, string?
         var disqusName = Get(user, "disqusName");
         return new UserMention(UriPrefix + System.Uri.EscapeDataString(userId), userId,
             Get(user, "displayName") ?? disqusName ?? username ?? userId, disqusName, username, Get(user, "label"));
+    }
+}
+
+/// <summary>A forum offered for an <c>@</c> mention of the <c>/forum</c> command.</summary>
+/// <param name="Uri"><c>spect://forums/{forumId}</c>.</param>
+/// <param name="ForumId">Disqus forum ID (short name), the <c>forumId</c> argument of the <c>forum</c> prompt.</param>
+/// <param name="Name">The forum's display name; the ID when it has none.</param>
+public sealed record ForumMention(string Uri, string ForumId, string Name)
+{
+    public const string UriPrefix = "spect://forums/";
+
+    public static ForumMention? Read(JsonElement forum)
+    {
+        string? Get(string name) =>
+            forum.ValueKind == JsonValueKind.Object &&
+            forum.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
+            !string.IsNullOrWhiteSpace(value.GetString())
+                ? value.GetString()!.Trim()
+                : null;
+
+        var forumId = Get("disqusId");
+        return forumId is null
+            ? null
+            : new ForumMention(UriPrefix + System.Uri.EscapeDataString(forumId), forumId, Get("name") ?? forumId);
     }
 }

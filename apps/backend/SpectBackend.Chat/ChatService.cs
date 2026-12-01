@@ -189,6 +189,13 @@ public sealed class ChatService(
                     cancellationToken);
             }
 
+            if (request.Command is { Prompt: ForumPromptName } forumCommand)
+            {
+                // Answered here without Claude: the picked forum and the actions to choose from.
+                return await RunForumCommandAsync(request, forumCommand, conversation, historyLength, startedAt,
+                    emit, cancellationToken);
+            }
+
             if (ActivityCommand(request) is { } activityCommand)
             {
                 // Answered here without Claude: a block with the parameters, the client loads the list.
@@ -326,7 +333,7 @@ public sealed class ChatService(
                 selection.UserVotes,
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
-                [], [],
+                [], [], [],
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -414,9 +421,117 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            blocks, [], [], [], [], [], "end_turn", conversation.Summary);
+            blocks, [], [], [], [], [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
+    }
+
+    /// <summary>The MCP prompt behind the <c>/forum</c> command.</summary>
+    private const string ForumPromptName = "forum";
+
+    /// <summary>
+    /// Answers <c>/forum @présház</c>: gets the MCP prompt <c>forum</c>, takes the forum from its embedded
+    /// <c>spect://forums/{forumId}</c> resource, hydrates it from the Spect API and returns a
+    /// <see cref="ForumActionsBlock"/>. Claude is not called; the history gets the turn, with the forum's data, so a
+    /// later question ("és mi történt ma?") still knows which forum was picked.
+    /// </summary>
+    private async Task<ChatResponse> RunForumCommandAsync(ChatRequest request, ChatCommand command,
+        Conversation conversation, int historyLength, DateTime startedAt, EmitEvent emit,
+        CancellationToken cancellationToken)
+    {
+        var forumId = StringArgument(command, "forumId");
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("forum-command", ForumPromptName, "started"));
+        TextResourceContents? resource = null;
+        if (forumId is not null)
+        {
+            try
+            {
+                var prompt = await mcp.GetPromptAsync(ForumPromptName,
+                    new Dictionary<string, string> { ["forumId"] = forumId }, cancellationToken);
+                resource = prompt.Messages.Select(message => message.Content).OfType<EmbeddedResourceBlock>()
+                    .Select(block => block.Resource).OfType<TextResourceContents>().FirstOrDefault();
+            }
+            catch (ModelContextProtocol.McpException exception)
+            {
+                // Unknown forum: answered in the text, not as an error.
+                logger.LogInformation("The forum prompt failed for {ForumId}: {Message}", forumId, exception.Message);
+            }
+        }
+
+        var picked = resource is null ? null : PickedForum.Read(resource.Text);
+        await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("forum-command", ForumPromptName,
+            picked is null ? "failed" : "succeeded"));
+
+        List<ForumActionsBlock> blocks = [];
+        string text;
+        if (picked is null)
+        {
+            text = "Nem találom ezt a fórumot. Válaszd ki újra, vagy írd be a nevét.";
+        }
+        else
+        {
+            var forum = await entityResolver.FetchForumAsync(picked.ForumId, cancellationToken);
+            blocks.Add(new ForumActionsBlock(picked.ForumId, picked.Name, picked.Deactivated, forum,
+                ForumActionsBlock.For(picked.ForumId, picked.Name)));
+            text = picked.Deactivated
+                ? $"{picked.Name} (a gyűjtése szünetel): mit csináljak vele?"
+                : $"{picked.Name}: mit csináljak vele?";
+        }
+
+        await emit(ChatEvents.Text, new ChatEvents.TextEvent(text));
+        var context = resource is null
+            ? $"[/forum parancs, a kiválasztott fórum ({forumId}) nem található.]"
+            : $"[/forum parancs: a felhasználó ezt a fórumot választotta ki ({resource.Uri}), és a kliens " +
+              $"felkínálta a vele végezhető műveleteket. A fórum adatai:]\n{resource.Text}";
+        conversation.Messages.Add(new BetaUserMessageParam
+        {
+            Content = new List<BetaContentBlockParam>
+            {
+                new BetaTextBlockParam { Text = request.Message + "\n\n" + context }
+            }
+        });
+        conversation.Messages.Add(new BetaAssistantMessageParam
+        {
+            Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
+        });
+        conversation.Summary ??= picked is null ? request.Message : $"/forum {picked.Name}";
+        conversation.LastUsed = DateTimeOffset.UtcNow;
+
+        var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
+            [], [], [], [], [], [], blocks, "end_turn", conversation.Summary);
+        await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
+        return response;
+    }
+
+    /// <summary>The forum of a <c>spect://forums/{forumId}</c> resource (the MCP <c>WatchedForumDto</c> JSON).</summary>
+    private sealed record PickedForum(string ForumId, string Name, bool Deactivated)
+    {
+        public static PickedForum? Read(string json)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(json);
+                var root = document.RootElement;
+                string? Get(string name) =>
+                    root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
+                    !string.IsNullOrWhiteSpace(value.GetString())
+                        ? value.GetString()!.Trim()
+                        : null;
+                var forumId = Get("disqusId");
+                if (forumId is null)
+                {
+                    return null;
+                }
+
+                var deactivated = root.TryGetProperty("deactivated", out var flag) &&
+                                  flag.ValueKind == JsonValueKind.True;
+                return new PickedForum(forumId, Get("name") ?? forumId, deactivated);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
     }
 
     /// <summary>The MCP prompts behind <c>/last_active_users</c> and <c>/last_active_threads</c>.</summary>
@@ -503,7 +618,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            [], [], [], [], users, threads, "end_turn", conversation.Summary);
+            [], [], [], [], users, threads, [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }

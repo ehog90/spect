@@ -18,7 +18,7 @@ The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-
 |------------------|--------|----------|-------------|
 | `message`        | string | yes      | The user's question. Must not be empty. |
 | `conversationId` | string | no       | The `conversationId` from an earlier answer, to ask a follow-up in the same conversation. Omit it to start a new conversation. |
-| `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. `/last_active_users` and `/last_active_threads` are answered without Claude too, with a [`lastActiveUsers` / `lastActiveThreads`](chat-activity-commands.md) block that the UI loads. |
+| `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. `/last_active_users` and `/last_active_threads` are answered without Claude too, with a [`lastActiveUsers` / `lastActiveThreads`](chat-activity-commands.md) block that the UI loads. `/forum` is answered without Claude, with a [`forumActions`](chat-forum-command.md) block. |
 
 ```json
 { "conversationId": "0aa195ff6a184370b1abdbc366cc0f01", "message": "Mit írt ma Kovács Péter?" }
@@ -57,7 +57,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userActions":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"lastActiveUsers":[],"lastActiveThreads":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userChoices":[],"userActions":[],"userVotes":[],"userVotesReceived":[],"userVoteBalances":[],"lastActiveUsers":[],"lastActiveThreads":[],"forumActions":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -141,6 +141,8 @@ export type ChatResponse = {
    lastActiveUsers: LastActiveUsersBlock[];
    /** The answer to `/last_active_threads`. Load it from `GET /api/threads`; see `chat-activity-commands.md`. */
    lastActiveThreads: LastActiveThreadsBlock[];
+   /** The answer to `/forum`: the picked forum and the actions to offer. At most one. See `chat-forum-command.md`. */
+   forumActions: ForumActionsBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */
@@ -355,6 +357,11 @@ export type CommentTextQuery =
     `/last_active_threads` command. Claude is not called. The block holds only the parameters (`forumId`, `count`;
     `hours`, `count`, `search`): load `GET /api/users/recent-user-activity` or `GET /api/threads` with them and show
     the list. See [`chat-activity-commands.md`](chat-activity-commands.md).
+  - `forumActions` hold one block when the request was the `/forum` command (`/forum @Présház`). Claude is not
+    called. The block is **hydrated** (the watched forum with its colours and icon), and it lists the actions for
+    that forum: activity graph (1 or 7 days), last active users, last comments and regorings, newest threads. Show
+    them as buttons, and send the chosen action's `message` (with its `command`, when set) as the next message. See
+    [`chat-forum-command.md`](chat-forum-command.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

@@ -215,7 +215,8 @@ export type UserMention = {
 
 ## Other commands
 
-`last_active_users` and `last_active_threads` are answered without Claude too, with a `lastActiveUsers` or
+`forum` is the same for a forum: `/forum @présház` returns a `forumActions` block, see
+[`chat-forum-command.md`](chat-forum-command.md). `last_active_users` and `last_active_threads` are answered without Claude too, with a `lastActiveUsers` or
 `lastActiveThreads` block that the UI loads itself. See [`chat-activity-commands.md`](chat-activity-commands.md).
 Any other prompt sends the MCP prompt's text to Claude instead of the typed `message`. An unknown prompt, or a bad
 argument, fails the turn with the error "The command could not be run: …" (`502` in JSON mode, an `error` event

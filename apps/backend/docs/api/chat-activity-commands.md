@@ -97,6 +97,7 @@ Example `done` payload of `/last_active_threads` (the other block arrays are emp
   "…": "…",
   "lastActiveUsers": [],
   "lastActiveThreads": [{ "hours": 24, "count": 10, "search": null }],
+  "forumActions": [],
   "stopReason": "end_turn",
   "summary": "/last_active_threads"
 }

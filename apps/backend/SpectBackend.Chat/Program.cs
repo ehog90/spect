@@ -178,6 +178,23 @@ app.MapGet("/api/chat/mentions/users", async (string? q, int? limit, SpectMcpToo
     }
 });
 
+// "@" mentions of the /forum command: active forums matching the typed name (all of them for an empty text), as
+// spect://forums/{forumId} resources.
+app.MapGet("/api/chat/mentions/forums", async (string? q, int? limit, SpectMcpTools mcp,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var mentions = await mcp.SearchForumMentionsAsync(q, Math.Clamp(limit ?? 20, 1, 50), cancellationToken);
+        return Results.Json(mentions, jsonOptions);
+    }
+    catch (ModelContextProtocol.McpException exception)
+    {
+        return Results.Json(new { error = exception.Message }, jsonOptions,
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+});
+
 app.MapGet("/health/ready", () => Results.Ok("ready"));
 
 await app.RunAsync();
