@@ -274,7 +274,7 @@ export class ChatPageComponent {
    public readonly placeholder = computed(() => {
       const command = this.commandChip();
       if (command && takesMention(command)) {
-         return this.mentionChip() ? 'Mehet, vagy írd hozzá, mit kérdeznél…' : '@ és a felhasználó neve…';
+         return this.mentionChip() ? 'Mit csináljak vele? Üresen: a választó' : '@ és a felhasználó neve…';
       }
       if (command) {
          const args = command.arguments.map((a) => `${a.name}=…`).join(' ');

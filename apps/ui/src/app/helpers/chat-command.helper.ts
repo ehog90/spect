@@ -105,9 +105,18 @@ function commandArguments(prompt: ChatPrompt, text: string): Record<string, stri
    return args;
 }
 
+/** "Paulina (Pauli88)", the way the chat names a user; just the Disqus name when there is no other. */
+function mentionName(mention: UserMention): string {
+   const disqus = mention.disqusName;
+   return disqus && disqus !== mention.name ? `${mention.name} (${disqus})` : mention.name;
+}
+
 /**
- * The message and the command to send. `/user` with a picked user sends the command; without one the text goes as a
- * plain message ("/user paulina"), and Claude finds the user itself.
+ * The message and the command to send. `/user @Paulina` alone sends the command: the server answers with the
+ * `userActions` card without asking Claude. With a request after the user ("/user @Paulina blokk") the command would
+ * drop that request, so the text goes to Claude as a plain message instead, naming the user by ID as the actions'
+ * messages do, so Claude does it right away without searching for the user again. Without a picked user the text goes
+ * as typed ("/user paulina"), and Claude finds the user itself.
  */
 export function buildCommandMessage(
    prompt: ChatPrompt,
@@ -118,6 +127,9 @@ export function buildCommandMessage(
    const tail = text ? ` ${text}` : '';
    if (takesMention(prompt)) {
       if (!mention) return { message: `/${prompt.name}${tail}`, command: null };
+      if (text) {
+         return { message: `„${mentionName(mention)}” (${mention.userId}) felhasználó: ${text}`, command: null };
+      }
       return {
          message: `/${prompt.name} @${mention.name}${tail}`,
          command: { prompt: prompt.name, arguments: { [MENTION_ARGUMENT]: mention.userId } },
