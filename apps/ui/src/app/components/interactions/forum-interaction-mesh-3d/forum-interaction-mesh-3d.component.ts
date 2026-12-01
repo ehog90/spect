@@ -96,6 +96,8 @@ type Clustering = {
    result: LeidenResult;
 };
 
+let nextChartId = 1;
+
 const EMPTY_GRAPH: VoteRelationGraph = { edges: [], nodeIds: [], weightById: {} };
 
 /** Distinct community hues, largest community first; communities past the palette share a neutral grey. */
@@ -186,7 +188,7 @@ type Edge = {
                   ><fa-icon icon="arrow-right-long" /> A nyíl: szavazó → szerző · vastagság = mennyiség</span
                >
                @if (clustersOn() && clusterSummary(); as cs) {
-                  <span role="status">
+                  <span class="g3-legend-cluster" role="status">
                      <ng-container *ngTemplateOutlet="clusterText; context: { $implicit: cs }" />
                   </span>
                }
@@ -254,8 +256,41 @@ type Edge = {
          <ng-template #clusterText let-cs>
             <fa-icon [icon]="['fas', 'circle-nodes']" />
             <span
-               ><b>{{ cs.count }}</b> klaszter · <b>{{ cs.major }}</b> nagyobb · Q = {{ cs.modularity }}</span
+               ><b>{{ cs.count }}</b> klaszter · <b>{{ cs.major }}</b> nagyobb ·</span
             >
+            <span
+               class="g3-q"
+               tabindex="0"
+               role="button"
+               [attr.aria-label]="'Modularitás: ' + cs.modularity + ', ' + cs.level.label + '. Magyarázat.'"
+               [attr.aria-describedby]="qHelpId"
+            >
+               Q = {{ cs.modularity }}
+               <span class="g3-q-meter" aria-hidden="true">
+                  <span class="g3-q-marker" [style.left.%]="cs.percent"></span>
+               </span>
+               <span class="g3-q-level" [attr.data-level]="cs.level.key">{{ cs.level.label }}</span>
+               <fa-icon class="g3-q-info" [icon]="['fas', 'circle-info']" />
+               <div class="g3-q-pop" [id]="qHelpId" role="tooltip">
+                  <div class="g3-q-pop-title">Modularitás (Q)</div>
+                  <div>
+                     Azt méri, mennyire válnak szét a felhasználók jól elkülönülő csoportokra: a klasztereken
+                     belüli interakciók arányát veti össze azzal, amit véletlenszerű kapcsolódásnál várnánk.
+                  </div>
+                  <div class="g3-q-scale">
+                     @for (level of modularityLevels; track level.key) {
+                        <div class="g3-q-scale-row" [class.current]="level.key === cs.level.key">
+                           <i class="g3-q-swatch" [attr.data-level]="level.key"></i>
+                           <b>{{ level.range }}</b> {{ level.label }} — {{ level.hint }}
+                        </div>
+                     }
+                  </div>
+                  <div class="g3-q-pop-note">
+                     A magas Q nem jó vagy rossz: azt jelzi, hogy a fórum inkább zárt buborékokban, vagy
+                     inkább mindenki mindenkivel beszélget.
+                  </div>
+               </div>
+            </span>
          </ng-template>
 
          @if (minimal() && clustersOn() && clusterSummary(); as cs) {
@@ -638,14 +673,44 @@ export class ForumInteractionMesh3dComponent {
       const clustering = this.clustering();
       return this.clustersOn() && clustering?.graph === this.activeGraph() ? clustering : null;
    });
+   /** Unique per chart: several chat cards can be on screen at once. */
+   protected readonly qHelpId = `g3-q-help-${nextChartId++}`;
+   /** How strongly the users split into groups, by modularity; the meter in the summary uses the same bands. */
+   protected readonly modularityLevels = [
+      {
+         key: 'weak',
+         below: 0.3,
+         range: '0–0,3',
+         label: 'gyenge',
+         hint: 'alig van csoportosulás, mindenki mindenkivel',
+      },
+      {
+         key: 'medium',
+         below: 0.5,
+         range: '0,3–0,5',
+         label: 'közepes',
+         hint: 'kirajzolódó, de átjárható csoportok',
+      },
+      { key: 'strong', below: 0.7, range: '0,5–0,7', label: 'erős', hint: 'jól elkülönülő közösségek' },
+      {
+         key: 'very-strong',
+         below: Infinity,
+         range: '0,7–1',
+         label: 'nagyon erős',
+         hint: 'szinte zárt buborékok',
+      },
+   ];
    protected readonly clusterSummary = computed(() => {
       const clustering = this.activeClustering();
       if (!clustering) return null;
       const { sizes, modularity } = clustering.result;
+      const q = Math.max(0, Math.min(1, modularity));
       return {
          count: sizes.length,
          major: sizes.filter((size) => size >= CLUSTER_MIN_SIZE).length,
-         modularity: modularity.toFixed(2),
+         modularity: modularity.toFixed(2).replace('.', ','),
+         percent: q * 100,
+         level: this.modularityLevels.find((level) => q < level.below) ?? this.modularityLevels.at(-1)!,
       };
    });
    protected readonly hoveredCluster = computed(() => {
