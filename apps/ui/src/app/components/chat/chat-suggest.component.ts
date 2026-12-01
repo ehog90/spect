@@ -9,15 +9,16 @@ import {
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import type { ChatSuggestItem, ChatSuggestNote } from '@app/types/chat.type';
 
 /**
- * The composer's pop-up above the field: the slash commands or the users matching an `@` mention. A listbox for the
+ * The composer's pop-up above the field: the slash commands, or the users or forums matching an `@` mention. A listbox for the
  * field's combobox; the field keeps focus (and a phone its keyboard), the page moves the active entry with the arrows.
  */
 @Component({
    selector: 'regor-chat-suggest',
-   imports: [FaIconComponent, ProfilePictureDirective],
+   imports: [FaIconComponent, ForumGlyphComponent, ProfilePictureDirective],
    template: `
       <div class="sg-head">
          <span class="sg-glyph" aria-hidden="true">{{ glyph() }}</span
@@ -43,6 +44,8 @@ import type { ChatSuggestItem, ChatSuggestNote } from '@app/types/chat.type';
                   <span class="sg-icon" [class.sg-avatar]="item.avatar">
                      @if (item.avatar) {
                         <img [regorProfilePicture]="item.avatar" pictureTarget="SRC" loading="lazy" alt="" />
+                     } @else if (item.forum) {
+                        <regor-forum-glyph [forumId]="item.forum" />
                      } @else if (item.icon) {
                         <fa-icon [icon]="['fas', item.icon]" />
                      }

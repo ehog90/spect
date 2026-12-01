@@ -77,6 +77,9 @@
          <button type="button" class="chat-welcome-cmd" (mousedown)="$event.preventDefault()" (click)="startCommand()">
             <code>/user</code><span>&#64;név – mindent egy felhasználóról</span>
          </button>
+         <button type="button" class="chat-welcome-cmd" (mousedown)="$event.preventDefault()" (click)="startCommand()">
+            <code>/forum</code><span>&#64;fórum – aktivitás, kommentek, szálak</span>
+         </button>
          <p class="chat-verdict">Ez ténymegállapítás.</p>
       </section>
    } @else {
@@ -224,7 +227,15 @@
                               <regor-chat-user-actions
                                  [block]="block"
                                  [disabled]="busy()"
-                                 (chosen)="send($event)"
+                                 (chosen)="sendAction($event)"
+                              />
+                           }
+                           @for (block of m.forumActions; track block.forumId) {
+                              <!-- The actions name the forum by ID, so an older card can still be used. -->
+                              <regor-chat-forum-actions
+                                 [block]="block"
+                                 [disabled]="busy()"
+                                 (chosen)="sendAction($event)"
                               />
                            }
                            @if (m.userChoices.length > 0) {
@@ -336,26 +347,49 @@
                   </button>
                </span>
             }
-            @if (mentionChip(); as user) {
-               <span class="composer-chip composer-chip-user" [title]="user.username ? '@' + user.username : user.name">
-                  <span class="composer-chip-avatar">
-                     @if (user.username) {
-                        <img [regorProfilePicture]="user.username" pictureTarget="SRC" alt="" />
-                     } @else {
-                        <fa-icon [icon]="['fas', 'user']" />
-                     }
+            @if (mentionChip(); as mention) {
+               @if (mention.kind === 'forum') {
+                  @let forum = mention;
+                  <span class="composer-chip composer-chip-user" [title]="forum.forumId">
+                     <span class="composer-chip-avatar composer-chip-forum">
+                        <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" />
+                     </span>
+                     <span class="composer-chip-name">{{ forum.name }}</span>
+                     <button
+                        type="button"
+                        class="composer-chip-x"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="removeMention()"
+                        [attr.aria-label]="forum.name + ' törlése'"
+                     >
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
                   </span>
-                  <span class="composer-chip-name">{{ user.name }}</span>
-                  <button
-                     type="button"
-                     class="composer-chip-x"
-                     (mousedown)="$event.preventDefault()"
-                     (click)="removeMention()"
-                     [attr.aria-label]="user.name + ' törlése'"
+               } @else {
+                  @let user = mention;
+                  <span
+                     class="composer-chip composer-chip-user"
+                     [title]="user.username ? '@' + user.username : user.name"
                   >
-                     <fa-icon [icon]="['fas', 'xmark']" />
-                  </button>
-               </span>
+                     <span class="composer-chip-avatar">
+                        @if (user.username) {
+                           <img [regorProfilePicture]="user.username" pictureTarget="SRC" alt="" />
+                        } @else {
+                           <fa-icon [icon]="['fas', 'user']" />
+                        }
+                     </span>
+                     <span class="composer-chip-name">{{ user.name }}</span>
+                     <button
+                        type="button"
+                        class="composer-chip-x"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="removeMention()"
+                        [attr.aria-label]="user.name + ' törlése'"
+                     >
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
+                  </span>
+               }
             }
             <textarea
                #input

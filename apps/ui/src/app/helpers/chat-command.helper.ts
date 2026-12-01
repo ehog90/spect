@@ -1,10 +1,13 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type {
    ChatCommand,
+   ChatMention,
    ChatPrompt,
    CommandParamsSpec,
    ComposerContext,
+   ForumMention,
    HighlightPart,
+   MentionKind,
    UserMention,
 } from '@app/types/chat.type';
 
@@ -13,10 +16,13 @@ import type {
  * a command looks like when it is sent. No Angular here, so the rules stay in one readable place.
  */
 
-/** The argument a mention fills in. */
-export const MENTION_ARGUMENT = 'userId';
-/** Characters after `@` before users are searched. */
-export const MENTION_MIN_CHARS = 2;
+/** The argument a mention fills in, by what it picks. */
+const MENTION_ARGUMENTS: Record<MentionKind, string> = { user: 'userId', forum: 'forumId' };
+/**
+ * Characters after `@` before the menu searches. Users need a few; the forums are few, so their menu lists them all
+ * right after the `@`.
+ */
+export const MENTION_MIN_CHARS: Record<MentionKind, number> = { user: 2, forum: 0 };
 /** A name is rarely longer; past this the `@` is taken for plain text (an e-mail address, a quote). */
 const MENTION_MAX_CHARS = 40;
 
@@ -25,6 +31,7 @@ type PromptMeta = { label: string; icon: IconName };
 /** Hungarian labels for the commands this UI knows; the MCP server's own descriptions are English. */
 const PROMPT_META: Record<string, PromptMeta> = {
    user: { label: 'Felhasználó kiválasztása', icon: 'user' },
+   forum: { label: 'Fórum kiválasztása', icon: 'landmark' },
    last_active_users: { label: 'Legutóbb aktív felhasználók', icon: 'users' },
    last_active_threads: { label: 'Legutóbb aktív szálak', icon: 'fire' },
 };
@@ -103,7 +110,9 @@ export function promptIcon(prompt: ChatPrompt): IconName {
 
 /** The second line of a command in the menu: the English description for unknown commands, else the arguments. */
 export function promptHint(prompt: ChatPrompt): string | null {
-   if (takesMention(prompt)) return '@név – a felhasználót a listából választod';
+   const kind = mentionKind(prompt);
+   if (kind === 'user') return '@név – a felhasználót a listából választod';
+   if (kind === 'forum') return '@név – a fórumot a listából választod';
    const spec = commandParamsSpec(prompt);
    if (spec) {
       const labels = spec.params.map((param) => param.label.toLowerCase());
@@ -115,9 +124,38 @@ export function promptHint(prompt: ChatPrompt): string | null {
    return prompt.description ?? (args || null);
 }
 
-/** The command is filled from an `@` mention (`/user`). */
+/**
+ * What the command's `@` mention picks: a user for `/user` (a `userId` argument), a forum for `/forum` (a `forumId`
+ * argument); `null` when it takes none. Commands with a parameter bar pick their forum there instead.
+ */
+export function mentionKind(prompt: ChatPrompt | null): MentionKind | null {
+   if (!prompt || COMMAND_PARAMS[prompt.name]) return null;
+   const names = new Set(prompt.arguments.map((a) => a.name));
+   if (names.has(MENTION_ARGUMENTS.user)) return 'user';
+   if (names.has(MENTION_ARGUMENTS.forum)) return 'forum';
+   return null;
+}
+
+/** The command is filled from an `@` mention (`/user`, `/forum`). */
 export function takesMention(prompt: ChatPrompt | null): boolean {
-   return !!prompt?.arguments.some((a) => a.name === MENTION_ARGUMENT);
+   return mentionKind(prompt) !== null;
+}
+
+/** Lower case without accents, one character for one ("Présház" → "preshaz"), so positions still line up. */
+function fold(text: string): string {
+   return Array.from(text, (c) => {
+      const plain = c.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+      return plain.length === 1 ? plain : c;
+   }).join('');
+}
+
+/** The forums whose name or ID contains the typed text, ignoring case and accents; those starting with it first. */
+export function matchForums(forums: readonly ForumMention[], query: string): ForumMention[] {
+   const q = fold(query.trim());
+   if (!q) return [...forums];
+   const hits = forums.filter((f) => fold(f.name).includes(q) || fold(f.forumId).includes(q));
+   const starts = hits.filter((f) => fold(f.name).startsWith(q));
+   return [...starts, ...hits.filter((f) => !starts.includes(f))];
 }
 
 /** Commands whose name starts with the typed text first, then those that only contain it. */
@@ -136,7 +174,7 @@ export function composerContext(
    draft: string,
    caret: number,
    command: ChatPrompt | null,
-   mention: UserMention | null,
+   mention: ChatMention | null,
 ): ComposerContext {
    const before = draft.slice(0, caret);
    if (!command) {
@@ -182,16 +220,27 @@ function mentionName(mention: UserMention): string {
    return disqus && disqus !== mention.name ? `${mention.name} (${disqus})` : mention.name;
 }
 
+/** The request after a picked user or forum, named by ID the way the actions' messages name them. */
+function mentionRequest(mention: ChatMention, text: string): string {
+   return mention.kind === 'user'
+      ? `„${mentionName(mention)}” (${mention.userId}) felhasználó: ${text}`
+      : `A(z) „${mention.name}” (${mention.forumId}) fórum: ${text}`;
+}
+
+function mentionId(mention: ChatMention): string {
+   return mention.kind === 'user' ? mention.userId : mention.forumId;
+}
+
 /**
- * The message and the command to send. `/user @Paulina` alone sends the command: the server answers with the
- * `userActions` card without asking Claude. With a request after the user ("/user @Paulina blokk") the command would
- * drop that request, so the text goes to Claude as a plain message instead, naming the user by ID as the actions'
- * messages do, so Claude does it right away without searching for the user again. Without a picked user the text goes
- * as typed ("/user paulina"), and Claude finds the user itself.
+ * The message and the command to send. `/user @Paulina` (or `/forum @Présház`) alone sends the command: the server
+ * answers with the `userActions` (`forumActions`) card without asking Claude. With a request after the pick
+ * ("/user @Paulina blokk") the command would drop that request, so the text goes to Claude as a plain message instead,
+ * naming the user or forum by ID as the actions' messages do, so Claude does it right away without searching again.
+ * Without a pick the text goes as typed ("/user paulina"), and Claude finds the user or forum itself.
  */
 export function buildCommandMessage(
    prompt: ChatPrompt,
-   mention: UserMention | null,
+   mention: ChatMention | null,
    rest: string,
    picked: Record<string, string> = {},
    forumName: (forumId: string) => string = (forumId) => forumId,
@@ -200,14 +249,13 @@ export function buildCommandMessage(
    const tail = text ? ` ${text}` : '';
    const spec = commandParamsSpec(prompt);
    if (spec) return buildParamsMessage(prompt, spec, text, picked, forumName);
-   if (takesMention(prompt)) {
-      if (!mention) return { message: `/${prompt.name}${tail}`, command: null };
-      if (text) {
-         return { message: `„${mentionName(mention)}” (${mention.userId}) felhasználó: ${text}`, command: null };
-      }
+   const kind = mentionKind(prompt);
+   if (kind) {
+      if (!mention || mention.kind !== kind) return { message: `/${prompt.name}${tail}`, command: null };
+      if (text) return { message: mentionRequest(mention, text), command: null };
       return {
-         message: `/${prompt.name} @${mention.name}${tail}`,
-         command: { prompt: prompt.name, arguments: { [MENTION_ARGUMENT]: mention.userId } },
+         message: `/${prompt.name} @${mention.name}`,
+         command: { prompt: prompt.name, arguments: { [MENTION_ARGUMENTS[kind]]: mentionId(mention) } },
       };
    }
    return {
@@ -255,10 +303,10 @@ export function splitCommand(text: string): { command: string; rest: string } | 
    return match ? { command: match[1], rest: text.slice(match[1].length) } : null;
 }
 
-/** The text cut around the first case-insensitive occurrence of the query, to bold what was typed. */
+/** The text cut around the first occurrence of the query, ignoring case and accents, to bold what was typed. */
 export function highlight(text: string, query: string): HighlightPart[] {
    const q = query.trim();
-   const index = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+   const index = q ? fold(text).indexOf(fold(q)) : -1;
    if (index < 0) return [{ text, match: false }];
    return [
       { text: text.slice(0, index), match: false },

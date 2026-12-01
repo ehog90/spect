@@ -19,12 +19,15 @@ import type {
    ChatCommand,
    ChatConversationSummary,
    ChatEvent,
+   ChatMention,
    ChatMessage,
+   ChatOutgoing,
    ChatPrompt,
    ChatSuggestItem,
    ChatSuggestNote,
    ChatToolStep,
    ChatUserMessage,
+   ForumMention,
    UserMention,
 } from '@app/types/chat.type';
 import {
@@ -46,7 +49,9 @@ import {
    composerContext,
    highlight,
    initialParams,
+   matchForums,
    matchPrompts,
+   mentionKind,
    promptHint,
    promptIcon,
    promptLabel,
@@ -80,6 +85,8 @@ import { ChatSuggestComponent } from './chat-suggest.component';
 import { ChatCommandParamsComponent } from './chat-command-params.component';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { ChatUserActionsComponent } from './chat-user-actions.component';
+import { ChatForumActionsComponent } from './chat-forum-actions.component';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 /** Distance from the bottom (px) within which new text keeps the view pinned to the end. */
 const FOLLOW_THRESHOLD = 160;
@@ -106,6 +113,9 @@ type MentionState =
    | { status: 'error'; query: string }
    | { status: 'ready'; query: string; users: UserMention[] };
 
+/** The forums of the `@` menu: loaded once, the first time it opens, and filtered here as the user types. */
+type ForumsState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; forums: ForumMention[] };
+
 @Component({
    selector: 'regor-chat-page',
    templateUrl: './chat-page.component.html',
@@ -121,6 +131,8 @@ type MentionState =
       ChatMarkdownPipe,
       ChatSuggestComponent,
       ChatUserActionsComponent,
+      ChatForumActionsComponent,
+      ForumGlyphComponent,
       ProfilePictureDirective,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
@@ -155,8 +167,10 @@ export class ChatPageComponent {
 
    /** The slash command picked for the message, shown as a chip before the field. */
    public readonly commandChip = signal<ChatPrompt | null>(null);
-   /** The user picked from the `@` menu, shown as a chip; it fills the command's `userId`. */
-   public readonly mentionChip = signal<UserMention | null>(null);
+   /** The user or forum picked from the `@` menu, shown as a chip; it fills the command's `userId` / `forumId`. */
+   public readonly mentionChip = signal<ChatMention | null>(null);
+   /** What the command's `@` mention picks (`/user`: a user, `/forum`: a forum), if it takes one. */
+   public readonly mentionKind = computed(() => mentionKind(this.commandChip()));
    /** The command's parameter bar (`/last_active_threads`, `/last_active_users`), when it has one. */
    public readonly paramsSpec = computed(() => commandParamsSpec(this.commandChip()));
    /** The values picked in the parameter bar, by argument name. */
@@ -176,11 +190,13 @@ export class ChatPageComponent {
    private readonly context = computed(() =>
       composerContext(this.draft(), this.caret(), this.commandChip(), this.mentionChip()),
    );
+   /** The text after `@` while a user is being picked; null otherwise. */
    private readonly mentionQuery = computed(() => {
       const context = this.context();
-      return context.kind === 'mention' ? context.query.trim() : null;
+      return context.kind === 'mention' && this.mentionKind() === 'user' ? context.query.trim() : null;
    });
    private readonly mentionState = signal<MentionState>({ status: 'idle' });
+   private readonly forumsState = signal<ForumsState>({ status: 'idle' });
 
    private readonly promptMatches = computed(() => {
       const context = this.context();
@@ -191,6 +207,12 @@ export class ChatPageComponent {
    private readonly mentionMatches = computed(() => {
       const state = this.mentionState();
       return state.status === 'ready' && state.query === this.mentionQuery() ? state.users : [];
+   });
+   private readonly forumMatches = computed(() => {
+      const context = this.context();
+      const state = this.forumsState();
+      if (context.kind !== 'mention' || this.mentionKind() !== 'forum' || state.status !== 'ready') return [];
+      return matchForums(state.forums, context.query);
    });
 
    /** The menu above the field, or null when it is closed. */
@@ -212,6 +234,7 @@ export class ChatPageComponent {
                subtitle: promptHint(p),
                icon: promptIcon(p),
                avatar: null,
+               forum: null,
                badge: null,
             }),
          );
@@ -224,6 +247,31 @@ export class ChatPageComponent {
                    ? { kind: 'empty', text: 'Nincs ilyen parancs.' }
                    : null;
          return { heading: 'Parancsok', glyph: '/', items, note };
+      }
+      if (context.kind === 'mention' && this.mentionKind() === 'forum') {
+         const query = context.query.trim();
+         const state = this.forumsState();
+         const items = this.forumMatches().map(
+            (f): ChatSuggestItem => ({
+               id: f.forumId,
+               code: null,
+               title: highlight(f.name, query),
+               subtitle: f.forumId,
+               icon: 'landmark',
+               avatar: null,
+               forum: f.forumId,
+               badge: null,
+            }),
+         );
+         const note: ChatSuggestNote | null =
+            state.status === 'loading' || state.status === 'idle'
+               ? { kind: 'loading', text: 'Fórumok betöltése…' }
+               : state.status === 'error'
+                 ? { kind: 'error', text: 'A fórumkereső most nem érhető el.' }
+                 : items.length === 0
+                   ? { kind: 'empty', text: query ? `Nincs „${query}” nevű fórum.` : 'Nincs aktív fórum.' }
+                   : null;
+         return { heading: 'Fórumok', glyph: '@', items, note };
       }
       if (context.kind === 'mention') {
          const query = context.query.trim();
@@ -239,11 +287,12 @@ export class ChatPageComponent {
                      .join(' · ') || null,
                icon: 'user',
                avatar: u.username,
+               forum: null,
                badge: u.label,
             }),
          );
          let note: ChatSuggestNote | null = null;
-         if (query.length < MENTION_MIN_CHARS) {
+         if (query.length < MENTION_MIN_CHARS.user) {
             note = { kind: 'hint', text: 'Írd be a felhasználó nevét (legalább 2 betű).' };
          } else if (state.status === 'error' && state.query === query) {
             note = { kind: 'error', text: 'A felhasználókereső most nem érhető el.' };
@@ -276,7 +325,7 @@ export class ChatPageComponent {
       if (this.busy()) return false;
       const command = this.commandChip();
       if (!command) return this.draft().trim().length > 0;
-      // `/user` needs a user, picked or typed; the other commands run as they are.
+      // `/user` and `/forum` need a user or forum, picked or typed; the other commands run as they are.
       return !takesMention(command) || !!this.mentionChip() || this.draft().replace('@', '').trim().length > 0;
    });
    public readonly empty = computed(() => this.messages().length === 0);
@@ -287,8 +336,10 @@ export class ChatPageComponent {
       const command = this.commandChip();
       const spec = this.paramsSpec();
       if (spec) return spec.placeholder;
-      if (command && takesMention(command)) {
-         return this.mentionChip() ? 'Mit csináljak vele? Üresen: a választó' : '@ és a felhasználó neve…';
+      const kind = this.mentionKind();
+      if (kind) {
+         if (this.mentionChip()) return 'Mit csináljak vele? Üresen: a választó';
+         return kind === 'forum' ? '@ és a fórum neve…' : '@ és a felhasználó neve…';
       }
       if (command) {
          const args = command.arguments.map((a) => `${a.name}=…`).join(' ');
@@ -372,13 +423,23 @@ export class ChatPageComponent {
          if (this.context().kind === 'command' && this.promptsState().status === 'idle') this.loadPrompts();
       });
 
+      // The `@` menu of `/forum` lists every active forum: loaded the first time it opens, once per session.
+      effect(() => {
+         const status = this.forumsState().status;
+         if (this.context().kind === 'mention' && this.mentionKind() === 'forum' && status === 'idle') {
+            this.loadForums();
+         }
+      });
+
       // The users matching the `@` mention, a moment after typing stops; a newer query cancels the older one.
       toObservable(this.mentionQuery)
          .pipe(
             debounceTime(MENTION_DEBOUNCE_MS),
             distinctUntilChanged(),
             switchMap((query) => {
-               if (query === null || query.length < MENTION_MIN_CHARS) return of<MentionState>({ status: 'idle' });
+               if (query === null || query.length < MENTION_MIN_CHARS.user) {
+                  return of<MentionState>({ status: 'idle' });
+               }
                return this.chat.mentionUsers(query).pipe(
                   map((users): MentionState => ({ status: 'ready', query, users })),
                   catchError(() => of<MentionState>({ status: 'error', query })),
@@ -462,6 +523,11 @@ export class ChatPageComponent {
    }
 
    /** Sends the question of a failed or stopped answer again. The server kept nothing from that turn. */
+   /** An action of a card (`/forum`'s actions): its message, and the command it carries, if any. */
+   public sendAction(action: ChatOutgoing): void {
+      this.send(action.message, action.command);
+   }
+
    public retry(message: ChatAssistantMessage): void {
       if (this.busy()) return;
       this.messages.update((list) => {
@@ -596,9 +662,12 @@ export class ChatPageComponent {
       if (context.kind === 'command') {
          const prompt = this.promptMatches()[index];
          if (prompt) this.pickPrompt(prompt, this.draft().slice(this.caret()));
+      } else if (context.kind === 'mention' && this.mentionKind() === 'forum') {
+         const forum = this.forumMatches()[index];
+         if (forum) this.pickMention({ kind: 'forum', ...forum }, context.start);
       } else if (context.kind === 'mention') {
          const user = this.mentionMatches()[index];
-         if (user) this.pickMention(user, context.start);
+         if (user) this.pickMention({ kind: 'user', ...user }, context.start);
       }
    }
 
@@ -625,16 +694,18 @@ export class ChatPageComponent {
       this.mentionChip.set(null);
       const spec = commandParamsSpec(prompt);
       this.commandParams.set(spec ? initialParams(spec) : {});
+      // After a failed load, picking the command again tries again.
+      if (this.forumsState().status === 'error') this.forumsState.set({ status: 'idle' });
       this.menuDismissed.set(false);
-      // `/user` goes on with the `@` already typed, so the user menu opens with the first letters.
+      // `/user` and `/forum` go on with the `@` already typed, so the menu opens with the first letters.
       const text = takesMention(prompt) && !rest.trim() ? '@' : rest.trimStart();
       this.setDraft(text, takesMention(prompt) && text === '@' ? 1 : 0);
    }
 
-   private pickMention(user: UserMention, start: number): void {
+   private pickMention(mention: ChatMention, start: number): void {
       const draft = this.draft();
       const rest = (draft.slice(0, start) + draft.slice(this.caret())).trim();
-      this.mentionChip.set(user);
+      this.mentionChip.set(mention);
       this.setDraft(rest, rest.length);
    }
 
@@ -667,6 +738,17 @@ export class ChatPageComponent {
          .subscribe({
             next: (prompts) => this.promptsState.set({ status: 'ready', prompts }),
             error: () => this.promptsState.set({ status: 'error' }),
+         });
+   }
+
+   private loadForums(): void {
+      this.forumsState.set({ status: 'loading' });
+      this.chat
+         .mentionForums()
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe({
+            next: (forums) => this.forumsState.set({ status: 'ready', forums }),
+            error: () => this.forumsState.set({ status: 'error' }),
          });
    }
 

@@ -15,6 +15,7 @@ type ToolLabel = { label: string; icon: IconName | 'regorfrog' };
  */
 const TOOL_GROUPS: [string[], ToolLabel][] = [
    [['user'], { label: 'Felhasználó betöltése', icon: 'user' }],
+   [['forum'], { label: 'Fórum betöltése', icon: 'landmark' }],
    [['search_users'], { label: 'Felhasználók keresése', icon: 'users' }],
    [['get_user_details'], { label: 'Felhasználó adatainak lekérése', icon: 'user' }],
    [['get_user_last_names'], { label: 'Korábbi nevek lekérése', icon: 'id-card' }],

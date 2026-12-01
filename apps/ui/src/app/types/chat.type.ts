@@ -1,6 +1,7 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type { Comment, CommentTextQuery } from '@app/types/comment.type';
 import type { Thread } from '@app/types/thread.type';
+import type { WatchedForum } from '@app/types/forum.type';
 import type { DisqusBlockType, User } from '@app/types/user.type';
 
 /** Why an answer ended; `end_turn` is a normal, complete answer. Other values may come later. */
@@ -56,6 +57,8 @@ export type ChatResponse = {
    lastActiveUsers: LastActiveUsersBlock[];
    /** The answer to `/last_active_threads`; the UI loads the list. At most one block; never null. */
    lastActiveThreads: LastActiveThreadsBlock[];
+   /** The answer to `/forum`: the picked forum and what can be done with it. At most one block; never null. */
+   forumActions: ForumActionsBlock[];
    stopReason: ChatStopReason;
    /** Short title of the conversation, written from its first prompt; the same in every answer of it. */
    summary?: string | null;
@@ -160,8 +163,8 @@ export type UserAction = {
    message: string;
 };
 
-/** One value of a user action parameter: the chip, and its words in the message. */
-export type UserActionParamOption = {
+/** One value of an action parameter: the chip, and its words in the message. */
+export type ChatActionParamOption = {
    value: string;
    /** Chip label. */
    label: string;
@@ -170,25 +173,82 @@ export type UserActionParamOption = {
 };
 
 /** A parameter the user picks before an action is sent (days, count, period…). */
-export type UserActionParam = {
+export type ChatActionParam = {
    key: string;
    label: string;
-   options: UserActionParamOption[];
+   options: ChatActionParamOption[];
    /** The `value` preselected. */
    default: string;
 };
 
-/** The parameters of a user action, and the message built from the picked values. */
-export type UserActionForm = {
-   /** Button label instead of the server's, when the server's names a fixed value ("(24 óra)"). */
-   label?: string;
-   params: UserActionParam[];
-   /**
-    * The message to send. `who` names the user the way the server's messages do; `texts` holds the picked option's
-    * `text` by parameter key.
-    */
-   message: (who: string, texts: Readonly<Record<string, string>>) => string;
+/** What an action card is about, the way the server's action messages name it. */
+export type ChatActionTarget = {
+   /** "a(z) „Paulina (Pauli88)” (12345) felhasználó", "a(z) „Présház” (preshaz-1) fórum". */
+   who: string;
+   /** The plain name, for slash command messages. */
+   name: string;
 };
+
+/** The parameters of an action, and the message (and command) built from the picked values. */
+export type ChatActionForm = {
+   /** Button label instead of the server's, when the server's names a fixed value ("(7 nap)"). */
+   label?: string;
+   params: ChatActionParam[];
+   /** The message to send; `texts` holds the picked option's `text` by parameter key. */
+   message: (target: ChatActionTarget, texts: Readonly<Record<string, string>>) => string;
+   /** The command to send with it, from the action's own and the picked values (by key); without it, the action's. */
+   command?: (command: ChatCommand | null, values: Readonly<Record<string, string>>) => ChatCommand | null;
+};
+
+/** An action of a card (`userActions`, `forumActions`), as the shared action card shows it. */
+export type ChatCardAction = {
+   id: string;
+   group: string;
+   label: string;
+   message: string;
+   command?: ChatCommand | null;
+};
+
+/** A group of an action card: its heading, and `danger` for the moderation group. */
+export type ChatActionGroupMeta = { key: string; title: string; icon: IconName; tone?: 'danger' };
+
+/** The answer to `/forum`: the picked forum (hydrated) and the actions offered on it. */
+export type ForumActionsBlock = {
+   /** Disqus forum ID (short name), e.g. `preshaz-1`. */
+   forumId: string;
+   /** The forum's name; the ID when it has none. */
+   name: string;
+   /** True when the forum's ingestion is paused: it gets no new comments. */
+   deactivated: boolean;
+   /** The forum, the same object `GET /api/watched-forums/{disqusId}` returns. `null` when the Spect API does not know it. */
+   forum: WatchedForum | null;
+   /** The actions, in display order, grouped by `group`. */
+   actions: ForumAction[];
+};
+
+export type ForumActionGroup = 'activity' | 'comments' | 'threads';
+
+export type ForumActionId =
+   | 'activityGraph1'
+   | 'activityGraph7'
+   | 'lastActiveUsers'
+   | 'lastComments'
+   | 'lastRegorings'
+   | 'newestThreads';
+
+export type ForumAction = {
+   id: ForumActionId;
+   group: ForumActionGroup;
+   /** Button label (Hungarian). */
+   label: string;
+   /** The message to send when the action is clicked; sent as is. */
+   message: string;
+   /** Sent as the request's `command` together with `message`; `null` for a plain message. */
+   command: ChatCommand | null;
+};
+
+/** A message to send as the next turn, with the slash command it carries, if any. */
+export type ChatOutgoing = { message: string; command: ChatCommand | null };
 
 /** A slash command sent with a message: an MCP prompt and its arguments, every value a string. */
 export type ChatCommand = {
@@ -226,6 +286,20 @@ export type UserMention = {
    label: string | null;
 };
 
+/** `GET /api/chat/mentions/forums`: an active forum matching a typed name, for the `@` menu. */
+export type ForumMention = {
+   /** The MCP resource: `spect://forums/{forumId}`. */
+   uri: string;
+   forumId: string;
+   name: string;
+};
+
+/** What an `@` mention picks: a user for `/user`, a forum for `/forum`. */
+export type MentionKind = 'user' | 'forum';
+
+/** The pick of an `@` mention, shown as a chip; `name` is what the chip and the sent message show. */
+export type ChatMention = ({ kind: 'user' } & UserMention) | ({ kind: 'forum' } & ForumMention);
+
 /** What the text before the composer's caret is: a command being typed, a mention being typed, or plain text. */
 export type ComposerContext =
    | { kind: 'command'; query: string }
@@ -245,6 +319,8 @@ export type ChatSuggestItem = {
    icon: IconName | null;
    /** A Disqus username: the avatar is shown instead of the icon. */
    avatar: string | null;
+   /** A forum ID: the forum's glyph is shown instead of the icon. */
+   forum: string | null;
    badge: string | null;
 };
 
@@ -413,6 +489,8 @@ export type ChatAssistantMessage = {
    lastActiveUsers: LastActiveUsersBlock[];
    /** The answer to `/last_active_threads`; the UI loads the list. At most one block; never null. */
    lastActiveThreads: LastActiveThreadsBlock[];
+   /** The answer to `/forum`. At most one block; never null. */
+   forumActions: ForumActionsBlock[];
    stopReason: ChatStopReason;
    /** The slash command the question was sent with, to send it the same way again after an error. */
    command?: ChatCommand | null;

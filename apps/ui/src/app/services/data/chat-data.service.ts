@@ -8,6 +8,7 @@ import type {
    ChatPrompt,
    ChatResponse,
    ChatToolStatus,
+   ForumMention,
    UserMention,
 } from '@app/types/chat.type';
 import { Observable, catchError, shareReplay, throwError } from 'rxjs';
@@ -138,6 +139,15 @@ export class ChatDataService {
    public mentionUsers(query: string, limit = 10): Observable<UserMention[]> {
       const params = new HttpParams().set('q', query).set('limit', limit);
       return this.http.get<UserMention[]>(`${CHAT_URL}/mentions/users`, { params });
+   }
+
+   /**
+    * Active forums matching a typed name, for the `@` menu; ignores case and accents. An empty query returns all
+    * active forums, sorted by name. Errors with 502 when the MCP server is down.
+    */
+   public mentionForums(query = '', limit = 50): Observable<ForumMention[]> {
+      const params = new HttpParams().set('q', query).set('limit', limit);
+      return this.http.get<ForumMention[]>(`${CHAT_URL}/mentions/forums`, { params });
    }
 
    /** Stored conversations, most recently used first; `before` is the `lastUsedAt` of the last one shown. */

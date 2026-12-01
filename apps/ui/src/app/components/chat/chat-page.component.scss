@@ -478,9 +478,10 @@ $phone: 575.98px;
 }
 
 // With sources (or a long answer) the bubble takes the whole width, so the cards line up.
-// The user-actions card has no width of its own (it is a size container), so it gets the whole width too.
+// The action cards (`/user`, `/forum`) have no width of their own (they are size containers), so they get the whole
+// width too.
 .msg-body:has(regor-chat-entities),
-.msg-body:has(regor-chat-user-actions) {
+.msg-body:has(regor-chat-action-card) {
    width: 100%;
 }
 
@@ -1325,6 +1326,11 @@ $phone: 575.98px;
       height: 100%;
       object-fit: cover;
    }
+}
+
+// A forum's glyph in its chip; an empty circle when the forum has no icon.
+.composer-chip-forum {
+   font-size: 0.8rem;
 }
 
 .composer-chip-name {
