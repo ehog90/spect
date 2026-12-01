@@ -13,18 +13,28 @@ import {
    untracked,
    viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Subscription } from 'rxjs';
 import {
    AdditiveBlending,
+   BufferGeometry,
    CanvasTexture,
+   Color,
    ConeGeometry,
    CylinderGeometry,
+   Float32BufferAttribute,
+   FrontSide,
    Group,
    Mesh,
    MeshBasicMaterial,
    PerspectiveCamera,
+   Points,
+   PointsMaterial,
    Raycaster,
    Scene,
+   SphereGeometry,
    Sprite,
    SpriteMaterial,
    SRGBColorSpace,
@@ -39,7 +49,10 @@ import {
    MIN_MAX_EDGES,
    MAX_MAX_EDGES,
    DEFAULT_MAX_EDGES,
+   buildForumRelationGraph,
+   buildNameLookup,
 } from '../interaction-relations';
+import { detectCommunities, separateCommunities } from '../cluster.client';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from '../layout-core';
 import { edgeCountFactor } from '../edge-style';
@@ -53,6 +66,13 @@ import {
 } from '@app/store/interaction-view/interaction-view.state';
 import { SetVoteGlowCategory } from '@app/store/vote/vote.actions';
 import { ModalWindowService } from '@services/modal-window.service';
+import { isIos } from '@helpers/platform.helper';
+import { UserDataService } from '@services/data/user-data.service';
+import { VoteService } from '@services/data/vote.service';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
+import { NameLookup } from '@app/types/user.type';
+import { ForumVoteRelations } from '@app/types/vote.type';
+import { LeidenResult } from '@app/types/chart.type';
 
 type MeshNode = {
    id: string;
@@ -68,6 +88,34 @@ type MeshNode = {
    downIn: number;
    total: number;
 };
+
+/** Leiden communities of one graph: community index per node id, plus the raw result. */
+type Clustering = {
+   graph: VoteRelationGraph;
+   byId: Map<string, number>;
+   result: LeidenResult;
+};
+
+const EMPTY_GRAPH: VoteRelationGraph = { edges: [], nodeIds: [], weightById: {} };
+
+/** Distinct community hues, largest community first; communities past the palette share a neutral grey. */
+const CLUSTER_COLORS = [
+   '#4e79a7',
+   '#f28e2b',
+   '#e15759',
+   '#76b7b2',
+   '#59a14f',
+   '#edc948',
+   '#b07aa1',
+   '#ff9da7',
+   '#9c755f',
+   '#86bcb6',
+   '#d37295',
+   '#8cd17d',
+];
+const CLUSTER_OTHER_COLOR = '#8a8f98';
+/** Communities smaller than this get no hull and share the neutral grey. */
+const CLUSTER_MIN_SIZE = 3;
 
 /** Which opinion-leader cohort is currently highlighted with a glow. */
 type GlowCategory = 'loved' | 'hated' | 'engaged' | 'all';
@@ -94,13 +142,13 @@ type Edge = {
       <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" [class.g3-minimal]="minimal()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
 
-         @if (!hasData() && !loading()) {
+         @if (!hasData() && !isLoading()) {
             <div class="g3-empty">
                <fa-icon [icon]="['fas', 'inbox']" />
                <span>Nincs megjeleníthető szavazati kapcsolat ebben az időszakban.</span>
             </div>
          }
-         @if (loading()) {
+         @if (isLoading()) {
             <div class="g3-loading" role="status" aria-live="polite">
                <span class="g3-spinner" aria-hidden="true"></span>
                3D háló töltése...
@@ -115,6 +163,13 @@ type Edge = {
                @if (h.replyOut > 0) {
                   <span class="g3-tt-row g3-reply"><fa-icon icon="reply" /> válaszolt {{ h.replyOut }}</span>
                }
+               @if (hoveredCluster(); as c) {
+                  <span class="g3-tt-row g3-tt-cluster">
+                     <i class="g3-swatch" [style.background]="c.color"></i> #{{ c.index + 1 }} klaszter ({{
+                        c.size
+                     }})
+                  </span>
+               }
             </div>
          }
 
@@ -123,11 +178,18 @@ type Edge = {
                <span><i class="g3-dot g3-up"></i> Upvote</span>
                <span><i class="g3-dot g3-down"></i> Downvote</span>
                <span><i class="g3-dot g3-reply"></i> Válasz</span>
-               <span><i class="g3-ring g3-voter"></i> Inkább szavaz</span>
-               <span><i class="g3-ring g3-author"></i> Inkább kap</span>
+               @if (!activeClustering()) {
+                  <span><i class="g3-ring g3-voter"></i> Inkább szavaz</span>
+                  <span><i class="g3-ring g3-author"></i> Inkább kap</span>
+               }
                <span
                   ><fa-icon icon="arrow-right-long" /> A nyíl: szavazó → szerző · vastagság = mennyiség</span
                >
+               @if (clustersOn() && clusterSummary(); as cs) {
+                  <span role="status">
+                     <ng-container *ngTemplateOutlet="clusterText; context: { $implicit: cs }" />
+                  </span>
+               }
             </div>
          }
 
@@ -160,182 +222,282 @@ type Edge = {
             }
          </div>
 
-         @if (!minimal()) {
-         <div class="g3-top-right">
-            <div class="g3-controls">
-               <button
-                  type="button"
-                  class="g3-ctrl-btn g3-vt g3-vt-up"
-                  [class.active]="showUp()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="voteFilterToggle.emit('up')"
-                  title="Upvote-ok mutatása"
-               >
-                  <fa-icon icon="arrow-up" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn g3-vt g3-vt-down"
-                  [class.active]="showDown()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="voteFilterToggle.emit('down')"
-                  title="Downvote-ok mutatása"
-               >
-                  <fa-icon icon="arrow-down" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn g3-vt g3-vt-reply"
-                  [class.active]="showReply()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="voteFilterToggle.emit('reply')"
-                  title="Válaszok mutatása"
-               >
-                  <fa-icon icon="reply" />
-               </button>
-               <span class="g3-ctrl-sep"></span>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="zoomOut()"
-                  title="Kicsinyítés"
-               >
-                  <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="zoomIn()"
-                  title="Nagyítás"
-               >
-                  <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  (click)="openSettings()"
-                  title="Megjelenítés beállításai"
-               >
-                  <fa-icon [icon]="['fas', 'sliders']" />
-               </button>
-               <div class="g3-glow-wrap">
+         <ng-template #clusterToggle>
+            <button
+               type="button"
+               class="g3-ctrl-btn"
+               [class.active]="clustersOn()"
+               [disabled]="ctrlsDisabled()"
+               (click)="toggleClusters()"
+               [title]="clustersOn() ? 'Leiden-klaszterek elrejtése' : 'Leiden-klaszterek mutatása'"
+               [attr.aria-pressed]="clustersOn()"
+            >
+               @if (clusterComputing()) {
+                  <span class="g3-spinner g3-spinner--sm" aria-hidden="true"></span>
+               } @else {
+                  <fa-icon [icon]="['fas', 'circle-nodes']" />
+               }
+            </button>
+         </ng-template>
+
+         <ng-template #fullscreenToggle>
+            <button
+               type="button"
+               class="g3-ctrl-btn"
+               (click)="toggleFullscreen()"
+               [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+            >
+               <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+            </button>
+         </ng-template>
+
+         <ng-template #clusterText let-cs>
+            <fa-icon [icon]="['fas', 'circle-nodes']" />
+            <span
+               ><b>{{ cs.count }}</b> klaszter · <b>{{ cs.major }}</b> nagyobb · Q = {{ cs.modularity }}</span
+            >
+         </ng-template>
+
+         @if (minimal() && clustersOn() && clusterSummary(); as cs) {
+            <div class="g3-cluster-info" role="status">
+               <ng-container *ngTemplateOutlet="clusterText; context: { $implicit: cs }" />
+            </div>
+         }
+
+         @if (minimal()) {
+            <div class="g3-top-right">
+               <div class="g3-controls">
+                  @if (forumId()) {
+                     <button
+                        type="button"
+                        class="g3-ctrl-btn g3-vt g3-vt-votes"
+                        [class.active]="ownShowVotes()"
+                        [disabled]="ctrlsDisabled()"
+                        (click)="toggleOwnFilter('votes')"
+                        [attr.aria-pressed]="ownShowVotes()"
+                        title="Szavazatok mutatása"
+                     >
+                        <fa-icon [icon]="['fas', 'arrows-up-down']" />
+                     </button>
+                     <button
+                        type="button"
+                        class="g3-ctrl-btn g3-vt g3-vt-reply"
+                        [class.active]="ownShowReplies()"
+                        [disabled]="ctrlsDisabled()"
+                        (click)="toggleOwnFilter('replies')"
+                        [attr.aria-pressed]="ownShowReplies()"
+                        title="Válaszok mutatása"
+                     >
+                        <fa-icon icon="reply" />
+                     </button>
+                     <span class="g3-ctrl-sep"></span>
+                  }
+                  <ng-container [ngTemplateOutlet]="clusterToggle" />
+                  @if (canFullscreenMinimal) {
+                     <ng-container [ngTemplateOutlet]="fullscreenToggle" />
+                  }
+               </div>
+            </div>
+         } @else {
+            <div class="g3-top-right">
+               <div class="g3-controls">
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-up"
+                     [class.active]="showUp()"
+                     [disabled]="ctrlsDisabled()"
+                     (click)="voteFilterToggle.emit('up')"
+                     title="Upvote-ok mutatása"
+                  >
+                     <fa-icon icon="arrow-up" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-down"
+                     [class.active]="showDown()"
+                     [disabled]="ctrlsDisabled()"
+                     (click)="voteFilterToggle.emit('down')"
+                     title="Downvote-ok mutatása"
+                  >
+                     <fa-icon icon="arrow-down" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-reply"
+                     [class.active]="showReply()"
+                     [disabled]="ctrlsDisabled()"
+                     (click)="voteFilterToggle.emit('reply')"
+                     title="Válaszok mutatása"
+                  >
+                     <fa-icon icon="reply" />
+                  </button>
+                  <span class="g3-ctrl-sep"></span>
                   <button
                      type="button"
                      class="g3-ctrl-btn"
-                     [class.active]="glowCategory()"
                      [disabled]="ctrlsDisabled()"
-                     (click)="toggleGlowMenu()"
-                     title="Véleményvezérek kiemelése"
+                     (click)="zoomOut()"
+                     title="Kicsinyítés"
                   >
-                     <fa-icon [icon]="['fas', 'crown']" />
+                     <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
                   </button>
-                  @if (glowMenuOpen()) {
-                     <div class="g3-glow-menu">
-                        <button
-                           type="button"
-                           [class.active]="glowCategory() === 'loved'"
-                           (click)="setGlow('loved')"
-                        >
-                           <i class="g3-swatch g3-loved"></i> Legtöbb pozitív
-                        </button>
-                        <button
-                           type="button"
-                           [class.active]="glowCategory() === 'hated'"
-                           (click)="setGlow('hated')"
-                        >
-                           <i class="g3-swatch g3-hated"></i> Legtöbb negatív
-                        </button>
-                        <button
-                           type="button"
-                           [class.active]="glowCategory() === 'engaged'"
-                           (click)="setGlow('engaged')"
-                        >
-                           <i class="g3-swatch g3-engaged"></i> Legaktívabb
-                        </button>
-                        <button
-                           type="button"
-                           [class.active]="glowCategory() === 'all'"
-                           (click)="setGlow('all')"
-                        >
-                           <i class="g3-swatch g3-all"></i> Mind
-                        </button>
-                        @if (glowCategory()) {
-                           <button type="button" class="g3-glow-off" (click)="setGlow(null)">
-                              <fa-icon icon="times" /> Kikapcsolás
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     [disabled]="ctrlsDisabled()"
+                     (click)="zoomIn()"
+                     title="Nagyítás"
+                  >
+                     <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     (click)="openSettings()"
+                     title="Megjelenítés beállításai"
+                  >
+                     <fa-icon [icon]="['fas', 'sliders']" />
+                  </button>
+                  <ng-container [ngTemplateOutlet]="clusterToggle" />
+                  <div class="g3-glow-wrap">
+                     <button
+                        type="button"
+                        class="g3-ctrl-btn"
+                        [class.active]="glowCategory()"
+                        [disabled]="ctrlsDisabled()"
+                        (click)="toggleGlowMenu()"
+                        title="Véleményvezérek kiemelése"
+                     >
+                        <fa-icon [icon]="['fas', 'crown']" />
+                     </button>
+                     @if (glowMenuOpen()) {
+                        <div class="g3-glow-menu">
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'loved'"
+                              (click)="setGlow('loved')"
+                           >
+                              <i class="g3-swatch g3-loved"></i> Legtöbb pozitív
                            </button>
-                        }
-                     </div>
-                  }
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'hated'"
+                              (click)="setGlow('hated')"
+                           >
+                              <i class="g3-swatch g3-hated"></i> Legtöbb negatív
+                           </button>
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'engaged'"
+                              (click)="setGlow('engaged')"
+                           >
+                              <i class="g3-swatch g3-engaged"></i> Legaktívabb
+                           </button>
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'all'"
+                              (click)="setGlow('all')"
+                           >
+                              <i class="g3-swatch g3-all"></i> Mind
+                           </button>
+                           @if (glowCategory()) {
+                              <button type="button" class="g3-glow-off" (click)="setGlow(null)">
+                                 <fa-icon icon="times" /> Kikapcsolás
+                              </button>
+                           }
+                        </div>
+                     }
+                  </div>
+                  <ng-container [ngTemplateOutlet]="fullscreenToggle" />
                </div>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  (click)="toggleFullscreen()"
-                  [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
-               >
-                  <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
-               </button>
+               <div class="g3-conn" [class.g3-conn--disabled]="ctrlsDisabled()">
+                  <regor-range-selector
+                     [value]="connectionLimit()"
+                     (valueChange)="connectionLimitChange.emit($event)"
+                     [min]="connMin"
+                     [max]="connMax"
+                     [step]="connStep"
+                     [disabled]="ctrlsDisabled()"
+                     ariaLabel="Kapcsolatok száma"
+                     [textTemplateStable]="connStable"
+                     [textTemplateDirty]="connDirty"
+                  />
+                  <ng-template let-value #connStable>
+                     <span class="g3-conn-label">{{ value }} kapcsolat</span>
+                  </ng-template>
+                  <ng-template let-value #connDirty>
+                     <span class="g3-conn-label g3-conn-dirty">{{ value }} kapcsolat</span>
+                  </ng-template>
+               </div>
+               <div class="g3-conn">
+                  <regor-range-selector
+                     [value]="daysBack()"
+                     (valueChange)="daysBackChange.emit($event)"
+                     (rangeChanged)="daysBackConfirmed.emit()"
+                     [min]="1"
+                     [max]="30"
+                     [step]="1"
+                     ariaLabel="Napok száma"
+                     [textTemplateStable]="daysStable"
+                     [textTemplateDirty]="daysDirty"
+                  />
+                  <ng-template let-value #daysStable>
+                     <span class="g3-conn-label"
+                        >Elmúlt <b>{{ value }}</b> nap</span
+                     >
+                  </ng-template>
+                  <ng-template let-value #daysDirty>
+                     <span class="g3-conn-label g3-conn-dirty"
+                        >Elmúlt <b>{{ value }}</b> nap</span
+                     >
+                  </ng-template>
+               </div>
+               <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
             </div>
-            <div class="g3-conn" [class.g3-conn--disabled]="ctrlsDisabled()">
-               <regor-range-selector
-                  [value]="connectionLimit()"
-                  (valueChange)="connectionLimitChange.emit($event)"
-                  [min]="connMin"
-                  [max]="connMax"
-                  [step]="connStep"
-                  [disabled]="ctrlsDisabled()"
-                  ariaLabel="Kapcsolatok száma"
-                  [textTemplateStable]="connStable"
-                  [textTemplateDirty]="connDirty"
-               />
-               <ng-template let-value #connStable>
-                  <span class="g3-conn-label">{{ value }} kapcsolat</span>
-               </ng-template>
-               <ng-template let-value #connDirty>
-                  <span class="g3-conn-label g3-conn-dirty">{{ value }} kapcsolat</span>
-               </ng-template>
-            </div>
-            <div class="g3-conn">
-               <regor-range-selector
-                  [value]="daysBack()"
-                  (valueChange)="daysBackChange.emit($event)"
-                  (rangeChanged)="daysBackConfirmed.emit()"
-                  [min]="1"
-                  [max]="30"
-                  [step]="1"
-                  ariaLabel="Napok száma"
-                  [textTemplateStable]="daysStable"
-                  [textTemplateDirty]="daysDirty"
-               />
-               <ng-template let-value #daysStable>
-                  <span class="g3-conn-label"
-                     >Elmúlt <b>{{ value }}</b> nap</span
-                  >
-               </ng-template>
-               <ng-template let-value #daysDirty>
-                  <span class="g3-conn-label g3-conn-dirty"
-                     >Elmúlt <b>{{ value }}</b> nap</span
-                  >
-               </ng-template>
-            </div>
-            <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
-         </div>
          }
       </div>
    `,
    styleUrl: './forum-interaction-mesh-3d.component.scss',
-   imports: [FaIconComponent, RangeSelectorComponent],
+   imports: [FaIconComponent, NgTemplateOutlet, RangeSelectorComponent],
 })
 export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
    private readonly store = inject(Store);
    private readonly modalWindowService = inject(ModalWindowService);
-   public readonly graph = input<VoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
-   public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
+   private readonly voteService = inject(VoteService);
+   private readonly userDataService = inject(UserDataService);
+   public readonly graph = input<VoteRelationGraph>(EMPTY_GRAPH);
+   public readonly nameLookup = input<NameLookup>({});
    public readonly loading = input(false);
+   /**
+    * When set, the chart loads the relations of this forum for `daysBack` itself (and resolves the user names),
+    * ignoring `graph`, `nameLookup` and `loading`. Used where no page owns the data, such as the chat cards.
+    */
+   public readonly forumId = input<string | null>(null);
+
+   private readonly ownRelations = signal<ForumVoteRelations | null>(null);
+   /** Self-loading mode's own filters: all votes (up and down) and replies, toggled on the chart. */
+   protected readonly ownShowVotes = signal(true);
+   protected readonly ownShowReplies = signal(true);
+   private readonly ownGraph = computed(() => {
+      const relations = this.ownRelations();
+      if (!relations) return EMPTY_GRAPH;
+      const votes = this.ownShowVotes();
+      return buildForumRelationGraph(
+         relations,
+         { up: votes, down: votes, reply: this.ownShowReplies() },
+         this.connectionLimit(),
+      );
+   });
+   private readonly ownNames = signal<NameLookup>({});
+   private readonly ownMonitor = createMonitorSignal();
+   private ownSubscription?: Subscription;
+   private readonly activeGraph = computed(() => (this.forumId() ? this.ownGraph() : this.graph()));
+   private readonly activeNames = computed(() => (this.forumId() ? this.ownNames() : this.nameLookup()));
+   protected readonly isLoading = computed(() =>
+      this.forumId() ? this.ownMonitor().isActive : this.loading(),
+   );
    /** Compact embedding: only the search box stays; toolbar, range sliders, legend and hint are hidden. */
    public readonly minimal = input(false);
 
@@ -359,19 +521,25 @@ export class ForumInteractionMesh3dComponent {
    protected readonly connStep = 100;
 
    protected readonly hasData = signal(false);
-   protected readonly ctrlsDisabled = computed(() => !this.hasData() || this.loading());
+   protected readonly ctrlsDisabled = computed(() => !this.hasData() || this.isLoading());
    protected readonly hovered = signal<MeshNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
+   /** The chat card offers fullscreen everywhere but iOS, where it only falls back to a fixed overlay. */
+   protected readonly canFullscreenMinimal = !isIos();
    protected readonly fakeFullscreen = signal(false);
    protected readonly autoRotate = this.store.selectSignal(InteractionViewState.mesh('autoRotate'));
    private readonly clusterCliques = this.store.selectSignal(InteractionViewState.mesh('clusterCliques'));
    private readonly bridgeLovedHated = this.store.selectSignal(InteractionViewState.mesh('bridgeLovedHated'));
    private readonly badgeDistance = this.store.selectSignal(InteractionViewState.mesh('badgeDistance'));
    private readonly storedEdgeThickness = this.store.selectSignal(InteractionViewState.mesh('edgeThickness'));
-   private readonly storedCountInfluence = this.store.selectSignal(InteractionViewState.mesh('countInfluence'));
+   private readonly storedCountInfluence = this.store.selectSignal(
+      InteractionViewState.mesh('countInfluence'),
+   );
    /** The minimal (embedded) mode ignores the saved view settings: thickest lines, strongest count scaling. */
-   private readonly edgeThickness = computed(() => (this.minimal() ? EDGE_THICKNESS_MAX : this.storedEdgeThickness()));
+   private readonly edgeThickness = computed(() =>
+      this.minimal() ? EDGE_THICKNESS_MAX : this.storedEdgeThickness(),
+   );
    private readonly countInfluence = computed(() =>
       this.minimal() ? COUNT_INFLUENCE_MAX : this.storedCountInfluence(),
    );
@@ -443,12 +611,64 @@ export class ForumInteractionMesh3dComponent {
    private bridgeGroup?: Group;
    private bridgeTubes: Mesh[] = [];
 
+   // Leiden communities: computed in a worker on first use and cached per graph; shown as a colored halo behind
+   // every node (one Points draw call) and a faint hull around each larger community.
+   protected readonly clustersOn = signal(false);
+   protected readonly clusterComputing = signal(false);
+   private readonly clustering = signal<Clustering | null>(null);
+   /** Graph a clustering job is running for, so a toggle does not start a duplicate one. */
+   private clusterPendingFor: VoteRelationGraph | null = null;
+   private clusterGroup?: Group;
+   private clusterHullGeometry?: SphereGeometry;
+   /** Base layout rearranged into one island per community, for the base layout and clustering it came from. */
+   private separatedLayout: {
+      base: Map<string, Vector3>;
+      clustering: Clustering;
+      positions: Map<string, Vector3>;
+   } | null = null;
+   /** Base layout a separation job is running for. */
+   private separationPendingFor: Map<string, Vector3> | null = null;
+   /** Whether the drawn graph uses the separated layout, so toggling knows when to reframe the camera. */
+   private showingSeparated = false;
+   /** Bumped on every teardown so late avatar loads skip textures that are gone. */
+   private graphGeneration = 0;
+   private readonly avatarLoads = new Map<string, Promise<HTMLImageElement | null>>();
+   /** The clustering of the drawn graph while clusters are on; null otherwise. */
+   protected readonly activeClustering = computed(() => {
+      const clustering = this.clustering();
+      return this.clustersOn() && clustering?.graph === this.activeGraph() ? clustering : null;
+   });
+   protected readonly clusterSummary = computed(() => {
+      const clustering = this.activeClustering();
+      if (!clustering) return null;
+      const { sizes, modularity } = clustering.result;
+      return {
+         count: sizes.length,
+         major: sizes.filter((size) => size >= CLUSTER_MIN_SIZE).length,
+         modularity: modularity.toFixed(2),
+      };
+   });
+   protected readonly hoveredCluster = computed(() => {
+      const node = this.hovered();
+      const clustering = this.activeClustering();
+      if (!node || !clustering) return null;
+      const index = clustering.byId.get(node.id);
+      if (index === undefined) return null;
+      return { index, size: clustering.result.sizes[index], color: this.clusterColor(index, clustering) };
+   });
+
    constructor() {
       afterNextRender(() => this.init());
 
       effect(() => {
-         this.graph();
-         this.nameLookup();
+         const forumId = this.forumId();
+         const days = this.daysBack();
+         untracked(() => this.loadOwn(forumId, days));
+      });
+
+      effect(() => {
+         this.activeGraph();
+         this.activeNames();
          if (this.ready()) {
             // New data always needs a fresh layout; settings are tracked by their own effects.
             untracked(() => {
@@ -493,6 +713,39 @@ export class ForumInteractionMesh3dComponent {
       });
 
       this.destroyRef.onDestroy(() => this.dispose());
+   }
+
+   /** Self-loading mode (`forumId` set): fetches the forum relations and the names of everyone in them. */
+   private loadOwn(forumId: string | null, days: number): void {
+      this.ownSubscription?.unsubscribe();
+      this.ownSubscription = undefined;
+      this.ownRelations.set(null);
+      this.ownNames.set({});
+      if (!forumId) return;
+      this.ownSubscription = this.voteService
+         .getForumVoteRelations(forumId, days)
+         .pipe(monitorSignal(this.ownMonitor), takeUntilDestroyed(this.destroyRef))
+         .subscribe((relations) => {
+            this.ownRelations.set(relations);
+            // Names for everyone in the unfiltered graph, so the votes / replies toggles need no new request.
+            const ids = buildForumRelationGraph(relations, undefined, this.connectionLimit()).nodeIds;
+            if (ids.length === 0) return;
+            this.userDataService
+               .getBulkUserInfo(ids)
+               .pipe(takeUntilDestroyed(this.destroyRef))
+               .subscribe((users) => {
+                  // Drop late names of a forum or window that has been replaced meanwhile.
+                  if (this.ownRelations() === relations) this.ownNames.set(buildNameLookup(users));
+               });
+         });
+   }
+
+   /** Toggles votes or replies in self-loading mode; the last shown kind cannot be switched off. */
+   public toggleOwnFilter(kind: 'votes' | 'replies'): void {
+      const votes = this.ownShowVotes();
+      const replies = this.ownShowReplies();
+      if (kind === 'votes' && !(votes && !replies)) this.ownShowVotes.set(!votes);
+      if (kind === 'replies' && !(replies && !votes)) this.ownShowReplies.set(!replies);
    }
 
    private init(): void {
@@ -550,7 +803,7 @@ export class ForumInteractionMesh3dComponent {
 
       this.disposeGraph();
 
-      const graph = this.graph();
+      const graph = this.activeGraph();
       this.hasData.set(graph.edges.length > 0);
       if (graph.edges.length === 0) {
          this.requestRender();
@@ -561,10 +814,14 @@ export class ForumInteractionMesh3dComponent {
       this.meshNodes = nodes;
       const base = relayout || !this.cachedLayout ? this.layout(graph) : this.cachedLayout;
       this.cachedLayout = base;
+      // With clusters on, the communities are drawn as separate islands once the worker has arranged them.
+      const clustering = this.activeClustering();
+      const separated = this.separatedFor(base, clustering);
+      this.showingSeparated = !!separated;
       // Scaling the settled layout stretches every line without a new force simulation.
       const spread = this.badgeDistance();
       const positions = new Map<string, Vector3>();
-      base.forEach((p, id) => positions.set(id, p.clone().multiplyScalar(spread)));
+      (separated ?? base).forEach((p, id) => positions.set(id, p.clone().multiplyScalar(spread)));
       this.nodePositions = new Map(positions);
       this.nodeList.set(nodes.map((n) => ({ id: n.id, name: n.name })));
       const maxTotal = Math.max(1, ...nodes.map((n) => n.total));
@@ -576,8 +833,12 @@ export class ForumInteractionMesh3dComponent {
       for (const node of nodes) {
          const pos = positions.get(node.id)!;
          const scale = 1.5 + 2.1 * Math.sqrt(node.total / maxTotal);
-         const ring = node.outWeight >= node.inWeight ? this.tintVoter : this.tintAuthor;
-         this.addNode(group, node, pos, scale, ring);
+         const ring = clustering
+            ? this.clusterColor(clustering.byId.get(node.id) ?? -1, clustering)
+            : node.outWeight >= node.inWeight
+              ? this.tintVoter
+              : this.tintAuthor;
+         this.addNode(group, node, pos, scale, ring, !!clustering);
       }
 
       // Directed edges (actor → recipient).
@@ -648,6 +909,7 @@ export class ForumInteractionMesh3dComponent {
       group.add(this.bridgeGroup);
       this.updateHighlights();
       this.updateLeaderGlows();
+      this.updateClusters();
 
       // Frame the camera around the laid-out cloud. Skipped on an in-place
       // relayout (e.g. toggling cliques) so the user keeps their current view.
@@ -666,6 +928,7 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private buildNodes(graph: VoteRelationGraph): MeshNode[] {
+      const names = this.activeNames();
       const inW: Record<string, number> = {};
       const outW: Record<string, number> = {};
       const replyOut: Record<string, number> = {};
@@ -681,7 +944,7 @@ export class ForumInteractionMesh3dComponent {
          downIn[edge.to] = (downIn[edge.to] ?? 0) + edge.down;
       }
       return graph.nodeIds.map((id) => {
-         const entry = this.nameLookup()[id];
+         const entry = names[id];
          return {
             id,
             name: entry?.name || id,
@@ -726,8 +989,16 @@ export class ForumInteractionMesh3dComponent {
       return pos;
    }
 
-   private addNode(group: Group, node: MeshNode, position: Vector3, scale: number, ring: string): void {
-      const texture = new CanvasTexture(this.initialsCanvas(node.name, ring));
+   private addNode(
+      group: Group,
+      node: MeshNode,
+      position: Vector3,
+      scale: number,
+      ring: string,
+      boldRing: boolean,
+   ): void {
+      const canvas = this.nodeCanvas(node.name, ring, boldRing, null);
+      const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
       const sprite = new Sprite(new SpriteMaterial({ map: texture, transparent: true }));
       sprite.position.copy(position);
@@ -735,7 +1006,14 @@ export class ForumInteractionMesh3dComponent {
       group.add(sprite);
       this.pickables.push({ sprite, node });
       if (node.userName) {
-         this.loadAvatar(node.userName, ring, texture);
+         const generation = this.graphGeneration;
+         this.avatar(node.userName).then((img) => {
+            // The graph has been rebuilt (and this texture disposed) while the avatar was loading.
+            if (!img || generation !== this.graphGeneration) return;
+            this.nodeCanvas(node.name, ring, boldRing, img, canvas);
+            texture.needsUpdate = true;
+            this.requestRender();
+         });
       }
    }
 
@@ -782,19 +1060,44 @@ export class ForumInteractionMesh3dComponent {
       return { shaft, arrow, from: from.clone(), to: base.clone() };
    }
 
-   private initialsCanvas(name: string, ring: string): HTMLCanvasElement {
+   /**
+    * Paints a node badge — the avatar, or the initial on a dark disc — inside a colored ring, into `target` or a
+    * new canvas. `boldRing` draws the wider ring of the cluster coloring.
+    */
+   private nodeCanvas(
+      name: string,
+      ring: string,
+      boldRing: boolean,
+      img: HTMLImageElement | null,
+      target?: HTMLCanvasElement,
+   ): HTMLCanvasElement {
       const size = 128;
-      const canvas = document.createElement('canvas');
+      const canvas = target ?? document.createElement('canvas');
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext('2d')!;
       const cx = size / 2;
+      const ringWidth = boldRing ? 13 : 7;
       ctx.clearRect(0, 0, size, size);
+      if (img) {
+         ctx.save();
+         ctx.beginPath();
+         ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
+         ctx.clip();
+         ctx.drawImage(img, 0, 0, size, size);
+         ctx.restore();
+         ctx.lineWidth = ringWidth;
+         ctx.strokeStyle = ring;
+         ctx.beginPath();
+         ctx.arc(cx, cx, cx - 4 - ringWidth / 2, 0, Math.PI * 2);
+         ctx.stroke();
+         return canvas;
+      }
       ctx.beginPath();
       ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
       ctx.fillStyle = ring;
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx, cx, cx - 10, 0, Math.PI * 2);
+      ctx.arc(cx, cx, cx - 6 - (boldRing ? 10 : 4), 0, Math.PI * 2);
       ctx.fillStyle = '#1f2429';
       ctx.fill();
       ctx.fillStyle = '#f5f5f5';
@@ -805,38 +1108,35 @@ export class ForumInteractionMesh3dComponent {
       return canvas;
    }
 
-   private loadAvatar(userName: string, ring: string, texture: CanvasTexture): void {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-         const size = 128;
-         const canvas = document.createElement('canvas');
-         canvas.width = canvas.height = size;
-         const ctx = canvas.getContext('2d')!;
-         const cx = size / 2;
-         ctx.save();
-         ctx.beginPath();
-         ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
-         ctx.clip();
-         ctx.drawImage(img, 0, 0, size, size);
-         ctx.restore();
-         ctx.lineWidth = 7;
-         ctx.strokeStyle = ring;
-         ctx.beginPath();
-         ctx.arc(cx, cx, cx - 5, 0, Math.PI * 2);
-         ctx.stroke();
-         try {
-            ctx.getImageData(0, 0, 1, 1);
-            texture.image = canvas;
-            texture.needsUpdate = true;
-            this.requestRender();
-         } catch {
-            /* tainted — keep the initials tile */
-         }
-      };
-      // Proxied through our own origin (Caddy /avatars) so the texture is
-      // CORS-clean and WebGL can use it.
-      img.src = `/avatars/${encodeURIComponent(userName)}.jpg`;
+   /**
+    * Loads an avatar once per component, so rebuilds (cluster toggle, spacing changes) repaint from memory instead
+    * of refetching. Resolves null when it fails or would taint the canvas.
+    */
+   private avatar(userName: string): Promise<HTMLImageElement | null> {
+      let load = this.avatarLoads.get(userName);
+      if (!load) {
+         load = new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+               try {
+                  const probe = document.createElement('canvas');
+                  probe.width = probe.height = 1;
+                  const ctx = probe.getContext('2d')!;
+                  ctx.drawImage(img, 0, 0, 1, 1);
+                  ctx.getImageData(0, 0, 1, 1);
+                  resolve(img);
+               } catch {
+                  resolve(null); // tainted — keep the initials tile
+               }
+            };
+            img.onerror = () => resolve(null);
+            // Proxied through our own origin (Caddy /avatars) so the texture is CORS-clean and WebGL can use it.
+            img.src = `/avatars/${encodeURIComponent(userName)}.jpg`;
+         });
+         this.avatarLoads.set(userName, load);
+      }
+      return load;
    }
 
    private resize(): void {
@@ -928,6 +1228,8 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private disposeGraph(): void {
+      this.graphGeneration++;
+      this.clearClusterVisuals();
       this.stopSelectAnimation();
       this.clearSelectionDecorations();
       this.clearLeaderGlows();
@@ -973,6 +1275,8 @@ export class ForumInteractionMesh3dComponent {
       this.ringTexture?.dispose();
       this.dotTexture?.dispose();
       this.glowTexture?.dispose();
+      this.clusterHullGeometry?.dispose();
+      this.ownSubscription?.unsubscribe();
       this.controls?.dispose();
       this.renderer?.dispose();
    }
@@ -1133,7 +1437,7 @@ export class ForumInteractionMesh3dComponent {
       // Fold both directions of every pair into one aggregate from the raw
       // graph edges, which carry the real up/down vote counts.
       const pairs = new Map<string, IPairAgg>();
-      for (const edge of this.graph().edges) {
+      for (const edge of this.activeGraph().edges) {
          if (edge.from === edge.to) continue;
          const [a, b] = edge.from < edge.to ? [edge.from, edge.to] : [edge.to, edge.from];
          const key = `${a}\u0000${b}`;
@@ -1368,6 +1672,218 @@ export class ForumInteractionMesh3dComponent {
       const dot = new Sprite(material);
       dot.scale.set(0.85, 0.85, 1);
       return dot;
+   }
+
+   // ---- Leiden communities ------------------------------------------------
+
+   public toggleClusters(): void {
+      this.clustersOn.update((on) => !on);
+      // Reframe only when the drawn layout switches between the plain and the separated arrangement.
+      const willSeparate =
+         !!this.cachedLayout && !!this.separatedFor(this.cachedLayout, this.activeClustering());
+      this.rebuild(willSeparate === this.showingSeparated, false);
+   }
+
+   /** The toggle shows a spinner while either worker job is running. */
+   private syncClusterComputing(): void {
+      this.clusterComputing.set(this.clusterPendingFor !== null || this.separationPendingFor !== null);
+   }
+
+   private separatedFor(
+      base: Map<string, Vector3>,
+      clustering: Clustering | null,
+   ): Map<string, Vector3> | null {
+      const separated = this.separatedLayout;
+      return clustering && separated?.base === base && separated.clustering === clustering
+         ? separated.positions
+         : null;
+   }
+
+   /**
+    * Called after every rebuild. With clusters on it draws the community overlay, or — when the communities or
+    * their separated layout are not ready for the current graph — starts the worker jobs, which rebuild the chart
+    * once both are in.
+    */
+   private updateClusters(): void {
+      this.clearClusterVisuals();
+      if (!this.clustersOn() || !this.graphGroup) {
+         this.requestRender();
+         return;
+      }
+      const graph = this.activeGraph();
+      const clustering = this.activeClustering();
+      if (!clustering) {
+         this.requestClustering(graph);
+         return;
+      }
+      const base = this.cachedLayout;
+      if (base && !this.separatedFor(base, clustering)) {
+         this.requestSeparation(graph, base, clustering);
+         return;
+      }
+      this.drawClusters(clustering);
+   }
+
+   private requestClustering(graph: VoteRelationGraph): void {
+      if (this.clusterPendingFor === graph) return;
+      this.clusterPendingFor = graph;
+      this.syncClusterComputing();
+      const ids = graph.nodeIds;
+      const indexOf = new Map<string, number>(ids.map((id, i) => [id, i]));
+      const edges = new Int32Array(graph.edges.length * 2);
+      const weights = new Float32Array(graph.edges.length);
+      let count = 0;
+      for (const edge of graph.edges) {
+         const a = indexOf.get(edge.from);
+         const b = indexOf.get(edge.to);
+         if (a === undefined || b === undefined || a === b) continue;
+         edges[count * 2] = a;
+         edges[count * 2 + 1] = b;
+         // Every interaction (up, down, reply) ties two users together; the vote filters decide which count.
+         weights[count++] = edge.total;
+      }
+
+      detectCommunities(ids.length, edges.subarray(0, count * 2), weights.subarray(0, count)).then(
+         (result) => {
+            // A newer graph has started its own job meanwhile.
+            if (this.clusterPendingFor !== graph) return;
+            this.clusterPendingFor = null;
+            this.syncClusterComputing();
+            const byId = new Map<string, number>(ids.map((id, i) => [id, result.membership[i]]));
+            this.clustering.set({ graph, byId, result });
+            // Goes on to the separation job when the chart still shows this graph with clusters on.
+            this.updateClusters();
+         },
+      );
+   }
+
+   private requestSeparation(
+      graph: VoteRelationGraph,
+      base: Map<string, Vector3>,
+      clustering: Clustering,
+   ): void {
+      if (this.separationPendingFor === base) return;
+      this.separationPendingFor = base;
+      this.syncClusterComputing();
+      const ids = graph.nodeIds;
+      const positions = new Float32Array(ids.length * 3);
+      ids.forEach((id, i) => base.get(id)?.toArray(positions, i * 3));
+
+      separateCommunities(positions, clustering.result.membership, clustering.result.sizes.length).then(
+         (out) => {
+            if (this.separationPendingFor !== base) return;
+            this.separationPendingFor = null;
+            this.syncClusterComputing();
+            const separated = new Map<string, Vector3>();
+            ids.forEach((id, i) =>
+               separated.set(id, new Vector3(out[i * 3], out[i * 3 + 1], out[i * 3 + 2])),
+            );
+            this.separatedLayout = { base, clustering, positions: separated };
+            // The arrangement changes completely, so the camera is reframed around it.
+            if (this.activeClustering() === clustering && this.cachedLayout === base)
+               this.rebuild(false, false);
+         },
+      );
+   }
+
+   /**
+    * Draws a halo in the community color behind every node — a single Points object, so thousands of nodes cost
+    * one draw call — and a faint sphere around each of the largest communities.
+    */
+   private drawClusters(clustering: Clustering): void {
+      const parent = this.graphGroup;
+      if (!parent) return;
+      const group = new Group();
+      this.clusterGroup = group;
+      parent.add(group);
+
+      const { byId, result } = clustering;
+      const hullCount = result.sizes.filter(
+         (size, i) => size >= CLUSTER_MIN_SIZE && i < CLUSTER_COLORS.length,
+      ).length;
+      const members: Vector3[][] = Array.from({ length: hullCount }, () => []);
+      const positions = new Float32Array(this.pickables.length * 3);
+      const colors = new Float32Array(this.pickables.length * 3);
+      const color = new Color();
+      let count = 0;
+      for (const { sprite, node } of this.pickables) {
+         const index = byId.get(node.id);
+         if (index === undefined) continue;
+         color.set(this.clusterColor(index, clustering));
+         sprite.position.toArray(positions, count * 3);
+         color.toArray(colors, count * 3);
+         count++;
+         if (index < hullCount) members[index].push(sprite.position);
+      }
+
+      if (!this.glowTexture) this.glowTexture = this.buildGlowTexture();
+      const geometry = new BufferGeometry();
+      geometry.setAttribute('position', new Float32BufferAttribute(positions.subarray(0, count * 3), 3));
+      geometry.setAttribute('color', new Float32BufferAttribute(colors.subarray(0, count * 3), 3));
+      const halos = new Points(
+         geometry,
+         new PointsMaterial({
+            // World-unit point size: about twice an average avatar (a sprite of size s needs s / tan(fov / 2)).
+            size: 11,
+            sizeAttenuation: true,
+            map: this.glowTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.6,
+            depthWrite: false,
+         }),
+      );
+      halos.renderOrder = -1; // behind the avatars
+      group.add(halos);
+
+      if (!this.clusterHullGeometry) this.clusterHullGeometry = new SphereGeometry(1, 32, 20);
+      members.forEach((points, index) => {
+         if (points.length < CLUSTER_MIN_SIZE) return;
+         const center = new Vector3();
+         points.forEach((p) => center.add(p));
+         center.divideScalar(points.length);
+         // Ignore the farthest outliers so one stray member does not blow the hull up over the whole cloud.
+         const distances = points.map((p) => p.distanceTo(center)).sort((a, b) => a - b);
+         const radius = distances[Math.floor((distances.length - 1) * 0.85)] + 3;
+         const hull = new Mesh(
+            this.clusterHullGeometry,
+            new MeshBasicMaterial({
+               color: CLUSTER_COLORS[index],
+               transparent: true,
+               opacity: 0.07,
+               depthWrite: false,
+               side: FrontSide,
+            }),
+         );
+         hull.position.copy(center);
+         hull.scale.setScalar(radius);
+         hull.renderOrder = -2;
+         group.add(hull);
+      });
+
+      this.requestRender();
+   }
+
+   private clusterColor(index: number, clustering: Clustering): string {
+      return index < CLUSTER_COLORS.length && clustering.result.sizes[index] >= CLUSTER_MIN_SIZE
+         ? CLUSTER_COLORS[index]
+         : CLUSTER_OTHER_COLOR;
+   }
+
+   /** Removes the cluster overlay; the shared hull geometry and glow texture are kept for the next one. */
+   private clearClusterVisuals(): void {
+      const group = this.clusterGroup;
+      if (!group) return;
+      group.parent?.remove(group);
+      group.traverse((object) => {
+         if (object instanceof Points) {
+            object.geometry.dispose();
+            (object.material as PointsMaterial).dispose();
+         } else if (object instanceof Mesh) {
+            (object.material as MeshBasicMaterial).dispose();
+         }
+      });
+      this.clusterGroup = undefined;
    }
 
    // ---- Opinion-leader glow -----------------------------------------------

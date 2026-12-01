@@ -143,12 +143,20 @@ export function computeLayout(n: number, edges: Int32Array, weights?: Float32Arr
  * stay readable. The pass is O(n²), so it is skipped for very large graphs.
  */
 function separateOverlaps(pos: Float32Array, degree: Int32Array, n: number): void {
-   const passes = n > 3000 ? 0 : n > 1500 ? 4 : 16;
-   if (passes === 0) return;
    const radius = new Float32Array(n);
    for (let i = 0; i < n; i++) {
       radius[i] = Math.min(5, 1.6 + 0.35 * Math.sqrt(degree[i]));
    }
+   relaxOverlaps(pos, radius, n);
+}
+
+/**
+ * Pushes apart the first `n` nodes of `pos` that sit closer than their `radius` allows. O(n²) per pass, so the
+ * pass count drops with size and the pass is skipped above 3000 nodes.
+ */
+export function relaxOverlaps(pos: Float32Array, radius: Float32Array, n: number): void {
+   const passes = n > 3000 ? 0 : n > 1500 ? 4 : 16;
+   if (passes === 0) return;
 
    for (let pass = 0; pass < passes; pass++) {
       let moved = false;

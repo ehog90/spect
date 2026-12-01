@@ -457,7 +457,8 @@
                            <div>
                               @defer (on viewport) {
                                  @if (active(key)) {
-                                    <regor-forum-relations-3d
+                                    <regor-forum-interaction-mesh-3d
+                                       [minimal]="true"
                                        [forumId]="activity.forumId"
                                        [daysBack]="activity.days"
                                     />

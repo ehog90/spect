@@ -86,3 +86,6 @@ export type RecentUserActivity = {
    /** Most recently active first. */
    activity: { userId: string; lastTime: string; count: number }[];
 };
+
+/** Display name and avatar username per user id, as the interaction charts label their nodes. */
+export type NameLookup = Record<string, { name: string; userName: string }>;

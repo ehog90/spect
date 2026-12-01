@@ -1,5 +1,6 @@
 :host {
    display: block;
+   min-width: 0;
 }
 
 .g3-wrap {
@@ -58,6 +59,36 @@
    animation: g3-spin 0.7s linear infinite;
 }
 
+.g3-spinner--sm {
+   width: 0.85rem;
+   height: 0.85rem;
+   border-width: 0.14rem;
+}
+
+// Leiden community summary of the minimal mode, bottom right (the full mode shows it in the legend).
+.g3-cluster-info {
+   position: absolute;
+   right: 0.7rem;
+   bottom: 0.7rem;
+   z-index: 3;
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   max-width: calc(100% - 1.4rem);
+   padding: 0.35rem 0.6rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.72rem;
+   font-weight: 600;
+   pointer-events: none;
+
+   fa-icon {
+      opacity: 0.7;
+   }
+}
+
 @keyframes g3-spin {
    to {
       transform: rotate(360deg);
@@ -94,6 +125,12 @@
 
    .g3-tt-row.g3-reply {
       color: var(--bs-info);
+   }
+
+   .g3-tt-row.g3-tt-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
    }
 }
 
@@ -206,6 +243,17 @@
       background: color-mix(in srgb, var(--bs-danger) 30%, transparent);
       border-color: var(--bs-danger);
       color: var(--bs-danger);
+   }
+
+   // All votes, up and down together.
+   &.active.g3-vt-votes {
+      background: linear-gradient(
+         135deg,
+         color-mix(in srgb, var(--bs-success) 30%, transparent) 50%,
+         color-mix(in srgb, var(--bs-danger) 30%, transparent) 50%
+      );
+      border-color: var(--bs-primary);
+      color: var(--bs-primary);
    }
 
    &.active.g3-vt-reply {
@@ -359,8 +407,9 @@
 .g3-wrap.g3-minimal {
    height: clamp(20rem, 55vh, 34rem);
 
+   // Leaves room for the toggles on the right (votes, replies, clusters, fullscreen).
    .g3-search-wrap {
-      width: min(16rem, calc(100% - 1.4rem));
+      width: min(16rem, calc(100% - 14rem));
    }
 }
 

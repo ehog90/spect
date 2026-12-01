@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { WatchedForum } from '@app/types/forum.type';
 import { VotesTimeline } from '@app/types/timeline.type';
-import { UserNameWithId } from '@app/types/user.type';
+import { NameLookup, UserNameWithId } from '@app/types/user.type';
 import { ForumVoteRelations, UserVoteSummary } from '@app/types/vote.type';
 import {
    SetVoteDaysBack,
@@ -32,11 +32,9 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segm
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { ForumInteractionMesh3dComponent } from './forum-interaction-mesh-3d/forum-interaction-mesh-3d.component';
 import { ForumInteractionReplay3dComponent } from './forum-interaction-replay-3d/forum-interaction-replay-3d.component';
-import { buildForumRelationGraph } from './interaction-relations';
+import { buildForumRelationGraph, buildNameLookup } from './interaction-relations';
 import { InteractionChartComponent } from './interaction-chart/interaction-chart.component';
 import { InteractionGraph3dComponent } from './interaction-graph-3d/interaction-graph-3d.component';
-
-type NameLookup = Record<string, { name: string; userName: string }>;
 
 @Component({
    selector: 'regor-interactions',
@@ -613,19 +611,6 @@ export class InteractionsComponent {
       this.userDataService
          .getBulkUserInfo(unique)
          .pipe(takeUntilDestroyed(this.destroyRef))
-         .subscribe((users) => {
-            const lookup: NameLookup = {};
-            for (const user of users ?? []) {
-               lookup[user.userId] = {
-                  name:
-                     user.customName ||
-                     user.lastKnownNames?.displayName ||
-                     user.lastKnownNames?.userName ||
-                     user.userId,
-                  userName: user.lastKnownNames?.userName ?? '',
-               };
-            }
-            target.set(lookup);
-         });
+         .subscribe((users) => target.set(buildNameLookup(users)));
    }
 }

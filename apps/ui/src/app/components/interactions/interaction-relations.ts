@@ -1,3 +1,4 @@
+import { NameLookup, User } from '@app/types/user.type';
 import { ForumVoteRelations } from '@app/types/vote.type';
 
 /** A directed actor → recipient relation with up/down vote and reply counts. */
@@ -105,4 +106,20 @@ export function buildForumRelationGraph(
    }
 
    return { edges, nodeIds: Object.keys(weightById), weightById };
+}
+
+/** Display name (custom name first) and avatar username per user id, as the interaction charts label nodes. */
+export function buildNameLookup(users: User[] | null | undefined): NameLookup {
+   const lookup: NameLookup = {};
+   for (const user of users ?? []) {
+      lookup[user.userId] = {
+         name:
+            user.customName ||
+            user.lastKnownNames?.displayName ||
+            user.lastKnownNames?.userName ||
+            user.userId,
+         userName: user.lastKnownNames?.userName ?? '',
+      };
+   }
+   return lookup;
 }

@@ -47,7 +47,7 @@ import { ChatUserImagesComponent } from './chat-user-images.component';
 import { ChatUserVoteBalanceComponent } from './chat-user-vote-balance.component';
 import { ChatUserVotesComponent } from './chat-user-votes.component';
 import { ChatUserVotesReceivedComponent } from './chat-user-votes-received.component';
-import { ForumRelations3dComponent } from '../interactions/forum-relations-3d/forum-relations-3d.component';
+import { ForumInteractionMesh3dComponent } from '../interactions/forum-interaction-mesh-3d/forum-interaction-mesh-3d.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 /** Comments listed before "még N". */
@@ -81,7 +81,7 @@ let nextInstance = 0;
       ChatUserVoteBalanceComponent,
       ChatLastActiveUsersComponent,
       ChatLastActiveThreadsComponent,
-      ForumRelations3dComponent,
+      ForumInteractionMesh3dComponent,
       ChatCollapseDirective,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
