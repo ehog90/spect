@@ -1,0 +1,155 @@
+@use 'chat-vote' as *;
+
+:host {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   min-width: 0;
+}
+
+.cvc-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.4rem;
+}
+
+.cvc-title {
+   @include section-title;
+}
+
+// Segmented control; on phones it takes the whole row so each part is easy to hit.
+.cvc-filter {
+   display: inline-flex;
+   padding: 0.15rem;
+   border-radius: 999px;
+   border: 1px solid var(--cuv-line);
+   background: var(--cuv-soft);
+
+   button {
+      flex: 1 1 0;
+      height: 1.6rem;
+      padding: 0 0.65rem;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0.7;
+      cursor: pointer;
+      transition:
+         background 0.15s ease,
+         opacity 0.15s ease;
+
+      &:hover {
+         opacity: 1;
+      }
+
+      @include focus-ring;
+
+      @media (pointer: coarse) {
+         height: 2.2rem;
+      }
+   }
+
+   .cvc-filter-on {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+      opacity: 1;
+   }
+
+   @media (max-width: 575.98px) {
+      width: 100%;
+   }
+}
+
+.cvc-list {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+
+   > li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+      padding-left: 0.55rem;
+      border-left: 3px solid var(--cuv-line);
+   }
+
+   > .cvc-up {
+      border-left-color: var(--cuv-up);
+   }
+
+   > .cvc-down {
+      border-left-color: var(--cuv-down);
+   }
+}
+
+.cvc-mark {
+   display: inline-flex;
+   gap: 0.6rem;
+   font-size: 0.66rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+
+   .cvc-up > & {
+      color: var(--cuv-up);
+   }
+
+   .cvc-down > & {
+      color: var(--cuv-down);
+   }
+}
+
+.cvc-mark-up {
+   color: var(--cuv-up);
+}
+
+.cvc-mark-down {
+   color: var(--cuv-down);
+}
+
+.cvc-empty {
+   @include empty;
+}
+
+.cvc-note {
+   @include more-note;
+}
+
+.cvc-btn {
+   @include pill-btn;
+
+   align-self: flex-start;
+}
+
+// Columns, not a grid: each column stacks its cards under one another, so a short comment leaves no hole next to a
+// long one. The list reads down the first column, then the next.
+@container cuv (min-width: 46rem) {
+   .cvc-list {
+      display: block;
+      columns: 2;
+      column-gap: 1rem;
+
+      > li {
+         break-inside: avoid;
+         margin-bottom: 0.6rem;
+      }
+   }
+}
+
+@container cuv (min-width: 76rem) {
+   .cvc-list {
+      columns: 3;
+   }
+}

@@ -127,4 +127,135 @@ export type UserVotesQuery = {
    userId: string;
    vote: 'all' | UserVoteDirection;
    limit: number;
-} & ({ from: string; to: string } | { lastHours: number });
+} & UserVoteWindow;
+
+/** The `vote` filter of the vote endpoints: `up` / `down` only, or both. */
+export type UserVoteFilter = 'all' | UserVoteDirection;
+
+/** The window of a vote query: fixed (`from`/`to`, a reopened answer) or ending now (`lastHours`, a refresh). */
+export type UserVoteWindow = { from: string; to: string } | { lastHours: number };
+
+/**
+ * `GET /api/votes/user-votes-received`: the votes a user's comments received in a window of their post time. Every
+ * count is votes, not comments; each voter counts once per comment.
+ */
+export type UserVotesReceived = {
+   userId: string;
+   from: string;
+   to: string;
+   vote: UserVoteFilter;
+   /** `0` when `vote` is `down`. */
+   upvotes: number;
+   /** `0` when `vote` is `up`. */
+   downvotes: number;
+   /** The user's comments in the window with at least one counted vote. */
+   commentCount: number;
+   /** Different users who voted, also those not in `voters`. */
+   voterCount: number;
+   /** The users who voted on the user most, at most 20. */
+   voters: VotingUser[];
+   forums: VotedForum[];
+   /** The threads with the most received votes, at most 10. */
+   threads: VotedThread[];
+   bucketHours: 1 | 24;
+   /** Received votes per bucket of the user's comment post time, oldest first, contiguous. */
+   timeline: VoteBucket[];
+   /** The user's voted comments, newest first, at most the requested limit. */
+   comments: ReceivedVoteComment[];
+   commentsTruncated: boolean;
+};
+
+export type VotingUser = {
+   voterUserId: string;
+   upvotes: number;
+   downvotes: number;
+};
+
+/** One of the user's comments with the votes it received (by the filter). */
+export type ReceivedVoteComment = {
+   upvotes: number;
+   downvotes: number;
+   comment: Comment;
+};
+
+/** Query of `GET /api/votes/user-votes-received`; the same parameters as `user-votes`. */
+export type UserVotesReceivedQuery = UserVotesQuery;
+
+/** `GET /api/votes/user-vote-balance`: the votes a user gave and got in a window, side by side. */
+export type UserVoteBalance = {
+   userId: string;
+   from: string;
+   to: string;
+   vote: UserVoteFilter;
+   /** Votes the user cast; `userCount` = different authors voted on. */
+   given: VoteBalanceSide;
+   /** Votes the user's comments received; `userCount` = different voters. */
+   received: VoteBalanceSide;
+   /** Different users votes were exchanged with, in either direction. */
+   partnerCount: number;
+   /** The users the most votes were exchanged with (given + received), at most 20. */
+   partners: VotePartner[];
+   bucketHours: 1 | 24;
+   /**
+    * Both directions per bucket, oldest first, contiguous. Given votes are bucketed by the post time of the comment
+    * voted on, received ones by the post time of the user's own comment.
+    */
+   timeline: VoteBalanceBucket[];
+};
+
+export type VoteBalanceSide = {
+   upvotes: number;
+   downvotes: number;
+   userCount: number;
+};
+
+export type VotePartner = {
+   userId: string;
+   /** The user → this partner's comments. */
+   givenUpvotes: number;
+   givenDownvotes: number;
+   /** This partner → the user's comments. */
+   receivedUpvotes: number;
+   receivedDownvotes: number;
+};
+
+export type VoteBalanceBucket = {
+   start: string;
+   givenUpvotes: number;
+   givenDownvotes: number;
+   receivedUpvotes: number;
+   receivedDownvotes: number;
+};
+
+/** Query of `GET /api/votes/user-vote-balance`: as `user-votes`, without `limit`. */
+export type UserVoteBalanceQuery = {
+   userId: string;
+   vote: UserVoteFilter;
+} & UserVoteWindow;
+
+// #region Chat vote card view models
+
+/** A row of a vote card's bar list: a user (clickable, opens the cadre sheet) or a forum. */
+export type VoteBarRow = {
+   key: string;
+   upvotes: number;
+   downvotes: number;
+} & ({ userId: string; fallbackName?: string | null } | { forumId: string; label: string });
+
+/** A comment of a vote card: the vote the user gave (one of the counts is 1), or the votes the comment got. */
+export type VoteCommentItem = {
+   upvotes: number;
+   downvotes: number;
+   comment: Comment;
+};
+
+/** A series of the vote timeline: one value per bucket, drawn above or below the axis. */
+export type VoteTimelineSeries = {
+   id: string;
+   name: string;
+   color: string;
+   below: boolean;
+   values: number[];
+};
+
+// #endregion Chat vote card view models

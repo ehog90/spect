@@ -22,7 +22,9 @@ import type {
    ChatUserImages,
    ChatSlidingWordCloud,
    ChatWordCloud,
+   UserVoteBalanceBlock,
    UserVotesBlock,
+   UserVotesReceivedBlock,
 } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
 import type { Media } from '@app/types/media.type';
@@ -38,7 +40,9 @@ import { ChatCollapseDirective } from './chat-collapse.directive';
 import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
+import { ChatUserVoteBalanceComponent } from './chat-user-vote-balance.component';
 import { ChatUserVotesComponent } from './chat-user-votes.component';
+import { ChatUserVotesReceivedComponent } from './chat-user-votes-received.component';
 import { ForumRelations3dComponent } from '../interactions/forum-relations-3d/forum-relations-3d.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
@@ -69,6 +73,8 @@ let nextInstance = 0;
       ChatCommentSearchComponent,
       ChatUserImagesComponent,
       ChatUserVotesComponent,
+      ChatUserVotesReceivedComponent,
+      ChatUserVoteBalanceComponent,
       ForumRelations3dComponent,
       ChatCollapseDirective,
    ],
@@ -87,10 +93,17 @@ export class ChatEntitiesComponent implements OnInit {
    public readonly regoringSearches = input<ChatCommentSearch[]>([]);
    public readonly forumActivities = input<ChatForumActivity[]>([]);
    public readonly userVotes = input<UserVotesBlock[]>([]);
+   public readonly userVotesReceived = input<UserVotesReceivedBlock[]>([]);
+   public readonly userVoteBalances = input<UserVoteBalanceBlock[]>([]);
    /** Keys of the folded parts (`all` is the whole list), as saved with the message. */
    public readonly closedKeys = input<readonly string[]>([]);
    /** The folded parts changed; the owner stores them. */
    public readonly closedChange = output<string[]>();
+
+   /** Identity of a vote block: one per user, direction and window. */
+   public voteKey(block: { userId: string; vote: string; from: string }): string {
+      return `${block.userId}/${block.vote}/${block.from}`;
+   }
 
    /** Identity of a search block: the same query is the same block, so its stream is not restarted. */
    public searchKey(search: ChatCommentSearch): string {
@@ -140,7 +153,9 @@ export class ChatEntitiesComponent implements OnInit {
          this.commentSearches().length +
          this.regoringSearches().length +
          this.forumActivities().length +
-         this.userVotes().length,
+         this.userVotes().length +
+         this.userVotesReceived().length +
+         this.userVoteBalances().length,
    );
 
    public isOpen(key: string): boolean {

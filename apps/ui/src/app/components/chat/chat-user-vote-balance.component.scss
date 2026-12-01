@@ -1,0 +1,256 @@
+@use 'chat-vote' as *;
+
+// The balance card's own parts; the frame, tiles and timeline come from chat-vote-card.scss.
+
+// #region Sides
+
+.cub-sides {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 0.6rem;
+   min-width: 0;
+}
+
+.cub-side {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   min-width: 0;
+   padding: 0.55rem;
+   border-radius: 0.95rem;
+   border: 1px solid var(--cuv-line);
+   background: var(--cuv-soft);
+
+   .cuv-stats {
+      flex-direction: column;
+      gap: 0.4rem;
+   }
+
+   .cuv-stat {
+      flex: 0 0 auto;
+      padding: 0.45rem 0.6rem;
+   }
+}
+
+// Received votes are the softer half, as in the timeline below the axis.
+.cub-received .cuv-stat.cuv-up {
+   background: color-mix(in srgb, var(--cuv-up) 6%, transparent);
+   border-style: dashed;
+}
+
+.cub-received .cuv-stat.cuv-down {
+   background: color-mix(in srgb, var(--cuv-down) 6%, transparent);
+   border-style: dashed;
+}
+
+.cub-side-title {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   opacity: 0.75;
+}
+
+// Wider cards: the tiles of each side next to each other.
+@container cuv (min-width: 30rem) {
+   .cub-side .cuv-stats {
+      flex-direction: row;
+   }
+
+   .cub-side .cuv-stat {
+      flex: 1 1 0;
+   }
+}
+
+// The side columns sit in the timeline's side column on a wide card; there they stack.
+@container cuv (min-width: 46rem) {
+   .cub-sides {
+      grid-template-columns: minmax(0, 1fr);
+   }
+}
+
+.cub-caption {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: space-between;
+   gap: 0.3rem;
+}
+
+.cub-caption-axis {
+   text-transform: none;
+   letter-spacing: 0;
+   font-weight: 650;
+}
+
+// #endregion Sides
+
+// #region Partners
+
+.cub-partners-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.4rem;
+}
+
+.cub-count {
+   margin-left: 0.3rem;
+   padding: 0.05rem 0.4rem;
+   border-radius: 999px;
+   background: var(--cuv-hover);
+   font-variant-numeric: tabular-nums;
+}
+
+.cub-legend {
+   display: inline-flex;
+   gap: 0.8rem;
+   font-size: 0.68rem;
+   font-weight: 700;
+   opacity: 0.55;
+}
+
+.cub-partners {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 0.15rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+// Phones: the name on top, the bar across the row, the counts at its two ends below.
+.cub-row {
+   @include hover-row;
+
+   display: grid;
+   grid-template-areas:
+      'name name'
+      'track track'
+      'given received';
+   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+   align-items: center;
+   gap: 0.3rem 0.6rem;
+   width: 100%;
+   min-width: 0;
+   padding: 0.35rem 0.4rem;
+   border: 0;
+   background: none;
+   font: inherit;
+   font-size: 0.8rem;
+   text-align: left;
+   cursor: pointer;
+}
+
+.cub-name {
+   grid-area: name;
+   font-weight: 650;
+}
+
+.cub-n {
+   @include counts;
+
+   gap: 0.4rem;
+}
+
+.cub-n-given {
+   grid-area: given;
+}
+
+.cub-n-received {
+   grid-area: received;
+   justify-content: flex-end;
+}
+
+// Two halves around a centre line; each fills outwards from it.
+.cub-track {
+   grid-area: track;
+   position: relative;
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 3px;
+   height: 0.6rem;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: -0.15rem auto -0.15rem 50%;
+      width: 1px;
+      background: rgba(var(--bs-primary-rgb), 0.35);
+   }
+}
+
+.cub-half {
+   display: flex;
+   gap: 1px;
+   overflow: hidden;
+   background: var(--cuv-hover);
+}
+
+.cub-half-given {
+   justify-content: flex-end;
+   border-radius: 999px 0 0 999px;
+}
+
+.cub-half-received {
+   border-radius: 0 999px 999px 0;
+
+   .cub-fill {
+      opacity: 0.6;
+   }
+}
+
+.cub-fill {
+   height: 100%;
+   transition: width 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
+.cub-fill-up {
+   background: var(--cuv-up);
+}
+
+.cub-fill-down {
+   background: var(--cuv-down);
+}
+
+.cub-more {
+   @include more-note;
+}
+
+.cub-sr {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   overflow: hidden;
+   clip-path: inset(50%);
+   white-space: nowrap;
+}
+
+// Wider cards: one line per partner, the counts on both sides of the bar.
+@container cuv (min-width: 34rem) {
+   .cub-row {
+      grid-template-areas: 'name given track received';
+      grid-template-columns: minmax(6rem, 11rem) 5.4rem minmax(6rem, 1fr) 5.4rem;
+   }
+
+   .cub-n-given {
+      justify-content: flex-end;
+   }
+
+   .cub-n-received {
+      justify-content: flex-start;
+   }
+}
+
+// Twenty partners are tall: two columns on a very wide card.
+@container cuv (min-width: 76rem) {
+   .cub-partners {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.4rem;
+   }
+}
+
+// #endregion Partners

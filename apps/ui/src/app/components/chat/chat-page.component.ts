@@ -418,7 +418,9 @@ export class ChatPageComponent {
             message.commentSearches.length +
             message.regoringSearches.length +
             message.forumActivities.length +
-            message.userVotes.length >
+            message.userVotes.length +
+            message.userVotesReceived.length +
+            message.userVoteBalances.length >
          0
       );
    }

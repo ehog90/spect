@@ -3,8 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { VotesTimeline } from '@app/types/timeline.type';
 import {
    ForumVoteRelations,
+   UserVoteBalance,
+   UserVoteBalanceQuery,
    UserVotes,
    UserVotesQuery,
+   UserVotesReceived,
+   UserVotesReceivedQuery,
    UserVoteSummary,
    VotesForComment,
 } from '@app/types/vote.type';
@@ -76,5 +80,15 @@ export class VoteService {
     */
    public getUserVotes(query: UserVotesQuery): Observable<UserVotes> {
       return this.http.get<UserVotes>('/api/votes/user-votes', { params: { ...query } });
+   }
+
+   /** The votes a user's comments received in a window of their post time. Errors are left to the caller. */
+   public getUserVotesReceived(query: UserVotesReceivedQuery): Observable<UserVotesReceived> {
+      return this.http.get<UserVotesReceived>('/api/votes/user-votes-received', { params: { ...query } });
+   }
+
+   /** The votes a user gave and got in a window, side by side. Errors are left to the caller. */
+   public getUserVoteBalance(query: UserVoteBalanceQuery): Observable<UserVoteBalance> {
+      return this.http.get<UserVoteBalance>('/api/votes/user-vote-balance', { params: { ...query } });
    }
 }

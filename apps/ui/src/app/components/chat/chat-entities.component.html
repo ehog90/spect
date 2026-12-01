@@ -15,10 +15,28 @@
    </h4>
    <div [regorChatCollapse]="sectionOpen()" [id]="bodyId('all')">
       <div class="src-all">
-         @for (votes of userVotes(); track votes.userId + '/' + votes.vote + '/' + votes.from) {
+         @for (votes of userVotes(); track voteKey(votes)) {
             @let key = 'votes-' + $index;
             <regor-chat-user-votes
                [block]="votes"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+               (userOpened)="openCadreSheet($event)"
+            />
+         }
+         @for (votes of userVotesReceived(); track voteKey(votes)) {
+            @let key = 'votes-received-' + $index;
+            <regor-chat-user-votes-received
+               [block]="votes"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+               (userOpened)="openCadreSheet($event)"
+            />
+         }
+         @for (balance of userVoteBalances(); track voteKey(balance)) {
+            @let key = 'vote-balance-' + $index;
+            <regor-chat-user-vote-balance
+               [block]="balance"
                [open]="isOpen(key)"
                (openChange)="setOpen(key, $event)"
                (userOpened)="openCadreSheet($event)"
@@ -70,9 +88,9 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
-@if (active(key)) {
-                                 <regor-chat-heatmap [heatmap]="map" />
-}
+                                 @if (active(key)) {
+                                    <regor-chat-heatmap [heatmap]="map" />
+                                 }
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-heatmap-placeholder"
@@ -132,14 +150,14 @@
                            <div>
                               <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
                               @defer (on viewport) {
-@if (active(key)) {
-                                 <regor-cadre-word-cloud
-                                    [userId]="cloud.userId"
-                                    [detached]="true"
-                                    [initialDays]="cloud.days"
-                                    [hungarianStem]="cloud.hungarianStem"
-                                 />
-}
+                                 @if (active(key)) {
+                                    <regor-cadre-word-cloud
+                                       [userId]="cloud.userId"
+                                       [detached]="true"
+                                       [initialDays]="cloud.days"
+                                       [hungarianStem]="cloud.hungarianStem"
+                                    />
+                                 }
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-cloud-placeholder-cloud"
@@ -199,14 +217,14 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
-@if (active(key)) {
-                                 <regor-sliding-word-cloud
-                                    [userId]="cloud.userId"
-                                    [days]="cloud.days"
-                                    [maxOffsetDays]="cloud.maxOffsetDays"
-                                    [hungarianStem]="cloud.hungarianStem"
-                                 />
-}
+                                 @if (active(key)) {
+                                    <regor-sliding-word-cloud
+                                       [userId]="cloud.userId"
+                                       [days]="cloud.days"
+                                       [maxOffsetDays]="cloud.maxOffsetDays"
+                                       [hungarianStem]="cloud.hungarianStem"
+                                    />
+                                 }
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-cloud-placeholder-cloud"
@@ -348,9 +366,9 @@
                   @for (tick of [refreshTick(key)]; track tick) {
                      <div>
                         @defer (on viewport) {
-@if (active(key)) {
-                           <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
-}
+                           @if (active(key)) {
+                              <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
+                           }
                         } @placeholder {
                            <div class="src-images-placeholder" aria-hidden="true"></div>
                         }
@@ -422,12 +440,12 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
-@if (active(key)) {
-                                 <regor-forum-relations-3d
-                                    [forumId]="activity.forumId"
-                                    [daysBack]="activity.days"
-                                 />
-}
+                                 @if (active(key)) {
+                                    <regor-forum-relations-3d
+                                       [forumId]="activity.forumId"
+                                       [daysBack]="activity.days"
+                                    />
+                                 }
                               } @placeholder {
                                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
                               }

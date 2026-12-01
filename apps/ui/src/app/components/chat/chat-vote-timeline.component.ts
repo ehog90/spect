@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { baseAreaChartOptions, renderTooltipCard } from '@app/helpers/area-chart.helper';
 import type { AngularChartOptions } from '@app/types/chart.type';
-import type { VoteBucket } from '@app/types/vote.type';
+import type { VoteBalanceBucket, VoteBucket, VoteTimelineSeries } from '@app/types/vote.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
@@ -11,6 +11,9 @@ const PRIMARY_COLOR_FALLBACK = '#ff9d00';
 /** Green and red mid-tones that read on both themes; direction is also told by position and ▲ / ▼. */
 export const VOTE_UP_COLOR = '#2fb67c';
 export const VOTE_DOWN_COLOR = '#e5484d';
+/** Received votes of a balance: the same hues, lighter, so they pair with the given ones. */
+const VOTE_UP_SOFT_COLOR = 'rgba(47, 182, 124, 0.5)';
+const VOTE_DOWN_SOFT_COLOR = 'rgba(229, 72, 77, 0.5)';
 const HOUR_MS = 60 * 60 * 1000;
 
 const hourFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
@@ -24,9 +27,84 @@ const hourTitleFormat = new Intl.DateTimeFormat('hu-HU', {
 const dayTitleFormat = new Intl.DateTimeFormat('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
 const countFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
 
+/** Series of a `userVotes` / `userVotesReceived` timeline: upvotes above the axis, downvotes below it. */
+export function bucketSeries(
+   timeline: VoteBucket[],
+   showUp: boolean,
+   showDown: boolean,
+): VoteTimelineSeries[] {
+   return [
+      showUp
+         ? {
+              id: 'up',
+              name: '▲ Upvote',
+              color: VOTE_UP_COLOR,
+              below: false,
+              values: timeline.map((b) => b.upvotes),
+           }
+         : null,
+      showDown
+         ? {
+              id: 'down',
+              name: '▼ Downvote',
+              color: VOTE_DOWN_COLOR,
+              below: true,
+              values: timeline.map((b) => b.downvotes),
+           }
+         : null,
+   ].filter((series) => series !== null);
+}
+
+/** Series of a `userVoteBalances` timeline, mirrored: given votes above the axis, received ones below it. */
+export function balanceSeries(
+   timeline: VoteBalanceBucket[],
+   showUp: boolean,
+   showDown: boolean,
+): VoteTimelineSeries[] {
+   const series: VoteTimelineSeries[] = [];
+   if (showUp) {
+      series.push({
+         id: 'given-up',
+         name: 'Adott ▲',
+         color: VOTE_UP_COLOR,
+         below: false,
+         values: timeline.map((b) => b.givenUpvotes),
+      });
+   }
+   if (showDown) {
+      series.push({
+         id: 'given-down',
+         name: 'Adott ▼',
+         color: VOTE_DOWN_COLOR,
+         below: false,
+         values: timeline.map((b) => b.givenDownvotes),
+      });
+   }
+   if (showUp) {
+      series.push({
+         id: 'received-up',
+         name: 'Kapott ▲',
+         color: VOTE_UP_SOFT_COLOR,
+         below: true,
+         values: timeline.map((b) => b.receivedUpvotes),
+      });
+   }
+   if (showDown) {
+      series.push({
+         id: 'received-down',
+         name: 'Kapott ▼',
+         color: VOTE_DOWN_SOFT_COLOR,
+         below: true,
+         values: timeline.map((b) => b.receivedDownvotes),
+      });
+   }
+   return series;
+}
+
 /**
- * The timeline of a `userVotes` block: one column per bucket of comment post time, upvotes above the axis and
- * downvotes below it. Bucket starts are UTC; the axis and the tooltip show them in the viewer's time zone.
+ * The timeline of a chat vote card: one column per bucket of comment post time, each series stacked above or below
+ * the axis (`bucketSeries`, `balanceSeries`). Bucket starts are UTC; the axis and the tooltip show them in the
+ * viewer's time zone.
  */
 @Component({
    selector: 'regor-chat-vote-timeline',
@@ -48,21 +126,26 @@ const countFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 })
 export class ChatVoteTimelineComponent {
    private readonly themeService = inject(ThemeService);
 
-   public readonly timeline = input.required<VoteBucket[]>();
+   /** Bucket starts, ISO 8601 UTC, oldest first. */
+   public readonly starts = input.required<string[]>();
+   /** One value per bucket in each series. */
+   public readonly series = input.required<VoteTimelineSeries[]>();
    public readonly bucketHours = input.required<1 | 24>();
-   public readonly showUp = input(true);
-   public readonly showDown = input(true);
 
    // Colours are read from CSS variables, so a theme change rebuilds the chart.
    private readonly themeTick = signal(0);
 
    public readonly label = computed(
-      () => `Szavazatok ${this.bucketHours() === 1 ? 'óránként' : 'naponta'}, a kommentek írási ideje szerint`,
+      () =>
+         `Szavazatok ${this.bucketHours() === 1 ? 'óránként' : 'naponta'}, a kommentek írási ideje szerint: ` +
+         this.series()
+            .map((line) => `${line.name} ${line.values.reduce((sum, value) => sum + value, 0)}`)
+            .join(', '),
    );
 
    public readonly chart = computed(() => {
       this.themeTick();
-      return this.createChart(this.timeline(), this.bucketHours(), this.showUp(), this.showDown());
+      return this.createChart(this.starts(), this.series(), this.bucketHours());
    });
 
    constructor() {
@@ -71,7 +154,7 @@ export class ChatVoteTimelineComponent {
          .subscribe(() => this.themeTick.update((tick) => tick + 1));
    }
 
-   private createChart(timeline: VoteBucket[], bucketHours: 1 | 24, showUp: boolean, showDown: boolean): Chart {
+   private createChart(starts: string[], lines: VoteTimelineSeries[], bucketHours: 1 | 24): Chart {
       const colors = this.themeService.colors;
       const primary = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
       const mainColor = primary || PRIMARY_COLOR_FALLBACK;
@@ -80,35 +163,21 @@ export class ChatVoteTimelineComponent {
       const range = bucketHours * HOUR_MS;
       const hourly = bucketHours === 1;
 
-      const points = timeline.map((bucket) => ({
-         x: Date.parse(bucket.start),
-         up: bucket.upvotes,
-         down: bucket.downvotes,
-      }));
-      const byX = new Map(points.map((point) => [point.x, point]));
+      const xs = starts.map((start) => Date.parse(start));
+      const indexOf = new Map(xs.map((x, index) => [x, index]));
 
-      const series: Highcharts.SeriesColumnOptions[] = [];
-      if (showUp) {
-         series.push({
-            type: 'column',
-            id: 'up',
-            name: '▲ Upvote',
-            color: VOTE_UP_COLOR,
-            borderRadius: { radius: 3, where: 'end' },
-            data: points.map((point) => [point.x, point.up]),
-         });
-      }
-      if (showDown) {
-         // Negative values put the downvotes below the axis; labels and tooltip show them as positive.
-         series.push({
-            type: 'column',
-            id: 'down',
-            name: '▼ Downvote',
-            color: VOTE_DOWN_COLOR,
-            borderRadius: { radius: 3, where: 'end' },
-            data: points.map((point) => [point.x, point.down === 0 ? 0 : -point.down]),
-         });
-      }
+      // Negative values put a series below the axis; labels and the tooltip show them as positive.
+      const series: Highcharts.SeriesColumnOptions[] = lines.map((line) => ({
+         type: 'column',
+         id: line.id,
+         name: line.name,
+         color: line.color,
+         borderRadius: { radius: 3, where: 'end' },
+         data: xs.map((x, index) => {
+            const value = line.values[index] ?? 0;
+            return [x, line.below && value !== 0 ? -value : value];
+         }),
+      }));
 
       return new Chart({
          ...base,
@@ -145,17 +214,16 @@ export class ChatVoteTimelineComponent {
             ...base.tooltip,
             shared: true,
             formatter(this: Highcharts.Point) {
-               const point = byX.get(this.x);
+               const index = indexOf.get(this.x) ?? -1;
                const start = new Date(this.x);
                const title = hourly
                   ? `${hourTitleFormat.format(start)} – ${hourFormat.format(new Date(this.x + HOUR_MS))}`
                   : dayTitleFormat.format(start);
-               const rows = [
-                  showUp ? { color: VOTE_UP_COLOR, label: '▲ Upvote', value: countFormat.format(point?.up ?? 0) } : null,
-                  showDown
-                     ? { color: VOTE_DOWN_COLOR, label: '▼ Downvote', value: countFormat.format(point?.down ?? 0) }
-                     : null,
-               ].filter((row) => row !== null);
+               const rows = lines.map((line) => ({
+                  color: line.color,
+                  label: line.name,
+                  value: countFormat.format(line.values[index] ?? 0),
+               }));
                return renderTooltipCard(title, rows, mainColor);
             },
          },

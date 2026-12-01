@@ -44,6 +44,10 @@ export type ChatResponse = {
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    /** A user's votes in a period; the UI loads them itself. Empty when the answer is not about votes. */
    userVotes: UserVotesBlock[];
+   /** Votes a user's comments received in a period; the UI loads them itself. Empty when not asked for. */
+   userVotesReceived: UserVotesReceivedBlock[];
+   /** The votes a user gave and got in a period, side by side; the UI loads them itself. Empty when not asked for. */
+   userVoteBalances: UserVoteBalanceBlock[];
    stopReason: ChatStopReason;
    /** Short title of the conversation, written from its first prompt; the same in every answer of it. */
    summary?: string | null;
@@ -171,6 +175,15 @@ export type UserVotesBlock = {
    limit: number;
 };
 
+/**
+ * The votes a user's comments received in a period: the parameters of `GET /api/votes/user-votes-received`. The same
+ * fields as `UserVotesBlock`; `userId` is the author.
+ */
+export type UserVotesReceivedBlock = UserVotesBlock;
+
+/** The votes a user gave and got in a period: the parameters of `GET /api/votes/user-vote-balance`. No `limit`. */
+export type UserVoteBalanceBlock = Omit<UserVotesBlock, 'limit'>;
+
 export type ChatToolStatus = 'started' | 'succeeded' | 'failed';
 
 /** The `tool` event: a tool Claude runs started, succeeded or failed. */
@@ -231,6 +244,8 @@ export type ChatAssistantMessage = {
    backfillChoices: BackfillChoiceBlock[];
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    userVotes: UserVotesBlock[];
+   userVotesReceived: UserVotesReceivedBlock[];
+   userVoteBalances: UserVoteBalanceBlock[];
    stopReason: ChatStopReason;
    /** Keys of the folded source parts (`all` is the whole list); absent in older messages. */
    collapsed?: string[];

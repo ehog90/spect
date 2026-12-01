@@ -1,0 +1,97 @@
+@use 'chat-collapse' as *;
+@use 'chat-vote' as *;
+
+:host {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.6rem;
+   min-width: 0;
+}
+
+.cvh-badge {
+   display: inline-flex;
+   flex: 0 1 auto;
+   min-width: 0;
+   max-width: 100%;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: none;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+   transition: opacity 0.15s ease;
+
+   &:hover {
+      opacity: 0.8;
+   }
+
+   @include focus-ring(2px);
+}
+
+.cvh-toggle {
+   @include collapse-toggle;
+
+   flex: 1 1 12rem;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: -0.3rem -0.3rem -0.3rem 0;
+   padding: 0.3rem;
+   border-radius: 0.9rem;
+   text-align: left;
+
+   .collapse-chevron {
+      margin-left: auto;
+   }
+}
+
+.cvh-heading {
+   display: flex;
+   flex-direction: column;
+   gap: 0.05rem;
+   min-width: 0;
+}
+
+.cvh-kind {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   font-size: 0.66rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.07em;
+   opacity: 0.6;
+}
+
+.cvh-period {
+   @include ellipsis;
+
+   font-size: 0.84rem;
+   font-weight: 650;
+}
+
+.cvh-refresh {
+   @include pill-btn;
+
+   flex: 0 0 auto;
+
+   &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+   }
+
+   @media (max-width: 575.98px) {
+      width: 1.9rem;
+      padding: 0;
+      justify-content: center;
+
+      .cvh-refresh-text {
+         display: none;
+      }
+   }
+
+   @media (max-width: 575.98px) and (pointer: coarse) {
+      width: 2.4rem;
+   }
+}
