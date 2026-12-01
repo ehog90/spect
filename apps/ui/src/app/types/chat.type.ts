@@ -152,8 +152,38 @@ export type UserAction = {
    group: UserActionGroup;
    /** Button label (Hungarian). */
    label: string;
-   /** The message to send when the action is clicked; sent as is. */
+   /** The message to send when the action is clicked; sent as is when the UI has no parameters for the action. */
    message: string;
+};
+
+/** One value of a user action parameter: the chip, and its words in the message. */
+export type UserActionParamOption = {
+   value: string;
+   /** Chip label. */
+   label: string;
+   /** What goes into the message for this value; may be empty. */
+   text: string;
+};
+
+/** A parameter the user picks before an action is sent (days, count, period…). */
+export type UserActionParam = {
+   key: string;
+   label: string;
+   options: UserActionParamOption[];
+   /** The `value` preselected. */
+   default: string;
+};
+
+/** The parameters of a user action, and the message built from the picked values. */
+export type UserActionForm = {
+   /** Button label instead of the server's, when the server's names a fixed value ("(24 óra)"). */
+   label?: string;
+   params: UserActionParam[];
+   /**
+    * The message to send. `who` names the user the way the server's messages do; `texts` holds the picked option's
+    * `text` by parameter key.
+    */
+   message: (who: string, texts: Readonly<Record<string, string>>) => string;
 };
 
 /** A slash command sent with a message: an MCP prompt and its arguments, every value a string. */
