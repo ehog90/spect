@@ -12,7 +12,7 @@ import {
    signal,
    viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type {
    ChatAssistantMessage,
@@ -42,8 +42,10 @@ import {
 import {
    MENTION_MIN_CHARS,
    buildCommandMessage,
+   commandParamsSpec,
    composerContext,
    highlight,
+   initialParams,
    matchPrompts,
    promptHint,
    promptIcon,
@@ -55,6 +57,7 @@ import {
 import { applyToolEvent, toolSteps } from '@helpers/chat-tool.helper';
 import { AppScrollService } from '@services/app-scroll.service';
 import { ChatDataService } from '@services/data/chat-data.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { VisualViewportService } from '@services/visual-viewport.service';
 import {
    Subscription,
@@ -74,6 +77,7 @@ import { ChatEntitiesComponent } from './chat-entities.component';
 import { ChatHistoryComponent } from './chat-history.component';
 import { ChatMarkdownPipe } from './chat-markdown.pipe';
 import { ChatSuggestComponent } from './chat-suggest.component';
+import { ChatCommandParamsComponent } from './chat-command-params.component';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { ChatUserActionsComponent } from './chat-user-actions.component';
 
@@ -109,6 +113,7 @@ type MentionState =
    imports: [
       FaIconComponent,
       ChatBackfillChoiceComponent,
+      ChatCommandParamsComponent,
       ChatDisqusBlockChoiceComponent,
       ChatUserChoiceComponent,
       ChatEntitiesComponent,
@@ -152,6 +157,13 @@ export class ChatPageComponent {
    public readonly commandChip = signal<ChatPrompt | null>(null);
    /** The user picked from the `@` menu, shown as a chip; it fills the command's `userId`. */
    public readonly mentionChip = signal<UserMention | null>(null);
+   /** The command's parameter bar (`/last_active_threads`, `/last_active_users`), when it has one. */
+   public readonly paramsSpec = computed(() => commandParamsSpec(this.commandChip()));
+   /** The values picked in the parameter bar, by argument name. */
+   public readonly commandParams = signal<Record<string, string>>({});
+   private readonly watchedForums = toSignal(inject(EssentialDataService).getWatchedForums(), {
+      initialValue: [],
+   });
    /** Where the caret is in the field; the menus follow what is right before it. */
    private readonly caret = signal(0);
    /** The field has focus; the menu only shows then. */
@@ -273,6 +285,8 @@ export class ChatPageComponent {
    private readonly narrow = signal(matchMedia(NARROW_QUERY).matches);
    public readonly placeholder = computed(() => {
       const command = this.commandChip();
+      const spec = this.paramsSpec();
+      if (spec) return spec.placeholder;
       if (command && takesMention(command)) {
          return this.mentionChip() ? 'Mit csináljak vele? Üresen: a választó' : '@ és a felhasználó neve…';
       }
@@ -400,7 +414,10 @@ export class ChatPageComponent {
       const mention = this.mentionChip();
       // A lone `@` left over from picking the command is not part of the message.
       const rest = this.draft().replace(/(^|\s)@\s*$/, '');
-      const built = buildCommandMessage(command, mention, rest);
+      const forums = new Map((this.watchedForums() ?? []).map((forum) => [forum.disqusID, forum.name]));
+      const built = buildCommandMessage(command, mention, rest, this.commandParams(), (forumId) =>
+         forums.get(forumId) || forumId,
+      );
       this.clearChips();
       this.send(built.message, built.command);
    }
@@ -606,6 +623,8 @@ export class ChatPageComponent {
    private pickPrompt(prompt: ChatPrompt, rest: string): void {
       this.commandChip.set(prompt);
       this.mentionChip.set(null);
+      const spec = commandParamsSpec(prompt);
+      this.commandParams.set(spec ? initialParams(spec) : {});
       this.menuDismissed.set(false);
       // `/user` goes on with the `@` already typed, so the user menu opens with the first letters.
       const text = takesMention(prompt) && !rest.trim() ? '@' : rest.trimStart();
@@ -622,6 +641,7 @@ export class ChatPageComponent {
    private clearChips(): void {
       this.commandChip.set(null);
       this.mentionChip.set(null);
+      this.commandParams.set({});
       this.menuDismissed.set(false);
    }
 
@@ -804,7 +824,9 @@ export class ChatPageComponent {
             message.forumActivities.length +
             message.userVotes.length +
             message.userVotesReceived.length +
-            message.userVoteBalances.length >
+            message.userVoteBalances.length +
+            message.lastActiveUsers.length +
+            message.lastActiveThreads.length >
          0
       );
    }

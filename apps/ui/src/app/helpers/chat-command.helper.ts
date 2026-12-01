@@ -2,6 +2,7 @@ import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type {
    ChatCommand,
    ChatPrompt,
+   CommandParamsSpec,
    ComposerContext,
    HighlightPart,
    UserMention,
@@ -25,8 +26,72 @@ type PromptMeta = { label: string; icon: IconName };
 const PROMPT_META: Record<string, PromptMeta> = {
    user: { label: 'Felhasználó kiválasztása', icon: 'user' },
    last_active_users: { label: 'Legutóbb aktív felhasználók', icon: 'users' },
-   last_active_threads: { label: 'Legutóbb aktív thread-ek', icon: 'newspaper' },
+   last_active_threads: { label: 'Legutóbb aktív szálak', icon: 'fire' },
 };
+
+/** Commands whose arguments are picked with buttons above the field (the backend's defaults are picked first). */
+const COMMAND_PARAMS: Record<string, CommandParamsSpec> = {
+   last_active_threads: {
+      params: [
+         {
+            name: 'hours',
+            label: 'Időablak',
+            icon: 'clock',
+            options: [
+               { value: '1', label: '1 óra' },
+               { value: '6', label: '6 óra' },
+               { value: '24', label: '24 óra' },
+               { value: '72', label: '3 nap' },
+               { value: '168', label: '7 nap' },
+            ],
+            initial: '24',
+            describe: (_, label) => `elmúlt ${label}`,
+         },
+         {
+            name: 'count',
+            label: 'Darab',
+            icon: 'list-ol',
+            options: ['10', '25', '50', '100'].map((value) => ({ value, label: value })),
+            initial: '10',
+            describe: (value) => `${value} szál`,
+         },
+      ],
+      textArgument: 'search',
+      placeholder: 'Szűrés a címre (nem kötelező)…',
+   },
+   last_active_users: {
+      params: [
+         {
+            name: 'forumId',
+            label: 'Fórum',
+            icon: 'layer-group',
+            options: 'forums',
+            initial: '',
+            describe: (value, label) => (value ? label : 'minden fórum'),
+         },
+         {
+            name: 'count',
+            label: 'Darab',
+            icon: 'list-ol',
+            options: ['5', '10', '25', '50'].map((value) => ({ value, label: value })),
+            initial: '10',
+            describe: (value) => `${value} fő / fórum`,
+         },
+      ],
+      textArgument: null,
+      placeholder: 'Mehet…',
+   },
+};
+
+/** The parameter bar of a command; `null` for commands without one. */
+export function commandParamsSpec(prompt: ChatPrompt | null): CommandParamsSpec | null {
+   return (prompt && COMMAND_PARAMS[prompt.name]) || null;
+}
+
+/** The values a command's parameter bar starts with. */
+export function initialParams(spec: CommandParamsSpec): Record<string, string> {
+   return Object.fromEntries(spec.params.map((param) => [param.name, param.initial]));
+}
 
 export function promptLabel(prompt: ChatPrompt): string {
    return PROMPT_META[prompt.name]?.label ?? prompt.title ?? prompt.name;
@@ -39,6 +104,12 @@ export function promptIcon(prompt: ChatPrompt): IconName {
 /** The second line of a command in the menu: the English description for unknown commands, else the arguments. */
 export function promptHint(prompt: ChatPrompt): string | null {
    if (takesMention(prompt)) return '@név – a felhasználót a listából választod';
+   const spec = commandParamsSpec(prompt);
+   if (spec) {
+      const labels = spec.params.map((param) => param.label.toLowerCase());
+      if (spec.textArgument) labels.push('szűrés');
+      return `Választható: ${labels.join(', ')}`;
+   }
    const args = prompt.arguments.map((a) => `${a.name}=…`).join(' ');
    if (PROMPT_META[prompt.name]) return args ? `Nem kötelező: ${args}` : null;
    return prompt.description ?? (args || null);
@@ -122,9 +193,13 @@ export function buildCommandMessage(
    prompt: ChatPrompt,
    mention: UserMention | null,
    rest: string,
+   picked: Record<string, string> = {},
+   forumName: (forumId: string) => string = (forumId) => forumId,
 ): { message: string; command: ChatCommand | null } {
    const text = rest.trim();
    const tail = text ? ` ${text}` : '';
+   const spec = commandParamsSpec(prompt);
+   if (spec) return buildParamsMessage(prompt, spec, text, picked, forumName);
    if (takesMention(prompt)) {
       if (!mention) return { message: `/${prompt.name}${tail}`, command: null };
       if (text) {
@@ -138,6 +213,39 @@ export function buildCommandMessage(
    return {
       message: `/${prompt.name}${tail}`,
       command: { prompt: prompt.name, arguments: commandArguments(prompt, text) },
+   };
+}
+
+/**
+ * A command with a parameter bar: the picked values (empty ones left out) and the typed text as `textArgument`.
+ * The message reads as the choices: "/last_active_threads elmúlt 48 óra · 25 szál · „választás”".
+ */
+function buildParamsMessage(
+   prompt: ChatPrompt,
+   spec: CommandParamsSpec,
+   text: string,
+   picked: Record<string, string>,
+   forumName: (forumId: string) => string,
+): { message: string; command: ChatCommand } {
+   const values = { ...initialParams(spec), ...picked };
+   const args: Record<string, string> = {};
+   const parts: string[] = [];
+   for (const param of spec.params) {
+      const value = values[param.name] ?? '';
+      if (value) args[param.name] = value;
+      const label =
+         param.options === 'forums'
+            ? forumName(value)
+            : (param.options.find((option) => option.value === value)?.label ?? value);
+      parts.push(param.describe(value, label));
+   }
+   if (spec.textArgument && text) {
+      args[spec.textArgument] = text;
+      parts.push(`„${text}”`);
+   }
+   return {
+      message: `/${prompt.name} ${parts.join(' · ')}`,
+      command: { prompt: prompt.name, arguments: args },
    };
 }
 

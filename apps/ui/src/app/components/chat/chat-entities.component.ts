@@ -18,6 +18,8 @@ import type {
    ChatCommentSearch,
    ChatForumActivity,
    ChatHeatmap,
+   LastActiveThreadsBlock,
+   LastActiveUsersBlock,
    ChatThread,
    ChatUserImages,
    ChatSlidingWordCloud,
@@ -39,6 +41,8 @@ import { SlidingWordCloudComponent } from '../cadre-sheets/word-cloud/sliding-wo
 import { ChatCollapseDirective } from './chat-collapse.directive';
 import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
+import { ChatLastActiveThreadsComponent } from './chat-last-active-threads.component';
+import { ChatLastActiveUsersComponent } from './chat-last-active-users.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
 import { ChatUserVoteBalanceComponent } from './chat-user-vote-balance.component';
 import { ChatUserVotesComponent } from './chat-user-votes.component';
@@ -75,6 +79,8 @@ let nextInstance = 0;
       ChatUserVotesComponent,
       ChatUserVotesReceivedComponent,
       ChatUserVoteBalanceComponent,
+      ChatLastActiveUsersComponent,
+      ChatLastActiveThreadsComponent,
       ForumRelations3dComponent,
       ChatCollapseDirective,
    ],
@@ -95,6 +101,8 @@ export class ChatEntitiesComponent implements OnInit {
    public readonly userVotes = input<UserVotesBlock[]>([]);
    public readonly userVotesReceived = input<UserVotesReceivedBlock[]>([]);
    public readonly userVoteBalances = input<UserVoteBalanceBlock[]>([]);
+   public readonly lastActiveUsers = input<LastActiveUsersBlock[]>([]);
+   public readonly lastActiveThreads = input<LastActiveThreadsBlock[]>([]);
    /** Keys of the folded parts (`all` is the whole list), as saved with the message. */
    public readonly closedKeys = input<readonly string[]>([]);
    /** The folded parts changed; the owner stores them. */
@@ -155,7 +163,9 @@ export class ChatEntitiesComponent implements OnInit {
          this.forumActivities().length +
          this.userVotes().length +
          this.userVotesReceived().length +
-         this.userVoteBalances().length,
+         this.userVoteBalances().length +
+         this.lastActiveUsers().length +
+         this.lastActiveThreads().length,
    );
 
    public isOpen(key: string): boolean {

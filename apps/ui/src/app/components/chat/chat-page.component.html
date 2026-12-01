@@ -252,6 +252,8 @@
                               [userVotes]="m.userVotes"
                               [userVotesReceived]="m.userVotesReceived"
                               [userVoteBalances]="m.userVoteBalances"
+                              [lastActiveUsers]="m.lastActiveUsers"
+                              [lastActiveThreads]="m.lastActiveThreads"
                               [closedKeys]="m.collapsed ?? []"
                               (closedChange)="setCollapsed(m, $event)"
                            />
@@ -288,6 +290,11 @@
       }
       <!-- The buttons cancel their mousedown so the field keeps focus: on a phone the keyboard stays up after
            sending, as in chat apps, instead of closing and reopening with the next question. -->
+      @if (paramsSpec(); as spec) {
+         @if (!suggest()) {
+            <regor-chat-command-params [spec]="spec" [(values)]="commandParams" />
+         }
+      }
       <form class="composer" [class.composer-menu]="suggest()" (submit)="$event.preventDefault(); submit()">
          @if (suggest(); as sg) {
             <regor-chat-suggest

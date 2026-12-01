@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { DisqusBlockType, User } from '@app/types/user.type';
+import { DisqusBlockType, RecentUserActivity, User } from '@app/types/user.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -111,6 +111,14 @@ export class UserDataService {
                limit,
             } as any,
          })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   public getRecentUserActivity(forumId: string | null, limit: number): Observable<RecentUserActivity[]> {
+      const params: Record<string, string> = { limit: limit.toString() };
+      if (forumId) params['forumId'] = forumId;
+      return this.http
+         .get<RecentUserActivity[]>(`/api/users/recent-user-activity`, { params })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

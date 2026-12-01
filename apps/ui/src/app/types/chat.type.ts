@@ -52,6 +52,10 @@ export type ChatResponse = {
    userVotesReceived: UserVotesReceivedBlock[];
    /** The votes a user gave and got in a period, side by side; the UI loads them itself. Empty when not asked for. */
    userVoteBalances: UserVoteBalanceBlock[];
+   /** The answer to `/last_active_users`; the UI loads the list. At most one block; never null. */
+   lastActiveUsers: LastActiveUsersBlock[];
+   /** The answer to `/last_active_threads`; the UI loads the list. At most one block; never null. */
+   lastActiveThreads: LastActiveThreadsBlock[];
    stopReason: ChatStopReason;
    /** Short title of the conversation, written from its first prompt; the same in every answer of it. */
    summary?: string | null;
@@ -405,6 +409,10 @@ export type ChatAssistantMessage = {
    userVotes: UserVotesBlock[];
    userVotesReceived: UserVotesReceivedBlock[];
    userVoteBalances: UserVoteBalanceBlock[];
+   /** The answer to `/last_active_users`; the UI loads the list. At most one block; never null. */
+   lastActiveUsers: LastActiveUsersBlock[];
+   /** The answer to `/last_active_threads`; the UI loads the list. At most one block; never null. */
+   lastActiveThreads: LastActiveThreadsBlock[];
    stopReason: ChatStopReason;
    /** The slash command the question was sent with, to send it the same way again after an error. */
    command?: ChatCommand | null;
@@ -427,4 +435,49 @@ export type StoredChat = {
    /** Title of the conversation; absent in chats saved before titles existed. */
    summary?: string | null;
    messages: ChatMessage[];
+};
+
+/** Parameters of `GET /api/users/recent-user-activity`. */
+export type LastActiveUsersBlock = {
+   /** Only this forum (Disqus forum ID). `null` = all watched forums. */
+   forumId: string | null;
+   /** Users per forum (1-200); sent as `limit`. */
+   count: number;
+};
+
+/** Parameters of `GET /api/threads`. */
+export type LastActiveThreadsBlock = {
+   /** Look back this many hours from the time of loading (1-168). */
+   hours: number;
+   /** Threads to show (1-100); sent as `limit`. */
+   count: number;
+   /** Title / slug filter. `null` = no filter. */
+   search: string | null;
+};
+
+/** A value a command's parameter can take, as a button in the composer's parameter bar. */
+export type CommandParamOption = { value: string; label: string };
+
+/**
+ * A parameter of a slash command that the composer picks with buttons instead of typed `key=value` words. `forums`
+ * offers "Mind" and the watched forums; an empty value is left out of the command.
+ */
+export type CommandParamSpec = {
+   /** The MCP prompt argument. */
+   name: string;
+   label: string;
+   icon: IconName;
+   options: CommandParamOption[] | 'forums';
+   /** The value picked at the start; the server's own default. */
+   initial: string;
+   /** Shown in the sent message: "48 óra", "20 szál". */
+   describe: (value: string, label: string) => string;
+};
+
+/** A command with a parameter bar: its buttons, and the argument the typed text fills, if any. */
+export type CommandParamsSpec = {
+   params: CommandParamSpec[];
+   /** The typed text goes into this argument (`search`); without it the text is ignored. */
+   textArgument: string | null;
+   placeholder: string;
 };

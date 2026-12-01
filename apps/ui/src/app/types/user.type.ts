@@ -80,3 +80,9 @@ export type UserForumActivity = {
    userId: string;
    mostCommonForums: string[];
 };
+
+export type RecentUserActivity = {
+   forumId: string;
+   /** Most recently active first. */
+   activity: { userId: string; lastTime: string; count: number }[];
+};

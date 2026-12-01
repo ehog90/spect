@@ -1,0 +1,289 @@
+@use 'chat-collapse' as *;
+@use 'chat-vote' as *;
+
+// The frame, header and states of the chat's "recent" cards (`lastActiveUsers`, `lastActiveThreads`): the same
+// glass card as the vote cards, a foldable header with a refresh pill, and the lists inside.
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+.crc {
+   @include vote-tokens;
+   --collapse-gap: 0.7rem;
+
+   container: crc / inline-size;
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+   padding: 0.7rem;
+   border-radius: 1.1rem;
+   border: 1px solid var(--cuv-line);
+   background:
+      radial-gradient(120% 80% at 0% 0%, rgba(var(--bs-primary-rgb), 0.09), transparent 60%),
+      rgba(var(--bs-primary-rgb), 0.035);
+   color: var(--bs-primary);
+
+   @media (min-width: 576px) {
+      padding: 0.85rem;
+   }
+}
+
+.collapse-body {
+   @include collapse-body;
+}
+
+// #region Header
+
+.crc-head {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+}
+
+.crc-toggle {
+   @include collapse-toggle;
+
+   flex: 1 1 auto;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: -0.3rem 0 -0.3rem -0.3rem;
+   padding: 0.3rem;
+   border-radius: 0.9rem;
+   text-align: left;
+
+   .collapse-chevron {
+      flex: 0 0 auto;
+      margin-left: auto;
+   }
+}
+
+.crc-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2.2rem;
+   height: 2.2rem;
+   border-radius: 0.75rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.85rem;
+}
+
+.crc-heading {
+   display: flex;
+   flex-direction: column;
+   gap: 0.05rem;
+   min-width: 0;
+}
+
+.crc-kind {
+   font-size: 0.66rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.07em;
+   opacity: 0.6;
+}
+
+.crc-sub {
+   @include ellipsis;
+
+   font-size: 0.84rem;
+   font-weight: 650;
+}
+
+.crc-refresh {
+   @include pill-btn;
+
+   flex: 0 0 auto;
+
+   &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+   }
+
+   // Phones: only the icon.
+   @media (max-width: 575.98px) {
+      justify-content: center;
+      width: 1.9rem;
+      padding: 0;
+
+      .crc-refresh-text {
+         display: none;
+      }
+   }
+
+   @media (max-width: 575.98px) and (pointer: coarse) {
+      width: 2.4rem;
+   }
+}
+
+// #endregion Header
+
+// #region Body and states
+
+.crc-body {
+   display: flex;
+   flex-direction: column;
+   gap: 0.9rem;
+   min-width: 0;
+}
+
+.crc-section {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   min-width: 0;
+   margin: 0;
+}
+
+.crc-section-title {
+   @include section-title;
+
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   opacity: 0.75;
+
+   .crc-section-name {
+      @include ellipsis;
+   }
+
+   .crc-section-count {
+      padding: 0.05rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(var(--bs-primary-rgb), 0.1);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+   }
+}
+
+.crc-empty {
+   @include empty;
+}
+
+.crc-error {
+   @include empty;
+
+   flex-wrap: wrap;
+
+   button {
+      @include pill-btn;
+   }
+}
+
+.crc-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+}
+
+.crc-skeleton {
+   height: 3rem;
+   border-radius: 0.85rem;
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.1) 50%, transparent 70%) 0 0 / 250%
+         100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: crc-sweep 1.4s ease-in-out infinite;
+
+   &:nth-child(2) {
+      opacity: 0.7;
+   }
+
+   &:nth-child(3) {
+      opacity: 0.45;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes crc-sweep {
+   from {
+      background-position: 100% 0, 0 0;
+   }
+
+   to {
+      background-position: -50% 0, 0 0;
+   }
+}
+
+// A tile in a list: a soft surface that highlights on hover.
+.crc-tile {
+   @include focus-ring;
+
+   position: relative;
+   display: flex;
+   align-items: center;
+   gap: 0.65rem;
+   box-sizing: border-box;
+   width: 100%;
+   min-width: 0;
+   min-height: 3rem;
+   padding: 0.5rem 0.7rem;
+   overflow: hidden;
+   border: 1px solid transparent;
+   border-radius: 0.85rem;
+   background: var(--cuv-soft);
+   color: inherit;
+   font: inherit;
+   text-align: left;
+   text-decoration: none;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+   &:hover {
+      border-color: var(--cuv-line);
+      background: var(--cuv-hover);
+   }
+
+   @media (pointer: coarse) {
+      min-height: 3.25rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
+// Small "12 · 5 perce" details on the right of a tile.
+.crc-meta {
+   display: flex;
+   flex: 0 0 auto;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.1rem;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.crc-count {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.3rem;
+   padding: 0.1rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.74rem;
+   font-weight: 800;
+
+   fa-icon {
+      font-size: 0.62rem;
+      opacity: 0.7;
+   }
+}
+
+.crc-time {
+   font-size: 0.68rem;
+   font-weight: 600;
+   opacity: 0.6;
+}
+
+// #endregion Body and states

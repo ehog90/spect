@@ -42,7 +42,23 @@
                (userOpened)="openCadreSheet($event)"
             />
          }
-
+         @for (block of lastActiveUsers(); track $index) {
+            @let key = 'last-active-users-' + $index;
+            <regor-chat-last-active-users
+               [block]="block"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+               (userOpened)="openCadreSheet($event)"
+            />
+         }
+         @for (block of lastActiveThreads(); track $index) {
+            @let key = 'last-active-threads-' + $index;
+            <regor-chat-last-active-threads
+               [block]="block"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+            />
+         }
          @if (heatmaps().length > 0) {
             <div class="src-heatmaps">
                @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {

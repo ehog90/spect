@@ -148,6 +148,8 @@ export function loadChat(): StoredChat | null {
             userVotes: rest.userVotes ?? [],
             userVotesReceived: rest.userVotesReceived ?? [],
             userVoteBalances: rest.userVoteBalances ?? [],
+            lastActiveUsers: rest.lastActiveUsers ?? [],
+            lastActiveThreads: rest.lastActiveThreads ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });
@@ -224,6 +226,8 @@ export function responseFields(r: ChatResponse): Partial<ChatAssistantMessage> {
       userVotes: r.userVotes ?? [],
       userVotesReceived: r.userVotesReceived ?? [],
       userVoteBalances: r.userVoteBalances ?? [],
+      lastActiveUsers: r.lastActiveUsers ?? [],
+      lastActiveThreads: r.lastActiveThreads ?? [],
       stopReason: r.stopReason ?? null,
    };
 }
@@ -254,6 +258,8 @@ export function emptyAnswer(id: string, question: string, now: number): ChatAssi
       userVotes: [],
       userVotesReceived: [],
       userVoteBalances: [],
+      lastActiveUsers: [],
+      lastActiveThreads: [],
       stopReason: null,
       error: null,
       question,
