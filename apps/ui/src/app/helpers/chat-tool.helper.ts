@@ -14,6 +14,7 @@ type ToolLabel = { label: string; icon: IconName | 'regorfrog' };
  * comment and regoring list tools: their results arrive as blocks of the `done` event) are not listed.
  */
 const TOOL_GROUPS: [string[], ToolLabel][] = [
+   [['user'], { label: 'Felhasználó betöltése', icon: 'user' }],
    [['search_users'], { label: 'Felhasználók keresése', icon: 'users' }],
    [['get_user_details'], { label: 'Felhasználó adatainak lekérése', icon: 'user' }],
    [['get_user_last_names'], { label: 'Korábbi nevek lekérése', icon: 'id-card' }],

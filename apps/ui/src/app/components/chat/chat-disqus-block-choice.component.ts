@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { DisqusBlockChoiceBlock } from '@app/types/chat.type';
 import type { DisqusBlockType } from '@app/types/user.type';
+import { ChatUserProfileComponent } from './chat-user-profile.component';
 
 const LABELS: Record<DisqusBlockType, string> = {
    SMALL: 'Kisblokk',
@@ -16,11 +17,18 @@ const LABELS: Record<DisqusBlockType, string> = {
  */
 @Component({
    selector: 'regor-chat-disqus-block-choice',
-   imports: [FaIconComponent],
+   imports: [FaIconComponent, ChatUserProfileComponent],
    template: `
+      <regor-chat-user-profile [userId]="block().userId" (activeBlock)="active.set($event)" />
       <div class="bc">
          @for (option of block().options; track option) {
-            <button type="button" class="bc-btn" [disabled]="disabled() || sent()" (click)="choose(option)">
+            <button
+               type="button"
+               class="bc-btn"
+               [disabled]="disabled() || sent() || active() === option"
+               [title]="active() === option ? 'Már aktív' : ''"
+               (click)="choose(option)"
+            >
                <fa-icon [icon]="['fas', 'ban']" />{{ labels[option] }}
             </button>
          }
@@ -76,8 +84,11 @@ export class ChatDisqusBlockChoiceComponent {
    /** Once a choice left, the block stays disabled, so the same block is not applied twice. */
    protected readonly sent = linkedSignal<boolean>(() => this.block() && false);
 
+   /** The block type already in force on the user, as the profile reports it; that one cannot be chosen again. */
+   protected readonly active = signal<DisqusBlockType | null>(null);
+
    protected choose(option: DisqusBlockType): void {
-      if (this.disabled() || this.sent()) return;
+      if (this.disabled() || this.sent() || this.active() === option) return;
       this.sent.set(true);
       this.chosen.emit(`Disqus blokk ${option} a(z) ${this.block().userId} felhasználónak`);
    }

@@ -42,6 +42,10 @@ export type ChatResponse = {
    backfillChoices: BackfillChoiceBlock[];
    /** At most one block. Empty when there is nothing to choose. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   /** One block per ambiguous name. Empty array when every user was clear; never null. */
+   userChoices: UserChoiceBlock[];
+   /** The answer to `/user`: the picked user and what can be done with them. At most one block; never null. */
+   userActions: UserActionsBlock[];
    /** A user's votes in a period; the UI loads them itself. Empty when the answer is not about votes. */
    userVotes: UserVotesBlock[];
    /** Votes a user's comments received in a period; the UI loads them itself. Empty when not asked for. */
@@ -89,6 +93,129 @@ export type DisqusBlockChoiceBlock = {
    /** The types to offer, currently always all four, in this order. */
    options: DisqusBlockType[];
 };
+
+/**
+ * A name matched several users and none was clearly meant; the UI offers the candidates and sends the pick back as the
+ * next message. Hydrated: every option carries the full `User`.
+ */
+export type UserChoiceBlock = {
+   /** The name as the user wrote it, in its dictionary form ("Jinks-et" → "Jinks"). For the question label. */
+   query: string;
+   /** The candidates, most likely first. At least one, at most 10. */
+   options: UserChoiceOption[];
+};
+
+export type UserChoiceOption = {
+   /** Disqus user ID. */
+   userId: string;
+   /** The most recent Disqus display name. `null` when unknown. */
+   displayName: string | null;
+   /** The Disqus username (unique on Disqus). `null` when unknown. */
+   username: string | null;
+   /** The message to send when this option is picked (`displayName / username`); sent as is. */
+   reply: string;
+   /** The user, the same object `GET /api/users/{userId}` returns. */
+   user: User;
+};
+
+/** The answer to `/user`: the picked user (hydrated) and the actions offered on them. */
+export type UserActionsBlock = {
+   /** Disqus user ID. */
+   userId: string;
+   /** The name as the chat writes it: "customName (disqusName)", else "first other name (disqusName)", else disqusName. */
+   name: string;
+   /** The user, the same object `GET /api/users/{userId}` returns. `null` when the Spect API does not know them. */
+   user: User | null;
+   /** The actions, in display order, grouped by `group`. */
+   actions: UserAction[];
+};
+
+export type UserActionGroup = 'profile' | 'comments' | 'votes' | 'moderation';
+
+export type UserActionId =
+   | 'cadreSheet'
+   | 'images'
+   | 'heatmap'
+   | 'wordCloud1'
+   | 'wordCloud7'
+   | 'slidingWordCloud'
+   | 'lastComments'
+   | 'lastRegorings'
+   | 'votesCast'
+   | 'votesReceived'
+   | 'voteBalance'
+   | 'disqusBlock'
+   | 'liftDisqusBlock';
+
+export type UserAction = {
+   id: UserActionId;
+   group: UserActionGroup;
+   /** Button label (Hungarian). */
+   label: string;
+   /** The message to send when the action is clicked; sent as is. */
+   message: string;
+};
+
+/** A slash command sent with a message: an MCP prompt and its arguments, every value a string. */
+export type ChatCommand = {
+   prompt: string;
+   arguments?: Record<string, string>;
+};
+
+/** `GET /api/chat/prompts`: the slash commands (the MCP server's prompts). */
+export type ChatPrompt = {
+   /** The command without the slash: `user`, `last_active_users`, `last_active_threads`. */
+   name: string;
+   title: string | null;
+   /** English, from the MCP server. */
+   description: string | null;
+   arguments: ChatPromptArgument[];
+};
+
+export type ChatPromptArgument = {
+   name: string;
+   description: string | null;
+   required: boolean;
+};
+
+/** `GET /api/chat/mentions/users`: a user matching a typed name, for the `@` menu. */
+export type UserMention = {
+   /** The MCP resource: `spect://users/{userId}`. */
+   uri: string;
+   userId: string;
+   /** Main name: the custom name, else the first other name, else the Disqus name. */
+   name: string;
+   /** The name the user chose on Disqus. */
+   disqusName: string | null;
+   /** The Disqus username. */
+   username: string | null;
+   label: string | null;
+};
+
+/** What the text before the composer's caret is: a command being typed, a mention being typed, or plain text. */
+export type ComposerContext =
+   | { kind: 'command'; query: string }
+   | { kind: 'mention'; query: string; start: number }
+   | { kind: 'none' };
+
+/** A piece of a menu entry's text; `match` is the part that was typed. */
+export type HighlightPart = { text: string; match: boolean };
+
+/** One entry of the composer's suggestion menu (a command or a user). */
+export type ChatSuggestItem = {
+   id: string;
+   title: HighlightPart[];
+   /** Shown before the title in a monospace pill (`/user`). */
+   code: string | null;
+   subtitle: string | null;
+   icon: IconName | null;
+   /** A Disqus username: the avatar is shown instead of the icon. */
+   avatar: string | null;
+   badge: string | null;
+};
+
+/** What the suggestion menu shows besides (or instead of) its entries. */
+export type ChatSuggestNote = { kind: 'loading' | 'hint' | 'empty' | 'error'; text: string };
 
 export type BackfillKind = 'comments' | 'users';
 
@@ -243,10 +370,14 @@ export type ChatAssistantMessage = {
    forumActivities: ChatForumActivity[];
    backfillChoices: BackfillChoiceBlock[];
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   userChoices: UserChoiceBlock[];
+   userActions: UserActionsBlock[];
    userVotes: UserVotesBlock[];
    userVotesReceived: UserVotesReceivedBlock[];
    userVoteBalances: UserVoteBalanceBlock[];
    stopReason: ChatStopReason;
+   /** The slash command the question was sent with, to send it the same way again after an error. */
+   command?: ChatCommand | null;
    /** Keys of the folded source parts (`all` is the whole list); absent in older messages. */
    collapsed?: string[];
    /** Shown when `state` is `error`. */

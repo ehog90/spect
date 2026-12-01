@@ -74,14 +74,19 @@
          <p class="chat-welcome-text">
             Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
          </p>
+         <button type="button" class="chat-welcome-cmd" (mousedown)="$event.preventDefault()" (click)="startCommand()">
+            <code>/user</code><span>&#64;név – mindent egy felhasználóról</span>
+         </button>
          <p class="chat-verdict">Ez ténymegállapítás.</p>
       </section>
    } @else {
       <ol class="chat-log" role="log" aria-live="polite" aria-label="Beszélgetés">
-         @for (m of messages(); track m.id) {
+         @for (m of messages(); track m.id; let lastMessage = $last) {
             @if (m.role === 'user') {
                <li class="msg msg-user">
-                  <div class="msg-bubble">{{ m.text }}</div>
+                  <!-- One line: the bubble keeps the message's own line breaks (pre-wrap), not the template's. -->
+                  @let cmd = commandOf(m.text);
+                  <div class="msg-bubble">@if (cmd) {<span class="msg-cmd">{{ cmd.command }}</span><ng-container>{{ cmd.rest }}</ng-container>} @else {<ng-container>{{ m.text }}</ng-container>}</div>
                   <span class="msg-time">{{ time(m.sentAt) }}</span>
                </li>
             } @else {
@@ -203,14 +208,29 @@
                               <!-- Only the newest message can still be answered: a choice is sent as the next message. -->
                               <regor-chat-backfill-choice
                                  [block]="block"
-                                 [disabled]="!$last || busy()"
+                                 [disabled]="!lastMessage || busy()"
                                  (chosen)="send($event)"
                               />
                            }
                            @for (block of m.disqusBlockChoices; track $index) {
                               <regor-chat-disqus-block-choice
                                  [block]="block"
-                                 [disabled]="!$last || busy()"
+                                 [disabled]="!lastMessage || busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
+                           @for (block of m.userActions; track block.userId) {
+                              <!-- The actions name the user by ID, so an older card can still be used. -->
+                              <regor-chat-user-actions
+                                 [block]="block"
+                                 [disabled]="busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
+                           @if (m.userChoices.length > 0) {
+                              <regor-chat-user-choice
+                                 [blocks]="m.userChoices"
+                                 [disabled]="!lastMessage || busy()"
                                  (chosen)="send($event)"
                               />
                            }
@@ -261,26 +281,99 @@
    }
 
    <div class="composer-dock">
-      @if (!following() && !empty()) {
+      @if (!following() && !empty() && !suggest()) {
          <button type="button" class="chat-jump" (click)="jumpToEnd()" aria-label="Ugrás a legújabbra">
             <fa-icon [icon]="['fas', 'arrow-down']" />
          </button>
       }
       <!-- The buttons cancel their mousedown so the field keeps focus: on a phone the keyboard stays up after
            sending, as in chat apps, instead of closing and reopening with the next question. -->
-      <form class="composer" (submit)="$event.preventDefault(); send()">
-         <textarea
-            #input
-            class="composer-input"
-            rows="1"
-            [placeholder]="placeholder()"
-            aria-label="Üzenet"
-            enterkeyhint="send"
-            autocomplete="off"
-            [value]="draft()"
-            (input)="onInput($event)"
-            (keydown)="onKeydown($event)"
-         ></textarea>
+      <form class="composer" [class.composer-menu]="suggest()" (submit)="$event.preventDefault(); submit()">
+         @if (suggest(); as sg) {
+            <regor-chat-suggest
+               [heading]="sg.heading"
+               [glyph]="sg.glyph"
+               [items]="sg.items"
+               [note]="sg.note"
+               [active]="suggestActive()"
+               [listId]="suggestListId"
+               (hovered)="suggestActive.set($event)"
+               (picked)="pickSuggestion($event)"
+            />
+         }
+         @if (!commandChip()) {
+            <button
+               type="button"
+               class="composer-slash"
+               (mousedown)="$event.preventDefault()"
+               (click)="startCommand()"
+               [disabled]="busy()"
+               aria-label="Parancsok"
+               title="Parancsok"
+            >
+               <span class="composer-slash-key" aria-hidden="true">/</span>
+            </button>
+         }
+         <div class="composer-field">
+            @if (commandChip(); as cmd) {
+               <span class="composer-chip composer-chip-cmd">
+                  <span>/{{ cmd.name }}</span>
+                  <button
+                     type="button"
+                     class="composer-chip-x"
+                     (mousedown)="$event.preventDefault()"
+                     (click)="removeCommand()"
+                     [attr.aria-label]="'/' + cmd.name + ' parancs törlése'"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               </span>
+            }
+            @if (mentionChip(); as user) {
+               <span class="composer-chip composer-chip-user" [title]="user.username ? '@' + user.username : user.name">
+                  <span class="composer-chip-avatar">
+                     @if (user.username) {
+                        <img [regorProfilePicture]="user.username" pictureTarget="SRC" alt="" />
+                     } @else {
+                        <fa-icon [icon]="['fas', 'user']" />
+                     }
+                  </span>
+                  <span class="composer-chip-name">{{ user.name }}</span>
+                  <button
+                     type="button"
+                     class="composer-chip-x"
+                     (mousedown)="$event.preventDefault()"
+                     (click)="removeMention()"
+                     [attr.aria-label]="user.name + ' törlése'"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               </span>
+            }
+            <textarea
+               #input
+               class="composer-input"
+               rows="1"
+               [placeholder]="placeholder()"
+               aria-label="Üzenet"
+               role="combobox"
+               aria-autocomplete="list"
+               [attr.aria-expanded]="!!suggest()"
+               [attr.aria-controls]="suggest() ? suggestListId : null"
+               [attr.aria-activedescendant]="suggest() ? activeDescendant() : null"
+               enterkeyhint="send"
+               autocomplete="off"
+               autocapitalize="sentences"
+               spellcheck="true"
+               [value]="draft()"
+               (input)="onInput($event)"
+               (keydown)="onKeydown($event)"
+               (keyup)="onCaret($event)"
+               (click)="onCaret($event)"
+               (focus)="onFocus(true)"
+               (blur)="onFocus(false)"
+            ></textarea>
+         </div>
          @if (busy()) {
             <button
                type="button"
@@ -307,7 +400,7 @@
       </form>
       <p class="composer-hint">
          A SPECT.AI tévedhet, de Regornak mindig igaza van.<span class="composer-kbd">
-            · <kbd>Enter</kbd> küldés, <kbd>Shift</kbd>+<kbd>Enter</kbd> új sor</span
+            · <kbd>Enter</kbd> küldés, <kbd>Shift</kbd>+<kbd>Enter</kbd> új sor, <kbd>/</kbd> parancsok</span
          >
       </p>
    </div>

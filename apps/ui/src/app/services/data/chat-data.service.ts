@@ -1,13 +1,16 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+   ChatCommand,
    ChatConversation,
    ChatConversationSummary,
    ChatEvent,
+   ChatPrompt,
    ChatResponse,
    ChatToolStatus,
+   UserMention,
 } from '@app/types/chat.type';
-import { Observable } from 'rxjs';
+import { Observable, catchError, shareReplay, throwError } from 'rxjs';
 
 const CHAT_URL = '/api/chat';
 
@@ -20,12 +23,19 @@ const CHAT_URL = '/api/chat';
 })
 export class ChatDataService {
    private readonly http = inject(HttpClient);
+   /** The slash commands, loaded once per session; dropped after an error so the next `/` tries again. */
+   private prompts$: Observable<ChatPrompt[]> | null = null;
 
    /**
     * Sends one message and streams the answer. The observable completes after `done` and errors with a message that
-    * can be shown to the user. Unsubscribing cancels the answer; the server then keeps nothing from the turn.
+    * can be shown to the user. Unsubscribing cancels the answer; the server then keeps nothing from the turn. With a
+    * `command` (a slash command), the server runs the MCP prompt instead of handing the text to Claude as is.
     */
-   public send(message: string, conversationId: string | null): Observable<ChatEvent> {
+   public send(
+      message: string,
+      conversationId: string | null,
+      command?: ChatCommand | null,
+   ): Observable<ChatEvent> {
       return new Observable<ChatEvent>((observer) => {
          const abort = new AbortController();
          let finished = false;
@@ -63,7 +73,7 @@ export class ChatDataService {
             const response = await fetch(CHAT_URL, {
                method: 'POST',
                headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-               body: JSON.stringify({ message, conversationId }),
+               body: JSON.stringify(command ? { message, conversationId, command } : { message, conversationId }),
                signal: abort.signal,
             });
             if (!response.ok || !response.body) {
@@ -110,6 +120,24 @@ export class ChatDataService {
             if (!finished) abort.abort();
          };
       });
+   }
+
+   /** The slash commands for the `/` menu (the MCP server's prompts); cached for the session. */
+   public prompts(): Observable<ChatPrompt[]> {
+      this.prompts$ ??= this.http.get<ChatPrompt[]>(`${CHAT_URL}/prompts`).pipe(
+         catchError((error: unknown) => {
+            this.prompts$ = null;
+            return throwError(() => error);
+         }),
+         shareReplay(1),
+      );
+      return this.prompts$;
+   }
+
+   /** Users matching a typed name, for the `@` menu; finds custom and other names too. Errors with 502 when down. */
+   public mentionUsers(query: string, limit = 10): Observable<UserMention[]> {
+      const params = new HttpParams().set('q', query).set('limit', limit);
+      return this.http.get<UserMention[]>(`${CHAT_URL}/mentions/users`, { params });
    }
 
    /** Stored conversations, most recently used first; `before` is the `lastUsedAt` of the last one shown. */

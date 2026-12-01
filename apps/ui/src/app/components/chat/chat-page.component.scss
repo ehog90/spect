@@ -243,6 +243,64 @@ $phone: 575.98px;
    }
 }
 
+// A shortcut to the `/user` command under the greeting: one tap instead of hunting for the slash on a phone keyboard.
+.chat-welcome-cmd {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   max-width: 100%;
+   min-height: 2.75rem;
+   margin: 0 0 1.4rem;
+   padding: 0.35rem 1rem 0.35rem 0.4rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--bs-body-bg) 60%, transparent);
+   backdrop-filter: blur(12px);
+   -webkit-backdrop-filter: blur(12px);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      transform 0.12s ease;
+
+   code {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bs-primary);
+      color: var(--bs-body-bg);
+      font-size: 0.75rem;
+      font-weight: 800;
+   }
+
+   > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.8;
+   }
+
+   &:hover {
+      background: var(--tint-strong);
+   }
+
+   &:active {
+      transform: scale(0.97);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.chat-keyboard .chat-welcome-cmd {
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
 // The verdict under the greeting: a short rule, then the line itself.
 .chat-verdict {
    display: flex;
@@ -346,6 +404,21 @@ $phone: 575.98px;
    overflow-wrap: anywhere;
 }
 
+// A slash command at the start of a sent message.
+.msg-cmd {
+   display: inline-block;
+   margin-right: 0.15rem;
+   padding: 0 0.45rem;
+   border-radius: 0.45rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.8em;
+   font-weight: 700;
+   line-height: 1.6;
+   vertical-align: 0.05em;
+}
+
 .msg-ai {
    gap: 0.75rem;
 }
@@ -405,7 +478,9 @@ $phone: 575.98px;
 }
 
 // With sources (or a long answer) the bubble takes the whole width, so the cards line up.
-.msg-body:has(regor-chat-entities) {
+// The user-actions card has no width of its own (it is a size container), so it gets the whole width too.
+.msg-body:has(regor-chat-entities),
+.msg-body:has(regor-chat-user-actions) {
    width: 100%;
 }
 
@@ -1102,10 +1177,11 @@ $phone: 575.98px;
 }
 
 .composer {
+   position: relative;
    display: flex;
    align-items: flex-end;
    gap: 0.5rem;
-   padding: 0.4rem 0.4rem 0.4rem 1rem;
+   padding: 0.4rem 0.4rem 0.4rem 0.4rem;
    border-radius: 1.5rem;
    border: 1px solid var(--hairline);
    background: var(--raised);
@@ -1120,8 +1196,180 @@ $phone: 575.98px;
    }
 }
 
-.composer-input {
+// The slash button, left of the field: phones hide `/` a keyboard layer deep.
+.composer-slash {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--bs-primary);
+   cursor: pointer;
+   transition: transform 0.12s ease;
+
+   &:hover:not(:disabled) .composer-slash-key {
+      border-color: rgba(var(--bs-primary-rgb), 0.55);
+      background: var(--tint-strong);
+      opacity: 1;
+   }
+
+   &:active:not(:disabled) {
+      transform: scale(0.9);
+   }
+
+   &:disabled {
+      opacity: 0.25;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+}
+
+// A key cap with a slash, like the shortcut hints of command palettes.
+.composer-slash-key {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.65rem;
+   height: 1.65rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+   border-bottom-width: 2px;
+   border-radius: 0.5rem;
+   background: var(--tint);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.9rem;
+   font-weight: 800;
+   line-height: 1;
+   opacity: 0.75;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease;
+}
+
+// The chips and the text share one wrapping row, like the recipients of a mail app.
+.composer-field {
+   display: flex;
    flex: 1 1 auto;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem 0.35rem;
+   min-width: 0;
+   padding-left: 0.35rem;
+
+   // Without the slash button the text keeps its inset from the rounded edge.
+   .composer:not(:has(.composer-slash)) & {
+      padding-left: 0.6rem;
+   }
+}
+
+.composer-chip {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   gap: 0.35rem;
+   max-width: 100%;
+   height: 2rem;
+   margin: 0.3rem 0;
+   padding: 0 0.15rem 0 0.6rem;
+   border-radius: 999px;
+   font-size: 0.8rem;
+   font-weight: 800;
+   animation: chip-in 0.18s ease-out;
+}
+
+@keyframes chip-in {
+   from {
+      opacity: 0;
+      scale: 0.85;
+   }
+}
+
+.composer-chip-cmd {
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.75rem;
+}
+
+.composer-chip-user {
+   min-width: 0;
+   padding-left: 0.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   background: var(--tint-strong);
+   color: var(--bs-primary);
+}
+
+.composer-chip-avatar {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 1.55rem;
+   height: 1.55rem;
+   overflow: hidden;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.65rem;
+
+   img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+}
+
+.composer-chip-name {
+   min-width: 0;
+   max-width: 14rem;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.composer-chip-x {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 1.6rem;
+   height: 1.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   font-size: 0.7rem;
+   cursor: pointer;
+   opacity: 0.7;
+
+   &:hover {
+      background: rgba(127, 127, 127, 0.25);
+      opacity: 1;
+   }
+
+   // A bigger target for a thumb, without a bigger chip.
+   @media (pointer: coarse) {
+      position: relative;
+
+      &::after {
+         content: '';
+         position: absolute;
+         inset: -0.5rem;
+      }
+   }
+}
+
+.composer-input {
+   flex: 1 1 8rem;
    min-width: 0;
    margin: 0;
    padding: 0.55rem 0;
@@ -1221,7 +1469,8 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
    .msg,
    .msg-streaming .msg-avatar,
-   .msg-quip {
+   .msg-quip,
+   .composer-chip {
       animation: none;
    }
 
@@ -1234,6 +1483,8 @@ kbd {
    .chat-open-error,
    .composer,
    .composer-btn,
+   .composer-slash,
+   .chat-welcome-cmd,
    .msg-steps-chevron {
       transition: none;
    }
