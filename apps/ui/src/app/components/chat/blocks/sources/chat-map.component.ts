@@ -33,13 +33,13 @@ const escapeHtml = (value: string): string =>
       @let b = block();
       <regor-chat-block
          [ctx]="ctx()"
-         kind="Térkép"
-         icon="map-location-dot"
+         kind="Háromszögelés"
+         icon="location-crosshairs"
          [subtitle]="b.markers.length === 1 ? b.markers[0].label : b.markers.length + ' hely'"
          [refreshable]="false"
       >
          <ng-template chatBlockFull>
-            <div #map class="cm-map" role="application" aria-label="Térkép"></div>
+            <div #map class="cm-map" role="application" aria-label="Háromszögelés"></div>
             <button type="button" class="cm-export" (click)="exportKml()" title="Letöltés KML-ként, Google Earth-be importálható">
                <fa-icon [icon]="['fas', 'earth-europe']" />Google Earth (KML)
             </button>
@@ -76,10 +76,34 @@ const escapeHtml = (value: string): string =>
             box-sizing: border-box;
             border-radius: 50%;
             border: 3px solid #fff;
+            overflow: hidden;
             background: #f5a623;
             box-shadow:
                0 0 0 4px rgba(245, 166, 35, 0.35),
                0 0.4rem 0.9rem rgba(0, 0, 0, 0.45);
+         }
+
+         // An approximate place is a dashed, see-through ring: the spot is only about right.
+         .cm-pin-approx .cm-pin-dot {
+            border-style: dashed;
+            background: rgba(245, 166, 35, 0.55);
+            box-shadow: 0 0 0 6px rgba(245, 166, 35, 0.2);
+         }
+
+         .cm-approx {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            opacity: 0.75;
+         }
+
+         .cm-pin-dot img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
          }
 
          .cm-export {
@@ -97,16 +121,146 @@ const escapeHtml = (value: string): string =>
             cursor: pointer;
          }
 
-         .cm-comment {
-            display: inline-block;
-            margin-top: 0.3rem;
+         // The app's dark theme darkens the OSM tiles instead of loading another tile set.
+         html.dark & .leaflet-tile-pane {
+            filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.7);
+         }
+
+         .leaflet-popup-content-wrapper {
             padding: 0;
-            border: 0;
-            background: none;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+            background: var(--bs-dark);
+            color: #222;
+            box-shadow: 0 0.8rem 1.8rem -0.6rem rgba(0, 0, 0, 0.55);
+         }
+
+         .leaflet-popup-tip {
+            background: var(--bs-dark);
+            border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+            box-shadow: none;
+         }
+
+         .leaflet-popup-content {
+            margin: 0;
+         }
+
+         a.leaflet-popup-close-button {
+            top: 0.45rem;
+            right: 0.45rem;
+            width: 1.4rem;
+            height: 1.4rem;
+            font: 700 1.1rem/1.4rem inherit;
+            color: inherit;
+            opacity: 0.55;
+
+            &:hover {
+               opacity: 1;
+               color: var(--bs-primary);
+            }
+         }
+
+         .cm-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-width: 11rem;
+            max-width: 17rem;
+            padding: 0.7rem 2rem 0.75rem 0.9rem;
+         }
+
+         .cm-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.25;
             color: var(--bs-primary);
+         }
+
+         .cm-address {
+            font-size: 0.78rem;
+            line-height: 1.35;
+            opacity: 0.75;
+         }
+
+         .cm-author {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.15rem;
+            font-size: 0.78rem;
             font-weight: 600;
+
+            img {
+               width: 1.3rem;
+               height: 1.3rem;
+               border-radius: 50%;
+               object-fit: cover;
+            }
+         }
+
+         .cm-comment {
+            align-self: flex-start;
+            margin-top: 0.4rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 0.6rem;
+            border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
+            background: rgba(var(--bs-primary-rgb), 0.1);
+            color: var(--bs-primary);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
             cursor: pointer;
-            text-decoration: underline;
+
+            &:hover {
+               background: rgba(var(--bs-primary-rgb), 0.2);
+            }
+         }
+
+         .leaflet-bar {
+            border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+            border-radius: 0.7rem;
+            overflow: hidden;
+            box-shadow: none;
+
+            a {
+               background-color: var(--bs-dark);
+               color: #222;
+               border-bottom-color: rgba(var(--bs-primary-rgb), 0.25);
+
+               &:hover {
+                  color: var(--bs-primary);
+               }
+            }
+         }
+
+         .leaflet-control-attribution {
+            padding: 0.1rem 0.5rem;
+            border-radius: 0.6rem 0 0 0;
+            background: rgba(250, 250, 250, 0.8);
+            color: #444;
+            font-size: 0.65rem;
+         }
+
+         html.dark & .leaflet-popup-content-wrapper {
+            color: #f0f0f0;
+         }
+
+         html.dark & .leaflet-bar a {
+            background-color: #222;
+            color: #ddd;
+
+            &:hover {
+               color: var(--bs-primary);
+            }
+         }
+
+         html.dark & .leaflet-control-attribution {
+            background: rgba(34, 34, 34, 0.8);
+            color: #aaa;
+         }
+
+         .leaflet-control-attribution a {
+            color: var(--bs-primary);
          }
       }
    `,
@@ -145,17 +299,16 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
          const L: typeof Leaflet = (module as { default?: typeof Leaflet }).default ?? module;
          if (this.destroyed || run !== this.rendering || !element.isConnected || markers.length === 0) return;
          const map = L.map(element, { worldCopyJump: true });
+         // The OpenStreetMap credit is required, the "Leaflet" prefix is not.
+         map.attributionControl.setPrefix(false);
          L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
          const points = markers.map((m) => L.latLng(m.lat, m.lon));
          // The default marker image is resolved by path and is missing in a bundled app, so the pin is drawn in CSS.
-         const icon = L.divIcon({
-            className: 'cm-pin',
-            html: '<span class="cm-pin-dot"></span>',
-            iconSize: [30, 30],
-            iconAnchor: [15, 15],
-            popupAnchor: [0, -14],
-         });
-         markers.forEach((m, i) => L.marker(points[i], { icon }).addTo(map).bindPopup(this.popup(m)));
+         markers.forEach((m, i) =>
+            L.marker(points[i], { icon: this.icon(L, m) })
+               .addTo(map)
+               .bindPopup(this.popup(m)),
+         );
          if (markers.length === 1) map.setView(points[0], markers[0].zoom ?? DEFAULT_ZOOM);
          else map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: markers.find((m) => m.zoom)?.zoom ?? 16 });
          map.on('popupopen', (event) => {
@@ -181,21 +334,63 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
          .join('');
       const kml =
          `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>` +
-         `<name>${xml(this.block().markers[0]?.label ?? 'Térkép')}</name>${places}</Document></kml>`;
+         `<name>${xml(this.block().markers[0]?.label ?? 'Háromszögelés')}</name>${places}</Document></kml>`;
       const url = URL.createObjectURL(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'terkep.kml';
+      link.download = 'haromszogeles.kml';
       link.click();
       URL.revokeObjectURL(url);
    }
 
+   /** A marker of a comment's place wears its author's profile picture; the orange dot stays behind it. */
+   private icon(L: typeof Leaflet, marker: MapMarker): Leaflet.DivIcon {
+      const url = this.picture(this.author(marker)?.avatar);
+      const picture = url ? `<img src="${url}" alt="" onerror="this.remove()">` : '';
+      return L.divIcon({
+         className: marker.approximate ? 'cm-pin cm-pin-approx' : 'cm-pin',
+         html: `<span class="cm-pin-dot">${picture}</span>`,
+         iconSize: [30, 30],
+         iconAnchor: [15, 15],
+         popupAnchor: [0, -14],
+      });
+   }
+
    private popup(marker: MapMarker): string {
-      const address = marker.address ? `<br>${escapeHtml(marker.address)}` : '';
-      const link = marker.commentId
-         ? `<br><button type="button" class="cm-comment" data-comment-id="${escapeHtml(marker.commentId)}">Komment</button>`
+      const author = this.author(marker);
+      const picture = this.picture(author?.avatar);
+      const who = author
+         ? `<div class="cm-author">${picture ? `<img src="${picture}" alt="" onerror="this.remove()">` : ''}<span>${escapeHtml(author.name)}</span></div>`
          : '';
-      return `<strong>${escapeHtml(marker.label)}</strong>${address}${link}`;
+      const address = marker.address ? `<div class="cm-address">${escapeHtml(marker.address)}</div>` : '';
+      const link = marker.commentId
+         ? `<button type="button" class="cm-comment" data-comment-id="${escapeHtml(marker.commentId)}">Komment megnyitása</button>`
+         : '';
+      const approx = marker.approximate ? '<div class="cm-approx">Hozzávetőleges hely</div>' : '';
+      return `<div class="cm-card"><div class="cm-title">${escapeHtml(marker.label)}</div>${address}${approx}${who}${link}</div>`;
+   }
+
+   /**
+    * Who wrote the comment a marker points at: the marker's `userId` looked up in the answer's users or, when that
+    * finds no one, the author of the comment itself, so the picture does not depend on the user list being complete.
+    */
+   private author(marker: MapMarker): { name: string; avatar: string | null } | null {
+      const user = marker.userId ? this.ctx().users().find((u) => u.userId === marker.userId) : undefined;
+      if (user) {
+         const name = user.customName || user.lastKnownNames?.displayName || user.userId;
+         return { name, avatar: user.status !== 'DELETED' ? (user.lastKnownNames?.userName ?? null) : null };
+      }
+      const comment = marker.commentId
+         ? this.ctx()
+              .comments()
+              .find((c) => c.commentBody.disqusId === marker.commentId)
+         : undefined;
+      const author = comment?.commentBody.author;
+      return author ? { name: author.displayName || author.userName, avatar: author.userName || null } : null;
+   }
+
+   private picture(avatar: string | null | undefined): string | null {
+      return avatar ? `/avatars/${encodeURIComponent(avatar)}.jpg` : null;
    }
 
    /** Scrolls to the comment's card in the answer's source list, when it is there. */

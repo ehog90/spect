@@ -33,6 +33,7 @@ const ICONS: Record<UserActionId, IconName | 'regorfrog'> = {
    slidingWordCloud: 'film',
    lastComments: 'comment-dots',
    lastRegorings: 'regorfrog',
+   triangulation: 'location-crosshairs',
    votesCast: 'thumbs-up',
    votesReceived: 'inbox',
    voteBalance: 'scale-balanced',
@@ -194,12 +195,26 @@ export class ChatUserActionsComponent {
    protected readonly target = computed(() => userActionTarget(this.block()));
    /** With a days picker the two word cloud buttons are the same action: the 1-day one stays. */
    protected readonly actions = computed(() =>
-      mergeActions(this.block().actions, [['wordCloud1', 'wordCloud7']]).sort(liftAfterBlock),
+      withTriangulation(mergeActions(this.block().actions, [['wordCloud1', 'wordCloud7']])).sort(liftAfterBlock),
    );
 
    protected readonly deleted = computed(() => this.block().user?.status === 'DELETED');
    protected readonly lastSeen = computed(() => toDate(this.block().user?.lastSeen));
    protected readonly activeBlock = computed(() => activeDisqusBlock(this.block().user?.disqusBlocked));
+}
+
+/** The triangulation is offered on every user, with the comments, also when the server does not list it. */
+function withTriangulation(actions: UserAction[]): UserAction[] {
+   if (actions.some((a) => a.id === 'triangulation')) return actions;
+   const triangulation: UserAction = {
+      id: 'triangulation',
+      group: 'comments',
+      label: 'Háromszögelés',
+      message: 'Dolgozd fel a felhasználó kommentjeit, és a bennük említett helyeket háromszögeld be a térképen.',
+   };
+   // Right after the last of the comment actions; the groups are drawn in their own order either way.
+   const at = actions.map((a) => a.group).lastIndexOf('comments');
+   return at === -1 ? [...actions, triangulation] : [...actions.slice(0, at + 1), triangulation, ...actions.slice(at + 1)];
 }
 
 /** Keeps the server's order, except that lifting a block sits right after the block. */

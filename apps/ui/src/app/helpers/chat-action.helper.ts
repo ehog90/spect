@@ -107,6 +107,13 @@ export const USER_ACTION_FORMS: Partial<Record<UserActionId, ChatActionForm>> = 
       params: [count(20, [10, 20, 50, 100])],
       message: ({ who }, t) => `Mutasd ${who} utolsó ${t['limit']} regorozását.`,
    },
+   // Asks for the comments to be processed, which is what makes Claude look for places in them (`maps` block).
+   triangulation: {
+      label: 'Háromszögelés',
+      params: [days(7, [1, 3, 7, 14, 30])],
+      message: ({ who }, t) =>
+         `Dolgozd fel ${who} elmúlt ${t['days']} napi kommentjeit, és a bennük említett helyeket (utca, tér, település, ország) háromszögeld be a térképen.`,
+   },
    votesCast: {
       label: 'Leadott szavazatok',
       params: [

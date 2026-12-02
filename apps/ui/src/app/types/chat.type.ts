@@ -151,6 +151,7 @@ export type UserActionId =
    | 'slidingWordCloud'
    | 'lastComments'
    | 'lastRegorings'
+   | 'triangulation'
    | 'votesCast'
    | 'votesReceived'
    | 'voteBalance'
@@ -371,6 +372,16 @@ export type MapMarker = {
    address: string | null;
    /** Disqus ID of the comment that mentions the place; null when the user asked about the place. */
    commentId: string | null;
+   /**
+    * Disqus ID of the author of that comment; null with `commentId` for a direct question. Turns stored before this
+    * field existed lack it: read it with `?? null`.
+    */
+   userId?: string | null;
+   /**
+    * True when the marker only approximates a vague area or direction ("Szaharától délre"), shown by the nearest
+    * named region. Stored turns lack it: read `approximate ?? false`.
+    */
+   approximate?: boolean;
    /** Suggested zoom (3 country … 18 street); null: choose from the markers. */
    zoom: number | null;
 };
@@ -655,6 +666,10 @@ export type ChatBlockContext = {
    /** Bumped by "Frissítés"; 0 until the first refresh. */
    refreshTick: Signal<number>;
    refresh: () => void;
+   /** The users the answer is about, for blocks that show a user next to something (a map marker's author). */
+   users: Signal<User[]>;
+   /** The comments the answer is about, for blocks that point at one (a map marker's comment). */
+   comments: Signal<Comment[]>;
    /** Opens the user's cadre sheet. */
    openUser: (userId: string) => void;
 };

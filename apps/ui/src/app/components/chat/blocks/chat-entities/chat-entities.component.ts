@@ -177,6 +177,8 @@ export class ChatEntitiesComponent implements OnInit {
          wake: () => this.awake.update((keys) => new Set(keys).add(key)),
          refreshTick: computed(() => this.refreshes()[key] ?? 0),
          refresh: () => this.refreshes.update((ticks) => ({ ...ticks, [key]: (ticks[key] ?? 0) + 1 })),
+         users: computed(() => this.message().users),
+         comments: computed(() => this.message().comments),
          openUser: (userId) => void this.openCadreSheet(userId),
       };
       this.contexts.set(key, context);
