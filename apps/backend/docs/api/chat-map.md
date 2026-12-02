@@ -51,7 +51,7 @@ Example for "Hol van Sal Rei?":
 
 ## Comment and author
 
-A marker from an analysed comment has both `commentId` and `userId` (the comment's author). The same comment and user
+The server guarantees it: whenever a marker has a `commentId`, the chat fills `userId` from the comment itself (Claude's own value is not trusted) and adds the comment and its author to `comments` and `users`, even if Claude attached neither. A marker from an analysed comment has both `commentId` and `userId` (the comment's author). The same comment and user
 are also in the answer's `comments` and `users` arrays, hydrated as usual, so look them up there by ID to show the
 author's name and the comment text in the marker popup. Both are `null` for a marker from a direct "Hol van …?" question.
 Older turns have no `userId` in their markers: read it as `marker.userId ?? null`.

@@ -315,6 +315,7 @@ public sealed class ChatService(
             var resolveTask = entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
             var userChoices = await entityResolver.ResolveUserChoicesAsync(selection.UserChoices, cancellationToken);
             var (users, comments, threads) = await resolveTask;
+            var maps = await AddMapAuthorsAsync(selection.Maps, users, comments, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             if (summaryTask is not null)
             {
@@ -334,7 +335,7 @@ public sealed class ChatService(
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
                 [], [], [],
-                selection.Maps,
+                maps,
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -1130,6 +1131,43 @@ public sealed class ChatService(
             ? Math.Clamp(parsed, 1, MaxBackfillHours)
             : null;
         return new BackfillChoiceBlock(hours, BackfillChoiceBlock.AllOptions);
+    }
+
+    /// <summary>
+    /// Fills the author of every map marker that names a comment, from the comment itself (Claude often gives only
+    /// the comment ID, and its <c>userId</c> is not trusted over the comment's own author), and loads the authors
+    /// that are not among <paramref name="users"/> yet, so the answer always carries the user next to the coordinates.
+    /// </summary>
+    private async Task<IReadOnlyList<MapBlock>> AddMapAuthorsAsync(IReadOnlyList<MapBlock> maps, List<SpectBackend.Entities.Intermediate.User> users,
+        List<SpectBackend.Entities.Mongo.Comment> comments, CancellationToken cancellationToken)
+    {
+        if (maps.Count == 0 || maps.All(map => map.Markers.All(marker => marker.CommentId is null)))
+        {
+            return maps;
+        }
+
+        var authors = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var comment in comments)
+        {
+            if (comment.CommentBody?.DisqusId is { } commentId && comment.CommentBody.Author?.UserId is { } userId)
+            {
+                authors.TryAdd(commentId, userId);
+            }
+        }
+
+        var filled = maps.Select(map => new MapBlock(map.Markers
+            .Select(marker => marker.CommentId is { } id && authors.TryGetValue(id, out var author)
+                ? marker with { UserId = author }
+                : marker)
+            .ToList())).ToList();
+
+        var missing = filled.SelectMany(map => map.Markers).Select(marker => marker.UserId).OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .Where(id => users.All(user => user.UserId != id))
+            .ToList();
+        var loaded = await Task.WhenAll(missing.Select(id => entityResolver.FetchUserAsync(id, cancellationToken)));
+        users.AddRange(loaded.OfType<SpectBackend.Entities.Intermediate.User>());
+        return filled;
     }
 
     /// <summary>

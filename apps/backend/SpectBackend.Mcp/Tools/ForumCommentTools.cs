@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
 
@@ -34,35 +33,10 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var to = DateTime.UtcNow;
         var from = to.AddHours(-hours);
 
-        // The search is newest first, so reading stops at the first comment older than the period.
-        var comments = new List<CommentDto>();
-        var truncated = false;
-        using (var cursor = await mongoDao.SearchCommentsCursored(cancellationToken, CommentSearchTextContains.AND,
-                   new HashSet<string>(), new HashSet<string>([forum], StringComparer.Ordinal), [], take + 1,
-                   batchSize: take + 1))
-        {
-            var done = false;
-            while (!done && await cursor.MoveNextAsync(cancellationToken))
-            {
-                foreach (var comment in cursor.Current)
-                {
-                    if ((comment.CommentBody?.Time ?? default) < from)
-                    {
-                        done = true;
-                        break;
-                    }
-
-                    if (comments.Count == take)
-                    {
-                        truncated = true;
-                        done = true;
-                        break;
-                    }
-
-                    comments.Add(CommentDto.From(comment));
-                }
-            }
-        }
+        // One more than asked, to tell whether the period had more comments than the limit.
+        var found = await mongoDao.GetForumCommentsSinceAsync(forum, from, take + 1, cancellationToken);
+        var truncated = found.Count > take;
+        var comments = found.Take(take).Select(CommentDto.From).ToList();
 
         return new ForumComments(forum, from, to, truncated, comments);
     }

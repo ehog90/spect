@@ -1322,6 +1322,24 @@ namespace SpectBackend.Services
             return await cursor.ToListAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetForumCommentsSinceAsync(string forumId, DateTime fromUtc, int limit,
+            CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.ForumId, forumId),
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, fromUtc));
+            var options = new FindOptions<Comment>
+            {
+                // comment.time: -1 walks the newest comments first, and the time bound plus the limit stop the scan.
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
+                    .Descending(x => x.CommentBody.DisqusId),
+                Limit = limit,
+                Hint = new BsonDocument("comment.time", -1)
+            };
+            using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
         public async Task<List<Comment>> GetLastThreadCommentsAsync(string threadId, int limit,
             CancellationToken cancellationToken = default)
         {

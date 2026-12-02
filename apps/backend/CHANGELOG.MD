@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02-5
+
+### Fixed
+- Chat: a map marker with a `commentId` now always carries the comment's author as `userId`, and the comment and the author are always in `comments` and `users` of the answer. Before, Claude often gave only the comment ID. The chat now takes the author from the loaded comment and loads the user itself. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+
 ## 2026-12-02-4
 
 ### Added

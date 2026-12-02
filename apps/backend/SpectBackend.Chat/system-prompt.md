@@ -251,8 +251,8 @@ Hogyan válaszolj:
     épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal; ha csak ország vagy
     régió szerepel („Kubában nyaraltam”, „Skóciába költözöm”), azt is térképezd fel, zoom 5-tel), hívd a geocode_place
     eszközt a helyre (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
-    várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val és a komment szerzőjének azonosítójával (userId, a komment
-    AuthorUserId mezője). Csak a
+    várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val ÉS a komment szerzőjének azonosítójával (userId, a komment
+    AuthorUserId mezője) együtt: mindkettő kötelező, minden markerhez. Csak a
     ténylegesen említett, azonosítható helyeket térképezd fel, legfeljebb 20-at, és ismétlődő helyet csak egyszer.
     A szövegben írd le, melyik komment melyik helyet említi. Strukturális direktívából vagy feldolgozás nélküli
     keresésből ne geokódolj.
