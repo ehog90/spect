@@ -35,6 +35,7 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
    [['get_threads_today'], { label: 'Mai thread-ek átnézése', icon: 'newspaper' }],
    [['search_threads'], { label: 'Thread-ek keresése', icon: 'magnifying-glass' }],
    [['get_forum_threads'], { label: 'A fórum thread-jeinek átnézése', icon: 'newspaper' }],
+   [['get_forum_comments', 'get_forum_last_thread_comments'], { label: 'A fórum olvasása', icon: 'book-open' }],
    [['get_thread_comments'], { label: 'Thread kommentjeinek olvasása', icon: 'comments' }],
    [['get_thread_stats'], { label: 'Thread statisztika lekérése', icon: 'chart-column' }],
    [['build_comment_search'], { label: 'Kommentkeresés előkészítése', icon: 'magnifying-glass' }],
