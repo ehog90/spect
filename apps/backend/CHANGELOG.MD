@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02-3
+
+### Added
+- MCP: `get_forum_comments` (comments of one forum from the last `lastHours` hours, 1 by default, at most 744; `limit` 1-200, 50 by default; `Truncated` says when more were posted) and `get_forum_last_thread_comments` (the forum's newest created thread and its latest `limit` comments, replies included). Both return the comments to Claude; the chat uses them only when the user asks to read or analyse comments, otherwise it shows them with `build_comment_search`. No change to the chat response; the `tool` events are described in [`docs/api/chat-tool-events.md`](docs/api/chat-tool-events.md).
+
 ## 2026-12-02-2
 
 Incremental to 2026-12-02-1.

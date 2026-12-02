@@ -1322,6 +1322,20 @@ namespace SpectBackend.Services
             return await cursor.ToListAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetLastThreadCommentsAsync(string threadId, int limit,
+            CancellationToken cancellationToken = default)
+        {
+            var options = new FindOptions<Comment>
+            {
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
+                    .Descending(x => x.CommentBody.DisqusId),
+                Limit = limit
+            };
+            using var cursor = await _comments.FindAsync(
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId), options, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
         public async Task<List<Comment>> GetThreadCommentsInRangeAsync(string threadId, DateTime fromUtc,
             DateTime toUtc, int limit, CancellationToken cancellationToken = default)
         {

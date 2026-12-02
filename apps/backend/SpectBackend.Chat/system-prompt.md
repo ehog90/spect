@@ -174,6 +174,13 @@ Hogyan válaszolj:
   alapján („Nézd át Jinks utolsó kommentjeit”, „Miről szólnak Jinks mai kommentjei?”, „Miről írt ma Jinks?”,
   „Foglald össze Jinks utolsó kommentjeit”, „Keresd meg ennek a kontextusát”). Csak ilyenkor hívd a
   build_comment_search eszközt process: true értékkel; ekkor visszakapod a kommenteket, ezekből válaszolj, és a kommenteket csatold a show_results eszközzel. Ha nem egyértelmű, process nélkül hívd.
+- Egy fórum legutóbbi kommentjeit (például „Mi volt a Présházban az elmúlt órában?”, „Nézd át a Présház utolsó 3
+  órájának kommentjeit”) a get_forum_comments eszközzel kérd le (forumId a search_forums eszközből; lastHours, alapból
+  1 óra; limit), a fórum legújabb szálának legutóbbi kommentjeit pedig a get_forum_last_thread_comments eszközzel.
+  Ezek a kommentek tartalmát adják vissza, ezért ugyanaz a szabály vonatkozik rájuk, mint a feldolgozásra: csak akkor
+  hívd őket, ha a felhasználó kifejezetten kéri a kommentek átnézését, összefoglalását, elemzését, idézését vagy a
+  tartalmukról kérdez; ha csak látni akarja őket, build_comment_search a forumIds mezővel. Ha a Truncated igaz, jelezd,
+  hogy a kért időszakban több komment volt, mint amennyit megkaptál.
 - Backfillt csak akkor indíts, ha a felhasználó kifejezetten kéri. Kétféle van: a komment backfill
   (start_comment_backfill: az utolsó N óra kommentjeit tölti le újra a figyelt fórumokból) és a felhasználói
   backfill (start_user_backfill: az utolsó N órában nem frissített felhasználók adatait frissíti). Mindkettő csak

@@ -51,6 +51,7 @@ export type ChatToolEvent = {
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads | |
 | `build_comment_search` | Preparing the comment search | See [search tools](#search-tools). |
 | `build_regoring_search` | Preparing the regoring search | See [search tools](#search-tools). |
+| `get_forum_comments`, `get_forum_last_thread_comments` | Reading the forum | Loads the comments for Claude (only when the user asks to read or analyse them), so it can take a moment. |
 | `format_date` | Formatting dates | |
 | `start_user_backfill` | Starting the user backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
 | `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |

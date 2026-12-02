@@ -165,6 +165,9 @@ namespace SpectBackend.Interfaces
             CancellationToken cancellationToken = default);
         Task<List<Comment>> GetRepliesToCommentsAsync(string threadId, IReadOnlyCollection<string> parentCommentIds,
             int limit, CancellationToken cancellationToken = default);
+        /// <summary>The newest comments of one thread (replies included), newest first.</summary>
+        Task<List<Comment>> GetLastThreadCommentsAsync(string threadId, int limit,
+            CancellationToken cancellationToken = default);
         Task<List<Comment>> GetThreadCommentsInRangeAsync(string threadId, DateTime fromUtc, DateTime toUtc,
             int limit, CancellationToken cancellationToken = default);
 
