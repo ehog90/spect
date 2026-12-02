@@ -15,7 +15,7 @@ public sealed class DisqusBlockTools(UserWorkerApiClient userWorker)
      Description("Block a user on Disqus for a period: SMALL = 1 day, MEDIUM = 1 week, LARGE = 1 month, MEGA = indefinite. " +
                  "Blocking an already blocked user replaces the block and restarts the period. The owner's profile cannot be blocked. " +
                  "Call it only when the user explicitly asks to block that user and says the block type. " +
-                 "When the user asks for a block without saying the type, do not call it: ask with the Disqus block choice.")]
+                 "When the user asks for a block without saying the type, do not call it: call show_results with the disqusBlockChoice field (userId), because the client only shows the type choice from that block.")]
     public async Task<DisqusBlockResult> SetDisqusBlock(
         [Description("Disqus user ID of the user to block.")] string userId,
         [Description("SMALL (1 day), MEDIUM (1 week), LARGE (1 month) or MEGA (indefinite).")] string type,

@@ -1482,6 +1482,8 @@ public sealed class ChatService(
                     description =
                         "Ask the user which Disqus block type to apply to a user, when they asked to block the user " +
                         "without saying the type (SMALL = 1 day, MEDIUM = 1 week, LARGE = 1 month, MEGA = indefinite). " +
+                        "This is the ONLY way the client receives the choice: a text question alone shows nothing, so always " +
+                        "call show_results with this field when the type is missing. " +
                         "The client shows the choice and sends the answer as the next message; nothing is blocked now. " +
                         "Do not use it when the type is clear: then call set_disqus_block.",
                     properties = new Dictionary<string, object>
