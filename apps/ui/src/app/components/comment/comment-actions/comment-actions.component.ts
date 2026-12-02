@@ -9,7 +9,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SvgGlyphComponent } from '@components/svg-glyph/svg-glyph.component';
 import { SpeechIconComponent } from '@components/icons/speech-icon/speech-icon.component';
 import { DisqusIconComponent } from '@components/icons/disqus-icon/disqus-icon.component';
-import { CommentVotesComponent } from '@components/comment/comment-votes/comment-votes.component';
 import { CommentUserBadgeComponent } from '@components/comment/comment-user-badge/comment-user-badge.component';
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
@@ -37,7 +36,6 @@ const MENU_POSITIONS: ConnectedPosition[] = [
       SvgGlyphComponent,
       SpeechIconComponent,
       DisqusIconComponent,
-      CommentVotesComponent,
       CommentUserBadgeComponent,
    ],
    host: { '[class.compact]': 'compact()' },
@@ -73,7 +71,7 @@ export class CommentActionsComponent extends WithUserStatus {
    public downvotes = computed(() => this.comment().votesData.downvotes.length);
    public hasUpvotes = computed(() => this.upvotes() > 0);
    public hasDownvotes = computed(() => this.downvotes() > 0);
-   public hasMenu = computed(() => !this.blocking() || this.hasUpvotes() || this.hasDownvotes());
+   public hasMenu = computed(() => !this.blocking());
 
    public readonly menuPositions = MENU_POSITIONS;
 

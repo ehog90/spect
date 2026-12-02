@@ -34,7 +34,6 @@ import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component'
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
-import { CommentVotesComponent } from './comment-votes/comment-votes.component';
 import { CommentUserBadgeComponent } from './comment-user-badge/comment-user-badge.component';
 import { CommentHeaderComponent } from './comment-header/comment-header.component';
 import { CommentBodyComponent } from './comment-body/comment-body.component';

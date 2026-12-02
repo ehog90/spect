@@ -7,6 +7,10 @@
          [time]="comment().commentBody.time"
          [foreground]="forumForeground()"
          [blocked]="blocking()"
+         [upvoters]="votesData().upvotes"
+         [downvoters]="votesData().downvotes"
+         [votesVisible]="votesVisible()"
+         (votesToggled)="votesToggled.emit()"
       >
          <div class="actions-group">
             <ng-content />
@@ -40,31 +44,7 @@
             [style.--menu-bg]="menuColors().bg"
             [style.--menu-fg]="menuColors().fg"
          >
-            @if (hasUpvotes() || hasDownvotes()) {
-               <button
-                  class="menu-item"
-                  type="button"
-                  cdkMenuItem
-                  (cdkMenuItemTriggered)="votesToggled.emit()"
-               >
-                  <fa-icon class="menu-icon" [icon]="['fas', 'users']" />
-                  <span class="menu-label">{{
-                     votesVisible() ? 'Szavazók elrejtése' : 'Szavazók'
-                  }}</span>
-                  <span class="menu-meta">
-                     @if (hasUpvotes()) {
-                        <span><fa-icon [icon]="['fas', 'thumbs-up']" /> {{ upvotes() }}</span>
-                     }
-                     @if (hasDownvotes()) {
-                        <span><fa-icon [icon]="['fas', 'thumbs-down']" /> {{ downvotes() }}</span>
-                     }
-                  </span>
-               </button>
-            }
             @if (!blocking()) {
-               @if (hasUpvotes() || hasDownvotes()) {
-                  <div class="menu-separator" role="separator"></div>
-               }
                <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="speechRequested.emit()">
                   <regor-svg-glyph class="menu-icon"><regor-speech-icon /></regor-svg-glyph>
                   <span class="menu-label">Felolvasás</span>
@@ -145,11 +125,4 @@
          </div>
       </ng-template>
    </div>
-   @if (votesVisible()) {
-      <regor-comment-votes
-         [upvoters]="votesData().upvotes"
-         [downvoters]="votesData().downvotes"
-         [visualData]="visualData()"
-      />
-   }
 </div>

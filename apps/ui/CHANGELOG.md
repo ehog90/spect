@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02-1
+
+### Changed
+
+- Comments: the voters are always visible in the user badge, in the tinted bar, on a row of their own under the picture, name and actions, starting in line with the name (the badge's corner radius is fixed, so it does not change with the extra row). They are overlapping profile pictures, each with a small green 👍 or red 👎 for the direction of its vote. At most 20 are shown; with more, a **+N** button at the end opens the full list inside the badge (**Kevesebb** closes it). The voter list below the comment and the **Szavazók** menu item are gone. New `regor-comment-voter-stack`; `regor-comment-user-badge` takes `upvoters`, `downvoters` and `votesVisible` and emits `votesToggled`; `regor-comment-votes` is removed.
+
 ## 2026-11-27-1
 
 ### Added

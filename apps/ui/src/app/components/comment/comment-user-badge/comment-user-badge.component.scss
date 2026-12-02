@@ -24,8 +24,19 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
    // The padding gives the glass pill room around its content; the negative margin keeps the content where it was.
    padding: $glass-inset;
    margin: -$glass-inset;
-   border-radius: 999px;
+   // The voters wrap onto a row of their own; the picture, name and actions keep the first row.
+   flex-wrap: wrap;
+   row-gap: 0.25rem;
+   // Where the name starts, for the voter row to line up with.
+   --vs-indent: #{$avatar-size + math.div($toolbar-height, 8)};
+   // A fixed radius, so the pill's corners look the same with or without the voter row.
+   border-radius: math.div($avatar-size, 2) + $glass-inset;
    transition: color 0.35s ease;
+
+   @media (max-width: 575.98px) {
+      --vs-indent: #{$avatar-size-sm + math.div($toolbar-height, 8)};
+      border-radius: math.div($avatar-size-sm, 2) + $glass-inset;
+   }
 
    &::before {
       content: '';
@@ -38,6 +49,10 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
       pointer-events: none;
       transition: opacity 0.35s ease;
    }
+}
+
+.badge.badge-plain {
+   --vs-indent: 0px;
 }
 
 .badge-glass {
@@ -104,7 +119,7 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
 
 .meta {
    display: flex;
-   flex: 1 1 auto;
+   flex: 1 1 0;
    flex-direction: column;
    align-items: flex-start;
    gap: 0.1rem;
@@ -161,6 +176,15 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
 :host(.compact) {
    .badge {
       gap: 0.4rem;
+      --vs-indent: 2.15rem;
+
+      @media (max-width: 575.98px) {
+         --vs-indent: 2rem;
+      }
+   }
+
+   .badge.badge-plain {
+      --vs-indent: 0px;
    }
 
    .badge-actions {
