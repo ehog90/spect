@@ -30,6 +30,8 @@ export type MapMarker = {
    address: string | null;
    /** Disqus ID of the comment that mentions the place; null when the user asked about the place. Look it up in `comments` to link it. */
    commentId: string | null;
+   /** Disqus user ID of the comment's author; null together with `commentId`. Look it up in `users`. */
+   userId: string | null;
    /** Suggested zoom (3 country … 18 street); null: choose from the markers. */
    zoom: number | null;
 };
@@ -41,12 +43,19 @@ Example for "Hol van Sal Rei?":
 {
   "text": "Sal Rei Zöld-foki Köztársaság Boa Vista szigetén van (16,18° É, 22,92° Ny).",
   "maps": [{ "markers": [{ "label": "Sal Rei", "lat": 16.1783, "lon": -22.9161,
-                           "address": "Sal Rei, Boa Vista, Zöld-foki Köztársaság", "commentId": null, "zoom": 12 }] }]
+                           "address": "Sal Rei, Boa Vista, Zöld-foki Köztársaság", "commentId": null, "userId": null, "zoom": 12 }] }]
 }
 ```
+
+## Comment and author
+
+A marker from an analysed comment has both `commentId` and `userId` (the comment's author). The same comment and user
+are also in the answer's `comments` and `users` arrays, hydrated as usual, so look them up there by ID to show the
+author's name and the comment text in the marker popup. Both are `null` for a marker from a direct "Hol van …?" question.
+Older turns have no `userId` in their markers: read it as `marker.userId ?? null`.
 
 ## UI
 
 1. Render the map under the answer text. One marker: centre on it at `zoom` (12 when null). Several: fit the map to all markers.
-2. A marker popup shows `label` and `address`; when `commentId` is set, link it to the comment card.
+2. A marker popup shows `label` and `address`; when `commentId` is set, link it to the comment card, and show the author from `users` (`userId`).
 3. Markers are not editable; a place the geocoder could not find simply has no marker (the text says so).

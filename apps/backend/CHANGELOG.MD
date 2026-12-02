@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02-2
+
+Incremental to 2026-12-02-1.
+
+### Added
+- Chat: `MapMarker` has a new `userId` (Disqus ID of the author of the comment that mentions the place; `null` with `commentId` for a direct question). The marker's comment and author are also added to `comments` and `users` of the answer. Stored turns from before this release lack `userId`: read it with `?? null`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+
 ## 2026-12-02-1
 
 ### Added

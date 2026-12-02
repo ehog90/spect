@@ -276,7 +276,8 @@ public sealed class EntitySelection
     {
         foreach (var marker in markers)
         {
-            _mapMarkers.RemoveAll(existing => existing.Lat == marker.Lat && existing.Lon == marker.Lon);
+            _mapMarkers.RemoveAll(existing => existing.Lat == marker.Lat && existing.Lon == marker.Lon &&
+                existing.CommentId == marker.CommentId);
             if (_mapMarkers.Count < MapBlock.MaxMarkers)
             {
                 _mapMarkers.Add(marker);

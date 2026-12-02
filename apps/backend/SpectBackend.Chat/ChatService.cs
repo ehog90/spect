@@ -789,7 +789,11 @@ public sealed class ChatService(
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
                 selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
                 selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
-                selection.AddMapMarkers(ReadMapMarkers(toolUse.Input));
+                var markers = ReadMapMarkers(toolUse.Input).ToList();
+                selection.AddMapMarkers(markers);
+                // The comment and its author come with the answer (users, comments), so the UI can show them next to the marker.
+                selection.Add(markers.Select(marker => marker.UserId).OfType<string>(),
+                    markers.Select(marker => marker.CommentId).OfType<string>(), [], []);
                 selection.AddUserChoices(ReadUserChoices(toolUse.Input));
             }
 
@@ -1152,7 +1156,8 @@ public sealed class ChatService(
             int? zoom = item.TryGetProperty("zoom", out var zoomValue) && zoomValue.TryGetInt32(out var z)
                 ? Math.Clamp(z, 3, 18)
                 : null;
-            yield return new MapMarker(label, lat, lon, ReadText(item, "address"), ReadText(item, "commentId"), zoom);
+            yield return new MapMarker(label, lat, lon, ReadText(item, "address"), ReadText(item, "commentId"),
+                ReadText(item, "userId"), zoom);
         }
     }
 
@@ -1525,6 +1530,7 @@ public sealed class ChatService(
                             ["lon"] = new { type = "number", minimum = -180, maximum = 180, description = "Longitude from geocode_place." },
                             ["address"] = new { type = "string", description = "The DisplayName from geocode_place. Optional." },
                             ["commentId"] = new { type = "string", description = "Disqus ID of the comment that mentions the place. Omit when the user asked about the place directly." },
+                            ["userId"] = new { type = "string", description = "Disqus user ID of the author of that comment (AuthorUserId). Give it together with commentId." },
                             ["zoom"] = new { type = "integer", minimum = 3, maximum = 18, description = "Suggested zoom: 5 country, 10 city, 14 district, 17 street or square. Optional." }
                         },
                         required = new[] { "label", "lat", "lon" },
