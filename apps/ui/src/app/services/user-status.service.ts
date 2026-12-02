@@ -1,69 +1,49 @@
 import { Injectable, inject } from '@angular/core';
-import { chunk, uniq } from '@helpers/array-utils';
-import { merge, Subject } from 'rxjs';
-import { bufferTime } from 'rxjs/operators';
+import { BatchedLookup } from '@helpers/batched-lookup';
+import { map } from 'rxjs/operators';
 
 import { User, UserForumActivity } from '@app/types/user.type';
 import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
+export type UserStatus = { userId: string; userData: User | null };
+
 @Injectable({
    providedIn: 'root',
 })
 export class UserStatusService {
-   private backendService = inject(BackendService);
-   private userDataService = inject(UserDataService);
+   private readonly backendService = inject(BackendService);
+   private readonly userDataService = inject(UserDataService);
 
-   private readonly chunkSize = 20;
+   private readonly statuses = new BatchedLookup<UserStatus>({
+      fetch: (ids) =>
+         this.userDataService
+            .getBulkUserInfo(ids)
+            .pipe(map((users) => users.map((userData) => ({ userId: userData.userId, userData })))),
+      keyOf: (status) => status.userId,
+      missing: (userId) => ({ userId, userData: null }),
+      windowMs: 80,
+      chunkSize: 50,
+      concurrency: 4,
+      ttlMs: 2 * 60_000,
+   });
 
-   public readonly fetchedForumActivities = new Subject<UserForumActivity>();
-   public readonly fetchedUserStatuses = new Subject<{ userId: string; userData: User | null }>();
+   private readonly forumActivities = new BatchedLookup<UserForumActivity>({
+      fetch: (ids) => this.backendService.getBulkUserForumActivity(ids),
+      keyOf: (activity) => activity.userId,
+      windowMs: 80,
+      chunkSize: 20,
+      concurrency: 4,
+      ttlMs: 60_000,
+   });
 
-   constructor() {
-      this.setupBufferedSubscriptions();
+   /** Emits the user's status once (cached and batched across all consumers) and completes. */
+   public watchUserStatus(userId: string) {
+      return this.statuses.watch(userId);
    }
 
-   private setupBufferedSubscriptions(): void {
-      this.createBufferedSubscription(this.statusQueryUserIds, this.getUserStatus.bind(this));
-      this.createBufferedSubscription(this.forumActivityQueryUserIds, this.getUserForumActivity.bind(this));
+   /** Emits the user's forum activity once (cached and batched across all consumers) and completes. */
+   public watchUserForumActivity(userId: string) {
+      return this.forumActivities.watch(userId);
    }
-
-   private createBufferedSubscription(subject: Subject<string>, handler: (userIds: string[]) => void): void {
-      subject.pipe(bufferTime(80)).subscribe((userIds) => handler(uniq(userIds)));
-   }
-
-   public getUserForumActivity(userIds: string[]): void {
-      if (!userIds.length) return;
-
-      merge(
-         chunk(userIds, this.chunkSize).map((chunk) => this.backendService.getBulkUserForumActivity(chunk)),
-      ).subscribe((forumActivities) =>
-         forumActivities.forEach((activities) =>
-            activities.forEach((activity) => this.fetchedForumActivities.next(activity)),
-         ),
-      );
-   }
-
-   public getUserStatus(userIds: string[]): void {
-      if (!userIds.length) return;
-
-      this.userDataService.getBulkUserInfo(userIds).subscribe((userData) => {
-         const fetchedUserData: { userId: string; userData: User | null }[] = userIds.map((userId) => ({
-            userId,
-            userData: userData.find((ud) => ud.userId === userId) ?? null,
-         }));
-         const missingUserIds = userIds.filter((id) => !fetchedUserData.find((ud) => ud.userId === id));
-
-         if (missingUserIds.length) {
-            console.warn('Missing users from the database', missingUserIds);
-         }
-
-         fetchedUserData.forEach((user) =>
-            this.fetchedUserStatuses.next({ userId: user.userId, userData: user.userData }),
-         );
-      });
-   }
-
-   public readonly statusQueryUserIds = new Subject<string>();
-   public readonly forumActivityQueryUserIds = new Subject<string>();
 }

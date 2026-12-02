@@ -5,7 +5,6 @@ import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { User, UserForumActivity } from '@app/types/user.type';
 import { UserStatusService } from './../services/user-status.service';
-import { filter } from 'rxjs/operators';
 
 @Directive()
 @UntilDestroy()
@@ -32,41 +31,23 @@ export class WithUserStatus implements OnInit {
       }
    }
 
-   protected queryUserForumActivity(): void {
-      this.userStatusService.forumActivityQueryUserIds.next(this.userId());
-   }
-
-   protected queryUserStatus(): void {
-      this.userStatusService.statusQueryUserIds.next(this.userId());
-   }
-
    private subscribeToUserForumActivity(): void {
-      this.userStatusService.fetchedForumActivities
-         .pipe(
-            filter((x) => x.userId === this.userId()),
-            monitorSignal(this.userForumActivityMonitor),
-            untilDestroyed(this),
-         )
-         .subscribe((result) => {
-            this.userForumActivity.set(result);
-            this.userForumActivityMonitor.setInactive();
-         });
+      const userId = this.userId();
+      if (!userId) return;
 
-      this.queryUserForumActivity();
+      this.userStatusService
+         .watchUserForumActivity(userId)
+         .pipe(monitorSignal(this.userForumActivityMonitor), untilDestroyed(this))
+         .subscribe((result) => this.userForumActivity.set(result));
    }
 
    private subscribeToUserStatus(): void {
-      this.userStatusService.fetchedUserStatuses
-         .pipe(
-            filter((x) => x.userId === this.userId()),
-            monitorSignal(this.userStatusStreamMonitor),
-            untilDestroyed(this),
-         )
-         .subscribe((result) => {
-            this.fetchedUserStatus.set(result);
-            this.userStatusStreamMonitor.setInactive();
-         });
+      const userId = this.userId();
+      if (!userId) return;
 
-      this.queryUserStatus();
+      this.userStatusService
+         .watchUserStatus(userId)
+         .pipe(monitorSignal(this.userStatusStreamMonitor), untilDestroyed(this))
+         .subscribe((result) => this.fetchedUserStatus.set(result));
    }
 }
