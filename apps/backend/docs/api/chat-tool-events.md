@@ -53,6 +53,7 @@ export type ChatToolEvent = {
 | `build_regoring_search` | Preparing the regoring search | See [search tools](#search-tools). |
 | `get_forum_comments`, `get_forum_last_thread_comments` | Reading the forum | Loads the comments for Claude (only when the user asks to read or analyse them), so it can take a moment. |
 | `format_date` | Formatting dates | |
+| `geocode_place`, `geocode_places` | Looking up places | Finds coordinates with OpenStreetMap Nominatim, at most one place per second (a `geocode_places` call with 10 places takes about 10 seconds); results are cached. Followed by a `maps` block in the `done` event. `failed` when the geocoder is unavailable. |
 | `start_user_backfill` | Starting the user backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
 | `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |
 | `set_disqus_block` | Blocking the user on Disqus | `failed` for the owner's profile. Re-blocking restarts the period. |
@@ -79,7 +80,7 @@ Show the same label in both cases.
 
 | Tool | Why |
 |------|-----|
-| `show_results` | Internal: attaches users, comments, threads and the blocks (`userImages`, `cadreSheets`, `wordClouds`, `slidingWordClouds`, `heatmaps`, `forumActivities`) to the answer. |
+| `show_results` | Internal: attaches users, comments, threads and the blocks (`userImages`, `cadreSheets`, `wordClouds`, `slidingWordClouds`, `heatmaps`, `forumActivities`, `maps`) to the answer. |
 | `get_word_cloud`, `get_word_cloud_window` | The chat returns word cloud blocks and the UI builds the cloud. |
 | `search_comments`, `get_last_comments`, `get_user_comments` | Comments are listed only through `build_comment_search`, which returns a block. |
 | `search_regorings`, `get_last_regorings`, `get_user_regorings` | Regorozások are listed only through `build_regoring_search`, which returns a block. |

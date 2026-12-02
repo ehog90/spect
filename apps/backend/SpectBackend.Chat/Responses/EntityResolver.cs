@@ -267,6 +267,35 @@ public sealed class EntitySelection
         _disqusBlockChoices.Add(choice);
     }
 
+    private readonly List<(double Lat, double Lon, string? CommentId, string? UserId, string? Address)> _geocoded = [];
+
+    /// <summary>Remembers a place the geocoder found, with the comment and author Claude named for it.</summary>
+    public void RecordGeocode(double lat, double lon, string? commentId, string? userId, string? address)
+    {
+        _geocoded.Add((Math.Round(lat, 4), Math.Round(lon, 4), commentId, userId, address));
+    }
+
+    /// <summary>
+    /// Fills what a marker lacks (comment, author, address) from the geocoding call that found its coordinates, so
+    /// Claude does not have to repeat it in <c>show_results</c>, and it is kept when it forgets it.
+    /// </summary>
+    public MapMarker CompleteMarker(MapMarker marker)
+    {
+        var lat = Math.Round(marker.Lat, 4);
+        var lon = Math.Round(marker.Lon, 4);
+        var source = _geocoded.LastOrDefault(g => g.Lat == lat && g.Lon == lon &&
+                                                  (marker.CommentId is null || g.CommentId is null ||
+                                                   g.CommentId == marker.CommentId));
+        return source == default
+            ? marker
+            : marker with
+            {
+                CommentId = marker.CommentId ?? source.CommentId,
+                UserId = marker.UserId ?? source.UserId,
+                Address = marker.Address ?? source.Address
+            };
+    }
+
     private readonly List<MapMarker> _mapMarkers = [];
 
     /// <summary>The map the client draws: one block with all markers of the turn, or none.</summary>

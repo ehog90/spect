@@ -790,7 +790,7 @@ public sealed class ChatService(
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
                 selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
                 selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
-                var markers = ReadMapMarkers(toolUse.Input).ToList();
+                var markers = ReadMapMarkers(toolUse.Input).Select(selection.CompleteMarker).ToList();
                 selection.AddMapMarkers(markers);
                 // The comment and its author come with the answer (users, comments), so the UI can show them next to the marker.
                 selection.Add(markers.Select(marker => marker.UserId).OfType<string>(),
@@ -887,6 +887,11 @@ public sealed class ChatService(
                 }
             }
 
+            if (toolUse.Name is GeocodePlaceToolName or GeocodePlacesToolName && result.IsError != true)
+            {
+                RecordGeocodedPlaces(toolUse.Name, toolUse.Input, result, selection);
+            }
+
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 result.IsError == true ? "failed" : "succeeded"));
             if (IsVoteTool(toolUse.Name) && result.IsError != true)
@@ -918,6 +923,65 @@ public sealed class ChatService(
             };
         }
     }
+
+    private static string? ScalarText(JsonElement value) =>
+        value.ValueKind is JsonValueKind.String or JsonValueKind.Number && value.ToString().Trim() is { Length: > 0 } text
+            ? text
+            : null;
+
+    private const string GeocodePlaceToolName = "geocode_place";
+    private const string GeocodePlacesToolName = "geocode_places";
+
+    /// <summary>
+    /// Remembers the coordinates a geocoding call returned, with the address and the comment and author Claude named
+    /// for the place, so a map marker keeps them even when <c>show_results</c> omits them.
+    /// </summary>
+    private static void RecordGeocodedPlaces(string tool, IReadOnlyDictionary<string, JsonElement> input,
+        CallToolResult result, EntitySelection selection)
+    {
+        var json = result.StructuredContent is { } structured
+            ? structured
+            : JsonSerializer.Deserialize<JsonElement>(
+                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "[]");
+        if (json.ValueKind == JsonValueKind.Object && json.TryGetProperty("result", out var wrapped))
+        {
+            json = wrapped;
+        }
+
+        if (json.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        string? Text(JsonElement element, string name) =>
+            element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
+                ? ScalarText(value)
+                : null;
+
+        lock (selection)
+        {
+            foreach (var item in json.EnumerateArray())
+            {
+                // geocode_place: a list of places, the comment is in the arguments. geocode_places: one entry per
+                // query, with the comment echoed and the place under "match".
+                var batch = tool == GeocodePlacesToolName;
+                var place = batch ? (item.TryGetProperty("match", out var match) ? match : default) : item;
+                var commentId = batch ? Text(item, "commentId") : input.TryGetValue("commentId", out var c) ? ScalarText(c) : null;
+                var userId = batch ? Text(item, "userId") : input.TryGetValue("userId", out var u) ? ScalarText(u) : null;
+                if (place.ValueKind == JsonValueKind.Object && place.TryGetProperty("lat", out var lat)
+                    && lat.TryGetDouble(out var latitude) && place.TryGetProperty("lon", out var lon)
+                    && lon.TryGetDouble(out var longitude))
+                {
+                    selection.RecordGeocode(latitude, longitude, commentId, userId, Text(place, "displayName"));
+                }
+            }
+        }
+    }
+
+    private static string? ScalarText(JsonElement value) =>
+        value.ValueKind is JsonValueKind.String or JsonValueKind.Number && value.ToString().Trim() is { Length: > 0 } text
+            ? text
+            : null;
 
     private static List<Block> ToResultContent(CallToolResult result)
     {
@@ -1567,9 +1631,9 @@ public sealed class ChatService(
                             ["label"] = new { type = "string", description = "Short name of the place, for example \"Bakács tér\"." },
                             ["lat"] = new { type = "number", minimum = -90, maximum = 90, description = "Latitude from geocode_place." },
                             ["lon"] = new { type = "number", minimum = -180, maximum = 180, description = "Longitude from geocode_place." },
-                            ["address"] = new { type = "string", description = "The DisplayName from geocode_place. Optional." },
-                            ["commentId"] = new { type = "string", description = "Disqus ID of the comment that mentions the place. Omit when the user asked about the place directly." },
-                            ["userId"] = new { type = "string", description = "Disqus user ID of the author of that comment (AuthorUserId). Give it together with commentId." },
+                            ["address"] = new { type = "string", description = "Leave it out: the server fills it from the geocoding call." },
+                            ["commentId"] = new { type = "string", description = "Disqus ID of the comment that mentions the place, the same you gave to the geocoding call. Omit when the user asked about the place directly." },
+                            ["userId"] = new { type = "string", description = "Leave it out: the server takes the author from the comment." },
                             ["approximate"] = new { type = "boolean", description = "True when the place is only an approximation: a vague area or direction (\"Szaharától délre\") shown by the nearest named region. Omit for an exact place." },
                             ["zoom"] = new { type = "integer", minimum = 3, maximum = 18, description = "Suggested zoom: 5 country, 10 city, 14 district, 17 street or square. Optional." }
                         },

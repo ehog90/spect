@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-02-10
+
+### Added
+- MCP: `geocode_places` looks up up to 10 places in one call (best match each, `commentId` and `userId` echoed), instead of one `geocode_place` call per place.
+
+### Changed
+- MCP: `get_forum_comments` and `get_forum_last_thread_comments` return a compact form: thread titles (`Threads`) and author names (`Authors`) are listed once, and each comment has only `Id`, `Time`, `AuthorUserId`, `ThreadId`, `Text`, `Images`. These two tools are new, and only the chat's Claude reads them.
+- Chat: `show_results` `maps` markers need only `label`, `lat`, `lon`, `commentId`; the chat fills `address` and `userId` from the geocoding call and the comment. No change to the response format. The chat remembers geocoding results of `geocode_place` and `geocode_places`.
+
+## 2026-12-02-9
+
+### Fixed
+- Chat: map markers lost `commentId` and `userId` when Claude did not repeat them in `show_results`. `geocode_place` now takes `commentId` and `userId` (ignored by the search). The chat remembers them with the coordinates of that call, and fills them into any marker with the same coordinates, before the comment's author is looked up. No change to the response format.
+
 ## 2026-12-02-8
 
 ### Changed

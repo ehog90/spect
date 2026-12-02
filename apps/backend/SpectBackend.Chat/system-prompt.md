@@ -256,10 +256,17 @@ Hogyan válaszolj:
   - Ha a felhasználó kifejezetten kéri a kommentek feldolgozását, és a kommentekben földrajzi helyre utaló jelet
     találsz (például „ma a Bakács téren voltam Budapesten”, „a Vácegres utcában lakom”: utca, tér, település,
     épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal; ha csak ország vagy
-    régió szerepel („Kubában nyaraltam”, „Skóciába költözöm”), azt is térképezd fel, zoom 5-tel), hívd a geocode_place
-    eszközt a helyre (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
-    várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val ÉS a komment szerzőjének azonosítójával (userId, a komment
-    AuthorUserId mezője) együtt: mindkettő kötelező, minden markerhez. Csak a
+    régió szerepel („Kubában nyaraltam”, „Skóciába költözöm”), azt is térképezd fel, zoom 5-tel), hívd a geocode_places (több hely) vagy
+    a geocode_place (egy hely) eszközt a helyre, a komment azonosítójával (commentId) és a szerzőjével (userId)
+    (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
+    várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val.
+    A szerzőt (userId) és a címet (address) a szerver tölti ki, ezeket a maps mezőben ne add meg.
+    Takarékosság: az összes komment szövegét dolgozd fel, de az összes helyet EGYETLEN geocode_places hívással
+    keresd (legfeljebb 10 hely hívásonként; több hely esetén több hívás, egyszerre indítva), ne helyenként
+    geocode_place hívással. Minden helyhez add meg a commentId-t és a komment AuthorUserId-ját is. Az ugyanarra a
+    helyre mutató kommentek közül is mindegyik kapjon markert, de a helyet elég egyszer lekérdezni. A
+    geocode_places és a kommentek lekérése után a show_results maps mezőjében csak a label, lat, lon, commentId
+    (és zoom) szerepeljen, a szöveget a végén rövidre fogd. Csak a
     ténylegesen említett, azonosítható helyeket térképezd fel, legfeljebb 20-at, és ismétlődő helyet csak egyszer.
     A szövegben írd le, melyik komment melyik helyet említi. Strukturális direktívából vagy feldolgozás nélküli
     keresésből ne geokódolj.

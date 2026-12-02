@@ -41,9 +41,10 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var capped = take != int.MaxValue;
         var found = await mongoDao.GetForumCommentsSinceAsync(forum, from, capped ? take + 1 : 0, cancellationToken);
         var truncated = capped && found.Count > take;
-        var comments = found.Take(take).Select(CommentDto.From).ToList();
+        var kept = found.Take(take).ToList();
 
-        return new ForumComments(forum, from, to, truncated, comments);
+        return new ForumComments(forum, from, to, truncated, CompactComment.Threads(kept), CompactComment.Authors(kept),
+            kept.Select(comment => CompactComment.From(comment, withThread: true)).ToList());
     }
 
     [McpServerTool(Name = "get_forum_last_thread_comments", UseStructuredContent = true,
@@ -66,25 +67,73 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var thread = (await mongoDao.GetLastThreadsOfForumAsync(forum, 1, null, cancellationToken)).FirstOrDefault();
         if (thread is null)
         {
-            return new ForumThreadComments(forum, null, []);
+            return new ForumThreadComments(forum, null, new Dictionary<string, string>(), []);
         }
 
         var comments = await mongoDao.GetLastThreadCommentsAsync(thread.ThreadId, Math.Clamp(limit, 1, 200),
             cancellationToken);
-        return new ForumThreadComments(forum, ThreadDto.From(thread), comments.Select(CommentDto.From).ToList());
+        return new ForumThreadComments(forum, ThreadDto.From(thread), CompactComment.Authors(comments),
+            comments.Select(comment => CompactComment.From(comment, withThread: false)).ToList());
     }
 }
 
-[Description("The comments of a forum in a period.")]
+[Description("The comments of a forum in a period, in a compact form: names and thread titles are listed once, not on every comment.")]
 public sealed record ForumComments(
     [property: Description("Disqus forum ID.")] string ForumId,
     [property: Description("Start of the period, UTC, ISO 8601.")] DateTime From,
     [property: Description("End of the period (now), UTC, ISO 8601.")] DateTime To,
     [property: Description("True when the period had more comments than limit; the newest ones are returned.")] bool Truncated,
-    [property: Description("The comments, newest first.")] IReadOnlyList<CommentDto> Comments);
+    [property: Description("Title of each thread that appears in Comments, by ThreadId.")] IReadOnlyDictionary<string, string> Threads,
+    [property: Description("Display name of each author that appears in Comments, by AuthorUserId.")] IReadOnlyDictionary<string, string> Authors,
+    [property: Description("The comments, newest first.")] IReadOnlyList<CompactComment> Comments);
 
-[Description("The newest thread of a forum and its latest comments.")]
+[Description("The newest thread of a forum and its latest comments, in a compact form.")]
 public sealed record ForumThreadComments(
     [property: Description("Disqus forum ID.")] string ForumId,
     [property: Description("The newest thread of the forum; null when the forum has none.")] ThreadDto? Thread,
-    [property: Description("The thread's latest comments, newest first.")] IReadOnlyList<CommentDto> Comments);
+    [property: Description("Display name of each author that appears in Comments, by AuthorUserId.")] IReadOnlyDictionary<string, string> Authors,
+    [property: Description("The thread's latest comments, newest first.")] IReadOnlyList<CompactComment> Comments);
+
+[Description("A comment with only what is needed to read it. Author names and thread titles are in the Authors and Threads lists of the result.")]
+public sealed record CompactComment(
+    [property: Description("Disqus comment ID (DisqusId).")] string? Id,
+    [property: Description("When the comment was posted, ISO 8601.")] DateTime Time,
+    [property: Description("Disqus user ID of the author (AuthorUserId); its name is in Authors.")] string? AuthorUserId,
+    [property: Description("Disqus thread ID; its title is in Threads. Null when the whole result is about one thread.")] string? ThreadId,
+    [property: Description("Raw comment text.")] string? Text,
+    [property: Description("Number of saved images attached to the comment.")] int Images)
+{
+    public static CompactComment From(SpectBackend.Entities.Mongo.Comment comment, bool withThread) =>
+        new(comment.CommentBody?.DisqusId, comment.CommentBody?.Time ?? default,
+            comment.CommentBody?.Author?.UserId, withThread ? comment.ThreadBody?.ThreadId : null,
+            comment.CommentBody?.Message?.Raw, comment.Images?.Count() ?? 0);
+
+    public static Dictionary<string, string> Threads(IEnumerable<SpectBackend.Entities.Mongo.Comment> comments)
+    {
+        var threads = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var comment in comments)
+        {
+            if (comment.ThreadBody?.ThreadId is { } id && comment.ThreadBody.Name is { } name)
+            {
+                threads.TryAdd(id, name);
+            }
+        }
+
+        return threads;
+    }
+
+    public static Dictionary<string, string> Authors(IEnumerable<SpectBackend.Entities.Mongo.Comment> comments)
+    {
+        var authors = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var comment in comments)
+        {
+            var author = comment.CommentBody?.Author;
+            if (author?.UserId is { } id && (author.DisplayName ?? author.UserName) is { } name)
+            {
+                authors.TryAdd(id, name);
+            }
+        }
+
+        return authors;
+    }
+}
