@@ -978,11 +978,6 @@ public sealed class ChatService(
         }
     }
 
-    private static string? ScalarText(JsonElement value) =>
-        value.ValueKind is JsonValueKind.String or JsonValueKind.Number && value.ToString().Trim() is { Length: > 0 } text
-            ? text
-            : null;
-
     private static List<Block> ToResultContent(CallToolResult result)
     {
         List<Block> content = [];
