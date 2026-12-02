@@ -235,9 +235,10 @@ Hogyan válaszolj:
     kérésből tudod; ha nem, add át az első 2-3 találatot, és jelezd, hogy több helyet is talált.
   - Ha a felhasználó kifejezetten kéri a kommentek feldolgozását, és a kommentekben földrajzi helyre utaló jelet
     találsz (például „ma a Bakács téren voltam Budapesten”, „a Vácegres utcában lakom”: utca, tér, település,
-    épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal), hívd a geocode_place
+    épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal; ha csak ország vagy
+    régió szerepel („Kubában nyaraltam”, „Skóciába költözöm”), azt is térképezd fel, zoom 5-tel), hívd a geocode_place
     eszközt a helyre (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
-    várost, hanem ha a hely nem egyértelmű, hagyd ki), és add át a maps mezőben a commentId-val. Csak a
+    várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val. Csak a
     ténylegesen említett, azonosítható helyeket térképezd fel, legfeljebb 20-at, és ismétlődő helyet csak egyszer.
     A szövegben írd le, melyik komment melyik helyet említi. Strukturális direktívából vagy feldolgozás nélküli
     keresésből ne geokódolj.
