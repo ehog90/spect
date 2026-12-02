@@ -32,6 +32,8 @@ export type MapMarker = {
    commentId: string | null;
    /** Disqus user ID of the comment's author; null together with `commentId`. Look it up in `users`. */
    userId: string | null;
+   /** True when the marker is only an approximation of a vague area or direction (for example "Szaharától délre", shown by the Sahel). Draw it as a circle or a faded marker. `false` for exact places. */
+   approximate: boolean;
    /** Suggested zoom (3 country … 18 street); null: choose from the markers. */
    zoom: number | null;
 };
@@ -43,7 +45,7 @@ Example for "Hol van Sal Rei?":
 {
   "text": "Sal Rei Zöld-foki Köztársaság Boa Vista szigetén van (16,18° É, 22,92° Ny).",
   "maps": [{ "markers": [{ "label": "Sal Rei", "lat": 16.1783, "lon": -22.9161,
-                           "address": "Sal Rei, Boa Vista, Zöld-foki Köztársaság", "commentId": null, "userId": null, "zoom": 12 }] }]
+                           "address": "Sal Rei, Boa Vista, Zöld-foki Köztársaság", "commentId": null, "userId": null, "approximate": false, "zoom": 12 }] }]
 }
 ```
 
@@ -58,4 +60,5 @@ Older turns have no `userId` in their markers: read it as `marker.userId ?? null
 
 1. Render the map under the answer text. One marker: centre on it at `zoom` (12 when null). Several: fit the map to all markers.
 2. A marker popup shows `label` and `address`; when `commentId` is set, link it to the comment card, and show the author from `users` (`userId`).
-3. Markers are not editable; a place the geocoder could not find simply has no marker (the text says so).
+3. An `approximate` marker stands for an area, not a point: draw it as a translucent circle (radius from the zoom) or a faded marker, and label it as approximate. Older turns lack the field: read `marker.approximate ?? false`.
+4. Markers are not editable; a place the geocoder could not find simply has no marker (the text says so).

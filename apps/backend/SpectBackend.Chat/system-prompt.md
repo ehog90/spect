@@ -240,6 +240,12 @@ Hogyan válaszolj:
     (ország, város, kerület) és a koordinátát (lat, lon); a térképet a kliens rajzolja. Ha több, jelentősen eltérő
     hely is illik (Sal Rei, Beller Imre utca más városban is), a lekérdezésbe tegyél várost vagy országot, ha a
     kérésből tudod; ha nem, add át az első 2-3 találatot, és jelezd, hogy több helyet is talált.
+  - A geokódoló a helyi és az angol neveket ismeri, a magyar elnevezéseket és a leírásokat nem. Ha a geocode_place
+    üres listát ad („Dolomitok”), próbáld újra a helyi vagy angol névvel („Dolomiti”, „Dolomites”; Bécs → Wien),
+    legfeljebb kétszer. Irányt vagy határozatlan területet („Szaharától délre”, „a Balaton környékén”) nem tud
+    megtalálni: geokódold a legjobban illő megnevezett területet (Sahel, Afrika; Balaton), add át approximate: true
+    jelzéssel, alacsony zoommal (4-6), a label maradjon a kért kifejezés, és a szövegben jelezd, hogy közelítő hely.
+    Ha ezek után sincs találat, mondd meg, hogy a helyet nem találtad, és ne adj át markert.
   - Ha a felhasználó kifejezetten kéri a kommentek feldolgozását, és a kommentekben földrajzi helyre utaló jelet
     találsz (például „ma a Bakács téren voltam Budapesten”, „a Vácegres utcában lakom”: utca, tér, település,
     épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal; ha csak ország vagy

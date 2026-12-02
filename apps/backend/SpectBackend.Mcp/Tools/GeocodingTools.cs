@@ -12,6 +12,8 @@ public sealed class GeocodingTools(NominatimClient nominatim)
      Description("Forward geocoding with OpenStreetMap Nominatim: turn a place name or address (a city, a street, a square, \"Bakács tér, Budapest\") into latitude and longitude, best match first. " +
                  "Countries and regions are valid queries too (\"Cuba\"). " +
                  "Use it when the user asks where a place is, and when comments the user asked you to analyse mention where someone was or is. " +
+                 "The geocoder knows the local and English names, not Hungarian exonyms or descriptions: when a query returns nothing, retry with the local or English name (Dolomitok -> \"Dolomiti\" or \"Dolomites\", Bécs -> \"Wien\"), at most two retries. " +
+                 "It cannot find directions or vague areas (\"Szaharától délre\", \"a Balaton környékén\"): geocode the nearest named region instead (Sahel, Africa; Balaton) and mark that marker approximate in show_results. " +
                  "Always put the city or country into the query when you know it (\"Beller Imre utca, Budapest\"), because a bare street name matches many places. " +
                  "Calls are slow (about a second each, cached) and limited to one per second, so geocode only the places that matter and do not repeat a query. " +
                  "To show the places on a map, pass the lat and lon you got to show_results (maps field); never invent coordinates.")]

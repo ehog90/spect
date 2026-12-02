@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02-4
+
+### Added
+- Chat: `MapMarker` has a new `approximate` boolean: true when the marker only approximates a vague area or direction ("Szaharától délre", shown by the nearest named region). Stored turns lack it: read `approximate ?? false`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+
+### Changed
+- `geocode_place` and the chat prompt: when a name is not found (Hungarian exonyms such as "Dolomitok"), Claude retries with the local or English name ("Dolomiti"), at most twice; when nothing is found it says so and adds no marker.
+
 ## 2026-12-02-3
 
 ### Added

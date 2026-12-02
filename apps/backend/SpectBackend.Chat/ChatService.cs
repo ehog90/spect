@@ -1157,7 +1157,8 @@ public sealed class ChatService(
                 ? Math.Clamp(z, 3, 18)
                 : null;
             yield return new MapMarker(label, lat, lon, ReadText(item, "address"), ReadText(item, "commentId"),
-                ReadText(item, "userId"), zoom);
+                ReadText(item, "userId"),
+                item.TryGetProperty("approximate", out var approximate) && approximate.ValueKind == JsonValueKind.True, zoom);
         }
     }
 
@@ -1531,6 +1532,7 @@ public sealed class ChatService(
                             ["address"] = new { type = "string", description = "The DisplayName from geocode_place. Optional." },
                             ["commentId"] = new { type = "string", description = "Disqus ID of the comment that mentions the place. Omit when the user asked about the place directly." },
                             ["userId"] = new { type = "string", description = "Disqus user ID of the author of that comment (AuthorUserId). Give it together with commentId." },
+                            ["approximate"] = new { type = "boolean", description = "True when the place is only an approximation: a vague area or direction (\"Szaharától délre\") shown by the nearest named region. Omit for an exact place." },
                             ["zoom"] = new { type = "integer", minimum = 3, maximum = 18, description = "Suggested zoom: 5 country, 10 city, 14 district, 17 street or square. Optional." }
                         },
                         required = new[] { "label", "lat", "lon" },
