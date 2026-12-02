@@ -19,6 +19,7 @@ import { Media } from '@app/types/media.type';
 import { DisqusBlockType, User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { RegorModalRef } from '@app/overlays/modal-ref';
+import { DISQUS_BLOCK_OPTIONS, disqusBlockLabel } from '@helpers/disqus-block.helper';
 import { HeatmapComponent, HeatmapScope } from '@components/heatmap/heatmap/heatmap.component';
 import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ReputationPipe } from '../../../pipes/reputation.pipe';
@@ -122,16 +123,8 @@ export class CadreSheetComponent {
       this.displayedInDialog() ? this.userId() : this.routeUserId(),
    );
 
-   protected readonly disqusBlockOptions: { type: DisqusBlockType; label: string }[] = [
-      { type: 'SMALL', label: 'Kisblokk' },
-      { type: 'MEDIUM', label: 'Középblokk' },
-      { type: 'LARGE', label: 'Nagyblokk' },
-      { type: 'MEGA', label: 'Megablokk' },
-   ];
-
-   protected disqusBlockLabel(type: DisqusBlockType): string {
-      return this.disqusBlockOptions.find((option) => option.type === type)?.label ?? type;
-   }
+   protected readonly disqusBlockOptions = DISQUS_BLOCK_OPTIONS;
+   protected readonly disqusBlockLabel = disqusBlockLabel;
 
    public readonly mainStreamMonitor = createMonitorSignal();
    public readonly labelStreamMonitor = createMonitorSignal();

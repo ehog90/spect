@@ -4,6 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { AvatarImageDirective } from '@app/directives/avatar-image.directive';
 import { User } from '@app/types/user.type';
 
+import { CommentBlockChipComponent } from '../comment-block-chip/comment-block-chip.component';
 import { CommentTimeComponent } from '../comment-time/comment-time.component';
 import { CommentVoterStackComponent } from '../comment-voter-stack/comment-voter-stack.component';
 
@@ -15,7 +16,14 @@ import { CommentVoterStackComponent } from '../comment-voter-stack/comment-voter
    selector: 'regor-comment-user-badge',
    templateUrl: './comment-user-badge.component.html',
    styleUrls: ['./comment-user-badge.component.scss'],
-   imports: [NgStyle, FaIconComponent, CommentTimeComponent, CommentVoterStackComponent, AvatarImageDirective],
+   imports: [
+      NgStyle,
+      FaIconComponent,
+      CommentBlockChipComponent,
+      CommentTimeComponent,
+      CommentVoterStackComponent,
+      AvatarImageDirective,
+   ],
    host: { '[class.compact]': 'compact()' },
 })
 export class CommentUserBadgeComponent {

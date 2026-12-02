@@ -5,13 +5,8 @@ import { ProfilePictureDirective } from '@app/directives/profile-picture.directi
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FormatToNowPipe } from '@app/pipes/format-to-now.pipe';
 import type { DisqusBlockType } from '@app/types/user.type';
-
-const BLOCK_LABELS: Record<DisqusBlockType, string> = {
-   SMALL: 'Kisblokk',
-   MEDIUM: 'Középblokk',
-   LARGE: 'Nagyblokk',
-   MEGA: 'Megablokk',
-};
+import { activeDisqusBlock } from '@helpers/disqus-block.helper';
+import { CommentBlockChipComponent } from '@components/comment/comment-block-chip/comment-block-chip.component';
 
 function toDate(value: Date | string | null | undefined): Date | null {
    if (!value) return null;
@@ -22,7 +17,7 @@ function toDate(value: Date | string | null | undefined): Date | null {
 /** A compact profile of one user, loaded by ID: who an action of the chat (a Disqus block) is about. */
 @Component({
    selector: 'regor-chat-user-profile',
-   imports: [DatePipe, FaIconComponent, ProfilePictureDirective, FormatToNowPipe],
+   imports: [DatePipe, FaIconComponent, ProfilePictureDirective, FormatToNowPipe, CommentBlockChipComponent],
    template: `
       @let user = userStatus();
       <div class="up" [class.up-deleted]="isUserDeleted()">
@@ -52,13 +47,8 @@ function toDate(value: Date | string | null | undefined): Date | null {
                      <span class="up-icon"><fa-icon [icon]="['fas', 'trash']" />Törölt</span>
                   }
                </small>
-               @if (currentBlock(); as block) {
-                  <small class="up-block">
-                     <fa-icon [icon]="['fas', 'ban']" />{{ block.label }}
-                     @if (block.until) {
-                        <span>eddig: {{ block.until | date: 'yyyy. MM. dd. HH:mm' }}</span>
-                     }
-                  </small>
+               @if (currentBlock()) {
+                  <regor-comment-block-chip [disqusBlock]="user.disqusBlocked" />
                }
             </span>
          } @else {
@@ -134,18 +124,10 @@ function toDate(value: Date | string | null | undefined): Date | null {
          opacity: 0.75;
       }
 
-      .up-icon,
-      .up-block {
+      .up-icon {
          display: inline-flex;
          align-items: center;
          gap: 0.3rem;
-      }
-
-      .up-block {
-         flex-wrap: wrap;
-         color: var(--bs-danger);
-         font-size: 0.7rem;
-         font-weight: 700;
       }
    `,
    changeDetection: ChangeDetectionStrategy.OnPush,
@@ -161,13 +143,7 @@ export class ChatUserProfileComponent extends WithUserStatus {
    protected readonly joined = computed(() => toDate(this.userStatus()?.joinDate));
    protected readonly lastSeen = computed(() => toDate(this.userStatus()?.lastSeen));
    /** The Disqus block in force, if any: shown so the user sees what the new block replaces. */
-   protected readonly currentBlock = computed(() => {
-      const block = this.userStatus()?.disqusBlocked;
-      if (!block) return null;
-      const until = toDate(block.until);
-      if (until && until.getTime() < Date.now()) return null;
-      return { type: block.type, label: BLOCK_LABELS[block.type] ?? block.type, until };
-   });
+   protected readonly currentBlock = computed(() => activeDisqusBlock(this.userStatus()?.disqusBlocked));
 
    /** The block type in force, once the user is loaded; `null` when none is. */
    public readonly activeBlock = output<DisqusBlockType | null>();

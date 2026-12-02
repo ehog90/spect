@@ -2,14 +2,8 @@ import { ChangeDetectionStrategy, Component, input, linkedSignal, output, signal
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { DisqusBlockChoiceBlock } from '@app/types/chat.type';
 import type { DisqusBlockType } from '@app/types/user.type';
+import { DISQUS_BLOCK_LABELS } from '@helpers/disqus-block.helper';
 import { ChatUserProfileComponent } from './chat-user-profile.component';
-
-const LABELS: Record<DisqusBlockType, string> = {
-   SMALL: 'Kisblokk',
-   MEDIUM: 'Középblokk',
-   LARGE: 'Nagyblokk',
-   MEGA: 'Megablokk',
-};
 
 /**
  * A `disqusBlockChoices` block: the user asked to block someone without naming how long, so one button per block type
@@ -80,7 +74,7 @@ export class ChatDisqusBlockChoiceComponent {
    /** The message to send as the next turn of the same conversation. */
    public readonly chosen = output<string>();
 
-   protected readonly labels = LABELS;
+   protected readonly labels = DISQUS_BLOCK_LABELS;
    /** Once a choice left, the block stays disabled, so the same block is not applied twice. */
    protected readonly sent = linkedSignal<boolean>(() => this.block() && false);
 

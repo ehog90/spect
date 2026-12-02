@@ -1,9 +1,10 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { USER_ACTION_FORMS, mergeActions, userActionTarget } from '@app/helpers/chat-action.helper';
+import { activeDisqusBlock } from '@helpers/disqus-block.helper';
+import { CommentBlockChipComponent } from '@components/comment/comment-block-chip/comment-block-chip.component';
 import { FormatToNowPipe } from '@app/pipes/format-to-now.pipe';
 import type {
    ChatActionGroupMeta,
@@ -12,7 +13,6 @@ import type {
    UserActionId,
    UserActionsBlock,
 } from '@app/types/chat.type';
-import type { DisqusBlockType } from '@app/types/user.type';
 import { ChatActionCardComponent } from './chat-action-card.component';
 
 /** Display order; moderation last. */
@@ -42,13 +42,6 @@ const ICONS: Record<UserActionId, IconName | 'regorfrog'> = {
 
 const TONES: Partial<Record<UserActionId, 'success'>> = { liftDisqusBlock: 'success' };
 
-const BLOCK_LABELS: Record<DisqusBlockType, string> = {
-   SMALL: 'Kisblokk',
-   MEDIUM: 'Középblokk',
-   LARGE: 'Nagyblokk',
-   MEGA: 'Megablokk',
-};
-
 function toDate(value: Date | string | null | undefined): Date | null {
    if (!value) return null;
    const date = new Date(value);
@@ -61,7 +54,13 @@ function toDate(value: Date | string | null | undefined): Date | null {
  */
 @Component({
    selector: 'regor-chat-user-actions',
-   imports: [DatePipe, FaIconComponent, ProfilePictureDirective, FormatToNowPipe, ChatActionCardComponent],
+   imports: [
+      FaIconComponent,
+      ProfilePictureDirective,
+      FormatToNowPipe,
+      ChatActionCardComponent,
+      CommentBlockChipComponent,
+   ],
    template: `
       @let u = block().user;
       <regor-chat-action-card
@@ -75,7 +74,7 @@ function toDate(value: Date | string | null | undefined): Date | null {
          [disabled]="disabled()"
          (chosen)="chosen.emit($event)"
       >
-         <span class="ua-avatar" [class.ua-avatar-blocked]="activeBlock()">
+         <span class="ua-avatar">
             @if (!deleted() && u?.lastKnownNames?.userName) {
                <img [regorProfilePicture]="u!.lastKnownNames.userName" pictureTarget="SRC" alt="" />
             } @else {
@@ -101,15 +100,8 @@ function toDate(value: Date | string | null | undefined): Date | null {
                   <span>#{{ block().userId }}</span>
                }
             </div>
-            @if (activeBlock(); as b) {
-               <div class="ua-blocked">
-                  <fa-icon [icon]="['fas', 'ban']" />{{ b.label }}
-                  @if (b.until) {
-                     <span>· eddig: {{ b.until | date: 'yyyy. MM. dd. HH:mm' }}</span>
-                  } @else {
-                     <span>· határozatlan</span>
-                  }
-               </div>
+            @if (activeBlock()) {
+               <regor-comment-block-chip [disqusBlock]="u?.disqusBlocked" />
             }
          </div>
       </regor-chat-action-card>
@@ -139,12 +131,6 @@ function toDate(value: Date | string | null | undefined): Date | null {
             height: 100%;
             object-fit: cover;
          }
-      }
-
-      .ua-avatar-blocked {
-         box-shadow:
-            0 0 0 2px var(--bs-body-bg),
-            0 0 0 3.5px var(--bs-danger);
       }
 
       .ua-who {
@@ -190,16 +176,6 @@ function toDate(value: Date | string | null | undefined): Date | null {
          font-weight: 800;
       }
 
-      .ua-blocked {
-         display: inline-flex;
-         flex-wrap: wrap;
-         align-items: center;
-         gap: 0.3rem;
-         color: var(--bs-danger);
-         font-size: 0.72rem;
-         font-weight: 800;
-      }
-
    `,
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -223,13 +199,7 @@ export class ChatUserActionsComponent {
 
    protected readonly deleted = computed(() => this.block().user?.status === 'DELETED');
    protected readonly lastSeen = computed(() => toDate(this.block().user?.lastSeen));
-   protected readonly activeBlock = computed(() => {
-      const block = this.block().user?.disqusBlocked;
-      if (!block) return null;
-      const until = toDate(block.until);
-      if (until && until.getTime() < Date.now()) return null;
-      return { label: BLOCK_LABELS[block.type] ?? block.type, until };
-   });
+   protected readonly activeBlock = computed(() => activeDisqusBlock(this.block().user?.disqusBlocked));
 }
 
 /** Keeps the server's order, except that lifting a block sits right after the block. */

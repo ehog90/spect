@@ -29,7 +29,12 @@
             <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
          }
       </div>
-      <regor-comment-time [time]="time()" />
+      <div class="meta-row meta-time">
+         <regor-comment-time [time]="time()" />
+         @if (!blocked()) {
+            <regor-comment-block-chip [disqusBlock]="user()?.disqusBlocked" />
+         }
+      </div>
    </div>
    <!-- Trailing actions (e.g. the comment's menu button) inherit the badge's text colour. -->
    <div class="badge-actions"><ng-content /></div>

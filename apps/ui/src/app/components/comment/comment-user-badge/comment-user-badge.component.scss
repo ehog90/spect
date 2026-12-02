@@ -144,6 +144,23 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
    }
 }
 
+// One row: the block chip shrinks (and drops its expiry) instead of wrapping under the time.
+.meta-time {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   max-width: 100%;
+
+   regor-comment-time {
+      flex: 0 0 auto;
+   }
+
+   regor-comment-block-chip {
+      flex: 0 1 auto;
+   }
+}
+
 .name {
    min-width: 0;
    overflow: hidden;
@@ -223,8 +240,9 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
       gap: 0.5rem;
    }
 
+   // The name gives way first, so the block chip next to the time keeps its pill.
    .meta-row.user {
-      flex: 0 1 auto;
+      flex: 0 20 auto;
       font-size: 0.84rem;
       line-height: 1.15;
 
@@ -236,5 +254,9 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
    regor-comment-time {
       flex: 0 0 auto;
       font-size: 0.68rem;
+   }
+
+   .meta-time {
+      flex: 0 1 auto;
    }
 }
