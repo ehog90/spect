@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ChatVoterComponent } from '@components/chat/chat-voter.component';
+import { ChatVoterComponent } from '@components/chat/shared/chat-voter.component';
 
 type StackedVoter = { userId: string; vote: 'up' | 'down' };
 

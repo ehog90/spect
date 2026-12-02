@@ -70,7 +70,7 @@ export const routes: Routes = [
    { path: 'backfill', component: BackfillPageComponent },
    {
       path: 'chat',
-      loadComponent: () => import('@components/chat/chat-page.component').then((m) => m.ChatPageComponent),
+      loadComponent: () => import('@components/chat/page/chat-page/chat-page.component').then((m) => m.ChatPageComponent),
    },
    {
       path: 'container-metrics',

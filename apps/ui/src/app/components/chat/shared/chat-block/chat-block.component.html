@@ -1,0 +1,119 @@
+<section
+   class="cb"
+   [class.cb-live]="live()"
+   [class.cb-folded]="!ctx().open()"
+   [attr.aria-label]="ariaLabel() ?? kind()"
+>
+   <header class="cb-head">
+      @if (userId(); as user) {
+         <button type="button" class="cb-badge" title="Káderlap megnyitása" (click)="ctx().openUser(user)">
+            <regor-user-badge [userId]="user" [removeEnabled]="false" />
+         </button>
+      }
+      <button
+         type="button"
+         class="cb-toggle"
+         [attr.aria-expanded]="ctx().open()"
+         [attr.aria-controls]="ctx().bodyId"
+         [title]="ctx().open() ? 'Összecsukás' : 'Kinyitás'"
+         (click)="ctx().setOpen(!ctx().open())"
+      >
+         @if (!userId()) {
+            <span class="cb-icon" aria-hidden="true">
+               @if (forumId(); as forum) {
+                  <regor-forum-glyph [forumId]="forum" />
+               } @else if (icon() === 'regorfrog') {
+                  <span class="cb-frog"></span>
+               } @else {
+                  <fa-icon [icon]="['fas', $any(icon())]" />
+               }
+            </span>
+         }
+         <span class="cb-heading">
+            <span class="cb-kind">
+               @if (userId() && icon() !== 'regorfrog') {
+                  <fa-icon [icon]="['fas', $any(icon())]" />
+               }
+               {{ kind() }}
+            </span>
+            <span class="cb-sub" [title]="subtitleTitle() ?? ''">
+               {{ subtitle() }}<ng-content select="[chatBlockStatus]" />
+            </span>
+         </span>
+         <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
+      </button>
+
+      <div class="cb-actions">
+         @if (!ctx().dormant()) {
+            <ng-content select="[chatBlockActions]" />
+            @if (compactView()) {
+               <button
+                  type="button"
+                  class="cb-btn cb-btn-icon cb-view-switch"
+                  [class.cb-view-switch-on]="showCompact()"
+                  [attr.aria-pressed]="showCompact()"
+                  [title]="showCompact() ? 'Teljes nézet' : 'Tömör nézet'"
+                  [attr.aria-label]="showCompact() ? 'Teljes nézet' : 'Tömör nézet'"
+                  (click)="toggleCompact()"
+               >
+                  <fa-icon
+                     [icon]="[
+                        'fas',
+                        showCompact()
+                           ? 'up-right-and-down-left-from-center'
+                           : 'down-left-and-up-right-to-center',
+                     ]"
+                  />
+               </button>
+            }
+            @if (refreshable()) {
+               <button
+                  type="button"
+                  class="cb-btn cb-refresh"
+                  title="Frissítés"
+                  aria-label="Frissítés"
+                  [disabled]="loading()"
+                  (click)="ctx().refresh()"
+               >
+                  <fa-icon [icon]="['fas', 'rotate']" [animation]="loading() ? 'spin' : undefined" />
+                  <span class="cb-btn-text">Frissítés</span>
+               </button>
+            }
+         }
+      </div>
+   </header>
+
+   <div [regorChatCollapse]="ctx().open()" [id]="ctx().bodyId">
+      <div class="cb-body">
+         @if (ctx().dormant()) {
+            <!-- A restored answer: nothing loads by itself, the reader decides. -->
+            <div class="cb-dormant">
+               <span class="cb-dormant-icon" aria-hidden="true"
+                  ><fa-icon [icon]="['fas', 'clock-rotate-left']"
+               /></span>
+               <span class="cb-dormant-text">
+                  <strong>Korábbi válasz</strong>
+                  <span>Az adatai nem töltődnek be újra maguktól.</span>
+               </span>
+               <button type="button" class="cb-btn cb-btn-primary" (click)="ctx().wake()">
+                  <fa-icon [icon]="['fas', 'play']" /><span>Betöltés</span>
+               </button>
+            </div>
+         } @else if (ctx().active()) {
+            <div class="cb-views" #views>
+               @for (tick of [ctx().refreshTick()]; track tick) {
+                  @if (showCompact()) {
+                     <div class="cb-view cb-view-compact" animate.enter="cb-view-enter">
+                        <ng-container [ngTemplateOutlet]="viewTemplate()" />
+                     </div>
+                  } @else {
+                     <div class="cb-view" animate.enter="cb-view-enter">
+                        <ng-container [ngTemplateOutlet]="viewTemplate()" />
+                     </div>
+                  }
+               }
+            </div>
+         }
+      </div>
+   </div>
+</section>

@@ -1,0 +1,437 @@
+<!-- Regor's AI frog, faint behind the conversation; it stays in view while the chat scrolls. -->
+<div class="chat-backdrop" [class.chat-backdrop-empty]="empty()" aria-hidden="true">
+   <span class="chat-backdrop-glow"></span>
+   <span class="chat-backdrop-frog"></span>
+</div>
+<div
+   class="chat"
+   [class.chat-empty]="empty()"
+   [class.chat-opening]="opening() !== null"
+   [class.chat-keyboard]="keyboardOpen()"
+>
+   <!-- A floating pill under the navbar, so the history and a fresh start are always at hand. -->
+   <div class="chat-bar">
+      <div class="chat-bar-pill">
+         <button
+            type="button"
+            class="chat-bar-btn"
+            (click)="openHistory()"
+            title="Beszélgetések"
+            aria-label="Korábbi beszélgetések"
+            aria-haspopup="dialog"
+         >
+            <fa-icon [icon]="['fas', 'clock-rotate-left']" />
+         </button>
+         @if (opening()) {
+            <span class="chat-bar-title chat-bar-loading" role="status">
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" /><span>Megnyitás…</span>
+            </span>
+         } @else if (empty()) {
+            <span class="chat-bar-title chat-bar-title-muted chat-bar-static"
+               ><span>Új beszélgetés</span></span
+            >
+         } @else {
+            <button
+               type="button"
+               class="chat-bar-title"
+               [class.chat-bar-title-muted]="!summary()"
+               (click)="openHistory()"
+               [title]="summary() ?? 'Új beszélgetés'"
+            >
+               <span>{{ summary() ?? 'Új beszélgetés' }}</span>
+            </button>
+         }
+         <button
+            type="button"
+            class="chat-bar-btn chat-bar-new"
+            (click)="newChat()"
+            [disabled]="empty() && !opening()"
+            title="Új beszélgetés"
+            aria-label="Új beszélgetés"
+         >
+            <fa-icon [icon]="['fas', 'pen-to-square']" />
+         </button>
+      </div>
+   </div>
+   @if (openError(); as message) {
+      <div class="chat-open-error" role="alert">
+         <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+         <span>{{ message }}</span>
+         <button
+            type="button"
+            class="chat-open-error-close"
+            (click)="openError.set(null)"
+            aria-label="Bezárás"
+         >
+            <fa-icon [icon]="['fas', 'xmark']" />
+         </button>
+      </div>
+   }
+   @if (empty()) {
+      <section class="chat-welcome" aria-label="Üdvözlés">
+         <span class="chat-welcome-frog" aria-hidden="true"></span>
+         <h3 class="chat-welcome-title">Én mindenhez IS értek.</h3>
+         <p class="chat-welcome-text">
+            Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
+         </p>
+         <button type="button" class="chat-welcome-cmd" (mousedown)="$event.preventDefault()" (click)="startCommand()">
+            <code>/user</code><span>&#64;név – mindent egy felhasználóról</span>
+         </button>
+         <button type="button" class="chat-welcome-cmd" (mousedown)="$event.preventDefault()" (click)="startCommand()">
+            <code>/forum</code><span>&#64;fórum – aktivitás, kommentek, szálak</span>
+         </button>
+         <p class="chat-verdict">Ez ténymegállapítás.</p>
+      </section>
+   } @else {
+      <ol class="chat-log" role="log" aria-live="polite" aria-label="Beszélgetés">
+         @for (m of messages(); track m.id; let lastMessage = $last) {
+            @if (m.role === 'user') {
+               <li class="msg msg-user">
+                  <!-- One line: the bubble keeps the message's own line breaks (pre-wrap), not the template's. -->
+                  @let cmd = commandOf(m.text);
+                  <div class="msg-bubble">@if (cmd) {<span class="msg-cmd">{{ cmd.command }}</span><ng-container>{{ cmd.rest }}</ng-container>} @else {<ng-container>{{ m.text }}</ng-container>}</div>
+                  <span class="msg-time">{{ time(m.sentAt) }}</span>
+               </li>
+            } @else {
+               @let toolSteps = steps(m);
+               @let notice = stopNotice(m);
+               <li class="msg msg-ai" [class.msg-streaming]="m.state === 'streaming'">
+                  <span class="msg-avatar" aria-hidden="true">
+                     <span class="frog"></span>
+                  </span>
+                  <div class="msg-col">
+                     <div class="msg-body">
+                        @let pending = m.state === 'streaming' && !m.text;
+                        @if (pending) {
+                           @let current = toolSteps.at(-1);
+                           <div class="msg-waiting" role="status">
+                              <span class="msg-spinner" aria-hidden="true"></span>
+                              <span class="msg-waiting-text">
+                                 @if (quip(); as q) {
+                                    <!-- A new element per quip, so its fade-in plays every time. -->
+                                    @for (text of [q]; track text) {
+                                       <span class="msg-quip">{{ text }}</span>
+                                    }
+                                 } @else {
+                                    <span class="msg-quip">Dolgozom&#8230;</span>
+                                 }
+                                 <!-- Always there, so the bubble does not grow when the first tool starts. -->
+                                 <span class="msg-waiting-step">
+                                    @if (current) {
+                                       @if (current.icon === 'regorfrog') {
+                                          <span class="tool-frog" aria-hidden="true"></span>
+                                       } @else {
+                                          <fa-icon [icon]="['fas', current.icon]" />
+                                       }
+                                       <span class="msg-waiting-label">{{ current.label }}</span>
+                                       @if (toolSteps.length > 1) {
+                                          <span class="msg-waiting-count"
+                                             >· {{ toolSteps.length }}. lépés</span
+                                          >
+                                       }
+                                    } @else {
+                                       <fa-icon [icon]="['fas', 'hourglass-half']" />
+                                       <span class="msg-waiting-label">Gondolkodom</span>
+                                    }
+                                 </span>
+                              </span>
+                           </div>
+                        } @else if (toolSteps.length > 0) {
+                           <details class="msg-steps">
+                              <summary>
+                                 <span>
+                                    <fa-icon [icon]="['fas', 'list-check']" />{{ toolSteps.length }} lépés
+                                    @if (duration(m); as d) {
+                                       · {{ d }}
+                                    }
+                                 </span>
+                                 <fa-icon class="msg-steps-chevron" [icon]="['fas', 'chevron-down']" />
+                              </summary>
+                              <ul class="msg-step-list" role="list">
+                                 @for (step of toolSteps; track step.label) {
+                                    <li class="msg-step" [attr.data-status]="step.status">
+                                       <span class="msg-step-icon">
+                                          @switch (step.status) {
+                                             @case ('running') {
+                                                <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                                             }
+                                             @case ('failed') {
+                                                <fa-icon [icon]="['fas', 'circle-xmark']" />
+                                             }
+                                             @default {
+                                                @if (step.icon === 'regorfrog') {
+                                                   <span class="tool-frog" aria-hidden="true"></span>
+                                                } @else {
+                                                   <fa-icon [icon]="['fas', step.icon]" />
+                                                }
+                                             }
+                                          }
+                                       </span>
+                                       <span>{{ step.label }}</span>
+                                       @if (step.count > 1) {
+                                          <span class="msg-step-count">×{{ step.count }}</span>
+                                       }
+                                    </li>
+                                 }
+                              </ul>
+                           </details>
+                        }
+
+                        @if (m.text) {
+                           <div class="msg-md" [innerHTML]="m.text | chatMarkdown"></div>
+                        }
+
+                        @if (notice) {
+                           <p class="msg-notice">
+                              <fa-icon [icon]="['fas', notice.icon]" />{{ notice.text }}
+                           </p>
+                        }
+
+                        @if (m.state === 'error') {
+                           <div class="msg-error" role="alert">
+                              <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+                              <span>{{ m.error }}</span>
+                              <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                                 <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                              </button>
+                           </div>
+                        }
+
+                        @if (m.state === 'cancelled') {
+                           <div class="msg-cancelled">
+                              <fa-icon [icon]="['fas', 'circle-stop']" /><span>Leállítva</span>
+                              <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                                 <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                              </button>
+                           </div>
+                        }
+
+                        @if (m.state === 'done') {
+                           @for (block of m.backfillChoices; track $index) {
+                              <!-- Only the newest message can still be answered: a choice is sent as the next message. -->
+                              <regor-chat-backfill-choice
+                                 [block]="block"
+                                 [disabled]="!lastMessage || busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
+                           @for (block of m.disqusBlockChoices; track $index) {
+                              <regor-chat-disqus-block-choice
+                                 [block]="block"
+                                 [disabled]="!lastMessage || busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
+                           @for (block of m.userActions; track block.userId) {
+                              <!-- The actions name the user by ID, so an older card can still be used. -->
+                              <regor-chat-user-actions
+                                 [block]="block"
+                                 [disabled]="busy()"
+                                 (chosen)="sendAction($event)"
+                              />
+                           }
+                           @for (block of m.forumActions; track block.forumId) {
+                              <!-- The actions name the forum by ID, so an older card can still be used. -->
+                              <regor-chat-forum-actions
+                                 [block]="block"
+                                 [disabled]="busy()"
+                                 (chosen)="sendAction($event)"
+                              />
+                           }
+                           @if (m.userChoices.length > 0) {
+                              <regor-chat-user-choice
+                                 [blocks]="m.userChoices"
+                                 [disabled]="!lastMessage || busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
+                        }
+
+                        @if (m.state === 'done' && hasEntities(m)) {
+                           <regor-chat-entities [message]="m" (closedChange)="setCollapsed(m, $event)" />
+                        }
+                     </div>
+                     @if (m.state === 'done' && m.text) {
+                        <div class="msg-actions">
+                           <button
+                              type="button"
+                              class="msg-action"
+                              (click)="copy(m)"
+                              [attr.aria-label]="copiedId() === m.id ? 'Kimásolva' : 'Válasz másolása'"
+                              [title]="copiedId() === m.id ? 'Kimásolva' : 'Másolás'"
+                           >
+                              <fa-icon [icon]="['fas', copiedId() === m.id ? 'check' : 'copy']" />
+                           </button>
+                           @if (m.finishedAt) {
+                              <span class="msg-time">{{ time(m.finishedAt) }}</span>
+                           }
+                        </div>
+                     }
+                  </div>
+               </li>
+            }
+         }
+      </ol>
+   }
+
+   <div class="composer-dock">
+      @if (!following() && !empty() && !suggest()) {
+         <button type="button" class="chat-jump" (click)="jumpToEnd()" aria-label="Ugrás a legújabbra">
+            <fa-icon [icon]="['fas', 'arrow-down']" />
+         </button>
+      }
+      <!-- The buttons cancel their mousedown so the field keeps focus: on a phone the keyboard stays up after
+           sending, as in chat apps, instead of closing and reopening with the next question. -->
+      @if (paramsSpec(); as spec) {
+         @if (!suggest()) {
+            <regor-chat-command-params [spec]="spec" [(values)]="commandParams" />
+         }
+      }
+      <form class="composer" [class.composer-menu]="suggest()" (submit)="$event.preventDefault(); submit()">
+         @if (suggest(); as sg) {
+            <regor-chat-suggest
+               [heading]="sg.heading"
+               [glyph]="sg.glyph"
+               [items]="sg.items"
+               [note]="sg.note"
+               [active]="suggestActive()"
+               [listId]="suggestListId"
+               (hovered)="suggestActive.set($event)"
+               (picked)="pickSuggestion($event)"
+            />
+         }
+         @if (!commandChip()) {
+            <button
+               type="button"
+               class="composer-slash"
+               (mousedown)="$event.preventDefault()"
+               (click)="startCommand()"
+               [disabled]="busy()"
+               aria-label="Parancsok"
+               title="Parancsok"
+            >
+               <span class="composer-slash-key" aria-hidden="true">/</span>
+            </button>
+         }
+         <div class="composer-field">
+            @if (commandChip(); as cmd) {
+               <span class="composer-chip composer-chip-cmd">
+                  <span>/{{ cmd.name }}</span>
+                  <button
+                     type="button"
+                     class="composer-chip-x"
+                     (mousedown)="$event.preventDefault()"
+                     (click)="removeCommand()"
+                     [attr.aria-label]="'/' + cmd.name + ' parancs törlése'"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               </span>
+            }
+            @if (mentionChip(); as mention) {
+               @if (mention.kind === 'forum') {
+                  @let forum = mention;
+                  <span class="composer-chip composer-chip-user" [title]="forum.forumId">
+                     <span class="composer-chip-avatar composer-chip-forum">
+                        <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" />
+                     </span>
+                     <span class="composer-chip-name">{{ forum.name }}</span>
+                     <button
+                        type="button"
+                        class="composer-chip-x"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="removeMention()"
+                        [attr.aria-label]="forum.name + ' törlése'"
+                     >
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
+                  </span>
+               } @else {
+                  @let user = mention;
+                  <span
+                     class="composer-chip composer-chip-user"
+                     [title]="user.username ? '@' + user.username : user.name"
+                  >
+                     <span class="composer-chip-avatar">
+                        @if (user.username) {
+                           <img [regorProfilePicture]="user.username" pictureTarget="SRC" alt="" />
+                        } @else {
+                           <fa-icon [icon]="['fas', 'user']" />
+                        }
+                     </span>
+                     <span class="composer-chip-name">{{ user.name }}</span>
+                     <button
+                        type="button"
+                        class="composer-chip-x"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="removeMention()"
+                        [attr.aria-label]="user.name + ' törlése'"
+                     >
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
+                  </span>
+               }
+            }
+            <textarea
+               #input
+               class="composer-input"
+               rows="1"
+               [placeholder]="placeholder()"
+               aria-label="Üzenet"
+               role="combobox"
+               aria-autocomplete="list"
+               [attr.aria-expanded]="!!suggest()"
+               [attr.aria-controls]="suggest() ? suggestListId : null"
+               [attr.aria-activedescendant]="suggest() ? activeDescendant() : null"
+               enterkeyhint="send"
+               autocomplete="off"
+               autocapitalize="sentences"
+               spellcheck="true"
+               [value]="draft()"
+               (input)="onInput($event)"
+               (keydown)="onKeydown($event)"
+               (keyup)="onCaret($event)"
+               (click)="onCaret($event)"
+               (focus)="onFocus(true)"
+               (blur)="onFocus(false)"
+            ></textarea>
+         </div>
+         @if (busy()) {
+            <button
+               type="button"
+               class="composer-btn composer-stop"
+               (mousedown)="$event.preventDefault()"
+               (click)="stop()"
+               aria-label="Leállítás"
+               title="Leállítás"
+            >
+               <fa-icon [icon]="['fas', 'stop']" />
+            </button>
+         } @else {
+            <button
+               type="submit"
+               class="composer-btn"
+               (mousedown)="$event.preventDefault()"
+               [disabled]="!canSend()"
+               aria-label="Küldés"
+               title="Küldés"
+            >
+               <fa-icon [icon]="['fas', 'arrow-up']" />
+            </button>
+         }
+      </form>
+      <p class="composer-hint">
+         A SPECT.AI tévedhet, de Regornak mindig igaza van.<span class="composer-kbd">
+            · <kbd>Enter</kbd> küldés, <kbd>Shift</kbd>+<kbd>Enter</kbd> új sor, <kbd>/</kbd> parancsok</span
+         >
+      </p>
+   </div>
+</div>
+
+<regor-chat-history
+   [activeId]="conversationId()"
+   [busy]="busy()"
+   (picked)="openConversation($event)"
+   (deleted)="onDeleted($event)"
+   (newChat)="newChat()"
+/>

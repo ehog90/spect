@@ -1,0 +1,131 @@
+<section class="src" aria-label="Források">
+   <!-- The whole list folds away under its title; each block below folds on its own too. -->
+   <h4 class="src-heading">
+      <button
+         type="button"
+         class="src-toggle src-title"
+         [attr.aria-expanded]="sectionOpen()"
+         [attr.aria-controls]="bodyId('all')"
+         [title]="sectionOpen() ? 'Források összecsukása' : 'Források kinyitása'"
+         (click)="toggleAll()"
+      >
+         Források<span class="src-title-count">{{ sourceCount() }}</span>
+         <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
+      </button>
+      @if (dormantCount() > 1 && sectionOpen()) {
+         <!-- A restored answer loads nothing by itself; this loads every block at once. -->
+         <button type="button" class="src-wake-all" (click)="wakeAll()">
+            <fa-icon [icon]="['fas', 'play']" />Mind betöltése<span class="src-title-count">{{
+               dormantCount()
+            }}</span>
+         </button>
+      }
+   </h4>
+   <div [regorChatCollapse]="sectionOpen()" [id]="bodyId('all')">
+      <div class="src-all">
+         <!-- Each block is its own component (CHAT_SOURCE_BLOCKS); blocks of one grid share two columns when wide. -->
+         @for (section of sections(); track section.id) {
+            <div class="src-section" [class.src-grid]="section.grid">
+               @for (item of section.blocks; track item.key) {
+                  <ng-container *ngComponentOutlet="item.component; inputs: item.inputs" />
+               }
+            </div>
+         }
+
+         @if (message().cadreSheets.length > 0) {
+            <ul class="src-sheets" role="list" aria-label="Káderlapok">
+               @for (sheet of message().cadreSheets; track sheet.userId) {
+                  <li>
+                     <button type="button" class="src-sheet" (click)="openCadreSheet(sheet.userId)">
+                        <span class="src-sheet-icon" aria-hidden="true"
+                           ><fa-icon [icon]="['fas', 'id-card']"
+                        /></span>
+                        <span class="src-sheet-text">
+                           <span class="src-sheet-label">Káderlap</span>
+                           <regor-user-badge [userId]="sheet.userId" [removeEnabled]="false" />
+                        </span>
+                        <span class="src-sheet-open"
+                           >Megnyitás<fa-icon [icon]="['fas', 'chevron-right']"
+                        /></span>
+                     </button>
+                  </li>
+               }
+            </ul>
+         }
+
+         @if (message().users.length > 0) {
+            <ul class="src-users" role="list" aria-label="Felhasználók">
+               @for (user of message().users; track user.userId) {
+                  <li>
+                     <button
+                        type="button"
+                        class="src-user"
+                        [class.src-user-deleted]="user.status === 'DELETED'"
+                        [title]="
+                           (user.customName ? user.lastKnownNames?.displayName + ' · ' : '') +
+                           'Káderlap megnyitása'
+                        "
+                        (click)="openCadreSheet(user.userId)"
+                     >
+                        <span class="src-avatar">
+                           @if (user.status !== 'DELETED' && user.lastKnownNames?.userName) {
+                              <img
+                                 [regorProfilePicture]="user.lastKnownNames.userName"
+                                 pictureTarget="SRC"
+                                 loading="lazy"
+                                 alt=""
+                              />
+                           } @else {
+                              <fa-icon [icon]="['fas', user.status === 'DELETED' ? 'trash' : 'user']" />
+                           }
+                        </span>
+                        <span class="src-user-name">{{ userName(user) }}</span>
+                     </button>
+                  </li>
+               }
+            </ul>
+         }
+
+         @if (message().threads.length > 0) {
+            <ul class="src-rows" role="list" aria-label="Thread-ek">
+               @for (thread of message().threads; track thread.threadId) {
+                  @let last = knownDate(thread.lastPush);
+                  <li>
+                     <a
+                        class="src-row"
+                        [routerLink]="['/thread-view']"
+                        [queryParams]="{ threadId: thread.threadId }"
+                     >
+                        <regor-forum-glyph class="src-glyph" [forumId]="thread.forumId" />
+                        <span class="src-row-title">{{ thread.cleanTitle || thread.title }}</span>
+                        <span class="src-row-meta">
+                           @if (thread.commentCount > 0) {
+                              <span><fa-icon [icon]="['fas', 'comments']" />{{ thread.commentCount }}</span>
+                           }
+                           @if (last) {
+                              <span class="src-hide-phone">{{ last | formatToNow }}</span>
+                           }
+                        </span>
+                     </a>
+                  </li>
+               }
+            </ul>
+         }
+
+         @if (message().comments.length > 0) {
+            <ul class="src-comments" role="list" aria-label="Kommentek">
+               @for (comment of visibleComments(); track comment.commentBody.disqusId) {
+                  <li>
+                     <regor-compact-comment [comment]="comment" />
+                  </li>
+               }
+            </ul>
+            @if (hiddenComments() > 0) {
+               <button type="button" class="src-more" (click)="showAllComments.set(true)">
+                  még {{ hiddenComments() }} komment
+               </button>
+            }
+         }
+      </div>
+   </div>
+</section>

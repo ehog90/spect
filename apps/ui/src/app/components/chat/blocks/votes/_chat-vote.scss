@@ -1,0 +1,8 @@
+// The chat's vote cards and their parts (`ChatVoteCard`): the shared block tokens and building blocks, with the
+// vote cards' own names on top.
+@forward '../../shared/chat-block';
+@use '../../shared/chat-block' as *;
+
+@mixin vote-tokens {
+   @include block-tokens;
+}

@@ -59,18 +59,17 @@ Rules the UI relies on:
 
 ## Components
 
-The three cards share one base and one set of parts. A card only says which endpoint to call and how to map the response into the shared parts.
+The three cards share one base and one set of parts, and are drawn in the shared source block frame (`regor-chat-block`, see *Source blocks* below). A card only says which endpoint to call and how to map the response into the shared parts.
 
 | Piece | Location | Role |
 | --- | --- | --- |
-| `ChatVoteCard<B, D>` | `components/chat/chat-vote-card.ts` | Abstract base directive: `block` / `open` / `userOpened`, lazy loading (`rxResource`, nothing loads until the card is first opened), Frissítés (`lastHours` window), "Több" (`limit` 200), the `400` reason, period / range labels, forum names. Subclasses implement `load(block, window, limit)`. |
-| `regor-chat-vote-head` | `chat-vote-head.component.ts` | Header: user badge (opens the cadre sheet), kind + period as the fold toggle, Frissítés (icon only on phones). |
+| `ChatVoteCard<B, D>` | `components/chat/blocks/votes/chat-vote-card.ts` | Abstract base directive on `ChatBlockBase`: `block` / `ctx`, lazy loading (`rxResource`, nothing loads until the card is first opened, or loaded by hand in a restored answer), Frissítés (`lastHours` window), "Több" (`limit` 200), the `400` reason, period / range labels, forum names. Subclasses implement `load(block, window, limit)`. |
 | `regor-chat-vote-bars` | `chat-vote-bars.component.ts` | Horizontal up/down bar list of `VoteBarRow`s: users (button → cadre sheet) or forums. On phones the bar moves under the name. `columns` flows a long list that stands alone into 2-3 columns. |
 | `regor-chat-vote-threads` | `chat-vote-threads.component.ts` | Threads: title → `/thread-view`, counts, ↗ to `threadLink`. |
 | `regor-chat-vote-comments` | `chat-vote-comments.component.*` | Comments with `regor-compact-comment`, newest first, with a coloured left edge. `mode: 'given'` shows "▲ Upvote / ▼ Downvote", and `'received'` shows the ▲ / ▼ counts of each comment. With `vote: 'all'` it adds a client-side Mind / ▲ / ▼ filter. It shows 5 comments, then "még N". When the list is cut, it ends with "Az utolsó N látható az összesen T-ből" and a **Több** button. |
 | `regor-chat-vote-timeline` | `chat-vote-timeline.component.ts` | Highcharts columns from `VoteTimelineSeries[]`, each above or below the axis. `bucketSeries()` builds the series for userVotes / received (▲ above, ▼ below), and `balanceSeries()` for the balance (given above, received below in softer tones). |
-| `regor-chat-voter` | `chat-voter.component.ts` | Picture + name: custom name, then the first of `otherNames`, then the Disqus name, then the block's fallback. |
-| Styles | `_chat-vote.scss` (tokens + mixins), `chat-vote-card.scss` (frame, tiles, faces, layout; shared by all three cards) | `vote-tokens` sets `--cuv-up` / `--cuv-down` / `--cuv-line` on the card. The parts inherit them and use the `cuv` container for the wide layouts. |
+| `regor-chat-voter` | `components/chat/shared/chat-voter.component.ts` | Picture + name: custom name, then the first of `otherNames`, then the Disqus name, then the block's fallback. |
+| Styles | `shared/_chat-block.scss` (tokens + mixins, forwarded by `_chat-vote.scss`), `chat-vote-card.scss` (tiles, faces, layout and the condensed view; shared by all three cards) | The frame sets `--cuv-up` / `--cuv-down` / `--cuv-line` (`block-tokens`) and the `cuv` container. The parts inherit them and query `cuv` for the wide layouts. |
 | View-model types | `VoteBarRow`, `VoteCommentItem`, `VoteTimelineSeries` in `types/vote.type.ts` | |
 
 `ChatEntitiesComponent` lists the cards first under **Források**: userVotes, then received, then balance. Their fold keys are `votes-{i}`, `votes-received-{i}` and `vote-balance-{i}`, and are stored with the message like the other parts. Tool progress labels: `get_user_votes_received` → *Kapott szavazatok összegyűjtése*, `get_user_vote_balance` → *Szavazatmérleg készítése*.
@@ -94,3 +93,18 @@ The cards size themselves with container queries on `cuv`, so they work in the n
 | ≥ 76rem | 3 list columns, 3 comment columns, 2 partner columns. |
 
 Touch screens (`pointer: coarse`) get rows of at least 44px and taller pill buttons. Motion respects `prefers-reduced-motion`.
+
+## Source blocks
+
+Every block under **Források** that loads its own data (the vote cards, last active users / threads, user images, heatmaps, word clouds, the forum's 3D mesh and the comment / regoring searches) is a component drawn in one frame:
+
+| Piece | Location | Role |
+| --- | --- | --- |
+| `CHAT_SOURCE_BLOCKS` | `components/chat/blocks/chat-source-blocks.ts` | Which answer field becomes which component, in list order, with the key prefix of its saved view state and an optional grid (heatmaps and the 3D view, word clouds). A new kind of block is a component and a line here. |
+| `regor-chat-entities` | `components/chat/blocks/chat-entities/` | Renders the blocks with `ngComponentOutlet` (inputs `block` and `ctx`), then the plain users / threads / comments lists. Owns the view state and gives each block a `ChatBlockContext`. |
+| `ChatBlockBase<B>` | `components/chat/shared/chat-block/chat-block-base.ts` | The `block` and `ctx` inputs and `enabled` (opened at some point and not waiting for a manual load), which gates every block's loading. |
+| `regor-chat-block` | `components/chat/shared/chat-block/` | The frame: badge or icon, kind and subtitle as the fold toggle, the condensed / full switch, Frissítés. The block passes `<ng-template chatBlockFull>` and optionally `<ng-template chatBlockCompact>`; extra header buttons go in `[chatBlockActions]`, a live status in `[chatBlockStatus]`. |
+
+- **Condensed view.** Blocks with a `chatBlockCompact` template get the switch in their header: the vote cards (totals, ratio, faces), last active users (faces and counts), last active threads (the top three), user images (one row of small tiles) and the searches (the first three hits on one line each). They start condensed. Switching tweens the body to the new height and fades the new view in. A block switched to the full view is saved with the message as `full:{key}` among the folded keys.
+- **Restored answers.** An answer that comes back from this browser's storage or from the history (`restored`) loads nothing by itself: each block shows *Korábbi válasz* with a **Betöltés** button, and *Mind betöltése* next to *Források* loads every block at once. Answers that stream in now load as before. Manual loads are not saved, so the next reopen waits again.
+- **Refresh.** Frissítés bumps the block's `refreshTick`: the frame renders the view again and the block reloads (a vote card's window then ends now).

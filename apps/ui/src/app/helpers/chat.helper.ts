@@ -152,7 +152,9 @@ export function loadChat(): StoredChat | null {
             lastActiveThreads: rest.lastActiveThreads ?? [],
             forumActions: rest.forumActions ?? [],
          };
-         return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
+         // Back from storage: its source blocks wait for a manual load instead of fetching everything again.
+         const restored = { ...filled, restored: true };
+         return restored.state === 'streaming' ? { ...restored, state: 'cancelled' } : restored;
       });
       return {
          version: 1,
@@ -286,6 +288,8 @@ export function conversationMessages(conversation: ChatConversation): ChatMessag
             ...responseFields(turn.response),
             state: 'done',
             finishedAt: asked,
+            // Opened from the history: its source blocks wait for a manual load.
+            restored: true,
          };
          return [{ id: `${id}-q`, role: 'user', text: turn.message, sentAt: asked }, answer];
       });

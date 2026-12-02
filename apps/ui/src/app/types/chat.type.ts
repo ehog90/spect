@@ -1,3 +1,4 @@
+import type { Signal, Type } from '@angular/core';
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type { Comment, CommentTextQuery } from '@app/types/comment.type';
 import type { Thread } from '@app/types/thread.type';
@@ -302,9 +303,7 @@ export type ChatMention = ({ kind: 'user' } & UserMention) | ({ kind: 'forum' } 
 
 /** What the text before the composer's caret is: a command being typed, a mention being typed, or plain text. */
 export type ComposerContext =
-   | { kind: 'command'; query: string }
-   | { kind: 'mention'; query: string; start: number }
-   | { kind: 'none' };
+   { kind: 'command'; query: string } | { kind: 'mention'; query: string; start: number } | { kind: 'none' };
 
 /** A piece of a menu entry's text; `match` is the part that was typed. */
 export type HighlightPart = { text: string; match: boolean };
@@ -494,8 +493,16 @@ export type ChatAssistantMessage = {
    stopReason: ChatStopReason;
    /** The slash command the question was sent with, to send it the same way again after an error. */
    command?: ChatCommand | null;
-   /** Keys of the folded source parts (`all` is the whole list); absent in older messages. */
+   /**
+    * View state of the source blocks: the keys of the folded ones (`all` is the whole list) and, as `full:{key}`,
+    * the ones switched from the default condensed view to the full one. Absent in older messages.
+    */
    collapsed?: string[];
+   /**
+    * Came back from this browser's storage or from the server's history rather than streaming in now: its source
+    * blocks wait for a manual load instead of fetching their data again.
+    */
+   restored?: boolean;
    /** Shown when `state` is `error`. */
    error: string | null;
    /** The question this answers, to send it again after an error. */
@@ -559,3 +566,73 @@ export type CommandParamsSpec = {
    textArgument: string | null;
    placeholder: string;
 };
+
+// #region Source blocks
+
+/** The answer's lists that are drawn as source blocks under "Források", each by its own component. */
+export type ChatSourceField =
+   | 'userVotes'
+   | 'userVotesReceived'
+   | 'userVoteBalances'
+   | 'lastActiveUsers'
+   | 'lastActiveThreads'
+   | 'heatmaps'
+   | 'wordClouds'
+   | 'slidingWordClouds'
+   | 'userImages'
+   | 'commentSearches'
+   | 'regoringSearches'
+   | 'forumActivities';
+
+/** How one answer field becomes blocks: the component, the key prefix of its view state, and its grid. */
+export type ChatSourceBlockSpec = {
+   field: ChatSourceField;
+   /** Prefix of the blocks' keys (`votes` → `votes-0`, `votes-1`); stored with the message, so it must not change. */
+   key: string;
+   component: Type<unknown>;
+   /** Blocks of the same grid that follow each other share a two-column grid on a wide answer. */
+   grid?: string;
+   /** Fixed inputs on top of `block` and `ctx`, such as the comment search's `kind`. */
+   inputs?: Record<string, unknown>;
+};
+
+export type ChatSourceBlock = {
+   key: string;
+   component: Type<unknown>;
+   /** `block`, `ctx` and the spec's own inputs, for `ngComponentOutlet`. */
+   inputs: Record<string, unknown>;
+};
+
+/** Consecutive blocks, in a grid or one under the other. */
+export type ChatSourceSection = {
+   id: string;
+   grid: boolean;
+   blocks: ChatSourceBlock[];
+};
+
+/**
+ * What a source block gets from the list it is in: its view state (folded, condensed, waiting for a manual load,
+ * refreshed) and how to open a user. The state lives in the list, so it can be saved with the message.
+ */
+export type ChatBlockContext = {
+   key: string;
+   /** For `aria-controls`: unique across answers. */
+   bodyId: string;
+   open: Signal<boolean>;
+   setOpen: (open: boolean) => void;
+   /** The condensed view is shown (for blocks that have one); the default. */
+   compact: Signal<boolean>;
+   setCompact: (compact: boolean) => void;
+   /** The block was open at some point, so its content may load; a block folded from the start loads nothing. */
+   active: Signal<boolean>;
+   /** A restored answer's block that has not been loaded by hand yet. */
+   dormant: Signal<boolean>;
+   wake: () => void;
+   /** Bumped by "Frissítés"; 0 until the first refresh. */
+   refreshTick: Signal<number>;
+   refresh: () => void;
+   /** Opens the user's cadre sheet. */
+   openUser: (userId: string) => void;
+};
+
+// #endregion Source blocks
