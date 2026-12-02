@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-02-8
+
+### Changed
+- MCP: the same rule as `get_forum_comments` now holds for `get_user_comments` (`lastHours` or `from` given: no cap on the number of comments, `limit` optional, 0 reads them all in the DAO; without them: last 24 hours, `limit` 1-1000, default 100) and `get_last_regorings` (`days` given: no cap, `limit` optional; without it: 14 days, `limit` 1-200, default 50). `get_last_comments`, `search_comments`, `search_regorings` and `get_user_regorings` have no period parameter (fixed 31 days or paged by cursor) and keep their limits. The chat prompt tells Claude to pass a period the user names without a limit.
+
+## 2026-12-02-7
+
+### Changed
+- MCP: `get_forum_comments` has no upper limit on the number of comments when `lastHours` is given: without `limit` it returns every comment of the period (up to 744 hours), and a given `limit` is not capped at 200. Without `lastHours` it still returns the last hour, at most 200 comments (`limit` default 50). `Truncated` is false when nothing was capped.
+
+## 2026-12-02-6
+
+### Changed
+- `geocode_place` returns less, to save tokens: only `displayName` (shortened to the first two parts and the country), `lat`, `lon` (4 decimals) and `type`. The category, importance and bounding box are gone, and matches within about 11 metres of each other are merged. No change to the chat response.
+
 ## 2026-12-02-5
 
 ### Fixed

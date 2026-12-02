@@ -75,6 +75,7 @@ public sealed class NominatimClient(HttpClient httpClient)
     private static List<GeocodeResult> Parse(string body)
     {
         var results = new List<GeocodeResult>();
+        var seen = new HashSet<(double, double)>();
         using var document = JsonDocument.Parse(body);
         if (document.RootElement.ValueKind != JsonValueKind.Array)
         {
@@ -88,28 +89,32 @@ public sealed class NominatimClient(HttpClient httpClient)
                 continue;
             }
 
-            double[]? box = null;
-            if (item.TryGetProperty("boundingbox", out var boxValue) && boxValue.ValueKind == JsonValueKind.Array
-                && boxValue.GetArrayLength() == 4)
+            // 4 decimals are about 11 metres; matches that close are the same place for a map.
+            lat = Math.Round(lat, 4);
+            lon = Math.Round(lon, 4);
+            if (!seen.Add((lat, lon)))
             {
-                var parsed = boxValue.EnumerateArray()
-                    .Select(v => double.TryParse(v.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture,
-                        out var n) ? n : double.NaN)
-                    .ToArray();
-                box = parsed.Any(double.IsNaN) ? null : parsed; // south, north, west, east
+                continue;
             }
 
             string? Text(string name) => item.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
                 ? v.GetString()
                 : null;
 
-            results.Add(new GeocodeResult(Text("display_name") ?? "", lat, lon, Text("category") ?? Text("class"),
-                Text("type"), item.TryGetProperty("importance", out var imp) && imp.TryGetDouble(out var importance)
-                    ? Math.Round(importance, 3)
-                    : null, box));
+            results.Add(new GeocodeResult(Shorten(Text("display_name") ?? ""), lat, lon, Text("type")));
         }
 
         return results;
+    }
+
+    /// <summary>
+    /// Nominatim names list the whole hierarchy (street, district, city, county, region, postcode, country). Only
+    /// the first two parts and the country are kept, which is enough to tell places apart and to say where they are.
+    /// </summary>
+    private static string Shorten(string displayName)
+    {
+        var parts = displayName.Split(", ", StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length <= 4 ? displayName : $"{parts[0]}, {parts[1]}, {parts[^1]}";
     }
 
     private static bool TryNumber(JsonElement item, string name, out double value)
@@ -120,12 +125,8 @@ public sealed class NominatimClient(HttpClient httpClient)
     }
 }
 
-/// <param name="DisplayName">Full name of the place as OpenStreetMap writes it.</param>
-/// <param name="Lat">Latitude in degrees (WGS84).</param>
-/// <param name="Lon">Longitude in degrees (WGS84).</param>
-/// <param name="Category">OSM category, for example <c>highway</c>, <c>place</c>.</param>
-/// <param name="Type">OSM type, for example <c>residential</c>, <c>town</c>.</param>
-/// <param name="Importance">Nominatim's ranking of the match (0-1); higher is more prominent.</param>
-/// <param name="BoundingBox"><c>[south, north, west, east]</c> in degrees; null when unknown.</param>
-public sealed record GeocodeResult(string DisplayName, double Lat, double Lon, string? Category, string? Type,
-    double? Importance, double[]? BoundingBox);
+/// <param name="DisplayName">Short name of the place: the first two parts of the OpenStreetMap name and the country.</param>
+/// <param name="Lat">Latitude in degrees (WGS84), 4 decimals.</param>
+/// <param name="Lon">Longitude in degrees (WGS84), 4 decimals.</param>
+/// <param name="Type">OSM type, for example <c>residential</c>, <c>town</c>, <c>city</c>; tells a street from a city.</param>
+public sealed record GeocodeResult(string DisplayName, double Lat, double Lon, string? Type);

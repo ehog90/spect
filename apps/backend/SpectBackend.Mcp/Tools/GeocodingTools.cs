@@ -9,7 +9,7 @@ public sealed class GeocodingTools(NominatimClient nominatim)
 {
     [McpServerTool(Name = "geocode_place", UseStructuredContent = true, Title = "Find the coordinates of a place",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = true),
-     Description("Forward geocoding with OpenStreetMap Nominatim: turn a place name or address (a city, a street, a square, \"Bakács tér, Budapest\") into latitude and longitude, best match first. " +
+     Description("Forward geocoding with OpenStreetMap Nominatim: turn a place name or address (a city, a street, a square, \"Bakács tér, Budapest\") into latitude and longitude, best match first, as a short name, latitude, longitude and the kind of place. " +
                  "Countries and regions are valid queries too (\"Cuba\"). " +
                  "Use it when the user asks where a place is, and when comments the user asked you to analyse mention where someone was or is. " +
                  "The geocoder knows the local and English names, not Hungarian exonyms or descriptions: when a query returns nothing, retry with the local or English name (Dolomitok -> \"Dolomiti\" or \"Dolomites\", Bécs -> \"Wien\"), at most two retries. " +

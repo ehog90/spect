@@ -16,17 +16,19 @@ public sealed class RegoringTools(IMongoDao mongoDao)
 
     [McpServerTool(Name = "get_last_regorings", UseStructuredContent = true, Title = "Get last regorings",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description(RegoringDefinition + " Get the most recent regorings of all users, newest first, optionally limited to one forum. Use offset to page through older ones.")]
+     Description(RegoringDefinition + " Get the most recent regorings of all users, newest first, optionally limited to one forum. Without days: the last 14 days, at most 200; with days the number of regorings is not capped, so pass limit when only the newest few are needed. Use offset to page through older ones.")]
     public async Task<IReadOnlyList<CommentDto>> GetLastRegorings(
-        [Description("Look back this many days (1-365, default 14).")] int days = 14,
+        [Description("Look back this many days (1-365). Omit it for the last 14 days, with at most 200 regorings. When you give it, the number of regorings is not capped.")] int? days = null,
         [Description("Only return regorings of this forum (Disqus forum ID). Omit for all forums.")] string? forumId = null,
-        [Description("Maximum number of comments (1-200, default 50).")] int limit = 50,
+        [Description("Maximum number of comments. Without days: 1-200, default 50. With days: no upper limit, and all regorings of the period are returned when omitted.")] int? limit = null,
         [Description("Number of newest comments to skip, for paging (default 0).")] int offset = 0,
         CancellationToken cancellationToken = default)
     {
+        // A period the caller gave is the bound, so it is not capped by a count; 0 reads them all.
+        var take = days is not null ? limit is { } asked ? Math.Max(asked, 1) : 0 : Math.Clamp(limit ?? 50, 1, 200);
         var comments = await mongoDao.GetLatestRegoringsAsync(cancellationToken,
-            TimeSpan.FromDays(Math.Clamp(days, 1, 365)), string.IsNullOrWhiteSpace(forumId) ? null : forumId,
-            Math.Clamp(limit, 1, 200), Math.Max(offset, 0));
+            TimeSpan.FromDays(Math.Clamp(days ?? 14, 1, 365)), string.IsNullOrWhiteSpace(forumId) ? null : forumId,
+            take, Math.Max(offset, 0));
         return comments.Select(CommentDto.From).ToList();
     }
 

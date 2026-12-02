@@ -29,18 +29,21 @@ public sealed class CommentTools(IMongoDao mongoDao)
 
     [McpServerTool(Name = "get_user_comments", UseStructuredContent = true, Title = "Get user comments in a time window", ReadOnly = true,
          Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Get the comments a user posted in a time window (at most 31 days), newest first. Use either lastHours (for example 5) or from/to, not both. Defaults to the last 24 hours. Each comment has a DisqusId usable with the comment tools. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
+     Description("Get the comments a user posted in a time window (at most 31 days), newest first. Use either lastHours (for example 5) or from/to, not both. Defaults to the last 24 hours, at most 1000 comments; when you give lastHours or from, the number of comments is not capped, so pass limit when only the newest few are needed. Each comment has a DisqusId usable with the comment tools. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<IReadOnlyList<CommentDto>> GetUserComments(
         [Description("Disqus user ID. Use search_users to find it when only a name is known.")] string userId,
         [Description("Look back this many hours from now (greater than 0, at most 744). Cannot be combined with from or to.")] double? lastHours = null,
         [Description("Window start (inclusive), ISO 8601, for example 2026-11-26T10:00:00Z. Values without an offset are read as UTC. Required when to is given.")] string? from = null,
         [Description("Window end (exclusive), ISO 8601. Defaults to now. The window from-to must not exceed 31 days.")] string? to = null,
-        [Description("Maximum number of comments (1-1000, default 100).")] int limit = 100,
+        [Description("Maximum number of comments. Without lastHours and from (the default last 24 hours): 1-1000, default 100. With lastHours or from: no upper limit, and all comments of the window are returned when omitted.")] int? limit = null,
         CancellationToken cancellationToken = default)
     {
         var (start, end) = TimeRange.Resolve(lastHours, from, to);
+        // A window the caller gave is the bound, so it is not capped by a count; 0 reads them all.
+        var windowGiven = lastHours is not null || !string.IsNullOrWhiteSpace(from);
+        var take = windowGiven ? limit is { } asked ? Math.Max(asked, 1) : 0 : Math.Clamp(limit ?? 100, 1, 1000);
         var comments = await mongoDao.GetUserCommentsInRangeAsync(cancellationToken, userId, start.UtcDateTime,
-            end.UtcDateTime, Math.Clamp(limit, 1, 1000));
+            end.UtcDateTime, take);
         return comments.Select(CommentDto.From).ToList();
     }
 
