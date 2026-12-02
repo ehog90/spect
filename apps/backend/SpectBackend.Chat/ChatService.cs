@@ -334,6 +334,7 @@ public sealed class ChatService(
                 selection.UserVotesReceived,
                 selection.UserVoteBalances,
                 [], [], [],
+                selection.Maps,
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -421,7 +422,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            blocks, [], [], [], [], [], [], "end_turn", conversation.Summary);
+            blocks, [], [], [], [], [], [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -498,7 +499,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            [], [], [], [], [], [], blocks, "end_turn", conversation.Summary);
+            [], [], [], [], [], [], blocks, [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -618,7 +619,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            [], [], [], [], users, threads, [], "end_turn", conversation.Summary);
+            [], [], [], [], users, threads, [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -788,6 +789,7 @@ public sealed class ChatService(
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
                 selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
                 selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
+                selection.AddMapMarkers(ReadMapMarkers(toolUse.Input));
                 selection.AddUserChoices(ReadUserChoices(toolUse.Input));
             }
 
@@ -1126,6 +1128,34 @@ public sealed class ChatService(
         return new BackfillChoiceBlock(hours, BackfillChoiceBlock.AllOptions);
     }
 
+    /// <summary>
+    /// The <c>maps</c> markers of <c>show_results</c>. Entries without a label or with coordinates outside the valid
+    /// range (or exactly 0,0, which is what a missing value looks like) are skipped.
+    /// </summary>
+    private static IEnumerable<MapMarker> ReadMapMarkers(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("maps", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(MapBlock.MaxMarkers))
+        {
+            if (item.ValueKind != JsonValueKind.Object || ReadText(item, "label") is not { } label
+                || !item.TryGetProperty("lat", out var latValue) || !latValue.TryGetDouble(out var lat)
+                || !item.TryGetProperty("lon", out var lonValue) || !lonValue.TryGetDouble(out var lon)
+                || lat is < -90 or > 90 || lon is < -180 or > 180 || (lat == 0 && lon == 0))
+            {
+                continue;
+            }
+
+            int? zoom = item.TryGetProperty("zoom", out var zoomValue) && zoomValue.TryGetInt32(out var z)
+                ? Math.Clamp(z, 3, 18)
+                : null;
+            yield return new MapMarker(label, lat, lon, ReadText(item, "address"), ReadText(item, "commentId"), zoom);
+        }
+    }
+
     /// <summary>The <c>disqusBlockChoice</c> object of <c>show_results</c>; null when it was not given or has no user ID.</summary>
     private static DisqusBlockChoiceBlock? ReadDisqusBlockChoice(IReadOnlyDictionary<string, JsonElement> input)
     {
@@ -1309,7 +1339,7 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "heatmaps and forum activity graphs the user asked for, and the backfill and Disqus block choices, and the user choices when it is unclear which user is meant. (Comment lists and searches are not attached here: use " +
+            "heatmaps and forum activity graphs the user asked for, and the maps of places (from geocode_place), and the backfill and Disqus block choices, and the user choices when it is unclear which user is meant. (Comment lists and searches are not attached here: use " +
             BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not " +
@@ -1473,6 +1503,31 @@ public sealed class ChatService(
                             }
                         },
                         required = new[] { "query", "userIds" },
+                        additionalProperties = false
+                    }
+                },
+                ["maps"] = new
+                {
+                    type = "array",
+                    maxItems = MapBlock.MaxMarkers,
+                    description =
+                        "Places to show on a map (térkép), with the coordinates geocode_place returned: when the user asks where " +
+                        "a place is (\"Hol van Sal Rei?\", \"Hol van a Beller Imre utca Budapesten?\"), always; and when the comments " +
+                        "you were asked to analyse mention a place where someone was or is. One entry per place. " +
+                        "The client draws the map; never invent or estimate coordinates: only use lat and lon from geocode_place.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["label"] = new { type = "string", description = "Short name of the place, for example \"Bakács tér\"." },
+                            ["lat"] = new { type = "number", minimum = -90, maximum = 90, description = "Latitude from geocode_place." },
+                            ["lon"] = new { type = "number", minimum = -180, maximum = 180, description = "Longitude from geocode_place." },
+                            ["address"] = new { type = "string", description = "The DisplayName from geocode_place. Optional." },
+                            ["commentId"] = new { type = "string", description = "Disqus ID of the comment that mentions the place. Omit when the user asked about the place directly." },
+                            ["zoom"] = new { type = "integer", minimum = 3, maximum = 18, description = "Suggested zoom: 5 country, 10 city, 14 district, 17 street or square. Optional." }
+                        },
+                        required = new[] { "label", "lat", "lon" },
                         additionalProperties = false
                     }
                 },

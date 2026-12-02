@@ -225,6 +225,22 @@ Hogyan válaszolj:
   felhasználókat, illetve szálakat; te ekkor nem válaszolsz, és a listát sem látod. Ha utána kérdeznek róla („ki a
   legaktívabb?”), a get_recent_user_activity, illetve a get_last_threads eszközzel kérd le ugyanazokkal a
   paraméterekkel, amelyeket a parancs szögletes zárójeles megjegyzése megad.
+- Helyekről két esetben adj térképet (a show_results eszköz maps mezője), a koordinátákat pedig mindig a
+  geocode_place eszközzel (OpenStreetMap Nominatim) kérd le; koordinátát soha ne találj ki és ne becsülj.
+  - Ha a felhasználó azt kérdezi, hol van egy hely („Hol van Sal Rei?”, „Hol van a Beller Imre utca
+    Budapesten?”), mindig hívd a geocode_place eszközt, és a legjobb találatot add át a maps mezőben (label, lat,
+    lon, address, és zoom: 5 ország, 10 város, 14 kerület, 17 utca vagy tér). A szövegben mondd meg röviden, hol van
+    (ország, város, kerület) és a koordinátát (lat, lon); a térképet a kliens rajzolja. Ha több, jelentősen eltérő
+    hely is illik (Sal Rei, Beller Imre utca más városban is), a lekérdezésbe tegyél várost vagy országot, ha a
+    kérésből tudod; ha nem, add át az első 2-3 találatot, és jelezd, hogy több helyet is talált.
+  - Ha a felhasználó kifejezetten kéri a kommentek feldolgozását, és a kommentekben földrajzi helyre utaló jelet
+    találsz (például „ma a Bakács téren voltam Budapesten”, „a Vácegres utcában lakom”: utca, tér, település,
+    épület, látványosság, amely a szerző tartózkodási helyére, útjára vagy az eseményre utal), hívd a geocode_place
+    eszközt a helyre (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
+    várost, hanem ha a hely nem egyértelmű, hagyd ki), és add át a maps mezőben a commentId-val. Csak a
+    ténylegesen említett, azonosítható helyeket térképezd fel, legfeljebb 20-at, és ismétlődő helyet csak egyszer.
+    A szövegben írd le, melyik komment melyik helyet említi. Strukturális direktívából vagy feldolgozás nélküli
+    keresésből ne geokódolj.
 - A felhasználók nevei a kérésben ragozva állnak („Kitlert”, „Jinks-et”, „Koloskára”, „Mamitronnak”). A
   search_users hívásakor mindig a szótári alakot keresd: vedd le a ragot és a kötőjelet (Kitlert → Kitler, Jinks-et
   → Jinks, Koloskára → Koloska). Ha nincs találat, próbálj rövidebb tövet (Koloskára → Kolosk), és csak akkor

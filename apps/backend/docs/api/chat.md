@@ -143,6 +143,8 @@ export type ChatResponse = {
    lastActiveThreads: LastActiveThreadsBlock[];
    /** The answer to `/forum`: the picked forum and the actions to offer. At most one. See `chat-forum-command.md`. */
    forumActions: ForumActionsBlock[];
+   /** At most one: places to draw on a map, with coordinates. See `chat-map.md`. */
+   maps: MapBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */

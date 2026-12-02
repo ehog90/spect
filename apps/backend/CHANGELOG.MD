@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02-1
+
+### Added
+- MCP: tool `geocode_place` (forward geocoding with the free OpenStreetMap Nominatim; `NOMINATIM_URL` overrides the public instance). Serialised to one request per second, cached for 12 hours, identifying User-Agent. Returns `displayName`, `lat`, `lon`, `category`, `type`, `importance`, `boundingBox` (`[south, north, west, east]`).
+- Chat: `ChatResponse` has a new array, `maps` (empty otherwise, never null; read stored turns with `?? []`). At most one `MapBlock { markers: { label, lat, lon, address, commentId, zoom }[] }`. It is sent for "Hol van Sal Rei?" style questions, and when the comments the user asked to analyse mention a place. Coordinates come only from `geocode_place`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+
 ## 2026-12-01-5
 
 Incremental to 2026-12-01-4.

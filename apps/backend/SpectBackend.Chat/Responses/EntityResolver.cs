@@ -267,6 +267,23 @@ public sealed class EntitySelection
         _disqusBlockChoices.Add(choice);
     }
 
+    private readonly List<MapMarker> _mapMarkers = [];
+
+    /// <summary>The map the client draws: one block with all markers of the turn, or none.</summary>
+    public IReadOnlyList<MapBlock> Maps => _mapMarkers.Count == 0 ? [] : [new MapBlock(_mapMarkers.ToList())];
+
+    public void AddMapMarkers(IEnumerable<MapMarker> markers)
+    {
+        foreach (var marker in markers)
+        {
+            _mapMarkers.RemoveAll(existing => existing.Lat == marker.Lat && existing.Lon == marker.Lon);
+            if (_mapMarkers.Count < MapBlock.MaxMarkers)
+            {
+                _mapMarkers.Add(marker);
+            }
+        }
+    }
+
     private readonly List<UserVotesBlock> _userVotes = [];
 
     /// <summary>Vote blocks the client loads itself, one per user and vote filter (a later call replaces the earlier).</summary>
