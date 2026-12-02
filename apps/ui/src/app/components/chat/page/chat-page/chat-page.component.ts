@@ -901,6 +901,7 @@ export class ChatPageComponent {
             message.wordClouds.length +
             message.slidingWordClouds.length +
             message.heatmaps.length +
+            message.maps.length +
             message.commentSearches.length +
             message.regoringSearches.length +
             message.forumActivities.length +

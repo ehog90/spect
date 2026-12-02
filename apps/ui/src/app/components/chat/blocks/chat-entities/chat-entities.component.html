@@ -115,7 +115,7 @@
          @if (message().comments.length > 0) {
             <ul class="src-comments" role="list" aria-label="Kommentek">
                @for (comment of visibleComments(); track comment.commentBody.disqusId) {
-                  <li>
+                  <li [id]="'chat-comment-' + comment.commentBody.disqusId">
                      <regor-compact-comment [comment]="comment" />
                   </li>
                }

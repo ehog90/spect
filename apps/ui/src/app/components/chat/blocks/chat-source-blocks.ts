@@ -2,6 +2,7 @@ import type { ChatSourceBlockSpec } from '@app/types/chat.type';
 import { ChatCommentSearchComponent } from './sources/chat-comment-search/chat-comment-search.component';
 import { ChatForumActivityComponent } from './sources/chat-forum-activity.component';
 import { ChatHeatmapComponent } from './sources/chat-heatmap.component';
+import { ChatMapComponent } from './sources/chat-map.component';
 import { ChatLastActiveThreadsComponent } from './sources/chat-last-active-threads.component';
 import { ChatLastActiveUsersComponent } from './sources/chat-last-active-users.component';
 import { ChatUserImagesComponent } from './sources/chat-user-images.component';
@@ -22,6 +23,7 @@ export const CHAT_SOURCE_BLOCKS: readonly ChatSourceBlockSpec[] = [
    { field: 'lastActiveUsers', key: 'last-active-users', component: ChatLastActiveUsersComponent },
    { field: 'lastActiveThreads', key: 'last-active-threads', component: ChatLastActiveThreadsComponent },
    { field: 'heatmaps', key: 'heatmap', component: ChatHeatmapComponent, grid: 'visuals' },
+   { field: 'maps', key: 'map', component: ChatMapComponent },
    { field: 'wordClouds', key: 'cloud', component: ChatWordCloudComponent, grid: 'clouds' },
    {
       field: 'slidingWordClouds',

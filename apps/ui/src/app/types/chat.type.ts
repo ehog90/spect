@@ -34,6 +34,8 @@ export type ChatResponse = {
    slidingWordClouds: ChatSlidingWordCloud[];
    /** Activity heatmaps (hőtérkép) asked for; the UI loads the data itself. */
    heatmaps: ChatHeatmap[];
+   /** At most one block. Empty array when there is no map; read old turns with `?? []`. */
+   maps: MapBlock[];
    /** Comment lists asked for (show, list); the UI streams the comments itself. */
    commentSearches: ChatCommentSearch[];
    /** Regoring lists asked for; the UI streams them itself, as for `commentSearches`. */
@@ -353,6 +355,26 @@ export type ChatCadreSheet = {
    userId: string;
 };
 
+/** A map the answer drew: 1-20 places, most relevant first. The UI draws it from the coordinates alone. */
+export type MapBlock = {
+   markers: MapMarker[];
+};
+
+export type MapMarker = {
+   /** Short name of the place as asked or written, for example "Bakács tér". */
+   label: string;
+   /** Latitude, -90 to 90. */
+   lat: number;
+   /** Longitude, -180 to 180. */
+   lon: number;
+   /** Full name from the geocoder; null when not given. */
+   address: string | null;
+   /** Disqus ID of the comment that mentions the place; null when the user asked about the place. */
+   commentId: string | null;
+   /** Suggested zoom (3 country … 18 street); null: choose from the markers. */
+   zoom: number | null;
+};
+
 /** A heatmap of one user, or the aggregate of every user with a label: exactly one of the two is set. */
 export type ChatHeatmap = {
    userId: string | null;
@@ -474,6 +496,7 @@ export type ChatAssistantMessage = {
    wordClouds: ChatWordCloud[];
    slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
+   maps: MapBlock[];
    commentSearches: ChatCommentSearch[];
    regoringSearches: ChatCommentSearch[];
    forumActivities: ChatForumActivity[];
@@ -577,6 +600,7 @@ export type ChatSourceField =
    | 'lastActiveUsers'
    | 'lastActiveThreads'
    | 'heatmaps'
+   | 'maps'
    | 'wordClouds'
    | 'slidingWordClouds'
    | 'userImages'
