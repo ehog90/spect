@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03-4
+
+### Added
+- Chat: the `locate_places` tool (`forumId`, and `lastHours`, `lastThread` or `limit`) turns the comments of a forum into map markers on the server, as structured data: it reads the comments, a separate model call extracts the places as JSON (`commentId`, query, label, zoom), `geocode_places` finds the coordinates, and each marker gets its `commentId` and `userId` from the comment. Claude gets only the counts (`comments`, `located`, `notFound`), so it can no longer lose an ID or a coordinate by retyping it in `show_results`. `CHAT_PLACE_MODEL` sets the extraction model (default `CHAT_MODEL`).
+
+### Changed
+- Chat: `geocode_places` is no longer given to Claude (the chat calls it inside `locate_places`); the system prompt tells Claude to use `locate_places` for the places of comments. `geocode_place` stays for a place the user asks about directly.
+
 ## 2026-12-03-3
 
 ### Changed

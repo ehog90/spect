@@ -31,6 +31,7 @@ builder.Services.AddSingleton<SpectMcpTools>();
 builder.Services.AddSingleton<ConversationRepository>();
 builder.Services.AddSingleton<ConversationStore>();
 builder.Services.AddSingleton<ConversationSummarizer>();
+builder.Services.AddSingleton<PlaceLocator>();
 builder.Services.AddHttpClient<EntityResolver>(client =>
 {
     client.BaseAddress = new Uri(spectApiUrl.TrimEnd('/') + "/");

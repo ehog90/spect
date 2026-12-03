@@ -257,22 +257,14 @@ Hogyan válaszolj:
     van (utca, tér, település, épület, látványosság a szerző tartózkodási helyére, útjára vagy az eseményre utalva
     – „ma a Bakács téren voltam Budapesten”; csak ország vagy régió is jó: „Kubában nyaraltam”, zoom 5), térképezd
     fel őket:
-    - A kommenteket get_forum_comments / get_forum_last_thread_comments hívással kérd le, forGeolocation: true
-      értékkel (a Skipped a kihagyott kommentek száma). Az összes szöveget dolgozd fel.
-    - Az összes helyet egyetlen geocode_places hívással keresd (legfeljebb 10 hely hívásonként, több hívást egyszerre
-      indíts), minden helyhez a komment commentId-jával (Id); enélkül a hely nem köthető a kommenthez, ezért soha ne
-      hagyd ki. Ha több komment említi ugyanazt a helyet, mindegyiknek
-      külön bejegyzés kell a saját commentId-jával. A lekérdezésbe tedd a várost vagy az
-      országot, ha a komment vagy a kontextusa megadja; ha a hely nem egyértelmű, hagyd ki. A hívás helyenként csak
-      commentId, lat, lon és type mezőt ad, találat nélkül found: false jelzést a lekérdezéssel.
-    - A show_results maps mezőjében csak label, lat, lon, commentId (és zoom) szerepeljen; a szerzőt (userId) és a
-      címet (address) a szerver tölti ki a commentId-ból, ezeket sehol ne add meg. Csak a ténylegesen említett,
-      azonosítható helyeket térképezd fel (legfeljebb 20), mindegyik komment kapjon
-      markert, az ismétlődő helyet viszont elég egyszer lekérdezni.
-    - A helyeket említő kommenteket ne csatold a commentIds mezővel, ne idézd és ne foglald össze őket: a kliens a
-      marker commentId értékeiből maga tölti be őket. A szöveg egyetlen rövid mondat: hány helyet találtál, és
-      melyeket nem. A hívások között ne írj szöveget. Strukturális direktívából vagy feldolgozás nélküli keresésből
-      ne geokódolj.
+    - Hívd a locate_places eszközt a fórum azonosítójával (search_forums), és a kért időszakkal (lastHours), az
+      utolsó szállal (lastThread: true) vagy darabszámmal (limit). A szerver beolvassa a kommenteket, kiszedi és
+      geokódolja a helyeket, és a térképjelölőket a komment- és szerzőazonosítóval együtt maga csatolja; a
+      kommenteket és a koordinátákat nem látod. Ne hívd hozzá a get_forum_comments, a geocode_place eszközt, és a
+      show_results maps mezőjét se add meg ezekhez a helyekhez.
+    - A kommenteket ne csatold a commentIds mezővel, ne idézd és ne foglald össze őket: a kliens a marker
+      commentId értékeiből maga tölti be őket. A szöveg egyetlen rövid mondat: hány helyet találtál (located), és
+      melyeket nem (notFound). Strukturális direktívából vagy feldolgozás nélküli keresésből ne geokódolj.
 - A felhasználók nevei a kérésben ragozva állnak („Kitlert”, „Jinks-et”, „Koloskára”, „Mamitronnak”). A
   search_users hívásakor mindig a szótári alakot keresd: vedd le a ragot és a kötőjelet (Kitlert → Kitler, Jinks-et
   → Jinks, Koloskára → Koloska). Ha nincs találat, próbálj rövidebb tövet (Koloskára → Kolosk), és csak akkor

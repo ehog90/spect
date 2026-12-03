@@ -13,6 +13,14 @@ public sealed class ChatOptions(IConfiguration configuration)
     /// </summary>
     public string Model { get; } = configuration["CHAT_MODEL"] is { Length: > 0 } model ? model : "claude-haiku-5-5";
 
+    /// <summary>
+    /// Model that extracts the places from comments for <c>locate_places</c>, from <c>CHAT_PLACE_MODEL</c>. Defaults to
+    /// <see cref="Model"/>.
+    /// </summary>
+    public string PlaceModel { get; } = configuration["CHAT_PLACE_MODEL"] is { Length: > 0 } placeModel
+        ? placeModel
+        : configuration["CHAT_MODEL"] is { Length: > 0 } model ? model : "claude-haiku-5-5";
+
     /// <summary>Output token limit of one model call (thinking included), from <c>CHAT_MAX_TOKENS</c>. Default 64000.</summary>
     public int MaxTokens { get; } = int.TryParse(configuration["CHAT_MAX_TOKENS"], out var maxTokens) && maxTokens > 0
         ? maxTokens

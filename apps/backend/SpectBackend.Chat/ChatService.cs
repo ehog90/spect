@@ -27,6 +27,7 @@ public sealed class ChatService(
     SpectMcpTools mcp,
     ConversationStore conversations,
     EntityResolver entityResolver,
+    PlaceLocator placeLocator,
     ConversationSummarizer summarizer,
     ChatOptions options,
     ILogger<ChatService> logger)
@@ -214,7 +215,7 @@ public sealed class ChatService(
             var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
             // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
             // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
-            List<BetaToolUnion> tools = [.. mcpTools, ShowResultsTool];
+            List<BetaToolUnion> tools = [.. mcpTools, ShowResultsTool, LocatePlacesTool];
             List<BetaTextBlockParam> system =
             [
                 new()
@@ -776,6 +777,14 @@ public sealed class ChatService(
     private async Task<BetaToolResultBlockParam> RunToolAsync(BetaToolUseBlock toolUse, Conversation conversation,
         EntitySelection selection, EmitEvent emit, CancellationToken cancellationToken)
     {
+        if (toolUse.Name == PlaceLocator.ToolName)
+        {
+            var (located, failed) = await placeLocator.LocateAsync(toolUse.Input, selection, cancellationToken);
+            await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
+                failed ? "failed" : "succeeded"));
+            return new BetaToolResultBlockParam { ToolUseID = toolUse.ID, Content = located, IsError = failed };
+        }
+
         if (toolUse.Name == ShowResultsToolName)
         {
             lock (selection)
@@ -884,14 +893,9 @@ public sealed class ChatService(
                 }
             }
 
-            if (toolUse.Name is GeocodePlaceToolName or GeocodePlacesToolName && result.IsError != true)
+            if (toolUse.Name == GeocodePlaceToolName && result.IsError != true)
             {
-                RecordGeocodedPlaces(toolUse.Name, toolUse.Input, result, selection);
-                if (toolUse.Name == GeocodePlacesToolName)
-                {
-                    await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "succeeded"));
-                    return new BetaToolResultBlockParam { ToolUseID = toolUse.ID, Content = SlimGeocodePlaces(result) };
-                }
+                RecordGeocodedPlaces(toolUse.Input, result, selection);
             }
 
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
@@ -932,13 +936,12 @@ public sealed class ChatService(
             : null;
 
     private const string GeocodePlaceToolName = "geocode_place";
-    private const string GeocodePlacesToolName = "geocode_places";
 
     /// <summary>
     /// Remembers the coordinates a geocoding call returned, with the address and the comment and author Claude named
     /// for the place, so a map marker keeps them even when <c>show_results</c> omits them.
     /// </summary>
-    private static void RecordGeocodedPlaces(string tool, IReadOnlyDictionary<string, JsonElement> input,
+    private static void RecordGeocodedPlaces(IReadOnlyDictionary<string, JsonElement> input,
         CallToolResult result, EntitySelection selection)
     {
         var json = result.StructuredContent is { } structured
@@ -964,12 +967,10 @@ public sealed class ChatService(
         {
             foreach (var item in json.EnumerateArray())
             {
-                // geocode_place: a list of places, the comment is in the arguments. geocode_places: one entry per
-                // query, with the comment echoed and the place under "match".
-                var batch = tool == GeocodePlacesToolName;
-                var place = batch ? (item.TryGetProperty("match", out var match) ? match : default) : item;
-                var commentId = batch ? Text(item, "commentId") : input.TryGetValue("commentId", out var c) ? ScalarText(c) : null;
-                var userId = batch ? Text(item, "userId") : input.TryGetValue("userId", out var u) ? ScalarText(u) : null;
+                // A list of places; the comment is in the arguments.
+                var place = item;
+                var commentId = input.TryGetValue("commentId", out var c) ? ScalarText(c) : null;
+                string? userId = null;
                 if (place.ValueKind == JsonValueKind.Object && place.TryGetProperty("lat", out var lat)
                     && lat.TryGetDouble(out var latitude) && place.TryGetProperty("lon", out var lon)
                     && lon.TryGetDouble(out var longitude))
@@ -978,56 +979,6 @@ public sealed class ChatService(
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// The geocode_places result as Claude sees it: per place only the comment, the coordinates and the kind of place.
-    /// The address was recorded for the marker (<see cref="RecordGeocodedPlaces"/>), and the query is echoed only
-    /// for a place that was not found, so Claude can retry it. This saves tokens on every place.
-    /// </summary>
-    private static string SlimGeocodePlaces(CallToolResult result)
-    {
-        var json = result.StructuredContent is { } structured
-            ? structured
-            : JsonSerializer.Deserialize<JsonElement>(
-                result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text ?? "[]");
-        if (json.ValueKind == JsonValueKind.Object && json.TryGetProperty("result", out var wrapped))
-        {
-            json = wrapped;
-        }
-
-        if (json.ValueKind != JsonValueKind.Array)
-        {
-            return json.GetRawText();
-        }
-
-        var slim = new List<Dictionary<string, object?>>();
-        foreach (var item in json.EnumerateArray())
-        {
-            var commentId = item.TryGetProperty("commentId", out var c) ? ScalarText(c) : null;
-            if (item.TryGetProperty("match", out var match) && match.ValueKind == JsonValueKind.Object
-                && match.TryGetProperty("lat", out var lat) && match.TryGetProperty("lon", out var lon))
-            {
-                slim.Add(new Dictionary<string, object?>
-                {
-                    ["commentId"] = commentId,
-                    ["lat"] = lat,
-                    ["lon"] = lon,
-                    ["type"] = match.TryGetProperty("type", out var type) ? ScalarText(type) : null
-                });
-            }
-            else
-            {
-                slim.Add(new Dictionary<string, object?>
-                {
-                    ["commentId"] = commentId,
-                    ["found"] = false,
-                    ["query"] = item.TryGetProperty("query", out var query) ? ScalarText(query) : null
-                });
-            }
-        }
-
-        return JsonSerializer.Serialize(slim);
     }
 
     private static List<Block> ToResultContent(CallToolResult result)
@@ -1481,7 +1432,34 @@ public sealed class ChatService(
         "get_user_comments",
         "search_regorings",
         "get_last_regorings",
-        "get_user_regorings"
+        "get_user_regorings",
+        // The chat geocodes comment places itself, inside locate_places.
+        "geocode_places"
+    };
+
+    private static BetaTool LocatePlacesTool { get; } = new()
+    {
+        Name = PlaceLocator.ToolName,
+        Description =
+            "Find the places named in the comments of one forum and put them on the map, in one call. Use it when the user " +
+            "explicitly asks to process the comments of a forum for places (geolocation). The server reads the comments, " +
+            "extracts and geocodes the places, and attaches a marker for each with its comment and author; you do not get " +
+            "the comments or the coordinates, and you must not call show_results with maps or geocode for them. The result " +
+            "is only the number of comments read, the number of places located and the places not found. Use geocode_place " +
+            "for a place the user asks about directly.",
+        InputSchema = InputSchema.FromRawUnchecked(new Dictionary<string, JsonElement>
+        {
+            ["type"] = JsonSerializer.SerializeToElement("object"),
+            ["properties"] = JsonSerializer.SerializeToElement(new Dictionary<string, object>
+            {
+                ["forumId"] = new { type = "string", description = "Disqus forum ID (short name, for example preshaz-1); search_forums finds it from a name." },
+                ["lastHours"] = new { type = "number", description = "Read the comments of the last this many hours (at most 744). Omit for the newest comments (see limit)." },
+                ["lastThread"] = new { type = "boolean", description = "True to read the newest thread of the forum instead of a period." },
+                ["limit"] = new { type = "integer", minimum = 1, maximum = 400, description = "Maximum number of comments to read, newest first (default 50 without lastHours)." }
+            }),
+            ["required"] = JsonSerializer.SerializeToElement(new[] { "forumId" }),
+            ["additionalProperties"] = JsonSerializer.SerializeToElement(false)
+        })
     };
 
     private static BetaTool ShowResultsTool { get; } = new()
