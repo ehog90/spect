@@ -315,7 +315,7 @@ public sealed class ChatService(
             var resolveTask = entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
             var userChoices = await entityResolver.ResolveUserChoicesAsync(selection.UserChoices, cancellationToken);
             var (users, comments, threads) = await resolveTask;
-            var maps = await AddMapAuthorsAsync(selection.Maps, users, comments, cancellationToken);
+            var maps = await FillMapAuthorsAsync(selection.Maps, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             if (summaryTask is not null)
             {
@@ -792,9 +792,6 @@ public sealed class ChatService(
                 selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
                 var markers = ReadMapMarkers(toolUse.Input).Select(selection.CompleteMarker).ToList();
                 selection.AddMapMarkers(markers);
-                // The comment and its author come with the answer (users, comments), so the UI can show them next to the marker.
-                selection.Add(markers.Select(marker => marker.UserId).OfType<string>(),
-                    markers.Select(marker => marker.CommentId).OfType<string>(), [], []);
                 selection.AddUserChoices(ReadUserChoices(toolUse.Input));
             }
 
@@ -1193,20 +1190,23 @@ public sealed class ChatService(
     }
 
     /// <summary>
-    /// Fills the author of every map marker that names a comment, from the comment itself (Claude often gives only
-    /// the comment ID, and its <c>userId</c> is not trusted over the comment's own author), and loads the authors
-    /// that are not among <paramref name="users"/> yet, so the answer always carries the user next to the coordinates.
+    /// Fills the author of every map marker that names a comment but no author (Claude gives the comment ID, the
+    /// author comes from the comment itself). The comments are not attached to the answer: each marker has its
+    /// <c>commentId</c> and the UI loads the comments with <c>POST /api/comments/by-ids</c>.
     /// </summary>
-    private async Task<IReadOnlyList<MapBlock>> AddMapAuthorsAsync(IReadOnlyList<MapBlock> maps, List<SpectBackend.Entities.Intermediate.User> users,
-        List<SpectBackend.Entities.Mongo.Comment> comments, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<MapBlock>> FillMapAuthorsAsync(IReadOnlyList<MapBlock> maps,
+        CancellationToken cancellationToken)
     {
-        if (maps.Count == 0 || maps.All(map => map.Markers.All(marker => marker.CommentId is null)))
+        var needed = maps.SelectMany(map => map.Markers)
+            .Where(marker => marker.CommentId is not null && marker.UserId is null)
+            .Select(marker => marker.CommentId!).Distinct(StringComparer.Ordinal).ToList();
+        if (needed.Count == 0)
         {
             return maps;
         }
 
         var authors = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var comment in comments)
+        foreach (var comment in await entityResolver.FetchCommentsByIdsAsync(needed, cancellationToken))
         {
             if (comment.CommentBody?.DisqusId is { } commentId && comment.CommentBody.Author?.UserId is { } userId)
             {
@@ -1214,19 +1214,11 @@ public sealed class ChatService(
             }
         }
 
-        var filled = maps.Select(map => new MapBlock(map.Markers
-            .Select(marker => marker.CommentId is { } id && authors.TryGetValue(id, out var author)
+        return maps.Select(map => new MapBlock(map.Markers
+            .Select(marker => marker.UserId is null && marker.CommentId is { } id && authors.TryGetValue(id, out var author)
                 ? marker with { UserId = author }
                 : marker)
             .ToList())).ToList();
-
-        var missing = filled.SelectMany(map => map.Markers).Select(marker => marker.UserId).OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .Where(id => users.All(user => user.UserId != id))
-            .ToList();
-        var loaded = await Task.WhenAll(missing.Select(id => entityResolver.FetchUserAsync(id, cancellationToken)));
-        users.AddRange(loaded.OfType<SpectBackend.Entities.Intermediate.User>());
-        return filled;
     }
 
     /// <summary>

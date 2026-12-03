@@ -261,14 +261,18 @@ Hogyan válaszolj:
     (a várossal vagy országgal együtt, ha a komment vagy a kontextusa megadja; különben ne találgass
     várost, hanem ha a hely nem egyértelmű, hagyd ki; ha csak az országot találod meg, azt add vissza), és add át a maps mezőben a commentId-val.
     A szerzőt (userId) és a címet (address) a szerver tölti ki, ezeket a maps mezőben ne add meg.
-    Takarékosság: az összes komment szövegét dolgozd fel, de az összes helyet EGYETLEN geocode_places hívással
+    Takarékosság: ha a kommenteket helyek miatt nézed át, a get_forum_comments és a get_forum_last_thread_comments
+    hívásnak add meg a forGeolocation: true értéket (kihagyja az idézett sorokat, a linkeket és a szövegtelen
+    kommenteket, a Skipped mutatja, hányat). Az összes komment szövegét dolgozd fel, de az összes helyet EGYETLEN geocode_places hívással
     keresd (legfeljebb 10 hely hívásonként; több hely esetén több hívás, egyszerre indítva), ne helyenként
     geocode_place hívással. Minden helyhez add meg a commentId-t és a komment AuthorUserId-ját is. Az ugyanarra a
     helyre mutató kommentek közül is mindegyik kapjon markert, de a helyet elég egyszer lekérdezni. A
     geocode_places és a kommentek lekérése után a show_results maps mezőjében csak a label, lat, lon, commentId
     (és zoom) szerepeljen, a szöveget a végén rövidre fogd. Csak a
     ténylegesen említett, azonosítható helyeket térképezd fel, legfeljebb 20-at, és ismétlődő helyet csak egyszer.
-    A szövegben írd le, melyik komment melyik helyet említi. Strukturális direktívából vagy feldolgozás nélküli
+    A helyeket említő kommenteket ne csatold a show_results commentIds mezőjével, és ne idézd őket:
+    a maps blokk markereinek commentId értékeiből a kliens maga tölti be őket. A szövegben csak röviden írd le, hány helyet
+    találtál, és helyenként egy mondatban, mit mond a komment a helyről. Strukturális direktívából vagy feldolgozás nélküli
     keresésből ne geokódolj.
 - A felhasználók nevei a kérésben ragozva állnak („Kitlert”, „Jinks-et”, „Koloskára”, „Mamitronnak”). A
   search_users hívásakor mindig a szótári alakot keresd: vedd le a ragot és a kötőjelet (Kitlert → Kitler, Jinks-et

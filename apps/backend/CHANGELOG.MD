@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03-2
+
+### Added
+- MCP: `get_forum_comments` and `get_forum_last_thread_comments` take `forGeolocation` (default false). It removes quoted lines (`>`), HTML, links and extra whitespace from each text, cuts texts at 1500 characters, and leaves out comments with fewer than three letters left. `Skipped` in the result counts the left-out comments (0 without it). The chat prompt tells Claude to set it when it reads comments for places.
+
+## 2026-12-03-1
+
+### Added
+- API: `POST /api/comments/by-ids` with `{ "commentIds": [...] }` returns up to 1000 comments by Disqus ID, in the order of the IDs (unknown IDs skipped, `400` for none or more than 1000). A POST, because of the many IDs. See [`docs/api/comments-by-ids.md`](docs/api/comments-by-ids.md).
+- Chat: the comments that name the places are no longer attached to the answer (`comments` / `users`) for a map: the UI takes the `commentId` of each marker and loads the comments with `POST /api/comments/by-ids`. `marker.userId` is still filled by the chat. Older turns have the comments in `comments` / `users`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+
 ## 2026-12-02-10
 
 ### Added

@@ -20,6 +20,7 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         [Description("Disqus forum ID (short name, for example preshaz-1).")] string forumId,
         [Description("Look back this many hours (at most 744, which is 31 days). Omit it for the last hour, with at most 200 comments. When you give it, the number of comments is not capped.")] double? lastHours = null,
         [Description("Maximum number of comments. Without lastHours: 1-200, default 50. With lastHours: no upper limit, and all comments of the period are returned when omitted.")] int? limit = null,
+        [Description("Set true when you read the comments only to find places (geolocation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left (only a picture or a link) are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
         CancellationToken cancellationToken = default)
     {
         var forum = forumId?.Trim() ?? string.Empty;
@@ -41,10 +42,35 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var capped = take != int.MaxValue;
         var found = await mongoDao.GetForumCommentsSinceAsync(forum, from, capped ? take + 1 : 0, cancellationToken);
         var truncated = capped && found.Count > take;
-        var kept = found.Take(take).ToList();
+        var (compact, used, skipped) = Compact(found.Take(take), withThread: true, forGeolocation);
+        return new ForumComments(forum, from, to, truncated, skipped, CompactComment.Threads(used),
+            CompactComment.Authors(used), compact);
+    }
 
-        return new ForumComments(forum, from, to, truncated, CompactComment.Threads(kept), CompactComment.Authors(kept),
-            kept.Select(comment => CompactComment.From(comment, withThread: true)).ToList());
+    /// <summary>
+    /// The compact comments. With <paramref name="forGeolocation"/> the texts are cleaned (see
+    /// <see cref="CommentTextCleaner"/>) and comments with nothing left to read are dropped and counted.
+    /// </summary>
+    private static (List<CompactComment> Compact, List<SpectBackend.Entities.Mongo.Comment> Used, int Skipped) Compact(
+        IEnumerable<SpectBackend.Entities.Mongo.Comment> comments, bool withThread, bool forGeolocation)
+    {
+        var compact = new List<CompactComment>();
+        var used = new List<SpectBackend.Entities.Mongo.Comment>();
+        var skipped = 0;
+        foreach (var comment in comments)
+        {
+            var item = CompactComment.From(comment, withThread, forGeolocation);
+            if (forGeolocation && item.Text is null)
+            {
+                skipped++;
+                continue;
+            }
+
+            compact.Add(item);
+            used.Add(comment);
+        }
+
+        return (compact, used, skipped);
     }
 
     [McpServerTool(Name = "get_forum_last_thread_comments", UseStructuredContent = true,
@@ -56,6 +82,7 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
     public async Task<ForumThreadComments> GetForumLastThreadComments(
         [Description("Disqus forum ID (short name, for example preshaz-1).")] string forumId,
         [Description("Maximum number of comments (1-200, default 50).")] int limit = 50,
+        [Description("Set true when you read the comments only to find places (geolocation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
         CancellationToken cancellationToken = default)
     {
         var forum = forumId?.Trim() ?? string.Empty;
@@ -67,13 +94,13 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var thread = (await mongoDao.GetLastThreadsOfForumAsync(forum, 1, null, cancellationToken)).FirstOrDefault();
         if (thread is null)
         {
-            return new ForumThreadComments(forum, null, new Dictionary<string, string>(), []);
+            return new ForumThreadComments(forum, null, 0, new Dictionary<string, string>(), []);
         }
 
         var comments = await mongoDao.GetLastThreadCommentsAsync(thread.ThreadId, Math.Clamp(limit, 1, 200),
             cancellationToken);
-        return new ForumThreadComments(forum, ThreadDto.From(thread), CompactComment.Authors(comments),
-            comments.Select(comment => CompactComment.From(comment, withThread: false)).ToList());
+        var (compact, used, skipped) = Compact(comments, withThread: false, forGeolocation);
+        return new ForumThreadComments(forum, ThreadDto.From(thread), skipped, CompactComment.Authors(used), compact);
     }
 }
 
@@ -83,6 +110,7 @@ public sealed record ForumComments(
     [property: Description("Start of the period, UTC, ISO 8601.")] DateTime From,
     [property: Description("End of the period (now), UTC, ISO 8601.")] DateTime To,
     [property: Description("True when the period had more comments than limit; the newest ones are returned.")] bool Truncated,
+    [property: Description("Comments left out because no text was left to read (forGeolocation only); 0 otherwise.")] int Skipped,
     [property: Description("Title of each thread that appears in Comments, by ThreadId.")] IReadOnlyDictionary<string, string> Threads,
     [property: Description("Display name of each author that appears in Comments, by AuthorUserId.")] IReadOnlyDictionary<string, string> Authors,
     [property: Description("The comments, newest first.")] IReadOnlyList<CompactComment> Comments);
@@ -91,6 +119,7 @@ public sealed record ForumComments(
 public sealed record ForumThreadComments(
     [property: Description("Disqus forum ID.")] string ForumId,
     [property: Description("The newest thread of the forum; null when the forum has none.")] ThreadDto? Thread,
+    [property: Description("Comments left out because no text was left to read (forGeolocation only); 0 otherwise.")] int Skipped,
     [property: Description("Display name of each author that appears in Comments, by AuthorUserId.")] IReadOnlyDictionary<string, string> Authors,
     [property: Description("The thread's latest comments, newest first.")] IReadOnlyList<CompactComment> Comments);
 
@@ -103,10 +132,12 @@ public sealed record CompactComment(
     [property: Description("Raw comment text.")] string? Text,
     [property: Description("Number of saved images attached to the comment.")] int Images)
 {
-    public static CompactComment From(SpectBackend.Entities.Mongo.Comment comment, bool withThread) =>
+    public static CompactComment From(SpectBackend.Entities.Mongo.Comment comment, bool withThread,
+        bool forGeolocation = false) =>
         new(comment.CommentBody?.DisqusId, comment.CommentBody?.Time ?? default,
             comment.CommentBody?.Author?.UserId, withThread ? comment.ThreadBody?.ThreadId : null,
-            comment.CommentBody?.Message?.Raw, comment.Images?.Count() ?? 0);
+            forGeolocation ? CommentTextCleaner.Clean(comment.CommentBody?.Message?.Raw) : comment.CommentBody?.Message?.Raw,
+            comment.Images?.Count() ?? 0);
 
     public static Dictionary<string, string> Threads(IEnumerable<SpectBackend.Entities.Mongo.Comment> comments)
     {

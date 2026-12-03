@@ -21,6 +21,7 @@ namespace SpectBackend.Controllers
     {
         private static readonly TimeSpan MaxRange = TimeSpan.FromDays(31);
         private const double MaxContextHours = 24;
+        private const int MaxCommentsByIds = 1000;
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -40,6 +41,33 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+
+        /// <summary>
+        /// Returns the comments with these Disqus IDs, in the order the IDs were given. Unknown IDs are skipped, and an
+        /// ID given twice returns its comment once. At most <c>1000</c> distinct IDs. A POST, because of the many IDs.
+        /// </summary>
+        /// <param name="request">Body <c>{ "commentIds": ["…", "…"] }</c>.</param>
+        [HttpPost("by-ids")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentsByIds(
+            [FromBody] BulkCommentsRequest request, CancellationToken cancellationToken)
+        {
+            var distinct = (request?.CommentIds ?? Enumerable.Empty<string>()).Select(id => id?.Trim())
+                .Where(id => !string.IsNullOrEmpty(id)).Distinct(StringComparer.Ordinal).ToList();
+            if (distinct.Count == 0)
+            {
+                return BadRequest("Give at least one comment ID: { \"commentIds\": [\"...\"] }");
+            }
+
+            if (distinct.Count > MaxCommentsByIds)
+            {
+                return BadRequest($"At most {MaxCommentsByIds} comment IDs per request.");
+            }
+
+            var comments = await _mongoDao.GetCommentsByIdsAsync(distinct, cancellationToken);
+            var byId = comments.Where(comment => comment.CommentBody?.DisqusId != null)
+                .GroupBy(comment => comment.CommentBody.DisqusId).ToDictionary(group => group.Key, group => group.First());
+            return new OkObjectResult(distinct.Where(byId.ContainsKey).Select(id => byId[id]).ToList());
+        }
 
         /// <summary>Returns the most recent comments posted by a user.</summary>
         /// <param name="userId">Disqus user ID.</param>

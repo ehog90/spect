@@ -28,9 +28,9 @@ export type MapMarker = {
    lon: number;
    /** Full name from the geocoder; null when not given. */
    address: string | null;
-   /** Disqus ID of the comment that mentions the place; null when the user asked about the place. Look it up in `comments` to link it. */
+   /** Disqus ID of the comment that mentions the place; null when the user asked about the place. The answer does not carry the comment: load it with `POST /api/comments/by-ids`, see comments-by-ids.md. */
    commentId: string | null;
-   /** Disqus user ID of the comment's author; null together with `commentId`. Look it up in `users`. */
+   /** Disqus user ID of the comment's author; null together with `commentId`. Load the user with `GET /api/users/{userId}` when you need more than the comment's author fields. */
    userId: string | null;
    /** True when the marker is only an approximation of a vague area or direction (for example "Szaharától délre", shown by the Sahel). Draw it as a circle or a faded marker. `false` for exact places. */
    approximate: boolean;
@@ -49,16 +49,27 @@ Example for "Hol van Sal Rei?":
 }
 ```
 
-## Comment and author
+## Comments of the places
 
-The server guarantees it, even when Claude leaves them out of `show_results`: it remembers the comment and author Claude named in the `geocode_place` call that found the coordinates, and ties them to the marker with the same coordinates. Then: whenever a marker has a `commentId`, the chat fills `userId` from the comment itself (Claude's own value is not trusted) and adds the comment and its author to `comments` and `users`, even if Claude attached neither. A marker from an analysed comment has both `commentId` and `userId` (the comment's author). The same comment and user
-are also in the answer's `comments` and `users` arrays, hydrated as usual, so look them up there by ID to show the
-author's name and the comment text in the marker popup. Both are `null` for a marker from a direct "Hol van …?" question.
-Older turns have no `userId` in their markers: read it as `marker.userId ?? null`.
+The comments that name the places are not in the answer: the answer's `comments` and `users` do **not** contain them.
+Each marker has its `commentId`; collect them and load all comments in one request with
+[`POST /api/comments/by-ids`](comments-by-ids.md):
+
+```ts
+const ids = [...new Set(block.markers.map(m => m.commentId).filter((id): id is string => !!id))];
+const comments = ids.length ? await firstValueFrom(http.post<Comment[]>('/api/comments/by-ids', { commentIds: ids })) : [];
+const byId = new Map(comments.map(c => [c.commentBody.disqusId, c]));
+// marker.commentId -> byId.get(marker.commentId)
+```
+
+The loaded comment has its author (`commentBody.author`: user ID, display name, username), so the marker popup can show
+who wrote it and the text. `marker.userId` is the author's Disqus ID; the chat fills it from the geocoding call or the
+comment even when Claude leaves it out, so it is set whenever `commentId` is. It is `null` with `commentId` for a direct
+"Hol van …?" question. Older turns have the comments in `comments` and `users` instead.
 
 ## UI
 
 1. Render the map under the answer text. One marker: centre on it at `zoom` (12 when null). Several: fit the map to all markers.
-2. A marker popup shows `label` and `address`; when `commentId` is set, link it to the comment card, and show the author from `users` (`userId`).
+2. A marker popup shows `label` and `address`; when `commentId` is set, show the loaded comment (author and text) from `byId.get(marker.commentId)`.
 3. An `approximate` marker stands for an area, not a point: draw it as a translucent circle (radius from the zoom) or a faded marker, and label it as approximate. Older turns lack the field: read `marker.approximate ?? false`.
 4. Markers are not editable; a place the geocoder could not find simply has no marker (the text says so).

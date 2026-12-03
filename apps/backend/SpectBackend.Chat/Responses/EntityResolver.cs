@@ -68,6 +68,29 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         return blocks;
     }
 
+    /// <summary>Comments from <c>POST /api/comments/by-ids</c> (at most 1000 IDs); unknown IDs are skipped.</summary>
+    public async Task<List<Comment>> FetchCommentsByIdsAsync(IReadOnlyList<string> ids,
+        CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        try
+        {
+            using var response = await spectApi.PostAsJsonAsync("api/comments/by-ids",
+                new { commentIds = ids.Take(1000).ToList() }, ApiJsonOptions, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<List<Comment>>(ApiJsonOptions, cancellationToken) ?? [];
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            logger.LogWarning(exception, "Could not load the comments by ID from the Spect API");
+            return [];
+        }
+    }
+
     /// <summary>One user from <c>GET /api/users/{userId}</c>; null when the API does not know them.</summary>
     public Task<User?> FetchUserAsync(string userId, CancellationToken cancellationToken) =>
         FetchAsync<User>($"api/users/{Uri.EscapeDataString(userId)}", cancellationToken);
