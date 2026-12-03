@@ -18,10 +18,11 @@ import type { Subscription } from 'rxjs';
 import { UserStatusService } from '@services/user-status.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type * as Leaflet from 'leaflet';
+import type { Comment } from '@app/types/comment.type';
 import type { MapBlock, MapMarker } from '@app/types/chat.type';
 import { ChatBlockBase } from '../../shared/chat-block/chat-block-base';
 import { ChatBlockComponent } from '../../shared/chat-block/chat-block.component';
-import { ChatBlockFullDirective } from '../../shared/chat-block/chat-block-views.directive';
+import { ChatBlockCompactDirective, ChatBlockFullDirective } from '../../shared/chat-block/chat-block-views.directive';
 
 const DEFAULT_ZOOM = 12;
 /** Comments listed under the map before "még N". */
@@ -69,6 +70,28 @@ const escapeHtml = (value: string): string =>
             <button type="button" class="cm-export" (click)="exportKml()" title="Letöltés KML-ként, Google Earth-be importálható">
                <fa-icon [icon]="['fas', 'earth-europe']" />Google Earth (KML)
             </button>
+         </ng-template>
+         <ng-template chatBlockCompact>
+            <div class="cm-split">
+               <div #map class="cm-map" role="application" aria-label="Háromszögelés"></div>
+               @if (comments().length > 0) {
+                  <div class="cm-side">
+                     <ul class="cm-mini" role="list" aria-label="Kommentek">
+                        @for (comment of miniComments(); track comment.commentBody.disqusId) {
+                           <li class="cm-mini-row">
+                              <span class="cm-mini-author">{{ comment.commentBody.author.displayName }}</span>
+                              <span class="cm-mini-text">{{ snippet(comment) }}</span>
+                           </li>
+                        }
+                     </ul>
+                     @if (miniHidden() > 0) {
+                        <button type="button" class="cm-more" (click)="showAllComments.set(true)">
+                           még {{ miniHidden() }} komment
+                        </button>
+                     }
+                  </div>
+               }
+            </div>
          </ng-template>
       </regor-chat-block>
    `,
@@ -141,6 +164,61 @@ const escapeHtml = (value: string): string =>
             width: 100%;
             height: 100%;
             object-fit: cover;
+         }
+
+         .cm-split {
+            display: grid;
+            gap: 0.7rem;
+            grid-template-columns: minmax(0, 1fr);
+
+            @media (min-width: 900px) {
+               grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+               align-items: start;
+            }
+         }
+
+         .cm-side {
+            min-width: 0;
+            max-height: clamp(16rem, 45vh, 26rem);
+            overflow-y: auto;
+         }
+
+         .cm-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+         }
+
+         .cm-mini-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            min-width: 0;
+            padding: 0.3rem 0.5rem;
+            border-radius: 0.6rem;
+            background: rgba(var(--bs-primary-rgb), 0.06);
+            font-size: 0.8rem;
+         }
+
+         .cm-mini-author {
+            flex: 0 0 auto;
+            max-width: 40%;
+            overflow: hidden;
+            font-weight: 750;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+         }
+
+         .cm-mini-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            opacity: 0.8;
          }
 
          .cm-comments {
@@ -322,7 +400,7 @@ const escapeHtml = (value: string): string =>
       }
    `,
    encapsulation: ViewEncapsulation.None,
-   imports: [FaIconComponent, CompactCommentComponent, ChatBlockComponent, ChatBlockFullDirective],
+   imports: [FaIconComponent, CompactCommentComponent, ChatBlockComponent, ChatBlockFullDirective, ChatBlockCompactDirective],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatMapComponent extends ChatBlockBase<MapBlock> {
@@ -368,6 +446,16 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
       this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
    );
    protected readonly hiddenComments = computed(() => this.comments().length - this.visibleComments().length);
+
+   protected readonly miniComments = computed(() =>
+      this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
+   );
+   protected readonly miniHidden = computed(() => this.comments().length - this.miniComments().length);
+
+   /** How a comment starts, as plain text on one line. */
+   protected snippet(comment: Comment): string {
+      return (comment.commentBody.message?.raw ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+   }
 
    protected commentElementId(commentId: string): string {
       return `${this.ctx().bodyId}-comment-${commentId}`;
