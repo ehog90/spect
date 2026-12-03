@@ -48,6 +48,7 @@ public sealed record ChatResponse(
     IReadOnlyList<LastActiveThreadsBlock> LastActiveThreads,
     IReadOnlyList<ForumActionsBlock> ForumActions,
     IReadOnlyList<MapBlock> Maps,
+    IReadOnlyList<MapCommentsBlock> MapComments,
     string? StopReason,
     string? Summary);
 

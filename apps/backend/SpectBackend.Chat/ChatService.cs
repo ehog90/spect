@@ -337,6 +337,7 @@ public sealed class ChatService(
                 selection.UserVoteBalances,
                 [], [], [],
                 maps,
+                MapCommentsOf(maps),
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -424,7 +425,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            blocks, [], [], [], [], [], [], [], "end_turn", conversation.Summary);
+            blocks, [], [], [], [], [], [], [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -501,7 +502,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            [], [], [], [], [], [], blocks, [], "end_turn", conversation.Summary);
+            [], [], [], [], [], [], blocks, [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -621,7 +622,7 @@ public sealed class ChatService(
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
-            [], [], [], [], users, threads, [], [], "end_turn", conversation.Summary);
+            [], [], [], [], users, threads, [], [], [], "end_turn", conversation.Summary);
         await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
         return response;
     }
@@ -1193,6 +1194,14 @@ public sealed class ChatService(
             ? Math.Clamp(parsed, 1, MaxBackfillHours)
             : null;
         return new BackfillChoiceBlock(hours, BackfillChoiceBlock.AllOptions);
+    }
+
+    /// <summary>The comment IDs of the markers, each once, in marker order: the block the client loads the comments from.</summary>
+    private static IReadOnlyList<MapCommentsBlock> MapCommentsOf(IReadOnlyList<MapBlock> maps)
+    {
+        var ids = maps.SelectMany(map => map.Markers).Select(marker => marker.CommentId)
+            .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        return ids.Count == 0 ? [] : [new MapCommentsBlock(ids)];
     }
 
     /// <summary>

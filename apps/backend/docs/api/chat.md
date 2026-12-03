@@ -145,6 +145,8 @@ export type ChatResponse = {
    forumActions: ForumActionsBlock[];
    /** At most one: places to draw on a map, with coordinates. See `chat-map.md`. */
    maps: MapBlock[];
+   /** At most one: the IDs of the comments that name the places of `maps`. Load them with `POST /api/comments/by-ids`; the answer's `comments` never carries them. See `chat-map.md`. Older turns lack the field: read it with `?? []`. */
+   mapComments: MapCommentsBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */

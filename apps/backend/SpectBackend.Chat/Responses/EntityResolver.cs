@@ -26,7 +26,9 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
     {
         var users = FetchAllAsync<User>(selection.UserIds, id => $"api/users/{Uri.EscapeDataString(id)}",
             cancellationToken);
-        var comments = FetchAllAsync<Comment>(selection.CommentIds,
+        // The comments of the map's markers are not attached: the client loads them from the map comments block.
+        var mapCommentIds = selection.MapCommentIds;
+        var comments = FetchAllAsync<Comment>(selection.CommentIds.Where(id => !mapCommentIds.Contains(id)).ToList(),
             id => $"api/comments/{Uri.EscapeDataString(id)}", cancellationToken);
         List<SavedThread> threads;
         lock (known)
@@ -322,6 +324,19 @@ public sealed class EntitySelection
     private readonly List<MapMarker> _mapMarkers = [];
 
     /// <summary>The map the client draws: one block with all markers of the turn, or none.</summary>
+    /// <summary>Comment IDs of the map markers; these comments are not attached to the answer.</summary>
+    public HashSet<string> MapCommentIds
+    {
+        get
+        {
+            lock (this)
+            {
+                return _mapMarkers.Select(marker => marker.CommentId).OfType<string>()
+                    .ToHashSet(StringComparer.Ordinal);
+            }
+        }
+    }
+
     public IReadOnlyList<MapBlock> Maps => _mapMarkers.Count == 0 ? [] : [new MapBlock(_mapMarkers.ToList())];
 
     public void AddMapMarkers(IEnumerable<MapMarker> markers)

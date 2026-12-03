@@ -60,23 +60,36 @@ Example for "Hol van Sal Rei?":
 }
 ```
 
-## Comments of the places
+## Comments of the places (`mapComments`)
 
-The comments that name the places are not in the answer: the answer's `comments` and `users` do **not** contain them.
-Each marker has its `commentId`; collect them and load all comments in one request with
-[`POST /api/comments/by-ids`](comments-by-ids.md):
+The comments that name the places are not in the answer: `comments` and `users` never contain them, and the text does
+not quote, summarise or list them or the places. The answer has a `mapComments` block with their IDs instead, and the
+UI downloads the comments with [`POST /api/comments/by-ids`](comments-by-ids.md) (up to 1000 IDs in one request):
 
 ```ts
-const ids = [...new Set(block.markers.map(m => m.commentId).filter((id): id is string => !!id))];
+export type MapCommentsBlock = {
+   /** Disqus comment IDs (DisqusId) of the comments of the markers, in marker order, each once. */
+   commentIds: string[];
+};
+```
+
+```ts
+const ids = response.mapComments?.[0]?.commentIds ?? [];
 const comments = ids.length ? await firstValueFrom(http.post<Comment[]>('/api/comments/by-ids', { commentIds: ids })) : [];
 const byId = new Map(comments.map(c => [c.commentBody.disqusId, c]));
 // marker.commentId -> byId.get(marker.commentId)
 ```
 
+`mapComments` is `[]` for a map with no comment (a direct "Hol van …?" question) and for answers without a map. Every
+marker with a `commentId` has its ID in the block, so `marker.commentId` finds its comment in `byId`.
+
 The loaded comment has its author (`commentBody.author`: user ID, display name, username), so the marker popup can show
-who wrote it and the text. `marker.userId` is the author's Disqus ID; the chat fills it from the geocoding call or the
-comment even when Claude leaves it out, so it is set whenever `commentId` is. It is `null` with `commentId` for a direct
-"Hol van …?" question. Older turns have the comments in `comments` and `users` instead.
+who wrote it and the text. `marker.userId` is the author's Disqus ID, taken from the comment by the chat, so it is set
+whenever `commentId` is. It is `null` with `commentId` for a direct "Hol van …?" question. Older turns have the
+comments in `comments` and `users` instead and no `mapComments`.
+
+The text of the answer is one short sentence (how many places were found, and which were not); the places themselves
+are on the map, so the text does not describe them.
 
 ## UI
 

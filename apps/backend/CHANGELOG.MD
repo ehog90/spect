@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03-6
+
+### Added
+- Chat: the answer has a `mapComments` block (`{ commentIds }`, at most one) with the IDs of the comments that name the places of the `maps` block, in marker order, each once. The UI downloads them with `POST /api/comments/by-ids`. Older turns have no `mapComments` (read it with `?? []`). See [`chat-map.md`](docs/api/chat-map.md).
+
+### Changed
+- Chat: the comments of the map's markers are never attached to the answer (`comments`), even when Claude passes their IDs to `show_results`. The text no longer lists, names or summarises the places: one short sentence with the number of places found (and the ones not found), because the places are on the map.
+
 ## 2026-12-03-5
 
 ### Changed
