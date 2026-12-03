@@ -68,6 +68,10 @@ app.MapPost("/api/chat", async (ChatRequest request, HttpContext context, ChatSe
             return Results.Json(await chat.RunTurnAsync(request, (_, _) => Task.CompletedTask, cancellationToken),
                 jsonOptions);
         }
+        catch (InvalidEditException exception)
+        {
+            return Results.BadRequest(new { error = exception.Message });
+        }
         catch (Exception exception) when (ErrorMessage(exception) is { } message)
         {
             logger.LogError(exception, "Chat turn failed");
@@ -205,6 +209,7 @@ return;
 static string? ErrorMessage(Exception exception) => exception switch
 {
     OperationCanceledException => null,
+    InvalidEditException edit => edit.Message,
     AnthropicRateLimitException => "Claude is rate limited right now. Try again in a minute.",
     Anthropic5xxException => "Claude is temporarily unavailable. Try again shortly.",
     AnthropicApiException api => $"The Claude API rejected the request: {api.Message}",

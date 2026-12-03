@@ -178,10 +178,26 @@ public sealed class ChatService(
     {
         var conversation = await conversations.GetOrCreateAsync(request.ConversationId, cancellationToken);
         await conversation.Lock.WaitAsync(cancellationToken);
+        TruncationSnapshot? editSnapshot = null;
         var historyLength = conversation.Messages.Count;
         var startedAt = DateTime.UtcNow;
         try
         {
+            if (request.EditTurnIndex is { } editIndex)
+            {
+                if (string.IsNullOrWhiteSpace(request.ConversationId) || editIndex < 0 ||
+                    editIndex >= conversation.TurnCount || conversation.TurnMessageCounts.Count != conversation.TurnCount)
+                {
+                    throw new InvalidEditException(
+                        $"There is no turn {editIndex} in this conversation to edit.");
+                }
+
+                // Dropped in memory only: the stored turns are replaced when the new answer is saved, so a failed
+                // edit loses nothing.
+                editSnapshot = conversation.TruncateTo(editIndex);
+            }
+
+            historyLength = conversation.Messages.Count;
             await emit(ChatEvents.Conversation, new ChatEvents.ConversationEvent(conversation.Id));
             if (request.Command is { Prompt: UserPromptName } userCommand)
             {
@@ -347,6 +363,11 @@ public sealed class ChatService(
             // Never keep a half-finished turn (for example a tool_use without its result): the next request would
             // be rejected.
             conversation.Messages.RemoveRange(historyLength, conversation.Messages.Count - historyLength);
+            if (editSnapshot is not null)
+            {
+                conversation.Restore(editSnapshot);
+            }
+
             throw;
         }
         finally
@@ -704,6 +725,7 @@ public sealed class ChatService(
         DateTime startedAt)
     {
         var index = conversation.TurnCount++;
+        conversation.TurnMessageCounts.Add(conversation.Messages.Count - historyLength);
         var turn = new ConversationTurnDocument
         {
             Id = $"{conversation.Id}-{index}",

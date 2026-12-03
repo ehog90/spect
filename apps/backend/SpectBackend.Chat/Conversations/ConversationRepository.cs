@@ -124,6 +124,9 @@ public sealed class ConversationRepository
         // Replace, not insert: a retried save of the same turn must not fail on the unique index.
         await _turns.ReplaceOneAsync(t => t.Id == turn.Id, turn, new ReplaceOptions { IsUpsert = true },
             cancellationToken);
+        // An edited turn replaces the one at its index: the turns after it belong to the old history.
+        await _turns.DeleteManyAsync(t => t.ConversationId == conversation.Id && t.Index > turn.Index,
+            cancellationToken);
         var update = Builders<ConversationDocument>.Update
             .SetOnInsert(c => c.CreatedAt, conversation.CreatedAt.UtcDateTime)
             .Set(c => c.LastUsedAt, turn.CreatedAt)

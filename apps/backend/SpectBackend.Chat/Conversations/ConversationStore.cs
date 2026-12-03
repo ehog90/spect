@@ -4,6 +4,9 @@ using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Chat.Conversations;
 
+public sealed record TruncationSnapshot(List<BetaMessageParam> Messages, List<int> TurnMessageCounts, int TurnCount,
+    string? Summary);
+
 /// <summary>A chat conversation: the message history sent to Claude and the threads the tools returned.</summary>
 public sealed class Conversation(string id, DateTimeOffset createdAt)
 {
@@ -16,6 +19,9 @@ public sealed class Conversation(string id, DateTimeOffset createdAt)
 
     public List<BetaMessageParam> Messages { get; } = [];
 
+    /// <summary>How many of <see cref="Messages"/> each finished turn added, by turn index.</summary>
+    public List<int> TurnMessageCounts { get; } = [];
+
     /// <summary>Threads seen in tool results (see <see cref="Responses.EntityExtractor"/>).</summary>
     public Responses.KnownEntities Known { get; } = new();
 
@@ -24,6 +30,37 @@ public sealed class Conversation(string id, DateTimeOffset createdAt)
 
     /// <summary>Finished turns; also the index of the next one.</summary>
     public int TurnCount { get; set; }
+
+    /// <summary>
+    /// Drops the turn with <paramref name="index"/> and every later one from memory, so the history ends before it.
+    /// Returns what is needed to undo it.
+    /// </summary>
+    public TruncationSnapshot TruncateTo(int index)
+    {
+        var snapshot = new TruncationSnapshot([.. Messages], [.. TurnMessageCounts], TurnCount, Summary);
+        var dropped = TurnMessageCounts.Skip(index).Sum();
+        Messages.RemoveRange(Messages.Count - dropped, dropped);
+        TurnMessageCounts.RemoveRange(index, TurnMessageCounts.Count - index);
+        TurnCount = index;
+        if (index == 0)
+        {
+            // The summary is the first prompt's: write it again for the edited one.
+            Summary = null;
+        }
+
+        return snapshot;
+    }
+
+    /// <summary>Puts back what <see cref="TruncateTo"/> removed, when the edited turn failed.</summary>
+    public void Restore(TruncationSnapshot snapshot)
+    {
+        Messages.Clear();
+        Messages.AddRange(snapshot.Messages);
+        TurnMessageCounts.Clear();
+        TurnMessageCounts.AddRange(snapshot.TurnMessageCounts);
+        TurnCount = snapshot.TurnCount;
+        Summary = snapshot.Summary;
+    }
 
     public DateTimeOffset LastUsed { get; set; } = DateTimeOffset.UtcNow;
 
@@ -127,7 +164,9 @@ public sealed class ConversationStore(ConversationRepository repository, ILogger
         };
         foreach (var turn in turns)
         {
-            conversation.Messages.AddRange(ConversationRepository.DeserializeMessages(turn.MessagesJson));
+            var messages = ConversationRepository.DeserializeMessages(turn.MessagesJson);
+            conversation.Messages.AddRange(messages);
+            conversation.TurnMessageCounts.Add(messages.Count);
         }
 
         foreach (var thread in document.KnownThreads)

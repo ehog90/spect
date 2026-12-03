@@ -18,6 +18,7 @@ The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-
 |------------------|--------|----------|-------------|
 | `message`        | string | yes      | The user's question. Must not be empty. |
 | `conversationId` | string | no       | The `conversationId` from an earlier answer, to ask a follow-up in the same conversation. Omit it to start a new conversation. |
+| `editTurnIndex`  | number | no       | Edits an earlier question: the `index` of the turn (see [`GET /api/chat/conversations/{id}`](#get-apichatconversationsconversationid)) whose message `message` replaces. Needs `conversationId`. See [Editing a sent message](#editing-a-sent-message). |
 | `command`        | object | no       | A slash command the user picked: `{ prompt: string, arguments?: Record<string, string> }`, an MCP prompt from [`GET /api/chat/prompts`](chat-user-command.md#get-apichatprompts). `message` is then the text as typed (`/user @Paulina`). `/user` is answered without Claude, with a [`userActions`](chat-user-command.md) block. `/last_active_users` and `/last_active_threads` are answered without Claude too, with a [`lastActiveUsers` / `lastActiveThreads`](chat-activity-commands.md) block that the UI loads. `/forum` is answered without Claude, with a [`forumActions`](chat-forum-command.md) block. |
 
 ```json
@@ -403,6 +404,46 @@ export type CommentTextQuery =
 - To start over, drop the `conversationId`.
 - There is no authentication: every client sees every conversation.
 
+### Editing a sent message
+
+The user can edit a question they already sent, as in Gemini: the edited question replaces the old one, and **the old
+answer and every later question and answer are deleted**. Claude then answers the edited question from the history
+before it.
+
+Send the same `POST /api/chat` with the `conversationId` and `editTurnIndex`, the `index` of the turn being edited
+(the `index` the conversation's `turns` carry; the UI counts turns from `0` itself while it streams, one per message):
+
+```json
+{ "conversationId": "0aa195ff6a184370b1abdbc366cc0f01", "editTurnIndex": 1, "message": "Mit írt tegnap Kovács Péter?" }
+```
+
+The response is the same as for a new message (`conversation`, `tool`, `text`, `done` events, or one JSON), and its
+`conversationId` is unchanged. Its answer is the turn at `editTurnIndex`: it is now the **last** turn of the
+conversation.
+
+UI flow:
+
+1. Show an edit button on every sent message (not while an answer is running). Opening it turns the message into a
+   text box with *Mégse* / *Küldés*.
+2. On *Küldés*, remove from the screen the edited turn's answer and every turn after it, show the new message, and
+   stream the answer as for a normal message, with `editTurnIndex` set. Keep the removed turns until `done` arrives.
+3. On `done`, the edited conversation is final. On `error` (or when the stream breaks), **nothing was changed on the
+   server**: the old turns are still stored, so show the removed turns again and the old message text.
+4. Editing a turn also works on the first turn (`0`): the whole conversation is then answered again, and its `summary`
+   is written again from the edited message.
+5. A turn can be edited when it has an `index` from the stored conversation (a reloaded conversation, or one whose
+   answers have all finished). A slash command turn (`command`) can be edited too: send the `command` again with the
+   edited `message`, as for a new message; leave it out to turn it into a plain question.
+
+Notes:
+
+- The cut is permanent once the new answer is done: the deleted turns cannot be brought back.
+- Editing only the last turn is the common case ("Regenerate with a different question"); the same call is used.
+- Send `editTurnIndex` only with a `conversationId`. Editing a turn that does not exist (an index below `0` or past the
+  last turn, or an unknown conversation) fails with `400 Bad Request` in JSON mode, or an `error` event when
+  streaming, and changes nothing.
+- A message sent while the previous answer is still running waits for it (see above), so an edit does too.
+
 ### `GET /api/chat/conversations`
 
 Stored conversations, most recently used first.
@@ -457,6 +498,7 @@ Deletes a conversation and all its turns. Returns `204 No Content`, or `404 Not 
 | Status | When | Body |
 |--------|------|------|
 | `400 Bad Request` | `message` is missing or empty. | `{ "error": "message must not be empty." }` |
+| `400 Bad Request` | JSON mode only: `editTurnIndex` is set, but the conversation has no such turn. | `{ "error": "There is no turn 5 in this conversation to edit." }` |
 | `502 Bad Gateway` | JSON mode only: Claude, the MCP server or the Spect API failed. | `{ "error": "<message for the user>" }` |
 
 In streaming mode, failures after the stream has started arrive as an `error` event, with status `200`. Possible
@@ -467,6 +509,7 @@ messages:
 - "The Claude API rejected the request: …"
 - "A backend service (Claude API, MCP server or Spect API) could not be reached."
 - "The conversation store (MongoDB) could not be reached."
+- "There is no turn N in this conversation to edit." (`editTurnIndex` points to a turn that does not exist)
 - "The command could not be run: …" (a `command` whose prompt is unknown or got a bad argument)
 
 ---

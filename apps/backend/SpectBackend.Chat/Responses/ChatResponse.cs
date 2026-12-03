@@ -8,7 +8,16 @@ namespace SpectBackend.Chat.Responses;
 /// <param name="ConversationId">ID returned by an earlier answer to continue that conversation. Omit to start a new one.</param>
 /// <param name="Message">The user's message.</param>
 /// <param name="Command">Set when the user ran a slash command (an MCP prompt of <c>GET /api/chat/prompts</c>), for example <c>/user @paulina</c>; <c>Message</c> is then the text as typed.</param>
-public sealed record ChatRequest(string? ConversationId, string Message, ChatCommand? Command = null);
+/// <param name="EditTurnIndex">
+/// Edits an earlier question: the index of the turn (<c>turns[].index</c>) whose message is replaced by
+/// <paramref name="Message"/>. That turn and every turn after it are dropped and the turn is answered again.
+/// Needs <paramref name="ConversationId"/>.
+/// </param>
+public sealed record ChatRequest(string? ConversationId, string Message, ChatCommand? Command = null,
+    int? EditTurnIndex = null);
+
+/// <summary>The edit asked for cannot be done (no conversation, or no such turn). The message is for the client.</summary>
+public sealed class InvalidEditException(string message) : Exception(message);
 
 /// <summary>A slash command: an MCP prompt and its arguments.</summary>
 /// <param name="Prompt">Prompt name, for example <c>user</c>.</param>

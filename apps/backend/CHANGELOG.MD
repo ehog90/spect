@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03-7
+
+### Added
+- Chat: a sent message can be edited, as in Gemini. `POST /api/chat` takes `editTurnIndex` (with `conversationId`): the turn with that `index` and every later turn are dropped, and the edited `message` is answered from the history before it. The old turns are replaced in MongoDB only when the new answer is done, so a failed edit (`error` event) changes nothing. Editing turn `0` writes the conversation `summary` again. A turn that does not exist gives `400` (JSON) or an `error` event (SSE). The UI flow is in [`chat.md`](docs/api/chat.md#editing-a-sent-message).
+
 ## 2026-12-03-6
 
 ### Added
