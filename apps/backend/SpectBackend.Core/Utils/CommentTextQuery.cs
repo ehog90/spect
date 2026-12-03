@@ -183,7 +183,7 @@ namespace SpectBackend.Utils
 
         // ---- Internal expression tree --------------------------------------------------------------------------
 
-        private abstract record Node;
+        private closed record Node;
 
         private sealed record Term(string Text, bool Negated) : Node;
 
@@ -279,8 +279,7 @@ namespace SpectBackend.Utils
             Not not => Normalize(not.Operand, !negate),
             // De Morgan: NOT (a AND b) = NOT a OR NOT b, NOT (a OR b) = NOT a AND NOT b.
             And all => Combine(all.Operands.Select(operand => Normalize(operand, negate)), isAnd: !negate),
-            Or any => Combine(any.Operands.Select(operand => Normalize(operand, negate)), isAnd: negate),
-            _ => throw new InvalidOperationException($"Unknown node {node}.")
+            Or any => Combine(any.Operands.Select(operand => Normalize(operand, negate)), isAnd: negate)
         };
 
         /// <summary>A null operand is unsatisfiable: it voids an AND and is dropped from an OR.</summary>

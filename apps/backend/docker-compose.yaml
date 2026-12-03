@@ -364,7 +364,7 @@ services:
 
   spect-redis:
     container_name: spect-redis
-    image: redis:8.10.2-alpine3.23
+    image: redis:8.10.3-alpine3.23
     stop_grace_period: 120s
     command: ["redis-server", "--appendonly", "yes"]
     networks:

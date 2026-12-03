@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.23-amd64 as build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine3.24-amd64 as build
 WORKDIR /app
 COPY Directory.*.props ./
 COPY SpectBackend.Core/ SpectBackend.Core/
 COPY SpectBackend.Chat/ SpectBackend.Chat/
 RUN dotnet publish SpectBackend.Chat/SpectBackend.Chat.csproj -o /app/spect-chat
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23-amd64 as runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine3.24-amd64 as runtime
 RUN apk add --no-cache tzdata
 WORKDIR /app
 COPY --from=build /app/spect-chat /app

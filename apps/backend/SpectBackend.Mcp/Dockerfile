@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.23-amd64 as build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine3.24-amd64 as build
 WORKDIR /app
 COPY Directory.*.props ./
 COPY SpectBackend.Core/ SpectBackend.Core/
 COPY SpectBackend.Mcp/ SpectBackend.Mcp/
 RUN dotnet publish SpectBackend.Mcp/SpectBackend.Mcp.csproj -o /app/spect-mcp
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23-amd64 as runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine3.24-amd64 as runtime
 RUN apk add --no-cache icu-data-full icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
