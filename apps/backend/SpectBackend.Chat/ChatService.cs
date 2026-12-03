@@ -1441,8 +1441,10 @@ public sealed class ChatService(
     {
         Name = PlaceLocator.ToolName,
         Description =
-            "Find the places named in the comments of one forum and put them on the map, in one call. Use it when the user " +
-            "explicitly asks to process the comments of a forum for places (geolocation). The server reads the comments, " +
+            "Find the places named in the comments of one forum and put them on the map, in one call (háromszögelés, " +
+            "triangulation, geolocation). Use it when the user asks for háromszögelés, geolocation (geolokáció, geolocate, " +
+            "helymeghatározás) or the same under another name, or to process the comments of a forum for places. " +
+            "Besides addresses and settlements it finds monuments, sights and other well-known places. The server reads the comments, " +
             "extracts and geocodes the places, and attaches a marker for each with its comment and author; you do not get " +
             "the comments or the coordinates, and you must not call show_results with maps or geocode for them. The result " +
             "is only the number of comments read, the number of places located and the places not found. Use geocode_place " +

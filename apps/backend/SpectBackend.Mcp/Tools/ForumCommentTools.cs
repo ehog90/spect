@@ -21,7 +21,7 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         [Description("Disqus forum ID (short name, for example preshaz-1).")] string forumId,
         [Description("Look back this many hours (at most 744, which is 31 days). Omit it for the last hour, with at most 200 comments. When you give it, the number of comments is not capped.")] double? lastHours = null,
         [Description("Maximum number of comments. Without lastHours: 1-200, default 50. With lastHours: no upper limit, and all comments of the period are returned when omitted.")] int? limit = null,
-        [Description("Set true when you read the comments only to find places (geolocation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left (only a picture or a link) are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
+        [Description("Set true when you read the comments only to find places (háromszögelés, triangulation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left (only a picture or a link) are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
         CancellationToken cancellationToken = default)
     {
         var forum = forumId?.Trim() ?? string.Empty;
@@ -85,7 +85,7 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
     public async Task<ForumThreadComments> GetForumLastThreadComments(
         [Description("Disqus forum ID (short name, for example preshaz-1).")] string forumId,
         [Description("Maximum number of comments (1-200, default 50).")] int limit = 50,
-        [Description("Set true when you read the comments only to find places (geolocation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
+        [Description("Set true when you read the comments only to find places (háromszögelés, triangulation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left are left out and counted in Skipped. Leave false to get the full text.")] bool forGeolocation = false,
         CancellationToken cancellationToken = default)
     {
         var forum = forumId?.Trim() ?? string.Empty;

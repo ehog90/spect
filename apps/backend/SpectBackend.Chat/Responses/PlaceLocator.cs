@@ -28,7 +28,8 @@ public sealed class PlaceLocator(AnthropicClient anthropic, SpectMcpTools mcp, E
     private const string ExtractionInstructions =
         "You find the geographic places in forum comments. The comments are a JSON array of {id, text}. " +
         "Return the places where the author of a comment was, is, is going or travelled to, or that the event they describe happened at: " +
-        "a street, square, building, sight, settlement, region or country. Skip places that only appear as a name of an " +
+        "a street, square, building, settlement, region or country, and also a monument, sight, bridge, mountain, lake, station, stadium or other well-known place named on its own (\"a Lánchídnál\", \"Hősök tere\", \"under the Eiffel Tower\"). " +
+        "For a well-known place give the city or country from your own knowledge in the query (Lánchíd -> \"Lánchíd, Budapest\") when the comment does not say. Skip places that only appear as a name of an " +
         "organisation, a person, a product or a metaphor, and skip anything you are not sure is a place. " +
         "Reply with JSON only, no other text, in this form: " +
         "{\"places\":[{\"commentId\":\"<id of the comment>\",\"query\":\"<place name with its city or country, for the geocoder>\"," +

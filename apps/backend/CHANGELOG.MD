@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03-5
+
+### Changed
+- Chat: the places of comments are now called **háromszögelés** (triangulation) in the system prompt and in the descriptions of `locate_places`, `get_forum_comments` and `get_forum_last_thread_comments` (the `forGeolocation` parameter keeps its name). "Háromszögeld a Présház kommentjeit" starts `locate_places`, and so do "geolocation", "geolokáció", "geolocate", "helymeghatározás" and similar requests: the system prompt and the tool description name them as the same thing.
+- Chat: `locate_places` also takes monuments, sights, bridges, mountains, stations and other well-known places named on their own ("a Lánchídnál", "Hősök tere"), and adds their city or country from the model's knowledge ("Lánchíd, Budapest") for the geocoder.
+- Docs: [`chat-map.md`](docs/api/chat-map.md) describes the `locate_places` flow; [`chat-tool-events.md`](docs/api/chat-tool-events.md) lists the `locate_places` tool event and notes that `geocode_places` no longer appears.
+
 ## 2026-12-03-4
 
 ### Added
