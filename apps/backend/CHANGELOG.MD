@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03-3
+
+### Changed
+- MCP: geocoding tries Photon first (`PHOTON_URL`, public Komoot instance by default; up to 4 requests in parallel) and falls back to Nominatim for a place Photon does not find, or for a minute after a Photon failure. `geocode_places` looks its places up in parallel. A Photon match is accepted only when the first part of the query appears in it as whole words (Photon always returns its nearest fuzzy match).
+- MCP: `geocode_places` requires the `commentId` of every place and no longer takes or echoes `userId`; `geocode_place` lost its `userId` parameter. The chat takes the marker's author from the comment, so `commentId` and `userId` are filled for every comment place. Use `geocode_place` for a place without a comment.
+- MCP: with `forGeolocation`, the comment result has no `Threads`, `Authors`, `AuthorUserId`, `ThreadId` or `Images` (fewer tokens per comment).
+- Chat: Claude gets only `commentId`, `lat`, `lon` and `type` per place from `geocode_places` (`found: false` with the query for a place not found); the address stays on the server for the marker. The geolocation part of the system prompt is shorter.
+- Chat: for a map of comment places the answer is one short sentence (how many places); it no longer summarises the comments.
+
 ## 2026-12-03-2
 
 ### Added

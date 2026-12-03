@@ -41,6 +41,16 @@ builder.Services.AddHttpClient<NominatimClient>(client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
 });
 
+// Photon (PHOTON_URL) is tried first and runs in parallel; Nominatim is the fallback.
+builder.Services.AddHttpClient<PhotonClient>(client =>
+{
+    var photonUrl = Environment.GetEnvironmentVariable("PHOTON_URL") ?? "https://photon.komoot.io";
+    client.BaseAddress = new Uri(photonUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
+});
+builder.Services.AddSingleton<GeocodingService>();
+
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
 // Producer for start_user_backfill (KAFKA_BOOTSTRAP_SERVERS environment variable).

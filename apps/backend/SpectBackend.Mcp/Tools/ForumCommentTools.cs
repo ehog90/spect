@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using SpectBackend.Extensions;
@@ -43,8 +44,10 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var found = await mongoDao.GetForumCommentsSinceAsync(forum, from, capped ? take + 1 : 0, cancellationToken);
         var truncated = capped && found.Count > take;
         var (compact, used, skipped) = Compact(found.Take(take), withThread: true, forGeolocation);
-        return new ForumComments(forum, from, to, truncated, skipped, CompactComment.Threads(used),
-            CompactComment.Authors(used), compact);
+        // For places only the id, time and text matter: no thread titles, author names or author IDs (the chat takes
+        // the author from the comment ID), which saves tokens on every comment.
+        return new ForumComments(forum, from, to, truncated, skipped,
+            forGeolocation ? [] : CompactComment.Threads(used), forGeolocation ? [] : CompactComment.Authors(used), compact);
     }
 
     /// <summary>
@@ -100,7 +103,8 @@ public sealed class ForumCommentTools(IMongoDao mongoDao)
         var comments = await mongoDao.GetLastThreadCommentsAsync(thread.ThreadId, Math.Clamp(limit, 1, 200),
             cancellationToken);
         var (compact, used, skipped) = Compact(comments, withThread: false, forGeolocation);
-        return new ForumThreadComments(forum, ThreadDto.From(thread), skipped, CompactComment.Authors(used), compact);
+        return new ForumThreadComments(forum, ThreadDto.From(thread), skipped,
+            forGeolocation ? [] : CompactComment.Authors(used), compact);
     }
 }
 
@@ -127,17 +131,18 @@ public sealed record ForumThreadComments(
 public sealed record CompactComment(
     [property: Description("Disqus comment ID (DisqusId).")] string? Id,
     [property: Description("When the comment was posted, ISO 8601.")] DateTime Time,
-    [property: Description("Disqus user ID of the author (AuthorUserId); its name is in Authors.")] string? AuthorUserId,
-    [property: Description("Disqus thread ID; its title is in Threads. Null when the whole result is about one thread.")] string? ThreadId,
+    [property: Description("Disqus user ID of the author (AuthorUserId); its name is in Authors. Left out with forGeolocation.")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AuthorUserId,
+    [property: Description("Disqus thread ID; its title is in Threads. Left out when the whole result is about one thread or with forGeolocation.")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ThreadId,
     [property: Description("Raw comment text.")] string? Text,
-    [property: Description("Number of saved images attached to the comment.")] int Images)
+    [property: Description("Number of saved images attached to the comment. Left out with forGeolocation.")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Images)
 {
     public static CompactComment From(SpectBackend.Entities.Mongo.Comment comment, bool withThread,
         bool forGeolocation = false) =>
         new(comment.CommentBody?.DisqusId, comment.CommentBody?.Time ?? default,
-            comment.CommentBody?.Author?.UserId, withThread ? comment.ThreadBody?.ThreadId : null,
+            forGeolocation ? null : comment.CommentBody?.Author?.UserId,
+            withThread && !forGeolocation ? comment.ThreadBody?.ThreadId : null,
             forGeolocation ? CommentTextCleaner.Clean(comment.CommentBody?.Message?.Raw) : comment.CommentBody?.Message?.Raw,
-            comment.Images?.Count() ?? 0);
+            forGeolocation ? null : comment.Images?.Count() ?? 0);
 
     public static Dictionary<string, string> Threads(IEnumerable<SpectBackend.Entities.Mongo.Comment> comments)
     {
