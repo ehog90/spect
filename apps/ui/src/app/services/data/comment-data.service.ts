@@ -37,6 +37,13 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   /** Up to 1000 comments by Disqus id, in the order of the ids; unknown ids are skipped. */
+   public getCommentsByIds(commentIds: string[]): Observable<Comment[]> {
+      return this.http
+         .post<Comment[]>('/api/comments/by-ids', { commentIds })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getCommentsForLabelUsersAndHour(
       label: string,
       date: number,

@@ -4,10 +4,18 @@ import {
    DestroyRef,
    ElementRef,
    ViewEncapsulation,
+   computed,
    effect,
    inject,
+   signal,
    viewChild,
 } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
+import { CommentDataService } from '@services/data/comment-data.service';
+import { CompactCommentComponent } from '../../../common/compact-comment/compact-comment.component';
+import type { Subscription } from 'rxjs';
+import { UserStatusService } from '@services/user-status.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type * as Leaflet from 'leaflet';
 import type { MapBlock, MapMarker } from '@app/types/chat.type';
@@ -16,6 +24,10 @@ import { ChatBlockComponent } from '../../shared/chat-block/chat-block.component
 import { ChatBlockFullDirective } from '../../shared/chat-block/chat-block-views.directive';
 
 const DEFAULT_ZOOM = 12;
+/** Comments listed under the map before "még N". */
+const COMMENTS_PREVIEW = 3;
+/** Characters of the comment shown in a marker's popup. */
+const EXCERPT_LENGTH = 250;
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 
@@ -40,6 +52,20 @@ const escapeHtml = (value: string): string =>
       >
          <ng-template chatBlockFull>
             <div #map class="cm-map" role="application" aria-label="Háromszögelés"></div>
+            @if (visibleComments().length > 0) {
+               <ul class="cm-comments" role="list" aria-label="Kommentek">
+                  @for (comment of visibleComments(); track comment.commentBody.disqusId) {
+                     <li [id]="commentElementId(comment.commentBody.disqusId)">
+                        <regor-compact-comment [comment]="comment" />
+                     </li>
+                  }
+               </ul>
+               @if (hiddenComments() > 0) {
+                  <button type="button" class="cm-more" (click)="showAllComments.set(true)">
+                     még {{ hiddenComments() }} komment
+                  </button>
+               }
+            }
             <button type="button" class="cm-export" (click)="exportKml()" title="Letöltés KML-ként, Google Earth-be importálható">
                <fa-icon [icon]="['fas', 'earth-europe']" />Google Earth (KML)
             </button>
@@ -90,6 +116,17 @@ const escapeHtml = (value: string): string =>
             box-shadow: 0 0 0 6px rgba(245, 166, 35, 0.2);
          }
 
+         .cm-quote {
+            margin-top: 0.25rem;
+            padding: 0.35rem 0.55rem;
+            border-left: 3px solid rgba(var(--bs-primary-rgb), 0.6);
+            border-radius: 0.3rem;
+            background: rgba(var(--bs-primary-rgb), 0.08);
+            font-size: 0.74rem;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+         }
+
          .cm-approx {
             display: flex;
             align-items: center;
@@ -104,6 +141,26 @@ const escapeHtml = (value: string): string =>
             width: 100%;
             height: 100%;
             object-fit: cover;
+         }
+
+         .cm-comments {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 0.7rem 0 0;
+            padding: 0;
+            list-style: none;
+         }
+
+         .cm-more {
+            margin-top: 0.5rem;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--bs-primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
          }
 
          .cm-export {
@@ -265,12 +322,59 @@ const escapeHtml = (value: string): string =>
       }
    `,
    encapsulation: ViewEncapsulation.None,
-   imports: [FaIconComponent, ChatBlockComponent, ChatBlockFullDirective],
+   imports: [FaIconComponent, CompactCommentComponent, ChatBlockComponent, ChatBlockFullDirective],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatMapComponent extends ChatBlockBase<MapBlock> {
    private readonly mapElement = viewChild<ElementRef<HTMLElement>>('map');
    private map?: Leaflet.Map;
+   /** The drawn markers with their pins, to refresh a popup when its comment or author arrives. */
+   private pinned: { marker: MapMarker; pin: Leaflet.Marker }[] = [];
+   private readonly userStatus = inject(UserStatusService);
+   private readonly commentData = inject(CommentDataService);
+
+   // #region Comments
+
+   /**
+    * The comments the markers point at. The answer no longer carries them: the ids of the markers are loaded here in
+    * one request. Older answers still have them in the answer's `comments`, which are used without a request.
+    */
+   private readonly loaded = rxResource({
+      params: () => {
+         if (!this.enabled()) return undefined;
+         const have = new Set(this.ctx().comments().map((c) => c.commentBody.disqusId));
+         const ids = [...new Set(this.block().markers.flatMap((m) => (m.commentId ? [m.commentId] : [])))].filter(
+            (id) => !have.has(id),
+         );
+         return ids.length > 0 ? { ids, tick: this.ctx().refreshTick() } : undefined;
+      },
+      stream: ({ params }) => (params ? this.commentData.getCommentsByIds(params.ids) : of([])),
+   });
+
+   /** In the order of the markers. */
+   private readonly comments = computed(() => {
+      const byId = new Map(
+         [...this.ctx().comments(), ...(this.loaded.value() ?? [])].map((c) => [c.commentBody.disqusId, c] as const),
+      );
+      const ids = [...new Set(this.block().markers.flatMap((m) => (m.commentId ? [m.commentId] : [])))];
+      return ids.flatMap((id) => byId.get(id) ?? []);
+   });
+
+   protected readonly showAllComments = signal(false);
+   protected readonly visibleComments = computed(() =>
+      this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
+   );
+   protected readonly hiddenComments = computed(() => this.comments().length - this.visibleComments().length);
+
+   protected commentElementId(commentId: string): string {
+      return `${this.ctx().bodyId}-comment-${commentId}`;
+   }
+
+   // #endregion Comments
+
+   /** Authors resolved by user id, as the comments resolve theirs (batched and cached). */
+   private readonly resolved = new Map<string, { name: string; avatar: string | null }>();
+   private lookups: Subscription[] = [];
    private rendering = 0;
    private destroyed = false;
 
@@ -279,6 +383,12 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
       inject(DestroyRef).onDestroy(() => {
          this.destroyed = true;
          this.map?.remove();
+         this.stopLookups();
+      });
+      // The comments load after the map is drawn: their texts go into the popups when they arrive.
+      effect(() => {
+         this.comments();
+         for (const { marker, pin } of this.pinned) pin.setPopupContent(this.popup(marker));
       });
       effect(() => {
          const element = this.mapElement()?.nativeElement;
@@ -287,6 +397,8 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
          // The element is gone and comes back when the block is folded and opened, or refreshed.
          this.map?.remove();
          this.map = undefined;
+         this.pinned = [];
+         this.stopLookups();
          if (element) void this.draw(element, markers);
       });
    }
@@ -304,11 +416,13 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
          L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
          const points = markers.map((m) => L.latLng(m.lat, m.lon));
          // The default marker image is resolved by path and is missing in a bundled app, so the pin is drawn in CSS.
-         markers.forEach((m, i) =>
+         const pins = markers.map((m, i) =>
             L.marker(points[i], { icon: this.icon(L, m) })
                .addTo(map)
                .bindPopup(this.popup(m)),
          );
+         this.pinned = markers.map((marker, i) => ({ marker, pin: pins[i] }));
+         this.resolveAuthors(L, markers, pins, run);
          if (markers.length === 1) map.setView(points[0], markers[0].zoom ?? DEFAULT_ZOOM);
          else map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: markers.find((m) => m.zoom)?.zoom ?? 16 });
          map.on('popupopen', (event) => {
@@ -343,6 +457,36 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
       URL.revokeObjectURL(url);
    }
 
+   private stopLookups(): void {
+      this.lookups.forEach((lookup) => lookup.unsubscribe());
+      this.lookups = [];
+   }
+
+   /**
+    * Looks the markers' `userId`s up the way the comments do (`UserStatusService`: one batched, cached request for
+    * all of them), and puts the author's picture and name on the markers once they are known.
+    */
+   private resolveAuthors(L: typeof Leaflet, markers: MapMarker[], pins: Leaflet.Marker[], run: number): void {
+      const ids = new Set(markers.flatMap((m) => (m.userId ? [m.userId] : [])));
+      for (const userId of ids) {
+         this.lookups.push(
+            this.userStatus.watchUserStatus(userId).subscribe((status) => {
+               const user = status.userData;
+               if (!user || run !== this.rendering || this.destroyed) return;
+               this.resolved.set(userId, {
+                  name: user.customName || user.lastKnownNames?.displayName || userId,
+                  avatar: user.status !== 'DELETED' ? (user.lastKnownNames?.userName ?? null) : null,
+               });
+               markers.forEach((m, i) => {
+                  if (m.userId !== userId) return;
+                  pins[i].setIcon(this.icon(L, m));
+                  pins[i].setPopupContent(this.popup(m));
+               });
+            }),
+         );
+      }
+   }
+
    /** A marker of a comment's place wears its author's profile picture; the orange dot stays behind it. */
    private icon(L: typeof Leaflet, marker: MapMarker): Leaflet.DivIcon {
       const url = this.picture(this.author(marker)?.avatar);
@@ -366,24 +510,39 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
       const link = marker.commentId
          ? `<button type="button" class="cm-comment" data-comment-id="${escapeHtml(marker.commentId)}">Komment megnyitása</button>`
          : '';
+      const text = this.excerpt(marker);
+      const quote = text ? `<div class="cm-quote">${escapeHtml(text)}</div>` : '';
       const approx = marker.approximate ? '<div class="cm-approx">Hozzávetőleges hely</div>' : '';
-      return `<div class="cm-card"><div class="cm-title">${escapeHtml(marker.label)}</div>${address}${approx}${who}${link}</div>`;
+      return `<div class="cm-card"><div class="cm-title">${escapeHtml(marker.label)}</div>${address}${approx}${who}${quote}${link}</div>`;
    }
 
    /**
-    * Who wrote the comment a marker points at: the marker's `userId` looked up in the answer's users or, when that
-    * finds no one, the author of the comment itself, so the picture does not depend on the user list being complete.
+    * Who wrote the comment a marker points at: the marker's `userId` as resolved by `resolveAuthors`, else looked up
+    * in the answer's users, else the author of the comment itself (shown until the lookup answers).
     */
+   /** The start of the marker's comment, as plain text: tags, quoted lines and extra whitespace removed. */
+   private excerpt(marker: MapMarker): string {
+      const comment = marker.commentId
+         ? this.comments().find((c) => c.commentBody.disqusId === marker.commentId)
+         : undefined;
+      const text = (comment?.commentBody.message.raw ?? '')
+         .replace(/^\s*>.*$/gm, ' ')
+         .replace(/<[^>]*>/g, ' ')
+         .replace(/\s+/g, ' ')
+         .trim();
+      return text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…` : text;
+   }
+
    private author(marker: MapMarker): { name: string; avatar: string | null } | null {
+      const known = marker.userId ? this.resolved.get(marker.userId) : undefined;
+      if (known) return known;
       const user = marker.userId ? this.ctx().users().find((u) => u.userId === marker.userId) : undefined;
       if (user) {
          const name = user.customName || user.lastKnownNames?.displayName || user.userId;
          return { name, avatar: user.status !== 'DELETED' ? (user.lastKnownNames?.userName ?? null) : null };
       }
       const comment = marker.commentId
-         ? this.ctx()
-              .comments()
-              .find((c) => c.commentBody.disqusId === marker.commentId)
+         ? this.comments().find((c) => c.commentBody.disqusId === marker.commentId)
          : undefined;
       const author = comment?.commentBody.author;
       return author ? { name: author.displayName || author.userName, avatar: author.userName || null } : null;
@@ -393,9 +552,14 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
       return avatar ? `/avatars/${encodeURIComponent(avatar)}.jpg` : null;
    }
 
-   /** Scrolls to the comment's card in the answer's source list, when it is there. */
+   /** Scrolls to the comment's card under the map. */
    private showComment(commentId: string): void {
-      const card = document.getElementById(`chat-comment-${commentId}`);
-      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.showAllComments.set(true);
+      // The folded-away cards are drawn on the next change detection.
+      setTimeout(() =>
+         document
+            .getElementById(this.commentElementId(commentId))
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      );
    }
 }
