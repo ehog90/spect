@@ -89,7 +89,38 @@
                <li class="msg msg-user">
                   <!-- One line: the bubble keeps the message's own line breaks (pre-wrap), not the template's. -->
                   @let cmd = commandOf(m.text);
-                  <div class="msg-bubble">@if (cmd) {<span class="msg-cmd">{{ cmd.command }}</span><ng-container>{{ cmd.rest }}</ng-container>} @else {<ng-container>{{ m.text }}</ng-container>}</div>
+                  @if (editingId() === m.id) {
+                     <form class="msg-edit" (submit)="$event.preventDefault(); submitEdit()">
+                        <textarea
+                           class="msg-edit-field"
+                           rows="3"
+                           aria-label="Üzenet szerkesztése"
+                           [value]="editText()"
+                           (input)="editText.set($any($event.target).value)"
+                           (keydown.escape)="cancelEdit()"
+                           (keydown.control.enter)="submitEdit()"
+                           (keydown.meta.enter)="submitEdit()"
+                        ></textarea>
+                        <div class="msg-edit-actions">
+                           <button type="button" class="msg-edit-btn" (click)="cancelEdit()">Mégse</button>
+                           <button type="submit" class="msg-edit-btn msg-edit-send" [disabled]="!editText().trim()">Küldés</button>
+                        </div>
+                     </form>
+                  } @else {
+                  <div
+                     class="msg-bubble"
+                     [class.msg-copied]="copiedId() === m.id"
+                     (touchstart)="pressStart(m)"
+                     (touchend)="pressEnd()"
+                     (touchmove)="pressEnd()"
+                     (touchcancel)="pressEnd()"
+                  >@if (cmd) {<span class="msg-cmd">{{ cmd.command }}</span><ng-container>{{ cmd.rest }}</ng-container>} @else {<ng-container>{{ m.text }}</ng-container>}</div>
+                  @if (canEdit(m)) {
+                     <button type="button" class="msg-edit-open" title="Szerkesztés" aria-label="Üzenet szerkesztése" (click)="startEdit(m)">
+                        <fa-icon [icon]="['fas', 'pen']" />
+                     </button>
+                  }
+                  }
                   <span class="msg-time">{{ time(m.sentAt) }}</span>
                </li>
             } @else {
@@ -178,7 +209,15 @@
                         }
 
                         @if (m.text) {
-                           <div class="msg-md" [innerHTML]="m.text | chatMarkdown"></div>
+                           <div
+                              class="msg-md"
+                              [class.msg-copied]="copiedId() === m.id"
+                              [innerHTML]="m.text | chatMarkdown"
+                              (touchstart)="pressStart(m)"
+                              (touchend)="pressEnd()"
+                              (touchmove)="pressEnd()"
+                              (touchcancel)="pressEnd()"
+                           ></div>
                         }
 
                         @if (notice) {

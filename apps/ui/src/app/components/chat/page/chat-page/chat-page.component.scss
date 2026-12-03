@@ -1502,3 +1502,81 @@ kbd {
    overflow: hidden;
    overscroll-behavior: none;
 }
+
+// Editing a sent message, in place of its bubble.
+.msg-edit {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+   width: min(100%, 44rem);
+}
+
+.msg-edit-field {
+   width: 100%;
+   padding: 0.65rem 0.95rem;
+   border-radius: 1rem;
+   border: 1px solid var(--hairline);
+   background: var(--tint-strong);
+   color: inherit;
+   font: inherit;
+   resize: vertical;
+}
+
+.msg-edit-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 0.4rem;
+}
+
+.msg-edit-btn {
+   padding: 0.3rem 0.85rem;
+   border-radius: 0.7rem;
+   border: 1px solid var(--hairline);
+   background: none;
+   color: inherit;
+   font: inherit;
+   font-size: 0.82rem;
+   cursor: pointer;
+}
+
+.msg-edit-send {
+   border-color: rgba(var(--bs-primary-rgb), 0.5);
+   color: var(--bs-primary);
+   font-weight: 700;
+
+   &:disabled {
+      opacity: 0.5;
+      cursor: default;
+   }
+}
+
+// The pencil shows on hover (always on touch screens, which cannot hover).
+.msg-edit-open {
+   align-self: flex-end;
+   padding: 0.15rem 0.4rem;
+   border: 0;
+   background: none;
+   color: inherit;
+   font-size: 0.75rem;
+   opacity: 0.5;
+   cursor: pointer;
+
+   &:hover {
+      opacity: 1;
+   }
+
+   @media (hover: hover) {
+      opacity: 0;
+      .msg-user:hover &,
+      &:focus-visible {
+         opacity: 0.6;
+      }
+   }
+}
+
+// Flashes when a long press copied the message.
+.msg-copied {
+   outline: 2px solid rgba(var(--bs-primary-rgb), 0.6);
+   outline-offset: 2px;
+   border-radius: 0.8rem;
+}

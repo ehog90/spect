@@ -483,28 +483,83 @@ export class ChatPageComponent {
       this.send(built.message, built.command);
    }
 
-   public send(text = this.draft(), command: ChatCommand | null = null): void {
+   /** The sent message being edited, and its text so far. */
+   public readonly editingId = signal<string | null>(null);
+   public readonly editText = signal('');
+
+   /** A message can be edited when it was stored as a turn of the conversation and is not a slash command. */
+   public canEdit(message: ChatUserMessage): boolean {
+      return !this.busy() && !this.opening() && !!this.conversationId() && !this.commandOf(message.text) && this.turnIndex(message.id) !== null;
+   }
+
+   /** The server's `index` of the turn a user message started: the answered turns before it. Null when it has no stored answer. */
+   private turnIndex(userId: string): number | null {
+      const list = this.messages();
+      const at = list.findIndex((m) => m.id === userId);
+      const answer = list[at + 1];
+      if (at < 0 || answer?.role !== 'assistant' || answer.state !== 'done') return null;
+      return list.slice(0, at).filter((m) => m.role === 'assistant' && m.state === 'done').length;
+   }
+
+   public startEdit(message: ChatUserMessage): void {
+      if (!this.canEdit(message)) return;
+      this.editText.set(message.text);
+      this.editingId.set(message.id);
+   }
+
+   public cancelEdit(): void {
+      this.editingId.set(null);
+   }
+
+   public submitEdit(): void {
+      const id = this.editingId();
+      const text = this.editText().trim();
+      if (!id || !text) return;
+      const index = this.turnIndex(id);
+      if (index === null) return;
+      this.editingId.set(null);
+      this.send(text, null, index, id);
+   }
+
+   public send(
+      text = this.draft(),
+      command: ChatCommand | null = null,
+      editTurnIndex: number | null = null,
+      editFromId: string | null = null,
+   ): void {
       const question = text.trim();
       if (!question || this.busy() || this.opening()) return;
       this.openError.set(null);
+      // An edit replaces the turn and the ones after it only when the new answer is done; until then the old
+      // messages are kept to put back if it fails.
+      const before = this.messages();
 
       const now = Date.now();
       const user: ChatUserMessage = { id: newId(), role: 'user', text: question, sentAt: now };
       const answer = { ...emptyAnswer(newId(), question, now), command };
-      this.messages.update((list) => [...list, user, answer]);
-      this.draft.set('');
+      this.messages.update((list) => {
+         const from = editFromId ? list.findIndex((m) => m.id === editFromId) : -1;
+         return [...(from >= 0 ? list.slice(0, from) : list), user, answer];
+      });
+      if (editFromId === null) this.draft.set('');
       this.recalled = null;
       // The emptied value reaches the field on the next render; measure it then.
       this.afterRender(() => this.resizeInput());
       this.following.set(true);
       this.afterRender(() => this.scrollToEnd('smooth'));
 
-      this.turn = this.chat.send(question, this.conversationId(), command).subscribe({
+      this.turn = this.chat.send(question, this.conversationId(), command, editTurnIndex).subscribe({
          next: (event) => this.apply(answer.id, event),
          error: (error: Error) => {
+            this.turn = null;
+            if (editFromId !== null) {
+               // The server changed nothing: the conversation is as it was.
+               this.messages.set(before);
+               this.openError.set(error.message);
+               return;
+            }
             this.flushText(answer.id);
             this.patch(answer.id, { state: 'error', error: error.message, finishedAt: Date.now() });
-            this.turn = null;
          },
          complete: () => {
             this.turn = null;
@@ -603,7 +658,24 @@ export class ChatPageComponent {
       if (id === this.conversationId()) this.newChat();
    }
 
-   public async copy(message: ChatAssistantMessage): Promise<void> {
+   private pressTimer: ReturnType<typeof setTimeout> | null = null;
+
+   /** A touch on a message: held for half a second, it copies the message. Moving or lifting the finger cancels. */
+   public pressStart(message: ChatMessage): void {
+      this.pressEnd();
+      this.pressTimer = setTimeout(() => {
+         this.pressTimer = null;
+         navigator.vibrate?.(30);
+         void this.copy(message);
+      }, 500);
+   }
+
+   public pressEnd(): void {
+      if (this.pressTimer !== null) clearTimeout(this.pressTimer);
+      this.pressTimer = null;
+   }
+
+   public async copy(message: ChatMessage): Promise<void> {
       try {
          await navigator.clipboard.writeText(message.text);
          this.copiedId.set(message.id);

@@ -36,6 +36,7 @@ export class ChatDataService {
       message: string,
       conversationId: string | null,
       command?: ChatCommand | null,
+      editTurnIndex?: number | null,
    ): Observable<ChatEvent> {
       return new Observable<ChatEvent>((observer) => {
          const abort = new AbortController();
@@ -74,7 +75,13 @@ export class ChatDataService {
             const response = await fetch(CHAT_URL, {
                method: 'POST',
                headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-               body: JSON.stringify(command ? { message, conversationId, command } : { message, conversationId }),
+               body: JSON.stringify({
+                  message,
+                  conversationId,
+                  ...(command ? { command } : {}),
+                  // Editing a sent message: that turn and the later ones are replaced once the new answer is done.
+                  ...(editTurnIndex != null && conversationId ? { editTurnIndex } : {}),
+               }),
                signal: abort.signal,
             });
             if (!response.ok || !response.body) {
