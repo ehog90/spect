@@ -33,7 +33,7 @@ const ICONS: Record<UserActionId, IconName | 'regorfrog'> = {
    slidingWordCloud: 'film',
    lastComments: 'comment-dots',
    lastRegorings: 'regorfrog',
-   triangulation: 'location-crosshairs',
+   triangulation: 'draw-polygon',
    votesCast: 'thumbs-up',
    votesReceived: 'inbox',
    voteBalance: 'scale-balanced',

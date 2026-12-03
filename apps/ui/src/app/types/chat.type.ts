@@ -36,6 +36,11 @@ export type ChatResponse = {
    heatmaps: ChatHeatmap[];
    /** At most one block. Empty array when there is no map; read old turns with `?? []`. */
    maps: MapBlock[];
+   /**
+    * At most one block: the ids of the comments that name the places of `maps`, in marker order, each once. The UI
+    * loads them with `POST /api/comments/by-ids`. Older turns lack it: read `?? []`.
+    */
+   mapComments: MapComments[];
    /** Comment lists asked for (show, list); the UI streams the comments itself. */
    commentSearches: ChatCommentSearch[];
    /** Regoring lists asked for; the UI streams them itself, as for `commentSearches`. */
@@ -361,6 +366,10 @@ export type MapBlock = {
    markers: MapMarker[];
 };
 
+export type MapComments = {
+   commentIds: string[];
+};
+
 export type MapMarker = {
    /** Short name of the place as asked or written, for example "Bakács tér". */
    label: string;
@@ -508,6 +517,7 @@ export type ChatAssistantMessage = {
    slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
    maps: MapBlock[];
+   mapComments: MapComments[];
    commentSearches: ChatCommentSearch[];
    regoringSearches: ChatCommentSearch[];
    forumActivities: ChatForumActivity[];
@@ -627,6 +637,11 @@ export type ChatSourceBlockSpec = {
    component: Type<unknown>;
    /** Blocks of the same grid that follow each other share a two-column grid on a wide answer. */
    grid?: string;
+   /**
+    * The block draws from what the answer carries and fetches nothing heavy (a map): a restored answer shows it at
+    * once instead of waiting for "Betöltés". Blocks that load their data from the server leave this off.
+    */
+   selfContained?: boolean;
    /** Fixed inputs on top of `block` and `ctx`, such as the comment search's `kind`. */
    inputs?: Record<string, unknown>;
 };
@@ -670,6 +685,8 @@ export type ChatBlockContext = {
    users: Signal<User[]>;
    /** The comments the answer is about, for blocks that point at one (a map marker's comment). */
    comments: Signal<Comment[]>;
+   /** The ids of the comments the answer's map points at (its `mapComments` block); empty for older answers. */
+   mapCommentIds: Signal<string[]>;
    /** Opens the user's cadre sheet. */
    openUser: (userId: string) => void;
 };

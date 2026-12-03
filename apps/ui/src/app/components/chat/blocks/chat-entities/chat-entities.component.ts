@@ -84,6 +84,7 @@ export class ChatEntitiesComponent implements OnInit {
          const blocks = (message[spec.field] ?? []) as unknown[];
          blocks.forEach((block, index) => {
             const key = `${spec.key}-${index}`;
+            if (spec.selfContained) this.selfContained.add(key);
             const item: ChatSourceBlock = {
                key,
                component: spec.component,
@@ -96,6 +97,9 @@ export class ChatEntitiesComponent implements OnInit {
       }
       return sections;
    });
+
+   /** Keys of the blocks that never wait for a manual load (`selfContained` in their spec). */
+   private readonly selfContained = new Set<string>();
 
    private readonly blockKeys = computed(() => this.sections().flatMap((s) => s.blocks.map((b) => b.key)));
 
@@ -132,7 +136,9 @@ export class ChatEntitiesComponent implements OnInit {
 
    /** Blocks of a restored answer still waiting for a manual load. */
    public readonly dormantCount = computed(() =>
-      this.restored() ? this.blockKeys().filter((key) => !this.awake().has(key)).length : 0,
+      this.restored()
+         ? this.blockKeys().filter((key) => !this.selfContained.has(key) && !this.awake().has(key)).length
+         : 0,
    );
 
    public ngOnInit(): void {
@@ -173,12 +179,13 @@ export class ChatEntitiesComponent implements OnInit {
          compact: computed(() => !this.closed().has(FULL_PREFIX + key)),
          setCompact: (value) => this.setFlag(FULL_PREFIX + key, !value),
          active: computed(() => this.loaded().has(key) || (this.sectionSeen() && open())),
-         dormant: computed(() => this.restored() && !this.awake().has(key)),
+         dormant: computed(() => this.restored() && !this.selfContained.has(key) && !this.awake().has(key)),
          wake: () => this.awake.update((keys) => new Set(keys).add(key)),
          refreshTick: computed(() => this.refreshes()[key] ?? 0),
          refresh: () => this.refreshes.update((ticks) => ({ ...ticks, [key]: (ticks[key] ?? 0) + 1 })),
          users: computed(() => this.message().users),
          comments: computed(() => this.message().comments),
+         mapCommentIds: computed(() => this.message().mapComments?.[0]?.commentIds ?? []),
          openUser: (userId) => void this.openCadreSheet(userId),
       };
       this.contexts.set(key, context);

@@ -23,7 +23,7 @@ export const CHAT_SOURCE_BLOCKS: readonly ChatSourceBlockSpec[] = [
    { field: 'lastActiveUsers', key: 'last-active-users', component: ChatLastActiveUsersComponent },
    { field: 'lastActiveThreads', key: 'last-active-threads', component: ChatLastActiveThreadsComponent },
    { field: 'heatmaps', key: 'heatmap', component: ChatHeatmapComponent, grid: 'visuals' },
-   { field: 'maps', key: 'map', component: ChatMapComponent },
+   { field: 'maps', key: 'map', component: ChatMapComponent, selfContained: true },
    { field: 'wordClouds', key: 'cloud', component: ChatWordCloudComponent, grid: 'clouds' },
    {
       field: 'slidingWordClouds',

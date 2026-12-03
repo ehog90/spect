@@ -44,7 +44,8 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
    [['start_user_backfill'], { label: 'Felhasználói backfill indítása', icon: 'rotate' }],
    [['set_disqus_block'], { label: 'Felhasználó blokkolása Disqus-on', icon: 'ban' }],
    [['lift_disqus_block'], { label: 'Disqus blokk levétele', icon: 'unlock' }],
-   [['geocode_place', 'geocode_places'], { label: 'Háromszögelés', icon: 'location-crosshairs' }],
+   [['geocode_place'], { label: 'Hely keresése', icon: 'location-dot' }],
+   [['locate_places'], { label: 'Háromszögelés', icon: 'draw-polygon' }],
    [['format_date'], { label: 'Dátumok formázása', icon: 'calendar' }],
 ];
 

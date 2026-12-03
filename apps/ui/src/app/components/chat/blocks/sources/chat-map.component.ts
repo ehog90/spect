@@ -46,7 +46,7 @@ const escapeHtml = (value: string): string =>
       <regor-chat-block
          [ctx]="ctx()"
          kind="Háromszögelés"
-         icon="location-crosshairs"
+         icon="draw-polygon"
          [subtitle]="b.markers.length === 1 ? b.markers[0].label : b.markers.length + ' hely'"
          [refreshable]="false"
       >
@@ -339,25 +339,28 @@ export class ChatMapComponent extends ChatBlockBase<MapBlock> {
     * The comments the markers point at. The answer no longer carries them: the ids of the markers are loaded here in
     * one request. Older answers still have them in the answer's `comments`, which are used without a request.
     */
+   private readonly commentIds = computed(() => {
+      const listed = this.ctx().mapCommentIds();
+      if (listed.length > 0) return listed;
+      return [...new Set(this.block().markers.flatMap((m) => (m.commentId ? [m.commentId] : [])))];
+   });
+
    private readonly loaded = rxResource({
       params: () => {
          if (!this.enabled()) return undefined;
          const have = new Set(this.ctx().comments().map((c) => c.commentBody.disqusId));
-         const ids = [...new Set(this.block().markers.flatMap((m) => (m.commentId ? [m.commentId] : [])))].filter(
-            (id) => !have.has(id),
-         );
+         const ids = this.commentIds().filter((id) => !have.has(id));
          return ids.length > 0 ? { ids, tick: this.ctx().refreshTick() } : undefined;
       },
       stream: ({ params }) => (params ? this.commentData.getCommentsByIds(params.ids) : of([])),
    });
 
-   /** In the order of the markers. */
+   /** In the order of the ids (the markers'). */
    private readonly comments = computed(() => {
       const byId = new Map(
          [...this.ctx().comments(), ...(this.loaded.value() ?? [])].map((c) => [c.commentBody.disqusId, c] as const),
       );
-      const ids = [...new Set(this.block().markers.flatMap((m) => (m.commentId ? [m.commentId] : [])))];
-      return ids.flatMap((id) => byId.get(id) ?? []);
+      return this.commentIds().flatMap((id) => byId.get(id) ?? []);
    });
 
    protected readonly showAllComments = signal(false);
