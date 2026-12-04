@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04-1
+
+### Changed
+- Chat: the conversation `summary` (its name) is now written after the first answer, from the first prompt and the answer, so a vague first prompt no longer gives a nonsense name. The `summary` still arrives in the same `done` response; the first turn waits for one small extra model call. The `/user`, `/forum` and activity commands are named the same way, no longer by the command text.
+
 ## 2026-12-03-7
 
 ### Added

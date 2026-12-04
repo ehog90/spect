@@ -5,8 +5,8 @@ using Anthropic.Models.Beta.Messages;
 namespace SpectBackend.Chat.Conversations;
 
 /// <summary>
-/// Writes the short summary a conversation is listed under, from its first prompt. It is one small call with the
-/// chat model at low effort, run while the first turn runs, so it adds no wait.
+/// Writes the short summary a conversation is listed under, from its first prompt and the answer to it (the prompt alone can
+/// be misleading). It is one small call with the chat model at low effort, run after the first answer.
 /// </summary>
 public sealed class ConversationSummarizer(AnthropicClient anthropic, ChatOptions options,
     ILogger<ConversationSummarizer> logger)
@@ -14,11 +14,11 @@ public sealed class ConversationSummarizer(AnthropicClient anthropic, ChatOption
     private const int MaxLength = 120;
 
     private const string Instructions =
-        "Summarise what the user asks in at most 8 words, in the language of their message, as a title for a " +
+        "Summarise what the conversation is about (the user's first message and the answer to it) in at most 8 words, in the language of their message, as a title for a " +
         "list of conversations. Write the title only: no quotes, no full stop at the end, no answer to the question.";
 
     /// <summary>The summary; the start of the message when the call fails or returns nothing.</summary>
-    public async Task<string> SummarizeAsync(string firstMessage, CancellationToken cancellationToken)
+    public async Task<string> SummarizeAsync(string firstMessage, string answer, CancellationToken cancellationToken)
     {
         try
         {
@@ -28,7 +28,7 @@ public sealed class ConversationSummarizer(AnthropicClient anthropic, ChatOption
                 // Room for the (adaptive) thinking as well; low effort keeps it short.
                 MaxTokens = 2000,
                 System = Instructions,
-                Messages = [new BetaUserMessageParam { Content = firstMessage }],
+                Messages = [new BetaUserMessageParam { Content = $"User:\n{firstMessage}\n\nAnswer:\n{Truncate(answer)}" }],
                 OutputConfig = BetaOutputConfig.FromRawUnchecked(new Dictionary<string, JsonElement>
                 {
                     ["effort"] = JsonSerializer.SerializeToElement("low")
@@ -49,6 +49,8 @@ public sealed class ConversationSummarizer(AnthropicClient anthropic, ChatOption
 
         return Clean(firstMessage) ?? "";
     }
+
+    private static string Truncate(string text) => text.Length <= 2000 ? text : text[..2000];
 
     private static string? Clean(string text)
     {

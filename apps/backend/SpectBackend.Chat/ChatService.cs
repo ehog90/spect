@@ -217,17 +217,15 @@ public sealed class ChatService(
             {
                 // Answered here without Claude: a block with the parameters, the client loads the list.
                 return await RunActivityCommandAsync(request, activityCommand, conversation, historyLength, startedAt,
-                    emit);
+                    emit, cancellationToken);
             }
 
             // Any other slash command: Claude gets the MCP prompt's text instead of the typed one.
             var claudeMessage = request.Command is { } command
                 ? await PromptTextAsync(command, cancellationToken)
                 : request.Message;
-            // The summary needs only the first prompt, so it is written while the turn runs.
-            var summaryTask = conversation.Summary is null
-                ? summarizer.SummarizeAsync(request.Message, cancellationToken)
-                : null;
+            // The first prompt alone can be misleading ("hi", "and?"), so the summary is written after the answer.
+            var needsSummary = conversation.Summary is null;
             var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
             // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
             // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
@@ -334,9 +332,10 @@ public sealed class ChatService(
             var (users, comments, threads) = await resolveTask;
             var maps = await FillMapAuthorsAsync(selection.Maps, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
-            if (summaryTask is not null)
+            if (needsSummary)
             {
-                conversation.Summary = await summaryTask;
+                conversation.Summary =
+                    await summarizer.SummarizeAsync(request.Message, text.ToString(), cancellationToken);
             }
 
             conversation.LastUsed = DateTimeOffset.UtcNow;
@@ -442,7 +441,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= picked is null ? request.Message : $"/user {picked.Name}";
+        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
@@ -519,7 +518,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= picked is null ? request.Message : $"/forum {picked.Name}";
+        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
@@ -587,7 +586,8 @@ public sealed class ChatService(
     /// was shown. A bad argument throws <see cref="ModelContextProtocol.McpException"/>, which fails the turn.
     /// </summary>
     private async Task<ChatResponse> RunActivityCommandAsync(ChatRequest request, ChatCommand command,
-        Conversation conversation, int historyLength, DateTime startedAt, EmitEvent emit)
+        Conversation conversation, int historyLength, DateTime startedAt, EmitEvent emit,
+        CancellationToken cancellationToken)
     {
         await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent("activity-command", command.Prompt, "started"));
         List<LastActiveUsersBlock> users = [];
@@ -639,7 +639,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= "/" + command.Prompt;
+        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
