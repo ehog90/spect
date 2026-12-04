@@ -15,6 +15,9 @@ public sealed class ConversationDocument
     /// <summary>Short summary of the first prompt (see <see cref="ConversationSummarizer"/>).</summary>
     [BsonElement("summary")] public string? Summary { get; set; }
 
+    /// <summary>The summary comes from a slash command's turn; the next ordinary turn writes it again.</summary>
+    [BsonElement("summaryFromCommand")] public bool SummaryFromCommand { get; set; }
+
     [BsonElement("createdAt")] public DateTime CreatedAt { get; set; }
 
     [BsonElement("lastUsedAt")] public DateTime LastUsedAt { get; set; }
@@ -132,6 +135,7 @@ public sealed class ConversationRepository
             .Set(c => c.LastUsedAt, turn.CreatedAt)
             .Set(c => c.TurnCount, turn.Index + 1)
             .Set(c => c.Summary, conversation.Summary)
+            .Set(c => c.SummaryFromCommand, conversation.SummaryFromCommand)
             .Set(c => c.Model, model)
             .Set(c => c.KnownThreads, knownThreads.ToList());
         await _conversations.UpdateOneAsync(c => c.Id == conversation.Id, update,

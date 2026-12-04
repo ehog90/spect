@@ -5,7 +5,7 @@ using SpectBackend.Entities.Mongo;
 namespace SpectBackend.Chat.Conversations;
 
 public sealed record TruncationSnapshot(List<BetaMessageParam> Messages, List<int> TurnMessageCounts, int TurnCount,
-    string? Summary);
+    string? Summary, bool SummaryFromCommand);
 
 /// <summary>A chat conversation: the message history sent to Claude and the threads the tools returned.</summary>
 public sealed class Conversation(string id, DateTimeOffset createdAt)
@@ -28,6 +28,9 @@ public sealed class Conversation(string id, DateTimeOffset createdAt)
     /// <summary>Short summary of the first prompt; null until the first turn has finished.</summary>
     public string? Summary { get; set; }
 
+    /// <summary>The summary was written from a slash command's turn, so the next ordinary turn writes it again.</summary>
+    public bool SummaryFromCommand { get; set; }
+
     /// <summary>Finished turns; also the index of the next one.</summary>
     public int TurnCount { get; set; }
 
@@ -37,7 +40,7 @@ public sealed class Conversation(string id, DateTimeOffset createdAt)
     /// </summary>
     public TruncationSnapshot TruncateTo(int index)
     {
-        var snapshot = new TruncationSnapshot([.. Messages], [.. TurnMessageCounts], TurnCount, Summary);
+        var snapshot = new TruncationSnapshot([.. Messages], [.. TurnMessageCounts], TurnCount, Summary, SummaryFromCommand);
         var dropped = TurnMessageCounts.Skip(index).Sum();
         Messages.RemoveRange(Messages.Count - dropped, dropped);
         TurnMessageCounts.RemoveRange(index, TurnMessageCounts.Count - index);
@@ -60,6 +63,7 @@ public sealed class Conversation(string id, DateTimeOffset createdAt)
         TurnMessageCounts.AddRange(snapshot.TurnMessageCounts);
         TurnCount = snapshot.TurnCount;
         Summary = snapshot.Summary;
+        SummaryFromCommand = snapshot.SummaryFromCommand;
     }
 
     public DateTimeOffset LastUsed { get; set; } = DateTimeOffset.UtcNow;
@@ -159,6 +163,7 @@ public sealed class ConversationStore(ConversationRepository repository, ILogger
         var conversation = new Conversation(document.Id, new DateTimeOffset(document.CreatedAt, TimeSpan.Zero))
         {
             Summary = document.Summary,
+            SummaryFromCommand = document.SummaryFromCommand,
             TurnCount = turns.Count == 0 ? 0 : turns[^1].Index + 1,
             LastUsed = DateTimeOffset.UtcNow
         };

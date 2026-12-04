@@ -225,8 +225,7 @@ public sealed class ChatService(
                 ? await PromptTextAsync(command, cancellationToken)
                 : request.Message;
             // The first prompt alone can be misleading ("hi", "and?"), so the summary is written after the answer.
-            var needsSummary = conversation.Summary is null;
-            var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
+                        var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
             // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
             // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
             List<BetaToolUnion> tools = [.. mcpTools, ShowResultsTool, LocatePlacesTool];
@@ -332,11 +331,8 @@ public sealed class ChatService(
             var (users, comments, threads) = await resolveTask;
             var maps = await FillMapAuthorsAsync(selection.Maps, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
-            if (needsSummary)
-            {
-                conversation.Summary =
-                    await summarizer.SummarizeAsync(request.Message, text.ToString(), cancellationToken);
-            }
+            await EnsureSummaryAsync(conversation, request.Message, text.ToString(), request.Command is not null,
+                cancellationToken);
 
             conversation.LastUsed = DateTimeOffset.UtcNow;
             var response = new ChatResponse(conversation.Id, text.ToString(), users, comments, threads,
@@ -441,7 +437,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
+        await EnsureSummaryAsync(conversation, request.Message, text, true, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
@@ -518,7 +514,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
+        await EnsureSummaryAsync(conversation, request.Message, text, true, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
@@ -639,7 +635,7 @@ public sealed class ChatService(
         {
             Content = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = text } }
         });
-        conversation.Summary ??= await summarizer.SummarizeAsync(request.Message, text, cancellationToken);
+        await EnsureSummaryAsync(conversation, request.Message, text, true, cancellationToken);
         conversation.LastUsed = DateTimeOffset.UtcNow;
 
         var response = new ChatResponse(conversation.Id, text, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
@@ -660,6 +656,20 @@ public sealed class ChatService(
         : throw new ModelContextProtocol.McpException($"{name} must be a whole number, got '{value}'.");
 
     /// <summary>The text of an MCP prompt, as Claude's message for a slash command other than <c>/user</c>.</summary>
+    /// <summary>
+    /// Writes the summary after the first turn. A slash command's answer names the conversation badly, so the first
+    /// ordinary turn after it writes the summary again.
+    /// </summary>
+    private async Task EnsureSummaryAsync(Conversation conversation, string message, string answer, bool isCommand,
+        CancellationToken cancellationToken)
+    {
+        if (conversation.Summary is null || (conversation.SummaryFromCommand && !isCommand))
+        {
+            conversation.Summary = await summarizer.SummarizeAsync(message, answer, cancellationToken);
+            conversation.SummaryFromCommand = isCommand;
+        }
+    }
+
     private async Task<string> PromptTextAsync(ChatCommand command, CancellationToken cancellationToken)
     {
         var prompt = await mcp.GetPromptAsync(command.Prompt,
