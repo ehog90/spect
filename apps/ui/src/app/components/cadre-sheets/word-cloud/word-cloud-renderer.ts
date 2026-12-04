@@ -369,6 +369,11 @@ export class WordCloudRenderer {
       return this.mode === 'cloud' ? this.hitTestCloud(x, y) : this.hitTestChart(x, y);
    }
 
+   /** The drawn area in CSS pixels, and the canvas' pixels per CSS pixel. */
+   public get drawnSize() {
+      return { width: this.cssWidth, height: this.cssHeight, ratio: this.ratio };
+   }
+
    public requestDraw() {
       if (!this.frame && this.window) {
          this.frame = this.window.requestAnimationFrame(this.tick);

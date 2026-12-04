@@ -51,6 +51,14 @@ function readStoredMode(storage: Storage | undefined): WordCloudMode {
  * ratio. When the words change, the words that stay glide to their new place and size, new ones grow in and dropped
  * ones fade out; the cadre sheet's and the chat's clouds share it.
  */
+export type CapturedFrame = {
+   width: number;
+   height: number;
+   rgba: Uint8ClampedArray;
+   background: [number, number, number];
+   foreground: [number, number, number];
+};
+
 @Component({
    selector: 'regor-word-cloud-view',
    templateUrl: './word-cloud-view.component.html',
@@ -245,6 +253,180 @@ export class WordCloudViewComponent {
             });
          }
       });
+   }
+
+   /** The cloud as it is drawn now, scaled to at most `maxWidth` pixels, on its background; null when nothing is drawn. */
+   public captureFrame(maxWidth: number, caption: string): CapturedFrame | null {
+      const canvas = this.canvas()?.nativeElement;
+      const stage = this.stage()?.nativeElement;
+      const size = this.renderer()?.drawnSize;
+      if (!canvas || !stage || !size || size.width < 1 || size.height < 1) {
+         return null;
+      }
+      const { scale, unit, strip, cloudWidth, cloudHeight, width, height } = this.frameGeometry(
+         size.width,
+         size.height,
+         maxWidth,
+      );
+      const scratch = (this.captureCanvas ??= this.document.createElement('canvas'));
+      scratch.width = width;
+      scratch.height = height;
+      const context = scratch.getContext('2d', { willReadFrequently: true });
+      if (!context) {
+         return null;
+      }
+      const background = this.flattenBackground(stage);
+      const textColor = this.resolveColor(this.document.defaultView?.getComputedStyle(stage).color ?? '');
+      const foreground: [number, number, number] = textColor
+         ? [textColor[0], textColor[1], textColor[2]]
+         : [255, 255, 255];
+      const ink = `rgb(${foreground.join(',')})`;
+      context.fillStyle = `rgb(${background.join(',')})`;
+      context.fillRect(0, 0, width, height);
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(
+         canvas,
+         0,
+         0,
+         size.width * size.ratio,
+         size.height * size.ratio,
+         0,
+         strip,
+         cloudWidth,
+         cloudHeight,
+      );
+      const pad = Math.round(12 * unit);
+      context.textBaseline = 'middle';
+      if (caption) {
+         context.fillStyle = ink;
+         context.globalAlpha = 0.85;
+         context.font = `600 ${Math.round(14 * unit)}px ${FONT_FAMILY}, sans-serif`;
+         context.fillText(caption, pad, strip / 2 + 1);
+      }
+      if (this.logoImage) {
+         const logoHeight = Math.round(strip * 0.6);
+         const logoWidth = Math.round(logoHeight * this.logoAspect);
+         context.globalAlpha = 0.95;
+         context.drawImage(this.logoImage, pad, strip + cloudHeight + (strip - logoHeight) / 2, logoWidth, logoHeight);
+      } else {
+         context.fillStyle = ink;
+         context.font = `800 ${Math.round(13 * unit)}px ${FONT_FAMILY}, sans-serif`;
+         context.fillText('SPECT', pad, strip + cloudHeight + strip / 2 + 1);
+      }
+      context.globalAlpha = 1;
+      return { width, height, rgba: context.getImageData(0, 0, width, height).data, background, foreground };
+   }
+
+   /**
+    * The size of a captured frame: the cloud (scaled to `maxWidth`, up as well as down) between a strip for the date
+    * and one for the logo, so neither covers the words.
+    */
+   private frameGeometry(cssWidth: number, cssHeight: number, maxWidth: number) {
+      const scale = maxWidth / cssWidth;
+      const unit = Math.max(0.8, Math.min(1.6, (cssWidth * scale) / 640));
+      const strip = Math.round(32 * unit);
+      const cloudWidth = Math.max(2, Math.round(cssWidth * scale));
+      const cloudHeight = Math.max(2, Math.round(cssHeight * scale));
+      return { scale, unit, strip, cloudWidth, cloudHeight, width: cloudWidth, height: strip + cloudHeight + strip };
+   }
+
+   /** The pixel size a frame would have at `maxWidth`, from the size the cloud has on screen now. */
+   public frameSizeAt(maxWidth: number): { width: number; height: number } {
+      const { width, height } = this.frameGeometry(this.hostWidth(), this.fixedHeight() ?? this.hostWidth() / 2, maxWidth);
+      return { width, height };
+   }
+
+   private captureCanvas: HTMLCanvasElement | null = null;
+   private logoImage: HTMLImageElement | null = null;
+
+   /** Loads what a captured frame needs besides the canvas: the SPECT logo from the header, in the text color. */
+   public async prepareCapture(): Promise<void> {
+      this.logoImage = null;
+      const view = this.document.defaultView;
+      const source = this.document.querySelector<SVGSVGElement>('regor-spect-logo svg');
+      const stage = this.stage()?.nativeElement;
+      if (!source || !view || !stage) {
+         return;
+      }
+      const ink = view.getComputedStyle(stage).color;
+      const clone = source.cloneNode(true) as SVGSVGElement;
+      const originals = source.querySelectorAll('*');
+      clone.querySelectorAll('*').forEach((element, i) => {
+         // The theme paints the logo through stylesheets that the standalone image would not have.
+         const fill = view.getComputedStyle(originals[i]).fill;
+         (element as SVGElement).removeAttribute('class');
+         (element as SVGElement).style.opacity = '1';
+         (element as SVGElement).style.fill = fill === 'none' ? 'none' : ink;
+      });
+      clone.removeAttribute('class');
+      clone.removeAttribute('id');
+      const [, , width, height] = (clone.getAttribute('viewBox') ?? '0 0 675 206.92').split(/\s+/).map(Number);
+      clone.setAttribute('width', String(width));
+      clone.setAttribute('height', String(height));
+      const image = new Image();
+      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+      try {
+         await image.decode();
+         this.logoImage = image;
+         this.logoAspect = width / height;
+      } catch {
+         // The frames go without the logo.
+      }
+   }
+
+   private logoAspect = 3;
+
+   /** The color the cloud really sits on: the translucent layers of its ancestors laid over the theme's background. */
+   private flattenBackground(from: HTMLElement): [number, number, number] {
+      const view = this.document.defaultView;
+      const layers: [number, number, number, number][] = [];
+      let base: [number, number, number] | null = null;
+      for (let element: HTMLElement | null = from; element && view; element = element.parentElement) {
+         const layer = this.resolveColor(view.getComputedStyle(element).backgroundColor);
+         if (layer && layer[3] > 0) {
+            layers.push(layer);
+            if (layer[3] >= 250) {
+               base = [layer[0], layer[1], layer[2]];
+               break;
+            }
+         }
+      }
+      if (!base) {
+         const themed = view?.getComputedStyle(this.document.documentElement).getPropertyValue('--bs-body-bg') ?? '';
+         const theme = this.resolveColor(themed.trim());
+         base = theme ? [theme[0], theme[1], theme[2]] : [34, 34, 34];
+      }
+      let [r, g, b] = base;
+      // Outermost translucent layer first.
+      for (const [lr, lg, lb, la] of layers.reverse()) {
+         if (la >= 250) {
+            continue;
+         }
+         const alpha = la / 255;
+         r = r * (1 - alpha) + lr * alpha;
+         g = g * (1 - alpha) + lg * alpha;
+         b = b * (1 - alpha) + lb * alpha;
+      }
+      return [Math.round(r), Math.round(g), Math.round(b)];
+   }
+
+   /** Any CSS color to RGBA through a 1px canvas; null when it is not a color. */
+   private resolveColor(color: string): [number, number, number, number] | null {
+      if (!color) {
+         return null;
+      }
+      const context = this.document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      if (!context) {
+         return null;
+      }
+      context.canvas.width = 1;
+      context.canvas.height = 1;
+      context.fillStyle = '#000';
+      context.fillStyle = color;
+      context.clearRect(0, 0, 1, 1);
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+      return [r, g, b, a];
    }
 
    public onQuery(value: string) {
