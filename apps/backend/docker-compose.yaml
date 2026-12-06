@@ -1,7 +1,7 @@
 services:
   spect-api:
     build:
-      context: ./spect-backend
+      context: ../spect-backend
       dockerfile: SpectBackend.Api/Dockerfile
     deploy:
         replicas: 2
@@ -45,7 +45,7 @@ services:
         max-size: "15m"
   spect-comment-reactor:
     build:
-      context: ./spect-backend
+      context: ../spect-backend
       dockerfile: SpectBackend.Reactor/Dockerfile
     deploy:
       replicas: 2
@@ -91,7 +91,7 @@ services:
         max-size: "15m"
   spect-comment-processor:
     build:
-      context: ./spect-backend
+      context: ../spect-backend
       dockerfile: SpectBackend.Processor/Dockerfile
     deploy:
       replicas: 2
@@ -132,7 +132,7 @@ services:
         max-size: "15m"
   spect-media-converter:
     build:
-      context: ./spect-backend
+      context: ../spect-backend
       dockerfile: SpectMediaConverterGo/Dockerfile
     deploy:
       replicas: 3
@@ -168,7 +168,7 @@ services:
     deploy:
         replicas: 2
     build: 
-      context: ./spect-user-worker
+      context: ../spect-user-worker
       args: 
         - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
     ports: 
@@ -205,7 +205,7 @@ services:
     ports:
       - 6700:6700
     build:
-      context: ./spect-comment-broker
+      context: ../spect-comment-broker
       args:
         - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
     networks:
@@ -241,7 +241,7 @@ services:
   spect-comment-stream:
     container_name: spect-comment-stream
     build: 
-      context: ./spect-comment-stream
+      context: ../spect-comment-stream
     networks:
       - spect-ui
       - spect-broker
@@ -266,7 +266,7 @@ services:
         max-size: "15m"
   spect-ui:
       build: 
-        context: ./spect-ui
+        context: ../spect-ui
       networks:
          - spect-ui
       container_name: spect-ui
@@ -412,7 +412,7 @@ services:
 
   spect-container-monitor:
     build:
-      context: ./spect-backend
+      context: ../spect-backend
       dockerfile: SpectBackend.ContainerMonitor/Dockerfile
     networks:
       - spect-db
@@ -450,7 +450,7 @@ services:
   # MCP server (Streamable HTTP): endpoint http://localhost:5030/mcp
   spect-mcp:
     build:
-        context: ./spect-backend
+        context: ../spect-backend
         dockerfile: SpectBackend.Mcp/Dockerfile
     deploy:
       replicas: 2
@@ -497,7 +497,7 @@ services:
           max-size: "5m"
   spect-chat:
     build:
-        context: ./spect-backend
+        context: ../spect-backend
         dockerfile: SpectBackend.Chat/Dockerfile
     deploy:
       replicas: 2
@@ -512,7 +512,7 @@ services:
         - spect-db
     volumes:
         # Edit the prompt and restart the container to apply it, no rebuild needed.
-        - ./spect-backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
+        - ../spect-backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
     restart: unless-stopped
     depends_on:
         spect-mcp:
