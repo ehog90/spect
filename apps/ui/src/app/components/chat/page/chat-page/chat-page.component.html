@@ -142,14 +142,11 @@
                            <div class="msg-waiting" role="status">
                               <span class="msg-spinner" aria-hidden="true"></span>
                               <span class="msg-waiting-text">
-                                 @if (quip(); as q) {
-                                    <!-- A new element per quip, so its fade-in plays every time. -->
-                                    @for (text of [q]; track text) {
-                                       <span class="msg-quip">{{ text }}</span>
-                                    }
-                                 } @else {
-                                    <span class="msg-quip">Dolgozom&#8230;</span>
-                                 }
+                                 <!-- A typewriter: the quip before stays above, dimmed, and the new one is typed on a new line. -->
+                                 <span class="msg-quip-prev" aria-hidden="true">{{ previousQuip() }}</span>
+                                 <span class="msg-quip"
+                                    >{{ typedQuip() || '&#8203;' }}<span class="msg-caret" aria-hidden="true"></span
+                                 ></span>
                                  <!-- Always there, so the bubble does not grow when the first tool starts. -->
                                  <span class="msg-waiting-step">
                                     @if (current) {

@@ -642,15 +642,39 @@ $phone: 575.98px;
    text-wrap: pretty;
    -webkit-box-orient: vertical;
    -webkit-line-clamp: var(--quip-lines);
-   animation: quip-in 0.4s ease-out;
+   // Typed text must not re-wrap as it grows: whole words move to the next line only when they no longer fit.
+   text-wrap: wrap;
 
    @media (max-width: $phone) {
       --quip-lines: 3;
    }
 }
 
-@keyframes quip-in {
-   from {
+// The previous quip, one line above the one being typed.
+.msg-quip-prev {
+   display: block;
+   height: 1.2em;
+   overflow: hidden;
+   font-size: 0.72rem;
+   font-weight: 600;
+   line-height: 1.2;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.4;
+}
+
+.msg-caret {
+   display: inline-block;
+   width: 0.5ch;
+   height: 1em;
+   margin-left: 1px;
+   vertical-align: text-bottom;
+   background: currentColor;
+   animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+   50% {
       opacity: 0;
    }
 }

@@ -39,6 +39,8 @@ import {
    loadChat,
    markdownBlocks,
    nextQuip,
+   quipHoldMs,
+   typeDelay,
    responseFields,
    saveChat,
    saveCollapsed,
@@ -97,7 +99,6 @@ const MAX_INPUT_ROWS = 8;
 const MAX_INPUT_ROWS_KEYBOARD = 4;
 /** A drag over the conversation longer than this (px) puts the on-screen keyboard away, as in chat apps. */
 const DISMISS_DRAG = 12;
-const QUIP_INTERVAL_MS = 3500;
 const NARROW_QUERY = '(max-width: 575.98px)';
 /** Pause in typing (ms) before the users matching an `@` mention are looked up. */
 const MENTION_DEBOUNCE_MS = 200;
@@ -370,15 +371,14 @@ export class ChatPageComponent {
       const last = this.messages().at(-1);
       return last?.role === 'assistant' && last.state === 'streaming' && !last.text;
    });
-   private readonly quipIndex = signal<number | null>(null);
-   public readonly quip = computed(() => {
-      const index = this.quipIndex();
-      return index === null ? null : CHAT_WAITING_QUIPS[index];
-   });
+   /** The quip being typed out, like on a typewriter, and the finished one above it. */
+   public readonly typedQuip = signal('');
+   public readonly previousQuip = signal<string | null>(null);
+   private quipIndex: number | null = null;
 
    private turn: Subscription | null = null;
    private openSub: Subscription | null = null;
-   private quipTimer: ReturnType<typeof setInterval> | null = null;
+   private quipTimer: ReturnType<typeof setTimeout> | null = null;
    /** Text deltas wait here and are applied once per frame: re-rendering Markdown per token would stutter. */
    private pendingText = '';
    private frame: number | null = null;
@@ -412,12 +412,12 @@ export class ChatPageComponent {
          .subscribe(() => this.flushSave());
 
 
-      // A new quip right away, then another every few seconds until the first words arrive.
+      // Quips are typed out one after another, each held as long as it takes to read, until the first words arrive.
       effect(() => {
          if (this.waiting()) {
             if (this.quipTimer !== null) return;
-            this.quipIndex.set(nextQuip(null));
-            this.quipTimer = setInterval(() => this.quipIndex.update((i) => nextQuip(i)), QUIP_INTERVAL_MS);
+            this.previousQuip.set(null);
+            this.typeNextQuip();
          } else {
             this.stopQuips();
          }
@@ -1098,12 +1098,37 @@ export class ChatPageComponent {
 
    // #endregion Stream handling
 
+   /** Types the next quip character by character, then waits for it to be read and moves on to the next one. */
+   private typeNextQuip(): void {
+      this.quipIndex = nextQuip(this.quipIndex);
+      const quip = CHAT_WAITING_QUIPS[this.quipIndex];
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let length = reduceMotion ? quip.length : 0;
+      this.typedQuip.set(quip.slice(0, length));
+
+      const step = (): void => {
+         if (length >= quip.length) {
+            this.quipTimer = setTimeout(() => {
+               this.previousQuip.set(quip);
+               this.typeNextQuip();
+            }, quipHoldMs(quip));
+            return;
+         }
+         length++;
+         this.typedQuip.set(quip.slice(0, length));
+         this.quipTimer = setTimeout(step, typeDelay(quip.slice(0, length)));
+      };
+      this.quipTimer = setTimeout(step, reduceMotion ? 0 : 250);
+   }
+
    private stopQuips(): void {
       if (this.quipTimer !== null) {
-         clearInterval(this.quipTimer);
+         clearTimeout(this.quipTimer);
          this.quipTimer = null;
       }
-      this.quipIndex.set(null);
+      this.quipIndex = null;
+      this.typedQuip.set('');
+      this.previousQuip.set(null);
    }
 
    // #region Layout

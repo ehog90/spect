@@ -50,6 +50,60 @@ export const CHAT_WAITING_QUIPS: readonly string[] = [
    'Összesítek. Káosz a többletértéket úgy kerüli el, hogy értéket se termel XD',
    'Szűrök. Káosz szerint a hatékonyság a Nyugat dekadens trükkje XD',
    'Dolgozom. Káosz önkritikát gyakorol: napi nyolc órában, fekve XD',
+   'Dolgozom. Káosz szerint a határidő csak javaslat, a javaslat meg vita tárgya, a vita meg jövő hétre marad XD',
+   'Keresek. Káosz a „majd holnap” módszert szabadalmaztatta, a holnapot is elnapolta XD',
+   'Haladok. Káosz épp a kávészünetből tart pihenőt, hogy ne fáradjon el a szünetben XD',
+   'Számolok. Káosz szerint a hétfő a hét legkevésbé legitim napja, ezért ő inkább kihagyja XD',
+   'Olvasok. Káosz a levelezését „folyamatban” címkével archiválja, olvasatlanul XD',
+   'Elemzek. Káosz az értekezletet is úgy bírja végig, hogy közben a következő szünetet tervezi XD',
+   'Gyűjtöm az adatot. Káosz szerint a táblázat kitöltése egyenlő a kizsákmányolással, a táblázat megnyitása is XD',
+   'Mindjárt. Káosz ezt a szót már a harmadik negyedéve használja, és még mindig nem hazudott XD',
+   'Dolgozom. Káosz a munkaköri leírását is csak diagonálisan olvasta, a „feladatok” résznél lapozott XD',
+   'Keresem. Káosz a keresést is delegálná, a delegálást is delegálná, a végén senki sem csinálná XD',
+   'Szorgoskodom. Káosz szerint a szorgalom ragályos, ezért karanténban tartja magát XD',
+   'Feldolgozom. Káosz a feladatait hűtőmágnesként használja: ott vannak, de már régóta nem érdeklik XD',
+   'Haladok. Káosz a „sürgős” jelzésű levelet a legjobb hírekhez sorolja: legalább van mire nem válaszolni XD',
+   'Lekérdezek. Káosz egyszer majdnem elkezdett valamit, aztán észrevette, és gyorsan abbahagyta XD',
+   'Számolok. Káosz a munkaidejét úgy tartja nyilván, hogy a „nyilvántartás” is munkának számít, tehát nem csinálja XD',
+   'Dolgozom. Káosz ma is „csak gyorsan megnézett valamit”, három órája XD',
+   'Rakom össze a választ. Káosz az összerakást a hétvégére tervezte, a hétvégét pedig regenerációra XD',
+   'Olvasom. Káosz a „csak egy pillanat” kifejezést ma már másodszor használta ugyanarra a kávéra XD',
+   'Szűrök. Káosz szerint a szűrő a legjobb munkatárs: mindent átenged, semmit nem csinál XD',
+   'Haladok. Káosz a teendőlistáját rendszeresen frissíti, hogy legyen mivel foglalkoznia a teendők helyett XD',
+   'Elemzek. Káosz már a jegyzetelést is túlzásnak tartja, a tollat is csak „stratégiai tartaléknak” őrzi XD',
+   'Keresgélek. Káosz az asztalát a „rendezett káosz” elvén tartja, a rendezett résztől eltekintve XD',
+   'Dolgozom. Káosz a produktivitását az alvás minőségén méri, abban viszont élvonalbeli XD',
+   'Mindjárt kész. Káosz az „elkezdtem” és a „befejeztem” között a „még gondolkodom” fázist maximalizálja XD',
+   'Gépelek. Káosz billentyűzetén csak a Ctrl+Tab kopott el, mert a másik ablakot tartja a legfontosabbnak XD',
+   'Dolgozom. Káosz azt állítja, hogy a legjobb ötletei a zuhany alatt jönnek, ezért évek óta nem végez semmit előtte XD',
+   'Haladok. Káosz a „home office” szót úgy értelmezi, hogy az „office” az, ami otthon marad XD',
+   'Számolok. Káosz szerint a munka–magánélet egyensúly azt jelenti, hogy mindkettőt egyformán kerüli XD',
+   'Lapozok. Káosz a naptárában a „fókuszidő” blokk alatt a hűtőt fókuszálja XD',
+   'Összegzek. Káosz a heti jelentését csütörtökön kezdi, pénteken a „majd hétfőn” módszerrel fejezi be XD',
+   'Kutatok. Káosz a „nem az én dolgom” kifejezést szinte minden mondatának végére illeszti XD',
+   'Szorgoskodom. Káosz az „éppen csinálom” választ úgy érti, hogy valaki egyszer majd talán csinálni fogja XD',
+   'Dolgozom. Káosz szerint a legnagyobb teljesítmény a nem elvégzett feladatok sokasága, és abból bőven van XD',
+   'Várj egy kicsit. Káosz a „nyugi, megvan” fordulatot akkor is használja, ha még meg sem nyitotta XD',
+   'Olvasom a kommenteket. Káosz az olvasást elintézettnek veszi, ha már egyszer a címet átfutotta XD',
+   'Haladok. Káosz egy hete nyugdíjtervet készít, egyelőre a jogosultsági feltételeknél tart XD',
+   'Lekérdezek. Káosz a „mindjárt jövök” jelentése: legkorábban egy óra múlva, ha egyáltalán XD',
+   'Elemzek. Káosz a prioritásokat úgy állítja sorba, hogy a legkevésbé sürgős kerül előre, a legsürgősebb sehova XD',
+   'Dolgozom. Káosz anarchista-kommunista: közösen birtokol mindent, de a munkát senki sem birtokolja XD',
+   'Keresek. Káosz szerint se isten, se császár, se főnök, se határidő, se hétfő XD',
+   'Haladok. Káosz a termelőeszközöket szívesen kisajátítaná, a termelést viszont nem XD',
+   'Számolok. Káosz anarchista-kommunista, vagyis mindenki a képességei szerint dolgozik, ő meg a képességeit épp nem érzi XD',
+   'Olvasom. Káosz a tulajdon eltörlésére szavazna, ha lenne vezetősége, amit viszont elvből nem tűr XD',
+   'Lekérdezek. Káosz szerint a hierarchia ellen kell harcolni, főleg reggel nyolc előtt XD',
+   'Dolgozom. Káosz szervezne egy önszerveződő brigádot, de a szervezést is leszavazta, mint hierarchikus tevékenységet XD',
+   'Elemzek. Káosz Kropotkint idézi, amikor a kanapéról kell felkelni: „a kölcsönös segítség a természet törvénye”, szóval segíts XD',
+   'Haladok. Káosz szerint az állam elsorvad, a teendői viszont még nem, azokat kénytelen volt elnapolni XD',
+   'Gyűjtöm az adatot. Káosz a közösségi tulajdon híve: az én munkám a tiéd, a te pihenésed pedig az övé XD',
+   'Keresgélek. Káosz fekete zászlót lenget, de csak a kávéfőző mellett, mert ott kevesebb a felügyelet XD',
+   'Szorgoskodom. Káosz szerint a munkamegosztás is elnyomás, ezért a saját részét teljes mértékben megosztja velem XD',
+   'Mindjárt kész. Káosz a forradalmat is spontán szervezné, spontán módon, valamikor, ha ráér XD',
+   'Dolgozom. Káosz szerint a bérmunka rabszolgaság, a bér nélküli munka meg még inkább, tehát marad az alvás XD',
+   'Feldolgozom. Káosz az önigazgató munkástanácsban egyszerre elnök, titkár és az összes távolmaradó XD',
+   'Lapozok. Káosz a „mindenki mindent kap” elvét tökéletesen érti, a „mindenki valamit ad” felét még tanulmányozza XD',
 ];
 
 /** A random quip index, never the same as `previous`. */
@@ -58,6 +112,20 @@ export function nextQuip(previous: number | null): number {
    let next = Math.floor(Math.random() * CHAT_WAITING_QUIPS.length);
    if (next === previous) next = (next + 1) % CHAT_WAITING_QUIPS.length;
    return next;
+}
+
+/** Typewriter pace (ms per character), with a longer beat after punctuation. */
+const TYPE_MS = 32;
+const TYPE_PUNCTUATION_MS = 170;
+
+/** Delay before the next character of a quip is typed, given the one just typed. */
+export function typeDelay(typed: string): number {
+   return /[.,:;!?„”]/.test(typed.at(-1) ?? '') ? TYPE_PUNCTUATION_MS : TYPE_MS;
+}
+
+/** How long a fully typed quip stays before the next one starts: reading time, so a longer quip stays longer. */
+export function quipHoldMs(quip: string): number {
+   return Math.min(Math.max(1200 + quip.length * 55, 2200), 8000);
 }
 
 // #endregion Waiting quips
