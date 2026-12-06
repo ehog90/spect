@@ -49,6 +49,9 @@ services:
       dockerfile: SpectBackend.Reactor/Dockerfile
     deploy:
       replicas: 2
+      resources:
+        limits:
+          memory: 300M
     networks:
       - spect-db
       - spect-broker
@@ -132,7 +135,10 @@ services:
       context: ./spect-backend
       dockerfile: SpectMediaConverterGo/Dockerfile
     deploy:
-      replicas: 4
+      replicas: 3
+      resources:
+        limits:
+          memory: 500M
     networks:
       - spect-broker
     volumes:
@@ -194,12 +200,13 @@ services:
       driver: "json-file"
       options:
         max-size: "15m"
-
   spect-comment-broker:
     container_name: spect-comment-broker
-    build: 
+    ports:
+      - 6700:6700
+    build:
       context: ./spect-comment-broker
-      args: 
+      args:
         - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
     networks:
       - spect-ui
@@ -390,6 +397,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 150M
     environment:
       CONTAINERS: 1
       INFO: 1
@@ -436,23 +447,25 @@ services:
       driver: "json-file"
       options:
         max-size: "10m"
-
   # MCP server (Streamable HTTP): endpoint http://localhost:5030/mcp
   spect-mcp:
     build:
         context: ./spect-backend
         dockerfile: SpectBackend.Mcp/Dockerfile
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 150M
     ports:
-        - 5030:5030
+        - 5030-5031:5030
     networks:
         - spect-ui
         - spect-db
         - spect-broker
-    volumes:
-        - /regor/spect-images:/dm:ro
     restart: unless-stopped
     depends_on:
-        spect-mongo:
+        spect-api:
           condition: service_started
         spect-user-worker:
           condition: service_started
@@ -476,18 +489,23 @@ services:
         retries: 3
     init: true
     stop_grace_period: 20s
+    volumes:
+        - /regor/spect-images:/dm:ro    
     logging:
         driver: "json-file"
         options:
           max-size: "5m"
-
-  # Chat API (Claude + the MCP server): POST http://localhost:5040/api/chat
   spect-chat:
     build:
         context: ./spect-backend
         dockerfile: SpectBackend.Chat/Dockerfile
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 150M
     ports:
-        - 5040:5040
+        - 5040-5041:5040
     networks:
         - spect-ui
         # Conversations are stored in MongoDB.
@@ -516,11 +534,11 @@ services:
         # The virtual key is sent as "Authorization: Bearer"; do not also set ANTHROPIC_API_KEY (not even empty):
         # it takes priority over the auth token. Bifrost serves the Anthropic API under /anthropic; without that
         # path requests fail with 405. Bifrost routes to Bedrock, so the model needs the Bedrock ID.
-        # - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
-        # - ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
-        # - CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-haiku-5-5}
+        #- ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
+        #- ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
+        #- CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-haiku-4-5-20251001-v1:0}
         # Output token limit per model call, thinking included.
-        - CHAT_MAX_TOKENS=${CHAT_MAX_TOKENS:-8000}
+        - CHAT_MAX_TOKENS=${CHAT_MAX_TOKENS:-25000}
         # low | medium | high | xhigh | max. Claude Haiku 5.5 at low tends to skip lookups in tool-heavy chats.
         - CHAT_EFFORT=${CHAT_EFFORT:-medium}
         - CHAT_SYSTEM_PROMPT_FILE=/app/system-prompt.md
