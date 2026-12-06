@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06-1
+
+### Added
+- MCP: new tool `get_user_block`: says whether a user is blocked and returns the block type (with its Hungarian name), `Since` and `Until` and the same dates formatted in the asked `language` (default `hu`), `timeZone` (default `Europe/Budapest`) and `format`. Its description gives the answer style, for example "Nincs blokkolva Jinks", "Jinks jelenleg kisblokkon van eddig: holnap 11:12", "Jinks megablokkon van határozatlan ideig."
+
+### Changed
+- MCP: `search_users`, `get_user_details` and `get_user_last_names` no longer return `Blocked`, `Flagbot`, `JoinDate` and `LastSeen`, and the MCP no longer reads them from the user worker. The user results now include `DisqusBlocked` (`Type`, `Since`, `Until`; null when not blocked; the description gives the Hungarian names kisblokk, középblokk, nagyblokk, megablokk). The user name fields are described with Hungarian terms: `CustomName` is "SPECT-es név", `DisplayName` is "főelnevezés", `OtherNames` are "egyéb ismert nevek", `Label` is "gyűjtőcímke". The `Status` description gives aktív (ALIVE) and törölt (DELETED), and the activity prompt asks to flag users with a Disqus block.
+
 ## 2026-12-04-1
 
 ### Changed

@@ -27,6 +27,12 @@ public sealed class DateTools
                 "isoDate must be an ISO 8601 date or date-time, for example 2026-11-26T10:00:00Z.");
         }
 
+        return Format(value, language, format, timeZone);
+    }
+
+    /// <summary>Converts the value to the time zone and formats it with the culture of the language; shared with the tools that return formatted dates.</summary>
+    public static FormattedDate Format(DateTimeOffset value, string? language, string? format, string? timeZone)
+    {
         CultureInfo culture;
         try
         {

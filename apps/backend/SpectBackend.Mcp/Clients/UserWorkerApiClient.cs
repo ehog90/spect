@@ -71,17 +71,22 @@ public sealed class WorkerUser
 {
     public string UserId { get; set; } = string.Empty;
     public string? Status { get; set; }
-    public bool Blocked { get; set; }
-    public bool? Flagbot { get; set; }
     public string? Label { get; set; }
+    /// <summary>Active tiered Disqus block (<c>disqusBlocked</c>); null when the user is not blocked.</summary>
+    public WorkerUserBlock? DisqusBlocked { get; set; }
     public string? CustomName { get; set; }
     /// <summary>Other names the user goes by (<c>otherNames</c>), absent for most users; used after the custom name and before the Disqus names.</summary>
     [JsonConverter(typeof(SingleOrArrayConverter<string>))]
     public List<string>? OtherNames { get; set; }
-    public DateTime? JoinDate { get; set; }
-    public DateTime? LastSeen { get; set; }
     [JsonConverter(typeof(SingleOrArrayConverter<WorkerUserName>))]
     public List<WorkerUserName> LastKnownNames { get; set; } = [];
+}
+
+public sealed class WorkerUserBlock
+{
+    public string? Type { get; set; }
+    public DateTime? Since { get; set; }
+    public DateTime? Until { get; set; }
 }
 
 public sealed class WorkerUserName

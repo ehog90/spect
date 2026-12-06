@@ -20,7 +20,7 @@ public sealed class UserResources(UserWorkerApiClient userWorker)
     public const string MimeType = "application/json";
 
     [McpServerResource(UriTemplate = UriTemplate, Name = "user", Title = "Spect user", MimeType = MimeType),
-     Description("A Disqus user from the user cache: names (custom name, other names, Disqus names), status, label, join date, last seen.")]
+     Description("A Disqus user from the user cache: names (custom name = SPECT-es név, other names = egyéb ismert nevek, Disqus names), status, Disqus block, label (gyűjtőcímke).")]
     public async Task<TextResourceContents> GetUser(
         [Description("Disqus user ID.")] string userId,
         CancellationToken cancellationToken = default) =>

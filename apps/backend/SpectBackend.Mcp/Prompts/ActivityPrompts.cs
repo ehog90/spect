@@ -18,7 +18,7 @@ public sealed class ActivityPrompts
             Report the {count} most recently active users {scope}.
 
             1. Call get_recent_user_activity{forumArgument} with limit {count} to get the user IDs, their last comment time and comment count.
-            2. Call get_user_details for each user to resolve the name. If a custom name is set, use it as the user's name; the Disqus display name is not a former name and must not be preferred over the custom name. Mention the user's label when one is set, and flag users that are blocked or marked as flagbot.
+            2. Call get_user_details for each user to resolve the name. If a custom name is set, use it as the user's name; the Disqus display name is not a former name and must not be preferred over the custom name. Mention the user's label when one is set, and flag users that have a Disqus block (DisqusBlocked).
             3. Call get_watched_forums once to show forum names instead of forum IDs.
             4. Present a table ordered by last activity, newest first, with the columns: name, user ID, forum, last comment time, comment count.
 

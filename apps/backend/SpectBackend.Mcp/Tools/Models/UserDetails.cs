@@ -3,30 +3,24 @@ using SpectBackend.Mcp.Clients;
 
 namespace SpectBackend.Mcp.Tools;
 
-[Description("Details of a Disqus user from the user cache. Name the user like this: when CustomName is set, \"CustomName (DisqusName)\"; otherwise, when OtherNames is set, \"the OtherNames entry that matched the searched name, or the first one (DisqusName)\"; otherwise just DisqusName. DisqusName is the name the user chose on Disqus, not a former name. Leave out the brackets when they would repeat the name.")]
+[Description("Details of a Disqus user from the user cache. Name the user like this: when CustomName is set, \"CustomName (DisqusName)\"; otherwise, when OtherNames is set, \"the OtherNames entry that matched the searched name, or the first one (DisqusName)\"; otherwise just DisqusName. DisqusName is the name the user chose on Disqus, not a former name. Leave out the brackets when they would repeat the name. In Hungarian: CustomName is \"SPECT-es név\", DisplayName is \"főelnevezés\", OtherNames are \"egyéb ismert nevek\", Label is \"gyűjtőcímke\"; use these terms when answering in Hungarian.")]
 public sealed record UserDetails(
     [property: Description("Disqus user ID.")]
     string UserId,
-    [property: Description("Main name of the user: the custom name when set, otherwise the first of the other names, otherwise the Disqus name. Null when unknown.")]
+    [property: Description("Main name of the user: the custom name when set, otherwise the first of the other names, otherwise the Disqus name. Hungarian: főelnevezés. Null when unknown.")]
     string? DisplayName,
     [property: Description("The name the user chose on Disqus (the most recent Disqus display name). Shown in brackets after the custom name or the other name; the name to use when neither is set. Null when unknown.")]
     string? DisqusName,
-    [property: Description("Account status as recorded in the user cache. Null when unknown.")]
+    [property: Description("Account status as recorded in the user cache: ALIVE or DELETED. In Hungarian: ALIVE is aktív, DELETED is törölt; use these names when answering in Hungarian. Null when unknown.")]
     string? Status,
-    [property: Description("True when the user is blocked.")]
-    bool Blocked,
-    [property: Description("True when the user is marked as a flagbot. False when not marked or when unknown.")]
-    bool Flagbot,
-    [property: Description("Free-form label assigned to the user. Null when none is set.")]
+    [property: Description("The active Disqus block of the user. Null when the user is not blocked.")]
+    DisqusBlock? DisqusBlocked,
+    [property: Description("Free-form label assigned to the user (Hungarian: gyűjtőcímke). Null when none is set.")]
     string? Label,
-    [property: Description("Custom name assigned to the user. When set, it is the user's name, followed by DisqusName in brackets. Null when none is set.")]
+    [property: Description("Custom name assigned to the user (Hungarian: SPECT-es név). When set, it is the user's name, followed by DisqusName in brackets. Null when none is set.")]
     string? CustomName,
-    [property: Description("Other names the user goes by, most important first. Search also matches them. When no custom name is set, the entry that matched the searched name (or the first one) is the user's name, followed by DisqusName in brackets. Null when the user has none.")]
+    [property: Description("Other names the user goes by (Hungarian: egyéb ismert nevek), most important first. Search also matches them. When no custom name is set, the entry that matched the searched name (or the first one) is the user's name, followed by DisqusName in brackets. Null when the user has none.")]
     IReadOnlyList<string>? OtherNames,
-    [property: Description("When the user joined Disqus, ISO 8601. Null when unknown.")]
-    DateTime? JoinDate,
-    [property: Description("When the user was last seen commenting, ISO 8601. Null when unknown.")]
-    DateTime? LastSeen,
     [property: Description("Names the user is known by, in order of priority: the custom name (if set), the other names, then the names reported by Disqus. The first one is the name to use. Disqus names are not former names of the user.")]
     IReadOnlyList<LastKnownName> LastKnownNames)
 {
@@ -45,8 +39,8 @@ public sealed record UserDetails(
         var displayName = ordered.FirstOrDefault()?.DisplayName;
         var disqusName = knownNames.Select(n => n.DisplayName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
                          ?? knownNames.Select(n => n.UserName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n));
-        return new UserDetails(user.UserId, displayName, disqusName, user.Status, user.Blocked, user.Flagbot ?? false,
-            user.Label, customName, otherNames.Count > 0 ? otherNames : null, user.JoinDate, user.LastSeen, ordered);
+        return new UserDetails(user.UserId, displayName, disqusName, user.Status,
+            DisqusBlock.From(user.DisqusBlocked), user.Label, customName, otherNames.Count > 0 ? otherNames : null, ordered);
     }
 
     /// <summary>The custom name, the other names, then the Disqus names, without repeating a display name.</summary>
