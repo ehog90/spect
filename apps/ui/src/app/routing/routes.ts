@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AppShellComponent } from '@components/app-shell/app-shell.component';
 import { BackfillPageComponent } from '@components/backfill-page/backfill-page.component';
 import { CadreSheetComponent } from '@components/cadre-sheets/cadre-sheet/cadre-sheet.component';
 import { ForumStatComponent } from '@components/forum-stat/forum-stat.component';
@@ -20,63 +21,71 @@ import { WatchSettingsComponent } from '@components/watch-settings/watch-setting
 import { TopCommentsComponent } from './../components/top-comments/top-comments.component';
 
 export const routes: Routes = [
-   { path: '', redirectTo: 'main', pathMatch: 'full' },
-   { path: 'main', component: MainScreenComponent },
-   {
-      path: 'latest',
-      component: LatestRegoringsComponent,
-      children: [
-         {
-            path: ':forumId',
-            component: LatestRegoringsChildComponent,
-         },
-      ],
-   },
-   { path: 'watch-settings', component: WatchSettingsComponent },
-   {
-      path: 'recent-active-users',
-      component: LastActiveUsersComponent,
-   },
-   { path: 'settings', component: SettingsComponent },
-   { path: 'media-view/:userId', component: MediaViewComponent },
-   { path: 'threads', component: ThreadsComponent },
-   { path: 'thread-view', component: ThreadViewComponent },
-   { path: 'live-comment-flow', component: LiveCommentFlowComponent },
-   { path: 'live-test', redirectTo: 'live-comment-flow' },
-   { path: 'top-comments', component: TopCommentsComponent },
-   {
-      path: 'forum-stat/:slug',
-      component: ForumStatComponent,
-   },
-   {
-      path: 'comment-search',
-      component: CommentSearchComponent,
-   },
-   {
-      path: 'user-search',
-      component: UserSearchComponent,
-   },
-   { path: 'saved-searches', component: SavedSearchesComponent },
-   {
-      path: 'interactions',
-      loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),
-   },
-   {
-      path: 'interactions/:target/:mode/:view',
-      loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),
-   },
-   { path: 'cadre-sheet/:userId', component: CadreSheetComponent },
-   { path: 'playground', component: PlaygroundComponent },
-   { path: 'backfill', component: BackfillPageComponent },
+   // SPECT.AI has a full-screen layout of its own; its links lead into the shell's pages and back.
    {
       path: 'chat',
-      loadComponent: () => import('@components/chat/page/chat-page/chat-page.component').then((m) => m.ChatPageComponent),
+      loadComponent: () =>
+         import('@components/chat/page/chat-workspace/chat-workspace.component').then((m) => m.ChatWorkspaceComponent),
    },
    {
-      path: 'container-metrics',
-      loadComponent: () =>
-         import('@components/container-metrics/container-metrics-page.component').then(
-            (m) => m.ContainerMetricsPageComponent,
-         ),
+      path: '',
+      component: AppShellComponent,
+      children: [
+         { path: '', redirectTo: 'main', pathMatch: 'full' },
+         { path: 'main', component: MainScreenComponent },
+         {
+            path: 'latest',
+            component: LatestRegoringsComponent,
+            children: [
+               {
+                  path: ':forumId',
+                  component: LatestRegoringsChildComponent,
+               },
+            ],
+         },
+         { path: 'watch-settings', component: WatchSettingsComponent },
+         {
+            path: 'recent-active-users',
+            component: LastActiveUsersComponent,
+         },
+         { path: 'settings', component: SettingsComponent },
+         { path: 'media-view/:userId', component: MediaViewComponent },
+         { path: 'threads', component: ThreadsComponent },
+         { path: 'thread-view', component: ThreadViewComponent },
+         { path: 'live-comment-flow', component: LiveCommentFlowComponent },
+         { path: 'live-test', redirectTo: 'live-comment-flow' },
+         { path: 'top-comments', component: TopCommentsComponent },
+         {
+            path: 'forum-stat/:slug',
+            component: ForumStatComponent,
+         },
+         {
+            path: 'comment-search',
+            component: CommentSearchComponent,
+         },
+         {
+            path: 'user-search',
+            component: UserSearchComponent,
+         },
+         { path: 'saved-searches', component: SavedSearchesComponent },
+         {
+            path: 'interactions',
+            loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),
+         },
+         {
+            path: 'interactions/:target/:mode/:view',
+            loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),
+         },
+         { path: 'cadre-sheet/:userId', component: CadreSheetComponent },
+         { path: 'playground', component: PlaygroundComponent },
+         { path: 'backfill', component: BackfillPageComponent },
+         {
+            path: 'container-metrics',
+            loadComponent: () =>
+               import('@components/container-metrics/container-metrics-page.component').then(
+                  (m) => m.ContainerMetricsPageComponent,
+               ),
+         },
+      ],
    },
 ];

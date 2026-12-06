@@ -185,6 +185,14 @@ export const FORUM_ACTION_FORMS: Partial<Record<ForumActionId, ChatActionForm>> 
       params: [count(20, [10, 20, 50, 100])],
       message: ({ who }, t) => `Mutasd ${who} utolsó ${t['limit']} regorozását.`,
    },
+   // As for a user: processing the comments is what makes Claude look for places in them (`maps` block). A forum
+   // writes far more than one user, so the period starts shorter.
+   triangulation: {
+      label: 'Háromszögelés',
+      params: [days(1, [1, 3, 7, 14, 30])],
+      message: ({ who }, t) =>
+         `Dolgozd fel ${who} elmúlt ${t['days']} napi kommentjeit, és a bennük említett helyeket (utca, tér, település, ország) háromszögeld be a térképen.`,
+   },
    newestThreads: {
       params: [count(10, [5, 10, 20, 50])],
       message: ({ who }, t) => `Mutasd ${who} ${t['limit']} legújabb szálát.`,

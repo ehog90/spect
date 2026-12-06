@@ -1,7 +1,8 @@
-// Keep in sync with `$navbar-height` in app.component.scss. The page scrolls inside `#content`, which starts below
-// the header, so sticky offsets are measured from there; heights still subtract the header from the viewport.
-$navbar-height: 4.25rem;
-$content-padding-top: 1.2rem; // `#content`'s top padding in app.component.scss
+// The header above `#content` and `#content`'s top padding: in the classic shell (keep in sync with app-shell's
+// `$navbar-height`), or the full-screen layout's own (`:host(.standalone)`). The page scrolls inside `#content`, which
+// starts below the header, so sticky offsets are measured from there; heights still subtract the header.
+$navbar-height: var(--chat-top-offset, 4.25rem);
+$content-padding-top: var(--chat-pad-top, 1.2rem);
 $phone: 575.98px;
 
 // Questions and answers share one text style.
@@ -65,7 +66,7 @@ $phone: 575.98px;
    height: calc(var(--vv-height, 100svh) - #{$navbar-height});
    // Starts at the very top of the page's scroll area (cancelling `#content`'s top padding), so it ends exactly at
    // the bottom of the screen instead of hanging over it and making an empty chat scrollable.
-   margin-top: -$content-padding-top;
+   margin-top: calc(-1 * #{$content-padding-top});
    margin-bottom: calc(-100vh + #{$navbar-height} + #{$content-padding-top});
    margin-bottom: calc(-100svh + #{$navbar-height} + #{$content-padding-top});
    margin-bottom: calc(-1 * var(--vv-height, 100svh) + #{$navbar-height} + #{$content-padding-top});
@@ -365,6 +366,14 @@ $phone: 575.98px;
    display: flex;
    min-width: 0;
    animation: msg-in 0.25s ease-out;
+}
+
+// Older messages off-screen are not laid out or painted: a long conversation full of charts, maps and comment lists
+// costs only what is in view. They keep the height they last had (`auto`), so the scrollbar does not jump; the newest
+// two always render, as they stream and get scrolled to.
+.msg:not(:nth-last-child(-n + 2)) {
+   content-visibility: auto;
+   contain-intrinsic-size: auto 18rem;
 }
 
 @keyframes msg-in {
@@ -1580,3 +1589,55 @@ kbd {
    outline-offset: 2px;
    border-radius: 0.8rem;
 }
+
+// A streaming answer's blocks lay out as if they were one text.
+.msg-md-part {
+   display: contents;
+
+   &:first-child ::ng-deep > :first-child {
+      margin-top: 0;
+   }
+
+   &:last-child ::ng-deep > :last-child {
+      margin-bottom: 0;
+   }
+}
+
+// #region Standalone
+
+// In the full-screen layout (`ChatWorkspaceComponent`): its header sits above `#content`, which has no top padding,
+// and the page fills the scroll area as a flex column, so the composer rests at the bottom without viewport maths.
+:host(.standalone) {
+   --chat-top-offset: var(--ws-head-h, 3.5rem);
+   --chat-pad-top: 0px;
+
+   display: flex;
+   flex: 1 0 auto;
+   flex-direction: column;
+
+   .chat,
+   .chat.chat-empty {
+      flex: 1 0 auto;
+      min-height: 0;
+      margin-bottom: 0;
+      padding-top: 1rem;
+   }
+
+   // Sticky in the flow on every width: the scroll area is already sized to what is visible above the keyboard.
+   .chat-empty .composer-dock {
+      position: sticky;
+      right: auto;
+      bottom: 0;
+      left: auto;
+      margin: 0 calc(-1 * var(--content-gutter, 0.5rem));
+      padding: 0.6rem var(--content-gutter, 0.5rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
+   }
+
+   .chat-welcome {
+      @media (max-width: $phone) {
+         padding-bottom: 1.5rem;
+      }
+   }
+}
+
+// #endregion Standalone

@@ -243,6 +243,7 @@ export type ForumActionId =
    | 'lastActiveUsers'
    | 'lastComments'
    | 'lastRegorings'
+   | 'triangulation'
    | 'newestThreads';
 
 export type ForumAction = {

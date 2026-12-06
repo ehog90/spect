@@ -577,3 +577,42 @@ $phone: 575.98px;
       transition: none;
    }
 }
+
+// #region Docked
+
+// In place, as the full-screen chat's sidebar: the panel fills its column, flat on the sidebar's own surface.
+.history-docked {
+   display: flex;
+   flex-direction: column;
+   flex: 1 1 auto;
+   min-height: 0;
+   // The sidebar's full width even while it folds away, so the list does not reflow as it slides.
+   width: var(--ws-side-w, 100%);
+   color: var(--bs-primary);
+
+   .history-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding-top: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+   }
+
+   .history-tools {
+      padding: 0.25rem 0.75rem 0.75rem;
+      border-bottom: 0;
+   }
+
+   // The sidebar's surface, so the sticky day labels cover the items passing under them.
+   .history-group-label {
+      background: var(--ws-side-bg, var(--panel));
+   }
+
+   .history-list {
+      padding-bottom: 1rem;
+   }
+}
+
+// #endregion Docked

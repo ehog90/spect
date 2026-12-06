@@ -6,12 +6,15 @@ import {
    Injector,
    afterNextRender,
    computed,
+   effect,
    inject,
    input,
    output,
    signal,
+   untracked,
    viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { ChatConversationSummary } from '@app/types/chat.type';
 import { groupConversations } from '@helpers/chat.helper';
@@ -28,13 +31,14 @@ const yearFormat = new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 's
 
 /**
  * The stored conversations, in a modal `<dialog>`: a bottom sheet on phones and a drawer from the left on wider
- * screens. Picking one asks the page to load it; deleting asks once more inline.
+ * screens. Picking one asks the page to load it; deleting asks once more inline. `docked` shows the same list in place
+ * instead, always open, as the sidebar of the full-screen chat.
  */
 @Component({
    selector: 'regor-chat-history',
    templateUrl: './chat-history.component.html',
    styleUrls: ['./chat-history.component.scss'],
-   imports: [FaIconComponent],
+   imports: [FaIconComponent, NgTemplateOutlet],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatHistoryComponent {
@@ -46,12 +50,19 @@ export class ChatHistoryComponent {
    public readonly activeId = input<string | null>(null);
    /** Disables picking while an answer streams. */
    public readonly busy = input(false);
+   /** Shown in place and always open (a sidebar), not as a dialog. */
+   public readonly docked = input(false);
+   /**
+    * Changes whenever the conversation on screen gets a new ID or title; the docked list then fetches its newest page
+    * again, so a new conversation shows up at the top without a reload.
+    */
+   public readonly revision = input<string | null>(null);
 
    public readonly picked = output<ChatConversationSummary>();
    public readonly deleted = output<string>();
    public readonly newChat = output<void>();
 
-   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
    private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
    private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
 
@@ -81,17 +92,44 @@ export class ChatHistoryComponent {
    private observer: IntersectionObserver | null = null;
    private dragStart: number | null = null;
 
+   private refreshSub: Subscription | null = null;
+   private lastRevision: string | null | undefined = undefined;
+
    constructor() {
       this.destroyRef.onDestroy(() => {
          this.page?.unsubscribe();
+         this.refreshSub?.unsubscribe();
          this.observer?.disconnect();
+      });
+
+      // Docked: loaded right away, and the newest page refreshed as the conversation on screen changes.
+      effect(() => {
+         if (!this.docked()) return;
+         const revision = this.revision();
+         // Only `docked` and `revision` are dependencies, not the list state the loading reads and writes.
+         untracked(() => {
+            if (this.lastRevision === undefined) {
+               this.lastRevision = revision;
+               this.opened.set(true);
+               this.reload();
+               afterNextRender(() => this.watchSentinel(), { injector: this.injector });
+               return;
+            }
+            if (revision === this.lastRevision) return;
+            this.lastRevision = revision;
+            this.refreshTop();
+         });
       });
    }
 
    // #region Open / close
 
    public open(): void {
-      const dialog = this.dialog().nativeElement;
+      const dialog = this.dialog()?.nativeElement;
+      if (!dialog) {
+         this.search()?.nativeElement.focus();
+         return;
+      }
       if (dialog.open) return;
       this.confirmId.set(null);
       this.drag.set(0);
@@ -110,8 +148,8 @@ export class ChatHistoryComponent {
    }
 
    public close(): void {
-      const dialog = this.dialog().nativeElement;
-      if (dialog.open) dialog.close();
+      const dialog = this.dialog()?.nativeElement;
+      if (dialog?.open) dialog.close();
    }
 
    /** The native `close` (Esc, `close()`) ends here. */
@@ -124,7 +162,7 @@ export class ChatHistoryComponent {
 
    /** A click on the backdrop lands on the dialog itself, outside its panel. */
    public onDialogClick(event: MouseEvent): void {
-      if (event.target === this.dialog().nativeElement) this.close();
+      if (event.target === this.dialog()?.nativeElement) this.close();
    }
 
    // #endregion Open / close
@@ -193,6 +231,25 @@ export class ChatHistoryComponent {
       this.complete.set(false);
       this.error.set(null);
       this.loadMore();
+   }
+
+   /** The newest page again, merged over the list: new and renamed conversations move to the top in place. */
+   private refreshTop(): void {
+      if (this.page) return;
+      this.refreshSub?.unsubscribe();
+      this.refreshSub = this.chat.conversations(PAGE_SIZE, null).subscribe({
+         next: (fresh) => {
+            const ids = new Set(fresh.map((c) => c.id));
+            this.items.update((current) =>
+               [...fresh, ...current.filter((c) => !ids.has(c.id))].sort((a, b) =>
+                  a.lastUsedAt < b.lastUsedAt ? 1 : a.lastUsedAt > b.lastUsedAt ? -1 : 0,
+               ),
+            );
+         },
+         // The list on screen is still good; the next change tries again.
+         error: () => undefined,
+         complete: () => (this.refreshSub = null),
+      });
    }
 
    public loadMore(): void {

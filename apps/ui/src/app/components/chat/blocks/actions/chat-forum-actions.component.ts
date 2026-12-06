@@ -3,7 +3,13 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import { FORUM_ACTION_FORMS, forumActionTarget, mergeActions } from '@app/helpers/chat-action.helper';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
-import type { ChatActionGroupMeta, ChatOutgoing, ForumActionId, ForumActionsBlock } from '@app/types/chat.type';
+import type {
+   ChatActionGroupMeta,
+   ChatOutgoing,
+   ForumAction,
+   ForumActionId,
+   ForumActionsBlock,
+} from '@app/types/chat.type';
 import { ChatActionCardComponent } from './chat-action-card.component';
 
 const GROUPS: ChatActionGroupMeta[] = [
@@ -19,6 +25,7 @@ const ICONS: Record<ForumActionId, IconName | 'regorfrog'> = {
    lastActiveUsers: 'users',
    lastComments: 'comment-dots',
    lastRegorings: 'regorfrog',
+   triangulation: 'draw-polygon',
    newestThreads: 'newspaper',
 };
 
@@ -139,6 +146,40 @@ const ICONS: Record<ForumActionId, IconName | 'regorfrog'> = {
          }
       }
 
+      // Phones (the card's width): a smaller icon, and a long name on up to two lines instead of cut off.
+      @container (max-width: 30rem) {
+         .fc-glyph {
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: 0.8rem;
+
+            svg {
+               width: 1.4rem;
+               height: 1.4rem;
+            }
+         }
+
+         .fc-abbr {
+            font-size: 0.9rem;
+         }
+
+         .fc-name {
+            display: -webkit-box;
+            font-size: 0.92rem;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+         }
+
+         .fc-meta {
+            gap: 0.15rem 0.55rem;
+            font-size: 0.68rem;
+         }
+      }
+
       .fc-meta > .fc-paused {
          padding: 0.05rem 0.5rem;
          border: 1px solid color-mix(in srgb, var(--bs-warning) 55%, transparent);
@@ -165,6 +206,21 @@ export class ChatForumActionsComponent {
    protected readonly target = computed(() => forumActionTarget(this.block()));
    /** With a days picker the two activity graph buttons are the same action: the 7-day one stays. */
    protected readonly actions = computed(() =>
-      mergeActions(this.block().actions, [['activityGraph7', 'activityGraph1']]),
+      withTriangulation(mergeActions(this.block().actions, [['activityGraph7', 'activityGraph1']])),
    );
+}
+
+/** The triangulation is offered on every forum, with the comments, also when the server does not list it. */
+function withTriangulation(actions: ForumAction[]): ForumAction[] {
+   if (actions.some((a) => a.id === 'triangulation')) return actions;
+   const triangulation: ForumAction = {
+      id: 'triangulation',
+      group: 'comments',
+      label: 'Háromszögelés',
+      message: 'Dolgozd fel a fórum kommentjeit, és a bennük említett helyeket háromszögeld be a térképen.',
+      command: null,
+   };
+   // Right after the last of the comment actions; the groups are drawn in their own order either way.
+   const at = actions.map((a) => a.group).lastIndexOf('comments');
+   return at === -1 ? [...actions, triangulation] : [...actions.slice(0, at + 1), triangulation, ...actions.slice(at + 1)];
 }

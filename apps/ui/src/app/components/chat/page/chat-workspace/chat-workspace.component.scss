@@ -1,0 +1,300 @@
+$phone: 575.98px;
+$ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+// SPECT.AI's own full-screen layout. The theme's colours only (the primary ink and tints of it), as in the rest of
+// the app, so light and dark both follow `html.light` / `html.dark`.
+:host {
+   --tint: rgba(var(--bs-primary-rgb), 0.07);
+   --tint-strong: rgba(var(--bs-primary-rgb), 0.13);
+   --hairline: rgba(var(--bs-primary-rgb), 0.14);
+   --ws-side-bg: color-mix(in srgb, var(--bs-body-bg) 96%, var(--bs-primary));
+   --ws-side-w: 18.5rem;
+   // The header's height; the chat page reads it for its sticky backdrop.
+   --ws-head-h: 3.5rem;
+
+   display: block;
+   color: var(--bs-primary);
+}
+
+// The visible area (above the on-screen keyboard, from `VisualViewportService`), split into the sidebar and the chat.
+.ws {
+   position: fixed;
+   top: var(--vv-top, 0px);
+   right: 0;
+   left: 0;
+   display: grid;
+   grid-template-rows: minmax(0, 1fr);
+   grid-template-columns: 0 minmax(0, 1fr);
+   height: var(--vv-height, 100dvh);
+   background: var(--bs-body-bg);
+   transition: grid-template-columns 0.3s $ease;
+}
+
+.ws-side-open {
+   grid-template-columns: var(--ws-side-w) minmax(0, 1fr);
+}
+
+// #region Sidebar
+
+.ws-side {
+   grid-row: 1;
+   grid-column: 1;
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+   min-height: 0;
+   overflow: hidden;
+   border-right: 1px solid var(--hairline);
+   background: var(--ws-side-bg);
+   padding-top: env(safe-area-inset-top, 0px);
+
+   // Folded away: the column is 0 wide; the contents keep their width so they do not reflow while it slides.
+   > * {
+      width: var(--ws-side-w);
+   }
+}
+
+.ws:not(.ws-side-open) .ws-side {
+   border-right-color: transparent;
+}
+
+.ws-side-top {
+   display: flex;
+   flex: none;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.75rem;
+   // Sized by the logo with room around it, not squeezed into the chat header's height beside it.
+   padding: 1.25rem 0.75rem 1rem 1.25rem;
+}
+
+.ws-logo {
+   display: block;
+   min-width: 0;
+
+   // The same logo as the classic sidebar, sized to fit beside the fold button.
+   ::ng-deep svg {
+      display: block;
+      width: 10.5rem;
+      max-width: 100%;
+      height: auto;
+   }
+}
+
+.ws-side-foot {
+   display: flex;
+   flex: none;
+   align-items: center;
+   gap: 0.25rem;
+   padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px)) 0.5rem;
+   border-top: 1px solid var(--hairline);
+}
+
+.ws-back {
+   display: inline-flex;
+   flex: 1 1 auto;
+   align-items: center;
+   gap: 0.6rem;
+   min-width: 0;
+   height: 2.5rem;
+   padding: 0 0.75rem;
+   border-radius: 0.75rem;
+   color: inherit;
+   font-size: 0.85rem;
+   font-weight: 700;
+   text-decoration: none;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: var(--tint);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+.ws-live {
+   flex: none;
+   width: 0.5rem;
+   height: 0.5rem;
+   margin: 0 0.5rem;
+   border-radius: 50%;
+   background: var(--primary-dimmed, var(--hairline));
+}
+
+.ws-live-on {
+   background: var(--bs-success, #3fb950);
+   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--bs-success, #3fb950) 25%, transparent);
+}
+
+// #endregion Sidebar
+
+// #region Main
+
+.ws-main {
+   // Always the chat's column: below 1024px there is no sidebar, and auto-placement would put the chat into the
+   // sidebar's 0-wide column.
+   grid-row: 1;
+   grid-column: 2;
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+   min-height: 0;
+}
+
+.ws-head {
+   display: flex;
+   flex: none;
+   align-items: center;
+   gap: 0.25rem;
+   height: var(--ws-head-h);
+   box-sizing: content-box;
+   padding: env(safe-area-inset-top, 0px) 0.5rem 0;
+   border-bottom: 1px solid var(--hairline);
+
+   @media (min-width: 576px) {
+      padding-right: 0.75rem;
+      padding-left: 0.75rem;
+   }
+}
+
+.ws-title {
+   display: flex;
+   flex: 1 1 auto;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   margin: 0 0.5rem;
+   font-size: 0.95rem;
+   font-weight: 800;
+   letter-spacing: -0.005em;
+
+   > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+}
+
+.ws-title-muted {
+   opacity: 0.6;
+}
+
+.ws-icon-btn {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2.5rem;
+   height: 2.5rem;
+   padding: 0;
+   border: 0;
+   border-radius: 0.75rem;
+   background: transparent;
+   color: inherit;
+   font-size: 0.95rem;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      opacity 0.15s ease,
+      transform 0.15s ease;
+
+   &:hover:not(:disabled) {
+      background: var(--tint-strong);
+   }
+
+   &:active:not(:disabled) {
+      transform: scale(0.92);
+   }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+// "Vissza": the way back into the classic app, a quiet pill at the end of the header.
+.ws-spect {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   gap: 0.5rem;
+   height: 2.25rem;
+   margin-left: 0.25rem;
+   padding: 0 0.85rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   color: inherit;
+   font-size: 0.8rem;
+   font-weight: 800;
+   text-decoration: none;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: var(--tint);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+
+   @media (max-width: $phone) {
+      width: 2.5rem;
+      padding: 0;
+      justify-content: center;
+      border: 0;
+
+      .ws-spect-label {
+         display: none;
+      }
+   }
+}
+
+// The scroll container (`#content`): the chat's reading column in the middle, the scrollbar at the screen's edge.
+.ws-scroll {
+   --content-gutter: 0.75rem;
+
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   min-height: 0;
+   padding: 0 var(--content-gutter);
+   overflow: hidden auto;
+   overscroll-behavior-y: contain;
+   scrollbar-gutter: stable;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.3) transparent;
+
+   @media (min-width: 576px) {
+      --content-gutter: 1.25rem;
+   }
+
+   &:focus {
+      outline: none;
+   }
+}
+
+.ws-column {
+   display: flex;
+   flex: 1 0 auto;
+   flex-direction: column;
+   width: 100%;
+   max-width: 52rem;
+   margin: 0 auto;
+}
+
+// #endregion Main
+
+@media (prefers-reduced-motion: reduce) {
+   .ws {
+      transition: none;
+   }
+}

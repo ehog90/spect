@@ -8,6 +8,7 @@ import {
    computed,
    effect,
    inject,
+   input,
    linkedSignal,
    signal,
    viewChild,
@@ -36,6 +37,7 @@ import {
    emptyAnswer,
    forgetCollapsed,
    loadChat,
+   markdownBlocks,
    nextQuip,
    responseFields,
    saveChat,
@@ -136,8 +138,15 @@ type ForumsState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready';
       ProfilePictureDirective,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
+   host: { '[class.standalone]': 'standalone()' },
 })
 export class ChatPageComponent {
+   /**
+    * Shown in the full-screen SPECT.AI layout (`ChatWorkspaceComponent`), which has the title, the history and a
+    * new conversation in its own header and sidebar; the page then leaves out its floating bar.
+    */
+   public readonly standalone = input(false);
+
    private readonly chat = inject(ChatDataService);
    private readonly injector = inject(Injector);
    private readonly destroyRef = inject(DestroyRef);
@@ -148,6 +157,7 @@ export class ChatPageComponent {
    public readonly keyboardOpen = inject(VisualViewportService).keyboardOpen;
 
    private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
+   private readonly chatEl = viewChild.required<ElementRef<HTMLElement>>('chat');
    private readonly history = viewChild.required(ChatHistoryComponent);
 
    public readonly messages = signal<ChatMessage[]>([]);
@@ -372,6 +382,11 @@ export class ChatPageComponent {
    /** Text deltas wait here and are applied once per frame: re-rendering Markdown per token would stutter. */
    private pendingText = '';
    private frame: number | null = null;
+   /** The conversation waits here to be written to storage when the browser is idle. */
+   private pendingSave: (() => void) | null = null;
+   private saveHandle: number | null = null;
+   /** The streaming answer was stored once (question and empty answer); its growing text is not, until it is done. */
+   private savedStreaming = false;
 
    constructor() {
       const stored = loadChat();
@@ -381,13 +396,21 @@ export class ChatPageComponent {
          this.summary.set(stored.summary ?? null);
       }
 
-      effect(() => saveChat(this.conversationId(), this.summary(), this.messages()));
-
-      // `#content` (the page's scroll container) exists before routed pages are created.
-      this.appScroll
-         .scroll$()
+      // Stored when idle, and only once while an answer streams: serializing the whole conversation for every
+      // frame of text was the main cost of a long answer.
+      effect(() => {
+         const id = this.conversationId();
+         const summary = this.summary();
+         const messages = this.messages();
+         const streaming = this.busy();
+         if (streaming && this.savedStreaming) return;
+         this.savedStreaming = streaming;
+         this.scheduleSave(() => saveChat(id, summary, messages));
+      });
+      fromEvent(window, 'pagehide')
          .pipe(takeUntilDestroyed())
-         .subscribe(() => this.following.set(this.nearBottom()));
+         .subscribe(() => this.flushSave());
+
 
       // A new quip right away, then another every few seconds until the first words arrive.
       effect(() => {
@@ -401,6 +424,7 @@ export class ChatPageComponent {
       });
 
       this.destroyRef.onDestroy(() => {
+         this.flushSave();
          this.stopQuips();
          this.turn?.unsubscribe();
          this.openSub?.unsubscribe();
@@ -455,9 +479,16 @@ export class ChatPageComponent {
          });
 
       afterNextRender(() => {
+         // `#content`, the page's scroll container: the shell's, or the full-screen layout's own, which is only in the
+         // document once the page has rendered.
+         this.appScroll
+            .scroll$()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.following.set(this.nearBottom()));
          this.resizeInput();
          this.scrollToEnd('instant');
          this.keepEndInViewOnResize();
+         this.followGrowth();
          this.dismissKeyboardOnDrag();
       });
    }
@@ -609,6 +640,15 @@ export class ChatPageComponent {
          this.resizeInput();
          this.input()?.nativeElement.focus();
       });
+   }
+
+   /** Puts a question in the field without sending it (`/chat?q=…` from elsewhere in the app). */
+   public prefill(text: string): void {
+      const value = text.trim();
+      if (!value || this.busy()) return;
+      this.clearChips();
+      this.setDraft(value, value.length);
+      this.afterRender(() => this.input()?.nativeElement.focus());
    }
 
    public openHistory(): void {
@@ -930,6 +970,11 @@ export class ChatPageComponent {
       return splitCommand(text);
    }
 
+   /** A streaming answer in blocks: the finished ones keep their HTML, only the last one is rendered again per frame. */
+   public streamBlocks(text: string): string[] {
+      return markdownBlocks(text);
+   }
+
    public steps(message: ChatAssistantMessage): ChatToolStep[] {
       return toolSteps(message.tools);
    }
@@ -1030,8 +1075,8 @@ export class ChatPageComponent {
       if (!this.pendingText) return;
       const chunk = this.pendingText;
       this.pendingText = '';
+      // Growing text keeps the end in view through `followGrowth`, without a forced layout per frame.
       this.update(id, (m) => ({ ...m, text: m.text + chunk }));
-      this.followAfterRender();
    }
 
    /** Folded source parts: kept on the message and, per conversation, in this browser on their own. */
@@ -1095,6 +1140,48 @@ export class ChatPageComponent {
             const input = this.input()?.nativeElement;
             if (input && document.activeElement === input) input.blur();
          });
+   }
+
+   /**
+    * Whatever makes the conversation taller (streamed text, a chart or map that finishes loading, a message off-screen
+    * getting its real height) keeps the newest message at the bottom while the reader follows it. The observer runs
+    * after layout and before paint, so the scroll lands in the same frame.
+    */
+   private followGrowth(): void {
+      if (typeof ResizeObserver === 'undefined') return;
+      let height = 0;
+      const observer = new ResizeObserver(([entry]) => {
+         const next = entry.contentRect.height;
+         const grew = next > height;
+         height = next;
+         if (grew && this.following() && !this.empty()) this.scrollToEnd('instant');
+      });
+      observer.observe(this.chatEl().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+   }
+
+   private scheduleSave(save: () => void): void {
+      this.pendingSave = save;
+      if (this.saveHandle !== null) return;
+      const run = () => {
+         this.saveHandle = null;
+         this.flushSave();
+      };
+      this.saveHandle =
+         typeof requestIdleCallback === 'function'
+            ? requestIdleCallback(run, { timeout: 1000 })
+            : window.setTimeout(run, 200);
+   }
+
+   private flushSave(): void {
+      if (this.saveHandle !== null) {
+         if (typeof cancelIdleCallback === 'function') cancelIdleCallback(this.saveHandle);
+         else clearTimeout(this.saveHandle);
+         this.saveHandle = null;
+      }
+      const save = this.pendingSave;
+      this.pendingSave = null;
+      save?.();
    }
 
    private followAfterRender(): void {

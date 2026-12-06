@@ -24,7 +24,8 @@ const OTHER: ChatActionGroupMeta = { key: 'other', title: 'Egyéb', icon: 'ellip
    imports: [FaIconComponent],
    host: { '[style.--ac-accent]': 'accent()' },
    template: `
-      <article class="ac" [attr.aria-label]="target().name">
+      <!-- Hungarian, so long labels break at the language's syllables (the document says \`en\`). -->
+      <article class="ac" lang="hu" [attr.aria-label]="target().name">
          <header class="ac-head"><ng-content /></header>
 
          <div class="ac-groups">
@@ -479,28 +480,82 @@ const OTHER: ChatActionGroupMeta = { key: 'other', title: 'Egyéb', icon: 'ellip
          }
       }
 
-      // Phones: two buttons a row, the same width, big enough for a thumb; long labels wrap.
+      // Phones: a compact card, two buttons a row of the same width. Long labels wrap at word boundaries (hyphenated
+      // at syllables when a word alone does not fit), balanced over their lines, never cut mid-letter.
       @container (max-width: 30rem) {
          .ac {
-            padding: 0.75rem;
+            gap: 0.65rem;
+            padding: 0.65rem;
+            border-radius: 1rem;
+         }
+
+         .ac-head {
+            gap: 0.65rem;
+         }
+
+         .ac-groups {
+            gap: 0.7rem;
+            padding-top: 0.65rem;
+         }
+
+         .ac-group {
+            gap: 0.35rem;
+         }
+
+         .ac-group-title {
+            font-size: 0.62rem;
          }
 
          .ac-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.35rem;
          }
 
          .ac-btn {
-            min-height: 3rem;
+            gap: 0.45rem;
+            min-height: 2.6rem;
+            padding: 0.3rem 0.45rem 0.3rem 0.3rem;
+            border-radius: 0.7rem;
+            font-size: 0.74rem;
+            line-height: 1.15;
          }
 
-         .ac-send {
-            width: 100%;
+         .ac-btn-icon {
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
          }
 
          .ac-btn-label {
             white-space: normal;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+            text-wrap: balance;
+         }
+
+         .ac-btn-more {
+            align-self: flex-start;
+            padding: 0.15rem 0 0 0.1rem;
+            font-size: 0.58rem;
+         }
+
+         .ac-form {
+            gap: 0.6rem;
+            padding: 0.6rem 0.65rem 0.7rem;
+            border-radius: 0.85rem;
+         }
+
+         .ac-chip {
+            min-height: 1.95rem;
+            font-size: 0.72rem;
+         }
+
+         .ac-send {
+            width: 100%;
+            min-height: 2.3rem;
          }
       }
 

@@ -1,37 +1,32 @@
-<dialog
-   #dialog
-   class="history"
-   aria-labelledby="chat-history-title"
-   [style.--drag.px]="drag()"
-   [class.history-dragging]="drag() > 0"
-   (close)="onClosed()"
-   (click)="onDialogClick($event)"
->
+<!-- The panel, shown either in place (docked) or in the dialog. -->
+<ng-template #panel>
    <div class="history-panel">
-      <!-- Phones: drag the handle down to put the sheet away. -->
-      <div
-         class="history-handle"
-         aria-hidden="true"
-         (pointerdown)="onHandleDown($event)"
-         (pointermove)="onHandleMove($event)"
-         (pointerup)="onHandleUp()"
-         (pointercancel)="onHandleUp()"
-      >
-         <span></span>
-      </div>
-
-      <header class="history-head">
-         <h2 id="chat-history-title" class="history-title">Beszélgetések</h2>
-         <button
-            type="button"
-            class="history-icon-btn"
-            (click)="close()"
-            aria-label="Bezárás"
-            title="Bezárás"
+      @if (!docked()) {
+         <!-- Phones: drag the handle down to put the sheet away. -->
+         <div
+            class="history-handle"
+            aria-hidden="true"
+            (pointerdown)="onHandleDown($event)"
+            (pointermove)="onHandleMove($event)"
+            (pointerup)="onHandleUp()"
+            (pointercancel)="onHandleUp()"
          >
-            <fa-icon [icon]="['fas', 'xmark']" />
-         </button>
-      </header>
+            <span></span>
+         </div>
+
+         <header class="history-head">
+            <h2 id="chat-history-title" class="history-title">Beszélgetések</h2>
+            <button
+               type="button"
+               class="history-icon-btn"
+               (click)="close()"
+               aria-label="Bezárás"
+               title="Bezárás"
+            >
+               <fa-icon [icon]="['fas', 'xmark']" />
+            </button>
+         </header>
+      }
 
       <div class="history-tools">
          <label class="history-search">
@@ -159,4 +154,22 @@
          <span #sentinel class="history-sentinel" aria-hidden="true"></span>
       </div>
    </div>
-</dialog>
+</ng-template>
+
+@if (docked()) {
+   <div class="history-docked">
+      <ng-container [ngTemplateOutlet]="panel" />
+   </div>
+} @else {
+   <dialog
+      #dialog
+      class="history"
+      aria-labelledby="chat-history-title"
+      [style.--drag.px]="drag()"
+      [class.history-dragging]="drag() > 0"
+      (close)="onClosed()"
+      (click)="onDialogClick($event)"
+   >
+      <ng-container [ngTemplateOutlet]="panel" />
+   </dialog>
+}

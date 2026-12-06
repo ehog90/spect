@@ -177,6 +177,31 @@ function toDate(value: Date | string | null | undefined): Date | null {
          font-weight: 800;
       }
 
+      // Phones (the card's width): a smaller avatar, and a long name on up to two lines instead of cut off.
+      @container (max-width: 30rem) {
+         .ua-avatar {
+            width: 2.6rem;
+            height: 2.6rem;
+            font-size: 0.95rem;
+         }
+
+         .ua-name {
+            display: -webkit-box;
+            font-size: 0.92rem;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+         }
+
+         .ua-meta {
+            gap: 0.15rem 0.55rem;
+            font-size: 0.68rem;
+         }
+      }
+
    `,
    changeDetection: ChangeDetectionStrategy.OnPush,
 })

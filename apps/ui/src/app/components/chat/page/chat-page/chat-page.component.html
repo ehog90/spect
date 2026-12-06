@@ -4,55 +4,59 @@
    <span class="chat-backdrop-frog"></span>
 </div>
 <div
+   #chat
    class="chat"
    [class.chat-empty]="empty()"
    [class.chat-opening]="opening() !== null"
    [class.chat-keyboard]="keyboardOpen()"
 >
-   <!-- A floating pill under the navbar, so the history and a fresh start are always at hand. -->
-   <div class="chat-bar">
-      <div class="chat-bar-pill">
-         <button
-            type="button"
-            class="chat-bar-btn"
-            (click)="openHistory()"
-            title="Beszélgetések"
-            aria-label="Korábbi beszélgetések"
-            aria-haspopup="dialog"
-         >
-            <fa-icon [icon]="['fas', 'clock-rotate-left']" />
-         </button>
-         @if (opening()) {
-            <span class="chat-bar-title chat-bar-loading" role="status">
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin" /><span>Megnyitás…</span>
-            </span>
-         } @else if (empty()) {
-            <span class="chat-bar-title chat-bar-title-muted chat-bar-static"
-               ><span>Új beszélgetés</span></span
-            >
-         } @else {
+   @if (!standalone()) {
+      <!-- A floating pill under the navbar, so the history and a fresh start are always at hand. The full-screen
+           layout has them in its own header and sidebar. -->
+      <div class="chat-bar">
+         <div class="chat-bar-pill">
             <button
                type="button"
-               class="chat-bar-title"
-               [class.chat-bar-title-muted]="!summary()"
+               class="chat-bar-btn"
                (click)="openHistory()"
-               [title]="summary() ?? 'Új beszélgetés'"
+               title="Beszélgetések"
+               aria-label="Korábbi beszélgetések"
+               aria-haspopup="dialog"
             >
-               <span>{{ summary() ?? 'Új beszélgetés' }}</span>
+               <fa-icon [icon]="['fas', 'clock-rotate-left']" />
             </button>
-         }
-         <button
-            type="button"
-            class="chat-bar-btn chat-bar-new"
-            (click)="newChat()"
-            [disabled]="empty() && !opening()"
-            title="Új beszélgetés"
-            aria-label="Új beszélgetés"
-         >
-            <fa-icon [icon]="['fas', 'pen-to-square']" />
-         </button>
+            @if (opening()) {
+               <span class="chat-bar-title chat-bar-loading" role="status">
+                  <fa-icon [icon]="['fas', 'spinner']" animation="spin" /><span>Megnyitás…</span>
+               </span>
+            } @else if (empty()) {
+               <span class="chat-bar-title chat-bar-title-muted chat-bar-static"
+                  ><span>Új beszélgetés</span></span
+               >
+            } @else {
+               <button
+                  type="button"
+                  class="chat-bar-title"
+                  [class.chat-bar-title-muted]="!summary()"
+                  (click)="openHistory()"
+                  [title]="summary() ?? 'Új beszélgetés'"
+               >
+                  <span>{{ summary() ?? 'Új beszélgetés' }}</span>
+               </button>
+            }
+            <button
+               type="button"
+               class="chat-bar-btn chat-bar-new"
+               (click)="newChat()"
+               [disabled]="empty() && !opening()"
+               title="Új beszélgetés"
+               aria-label="Új beszélgetés"
+            >
+               <fa-icon [icon]="['fas', 'pen-to-square']" />
+            </button>
+         </div>
       </div>
-   </div>
+   }
    @if (openError(); as message) {
       <div class="chat-open-error" role="alert">
          <fa-icon [icon]="['fas', 'triangle-exclamation']" />
@@ -208,7 +212,14 @@
                            </details>
                         }
 
-                        @if (m.text) {
+                        @if (m.text && m.state === 'streaming') {
+                           <!-- Block by block while it streams: only the last block is parsed and set again. -->
+                           <div class="msg-md msg-md-stream">
+                              @for (part of streamBlocks(m.text); track $index) {
+                                 <div class="msg-md-part" [innerHTML]="part | chatMarkdown"></div>
+                              }
+                           </div>
+                        } @else if (m.text) {
                            <div
                               class="msg-md"
                               [class.msg-copied]="copiedId() === m.id"

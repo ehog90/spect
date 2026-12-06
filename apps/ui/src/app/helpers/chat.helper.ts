@@ -102,6 +102,35 @@ export function renderMarkdown(text: string): string {
    return markdown.parse(text, { async: false });
 }
 
+/**
+ * Splits Markdown into blocks that render the same on their own: at blank lines outside code fences, where the next
+ * line starts a new block (not an indented continuation). A block only ends once the line after it has arrived, so
+ * while an answer streams every block but the last one is final, and keeps its rendered HTML.
+ */
+export function markdownBlocks(text: string): string[] {
+   const blocks: string[] = [];
+   let start = 0;
+   let offset = 0;
+   let fence: { char: string; length: number } | null = null;
+   let blank = false;
+   for (const line of text.split('\n')) {
+      const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+      if (blank && fence === null && offset > start && /^\S/.test(line)) {
+         blocks.push(text.slice(start, offset));
+         start = offset;
+      }
+      if (marker) {
+         const run = marker[1];
+         if (fence === null) fence = { char: run[0], length: run.length };
+         else if (run[0] === fence.char && run.length >= fence.length) fence = null;
+      }
+      blank = line.trim() === '';
+      offset += line.length + 1;
+   }
+   blocks.push(text.slice(start));
+   return blocks;
+}
+
 function escapeHtml(value: string): string {
    return value
       .replace(/&/g, '&amp;')
