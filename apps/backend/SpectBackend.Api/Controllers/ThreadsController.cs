@@ -180,47 +180,14 @@ namespace SpectBackend.Controllers
                 return new NotFoundResult();
 
             var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created, cancellationToken);
-            var chronology = CommentChronology.InitTree(comments);
-
-            var now = DateTime.UtcNow;
-            var title = result.CleanTitle ?? result.Title ?? threadId;
-            var forum = result.ForumId ?? "unknown";
-
-            var sb = new StringBuilder();
-            sb.AppendLine($"# AI CONTEXT: Threaded comment discussion export. Thread: \"{title}\" | Forum: {forum} | Exported: {now:yyyy-MM-dd HH:mm:ss} UTC. Each line starts with [timestamp] author: message. Two spaces of indentation per reply level; indented comments are replies to the nearest less-indented comment above them.");
-            sb.AppendLine($"Thread: {title}");
-            sb.AppendLine($"Forum: {forum}");
-            sb.AppendLine($"URL: {result.Link}");
-            sb.AppendLine($"Exported: {now:yyyy-MM-dd HH:mm:ss} UTC");
-            sb.AppendLine(new string('-', 80));
-
-            foreach (var node in chronology)
-                AppendChronologyNode(sb, node, 0);
-
-            var bytes = Encoding.UTF8.GetBytes(sb.ToString());
-            var slugPart = result.Slug ?? threadId;
-            var timestamp = now.ToString("yyyy-MM-dd_HH-mm-ss");
-            var fileName = $"{timestamp}_{forum}_{slugPart}.txt";
+            var export = ThreadChronologyText.Build(result, threadId, comments, DateTime.UtcNow);
+            var bytes = Encoding.UTF8.GetBytes(export.Text);
+            var fileName = export.FileName;
 
             return new FileContentResult(bytes, "text/plain; charset=utf-8")
             {
                 FileDownloadName = fileName
             };
-        }
-
-        private static void AppendChronologyNode(StringBuilder sb, CommentChronology node, int depth)
-        {
-            var indent = new string(' ', depth * 2);
-            var author = node.Comment.CommentBody?.Author?.DisplayName
-                         ?? node.Comment.CommentBody?.Author?.UserName
-                         ?? "Unknown";
-            var time = node.Comment.CommentBody?.Time.ToString("yyyy-MM-dd HH:mm") ?? "?";
-            var message = node.Comment.CommentBody?.Message?.Raw
-                ?.Replace("\r", "").Replace("\n", " ") ?? "";
-            sb.AppendLine($"{indent}[{time}] {author}: {message}");
-
-            foreach (var child in node.Children)
-                AppendChronologyNode(sb, child, depth + 1);
         }
     }
 }

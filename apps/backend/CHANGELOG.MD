@@ -3,6 +3,7 @@
 ## 2026-12-06-1
 
 ### Added
+- MCP: new tools `get_forum_last_thread_text` and `get_thread_text`: a whole thread as one compact text (a header, then `[time] author: message` per comment, replies indented), the same text as `GET /api/threads/chronology/{threadId}/txt`, for reading or analysing a thread with the fewest tokens. The text is now built by the shared `ThreadChronologyText`.
 - MCP: new tool `get_user_block`: says whether a user is blocked and returns the block type (with its Hungarian name), `Since` and `Until` and the same dates formatted in the asked `language` (default `hu`), `timeZone` (default `Europe/Budapest`) and `format`. Its description gives the answer style, for example "Nincs blokkolva Jinks", "Jinks jelenleg kisblokkon van eddig: holnap 11:12", "Jinks megablokkon van határozatlan ideig."
 
 ### Changed

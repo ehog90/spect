@@ -3,6 +3,7 @@ using ModelContextProtocol.Server;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -115,4 +116,54 @@ public sealed class ThreadTools(IMongoDao mongoDao)
                    ?? throw new ArgumentException($"No thread with ID {threadId}.");
         return ThreadCommentsPage.From(view);
     }
+
+    [McpServerTool(Name = "get_forum_last_thread_text", UseStructuredContent = true,
+         Title = "Get the newest thread of a forum as compact text", ReadOnly = true, Idempotent = true,
+         Destructive = false, OpenWorld = false),
+     Description("Get the whole newest thread of one forum (the most recently created, as get_forum_threads lists it) as one compact plain text, the cheapest way to read a thread: a short header, then one line per comment, \"[time] author: message\", oldest first, replies indented by two spaces per level under the comment they answer. No IDs or metadata per comment. " +
+                 "Use this when the user asks you to analyse, summarise or quote the latest thread of a forum, for example \"analyse the latest thread of Présház\"; use search_forums to find the forum ID from a name (Présház is preshaz-1). " +
+                 "Times are UTC. Text is null when the forum has no saved thread. Prefer it to get_forum_last_thread_comments and get_thread_comments for reading a whole thread.")]
+    public async Task<ThreadText> GetForumLastThreadText(
+        [Description("Disqus forum ID (short name, for example preshaz-1).")] string forumId,
+        CancellationToken cancellationToken = default)
+    {
+        var forum = forumId?.Trim() ?? string.Empty;
+        if (forum.Length == 0)
+        {
+            throw new ArgumentException("forumId is required: use the Disqus forum ID (search_forums finds it from a name).");
+        }
+
+        var thread = (await mongoDao.GetLastThreadsOfForumAsync(forum, 1, null, cancellationToken)).FirstOrDefault();
+        return thread is null
+            ? new ThreadText(forum, null, null, 0)
+            : await BuildTextAsync(thread, cancellationToken);
+    }
+
+    [McpServerTool(Name = "get_thread_text", UseStructuredContent = true, Title = "Get a thread as compact text",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Get the whole of one thread as one compact plain text: a short header, then one line per comment, \"[time] author: message\", oldest first, replies indented by two spaces per level under the comment they answer. No IDs or metadata per comment. The cheapest way to read a whole thread; times are UTC. Fails when the thread does not exist. " +
+                 "Use it when the user asks you to analyse, summarise or quote a thread; for the newest thread of a forum use get_forum_last_thread_text.")]
+    public async Task<ThreadText> GetThreadText(
+        [Description("Disqus thread ID (the ThreadId of a thread or comment returned by another tool).")] string threadId,
+        CancellationToken cancellationToken = default)
+    {
+        var thread = await mongoDao.GetThreadAsync(threadId, cancellationToken)
+                     ?? throw new ArgumentException($"No thread with ID {threadId}.");
+        return await BuildTextAsync(thread, cancellationToken);
+    }
+
+    private async Task<ThreadText> BuildTextAsync(SpectBackend.Entities.Mongo.SavedThread thread,
+        CancellationToken cancellationToken)
+    {
+        var comments = await mongoDao.GetCommentsForThreadAsync(thread.ThreadId, thread.Created, cancellationToken);
+        var export = ThreadChronologyText.Build(thread, thread.ThreadId, comments, DateTime.UtcNow);
+        return new ThreadText(thread.ForumId ?? string.Empty, thread.ThreadId, export.Text, comments.Count);
+    }
 }
+
+[Description("A whole thread as compact text.")]
+public sealed record ThreadText(
+    [property: Description("Disqus forum ID.")] string ForumId,
+    [property: Description("Disqus thread ID. Null when the forum has no saved thread.")] string? ThreadId,
+    [property: Description("The thread as plain text: header, then \"[time] author: message\" lines, replies indented. Null when the forum has no saved thread.")] string? Text,
+    [property: Description("Number of comments in the thread.")] int CommentCount);
