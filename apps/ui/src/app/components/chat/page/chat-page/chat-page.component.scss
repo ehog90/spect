@@ -1,3 +1,4 @@
+@use '../../../../../styling/mixins' as *;
 // The header above `#content` and `#content`'s top padding: in the classic shell (keep in sync with app-shell's
 // `$navbar-height`), or the full-screen layout's own (`:host(.standalone)`). The page scrolls inside `#content`, which
 // starts below the header, so sticky offsets are measured from there; heights still subtract the header.
@@ -1399,7 +1400,7 @@ $phone: 575.98px;
    font-weight: 500;
    line-height: 1.45;
    resize: none;
-   scrollbar-width: thin;
+   @include pill-scrollbar(0.6rem);
 
    &::placeholder {
       overflow: hidden;

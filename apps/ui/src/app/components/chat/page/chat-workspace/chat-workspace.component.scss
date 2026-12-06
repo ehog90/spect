@@ -1,3 +1,4 @@
+@use '../../../../../styling/mixins' as *;
 $phone: 575.98px;
 $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
@@ -270,8 +271,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    overflow: hidden auto;
    overscroll-behavior-y: contain;
    scrollbar-gutter: stable;
-   scrollbar-width: thin;
-   scrollbar-color: rgba(var(--bs-primary-rgb), 0.3) transparent;
+   @include pill-scrollbar;
 
    @media (min-width: 576px) {
       --content-gutter: 1.25rem;

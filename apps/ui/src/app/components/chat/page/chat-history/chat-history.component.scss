@@ -1,3 +1,4 @@
+@use '../../../../../styling/mixins' as *;
 $phone: 575.98px;
 
 // Only the theme's own colours, like the chat itself: the primary ink and tints of it.
@@ -276,7 +277,7 @@ $phone: 575.98px;
    overflow-y: auto;
    overscroll-behavior: contain;
    padding: 0.25rem 0.5rem calc(1rem + env(safe-area-inset-bottom, 0px));
-   scrollbar-width: thin;
+   @include pill-scrollbar(0.6rem);
 }
 
 .history-group {

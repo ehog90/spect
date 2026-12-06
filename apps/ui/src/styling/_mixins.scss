@@ -64,6 +64,42 @@
    }
 }
 
+/// Slim, rounded scrollbar for the chat: a transparent track and a pill thumb with a transparent border, so it floats
+/// instead of the blocky classic bar Windows draws for `scrollbar-width: thin`. Chromium ignores `::-webkit-scrollbar`
+/// once `scrollbar-width`/`scrollbar-color` are set, so those are used only where the webkit pseudo is unsupported
+/// (Firefox).
+@mixin pill-scrollbar($size: 0.7rem) {
+   scrollbar-width: thin;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.3) transparent;
+
+   @supports selector(::-webkit-scrollbar) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar {
+         width: $size;
+         height: $size;
+      }
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-corner {
+         background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+         border: 0.2rem solid transparent;
+         border-radius: 999px;
+         background-color: rgba(var(--bs-primary-rgb), 0.3);
+         background-clip: content-box;
+         min-height: 2.5rem;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+         background-color: rgba(var(--bs-primary-rgb), 0.5);
+      }
+      &::-webkit-scrollbar-thumb:active {
+         background-color: rgba(var(--bs-primary-rgb), 0.65);
+      }
+   }
+}
+
 /// Small-screen breakpoint (replaces Bootstrap `media-breakpoint-down(sm)`).
 @mixin media-down-sm {
    @media (max-width: 575.98px) {
