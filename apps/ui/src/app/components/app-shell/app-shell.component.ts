@@ -15,7 +15,7 @@ import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
 
 /**
  * The classic Spect layout: the header, the menu sidebar and `#content`, where the app's pages are routed. Pages
- * that bring their own full-screen layout (SPECT.AI at `/chat`) are routed next to it instead, outside the shell.
+ * that bring their own full-screen layout (Hector at `/chat`) are routed next to it instead, outside the shell.
  */
 @Component({
    selector: 'regor-app-shell',

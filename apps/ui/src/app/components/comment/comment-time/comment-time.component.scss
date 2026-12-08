@@ -6,6 +6,11 @@
    line-height: 1.2;
    font-variant-numeric: tabular-nums;
    white-space: nowrap;
+
+   @media (max-width: 575.98px) {
+      gap: 0.25rem;
+      font-size: 0.72rem;
+   }
 }
 
 .ct-icon {

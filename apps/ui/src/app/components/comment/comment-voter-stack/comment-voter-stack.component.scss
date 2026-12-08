@@ -9,7 +9,7 @@
    --vs-size: 1.6rem;
 
    @media (max-width: 575.98px) {
-      --vs-size: 1.5rem;
+      --vs-size: 1.3rem;
    }
 }
 
@@ -17,7 +17,7 @@
    --vs-size: 1.4rem;
 
    @media (max-width: 575.98px) {
-      --vs-size: 1.3rem;
+      --vs-size: 1.15rem;
    }
 }
 
@@ -29,6 +29,11 @@
    min-width: 0;
    // Room for the rings and thumbs that stick out of the pictures.
    padding: 0.15rem 0.35rem 0.25rem 0;
+
+   @media (max-width: 575.98px) {
+      gap: 0.2rem 0;
+      padding: 0.1rem 0.25rem 0.15rem 0;
+   }
 }
 
 .voter {
@@ -90,6 +95,11 @@
    -webkit-tap-highlight-color: transparent;
    transition: background-color 0.2s ease;
 
+   @media (max-width: 575.98px) {
+      padding: 0 0.4rem;
+      font-size: 0.66rem;
+   }
+
    // The pill stays small while the touch target stays comfortable.
    &::after {
       content: '';
@@ -111,6 +121,10 @@
 :host(.expanded) {
    .row {
       gap: 0.6rem 0.45rem;
+
+      @media (max-width: 575.98px) {
+         gap: 0.4rem 0.3rem;
+      }
    }
 
    .voter {

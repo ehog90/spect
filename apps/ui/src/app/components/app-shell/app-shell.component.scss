@@ -185,8 +185,8 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
    }
 }
 
-// Featured SPECT.AI entry: same size as a menu row, set apart by a thin
-// primary outline and a filled icon tile rather than by colour or shadow.
+// Featured Hector entry: a soft primary gradient card with a sparkle tile and
+// an AI badge; the frog sits faintly in the background.
 .app-ai {
    position: relative;
    isolation: isolate;
@@ -194,30 +194,33 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
    display: flex;
    align-items: center;
    gap: 0.75rem;
-   min-height: 2.75rem;
+   min-height: 3.25rem;
    margin: 0.25rem 0 0.6rem;
-   padding: 0.3rem 0.6rem 0.3rem 0.9rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
-   border-radius: 0.95rem;
+   padding: 0.4rem 0.7rem 0.4rem 0.5rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.28);
+   border-radius: 1.1rem;
+   background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.16), rgba(var(--bs-primary-rgb), 0.04));
    color: $text;
    transition:
       background 0.2s ease,
-      border-color 0.2s ease;
+      border-color 0.2s ease,
+      transform 0.2s ease;
 
    &:hover {
       text-decoration: none;
+      border-color: rgba(var(--bs-primary-rgb), 0.55);
+      background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.22), rgba(var(--bs-primary-rgb), 0.07));
    }
 
    &:active {
-      background: $surface-hover;
+      transform: scale(0.985);
    }
 
    &.active {
-      background: $surface;
       border-color: var(--bs-primary);
+      background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.24), rgba(var(--bs-primary-rgb), 0.08));
    }
 
-   // The SPECT.AI frog in the background: large, faint and cropped by the right edge, coming forward on hover.
    &::after {
       content: '';
       position: absolute;
@@ -228,7 +231,7 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
       aspect-ratio: 1141 / 1140;
       background: linear-gradient(200deg, var(--bs-primary), transparent 85%);
       mask: url('/assets/regorfrog_ai.svg') center / contain no-repeat;
-      opacity: 0.22;
+      opacity: 0.18;
       transform: translateY(-50%) rotate(-12deg);
       transition:
          opacity 0.3s ease,
@@ -238,20 +241,44 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
 
    &:hover::after,
    &.active::after {
-      opacity: 0.38;
+      opacity: 0.32;
       transform: translateY(-50%) rotate(-4deg) scale(1.06);
    }
 
    @media (prefers-reduced-motion: reduce) {
-      &::after {
+      &::after,
+      & {
          transition: opacity 0.3s ease;
       }
    }
 }
 
+.app-ai-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2.3rem;
+   height: 2.3rem;
+   border-radius: 0.8rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 1rem;
+}
+
 .app-ai-title {
    flex: 1 1 auto;
    font-size: 0.95rem;
+   font-weight: 800;
+   letter-spacing: 0.04em;
+}
+
+.app-ai-badge {
+   flex: 0 0 auto;
+   padding: 0.15rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.16);
+   font-size: 0.65rem;
    font-weight: 800;
    letter-spacing: 0.08em;
 }
@@ -597,10 +624,6 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
 
    .sidebar-close:hover {
       background: $surface-hover;
-   }
-
-   .app-ai:not(.active):hover {
-      background: $surface;
    }
 
    .theme-toggle button:not(.active):hover {

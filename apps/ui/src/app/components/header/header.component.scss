@@ -87,6 +87,18 @@ $wide: 1600px;
    margin-left: auto;
 }
 
+// The Hector bar takes the free middle of the bar; on phones it is an icon button next to the menu toggle.
+.app-header-ai {
+   flex: 1 1 auto;
+   min-width: 0;
+}
+
+@media (max-width: #{$md - 0.02px}) {
+   .app-header-actions {
+      margin-left: 0;
+   }
+}
+
 // The status pills only render while a backfill runs; `:empty` ignores Angular's
 // comment anchors, so idle pills drop out of the flex gap entirely.
 .app-status {

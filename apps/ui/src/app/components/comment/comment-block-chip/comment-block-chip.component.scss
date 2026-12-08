@@ -3,6 +3,10 @@
    min-width: 0;
    font-size: 0.68rem;
    line-height: 1.2;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.62rem;
+   }
 }
 
 $pill-padding: 0.1rem;
@@ -33,6 +37,11 @@ $pill-height: calc(1.2em + 2 * #{$pill-padding} + 2px);
    background: color-mix(in srgb, currentColor 12%, transparent);
    font-weight: 700;
    white-space: nowrap;
+
+   @media (max-width: 575.98px) {
+      gap: 0.25rem;
+      padding-inline: 0.4rem;
+   }
 }
 
 .chip-icon {

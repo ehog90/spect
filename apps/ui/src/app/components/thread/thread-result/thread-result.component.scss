@@ -3,6 +3,11 @@
    margin-bottom: 0.6rem;
    content-visibility: auto;
    contain-intrinsic-size: auto 8.5rem;
+
+   @media (max-width: 575.98px) {
+      margin-bottom: 0.4rem;
+      contain-intrinsic-size: auto 7rem;
+   }
 }
 
 .thread-card {
@@ -32,6 +37,12 @@
    transition: transform 0.1s ease-out, box-shadow 0.2s ease-out;
    will-change: transform;
    transform: translateZ(0);
+
+   @media (max-width: 575.98px) {
+      --thread-card-gap: 0.5rem;
+      padding: 0.6rem 0.65rem 0.55rem 0.9rem;
+      border-radius: 1rem;
+   }
    // Forum-coloured accent edge, taken from the card's foreground colour.
    &::before {
       content: '';
@@ -44,6 +55,12 @@
       background: linear-gradient(180deg, currentColor, color-mix(in srgb, currentColor 25%, transparent));
       box-shadow: 0 0 0.6rem color-mix(in srgb, currentColor 55%, transparent);
       opacity: 0.85;
+
+      @media (max-width: 575.98px) {
+         left: 0.3rem;
+         top: 0.7rem;
+         bottom: 0.7rem;
+      }
    }
 
    &.swipe-active {
@@ -59,11 +76,19 @@
    display: flex;
    align-items: flex-start;
    gap: 0.6rem;
+
+   @media (max-width: 575.98px) {
+      gap: 0.45rem;
+   }
 }
 
 .thread-glyph {
    flex: 0 0 auto;
    margin-top: 0.15rem;
+
+   @media (max-width: 575.98px) {
+      margin-top: 0.05rem;
+   }
 }
 
 .thread-heading {
@@ -79,7 +104,8 @@
    overflow-wrap: anywhere;
 
    @media (max-width: 575.98px) {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      line-height: 1.25;
    }
 }
 
@@ -92,6 +118,12 @@
    display: -webkit-box;
    -webkit-line-clamp: 2;
    -webkit-box-orient: vertical;
+
+   @media (max-width: 575.98px) {
+      margin-top: 0.15rem;
+      font-size: 0.78rem;
+      line-height: 1.35;
+   }
 }
 
 .thread-date {
@@ -106,9 +138,19 @@
    opacity: 0.65;
 
    @media (max-width: 575.98px) {
+      font-size: 0.7rem;
+
       .thread-date-abs {
          display: none;
       }
+   }
+}
+
+// Tighter histogram panel on phones; the idle (collapsed) state keeps its own zero padding.
+regor-thread-activity-histogram {
+   @media (max-width: 575.98px) {
+      padding: 0.35rem 0.45rem 0.3rem;
+      border-radius: 0.65rem;
    }
 }
 
@@ -175,8 +217,8 @@
       flex: 1 1 0;
       justify-content: center;
       min-width: 0;
-      min-height: 2.5rem;
-      padding: 0.4rem 0.5rem;
+      min-height: 2.15rem;
+      padding: 0.3rem 0.45rem;
 
       .thread-action-label {
          display: none;

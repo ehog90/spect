@@ -3,7 +3,7 @@
 
 $glass-inset: 0.2rem;
 $avatar-size: $toolbar-height * 0.9 * 1.15;
-$avatar-size-sm: $toolbar-height * 0.8 * 1.15;
+$avatar-size-sm: $toolbar-height * 0.8;
 
 :host {
    display: flex;
@@ -127,6 +127,10 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
    max-width: 100%;
    padding: 0;
    transition: color 0.35s ease;
+
+   @media (max-width: 575.98px) {
+      gap: 0;
+   }
 }
 
 .meta-row.user {
@@ -140,7 +144,7 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
    line-height: 1.2;
 
    @media (max-width: 575.98px) {
-      font-size: $toolbar-height * 0.36;
+      font-size: $toolbar-height * 0.34;
    }
 }
 

@@ -1,0 +1,459 @@
+$ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+$md: 768px;
+$desktop: 1200px;
+
+// The panel sits on the page like the sidebar: primary text on the body background, primary tints for surfaces.
+$line: rgba(var(--bs-primary-rgb), 0.16);
+$surface: rgba(var(--bs-primary-rgb), 0.08);
+$surface-hover: rgba(var(--bs-primary-rgb), 0.14);
+$text: var(--bs-primary);
+$text-muted: var(--primary-dimmed);
+
+:host {
+   display: flex;
+   flex: 1 1 auto;
+   justify-content: flex-end;
+   min-width: 0;
+
+   @media (min-width: $md) {
+      justify-content: center;
+   }
+}
+
+@mixin frog {
+   background: currentColor;
+   mask: url('/assets/regorfrog_ai.svg') center / contain no-repeat;
+}
+
+// #region Trigger
+
+.ai-trigger {
+   position: relative;
+   isolation: isolate;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   gap: 0.6rem;
+   width: 2.75rem; // 44px touch target
+   height: 2.75rem;
+   padding: 0;
+   border: 0;
+   border-radius: 0.8rem;
+   background: color-mix(in srgb, var(--bs-dark) 12%, transparent);
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition:
+      background-color 0.2s ease,
+      transform 0.2s $ease;
+
+   // The edge matches the live stats panel beside it (the header ink at a low tint); a narrow, slightly deeper
+   // arc of the same ink drifts around it as the only "AI" flourish. Masked to a 1px ring.
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+   &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 1px;
+      border-radius: inherit;
+      background: conic-gradient(
+         from var(--ai-angle, 0deg),
+         color-mix(in srgb, var(--bs-dark) 14%, transparent) 0deg,
+         color-mix(in srgb, var(--bs-dark) 14%, transparent) 250deg,
+         color-mix(in srgb, var(--bs-dark) 38%, transparent) 305deg,
+         color-mix(in srgb, var(--bs-dark) 14%, transparent) 360deg
+      );
+      mask:
+         linear-gradient(#000 0 0) content-box,
+         linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      animation: ai-spin 9s linear infinite;
+      pointer-events: none;
+   }
+
+   &:active {
+      transform: scale(0.96);
+   }
+
+   &.is-open {
+      background: color-mix(in srgb, var(--bs-dark) 20%, transparent);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--header-fg, currentColor);
+      outline-offset: 2px;
+   }
+
+   @media (hover: hover) {
+      &:hover {
+         background: color-mix(in srgb, var(--bs-dark) 18%, transparent);
+      }
+   }
+
+   @media (min-width: $md) {
+      justify-content: flex-start;
+      width: min(100%, 26rem);
+      height: 2.5rem;
+      padding: 0 0.5rem 0 0.75rem;
+      border-radius: 999px;
+   }
+
+   @media (min-width: $desktop) {
+      width: min(100%, 30rem);
+   }
+}
+
+@property --ai-angle {
+   syntax: '<angle>';
+   inherits: false;
+   initial-value: 0deg;
+}
+
+@keyframes ai-spin {
+   to {
+      --ai-angle: 360deg;
+   }
+}
+
+.ai-frog {
+   @include frog;
+   flex: 0 0 auto;
+   width: 1.55rem;
+   aspect-ratio: 1141 / 1140;
+
+   @media (min-width: $md) {
+      width: 1.35rem;
+   }
+}
+
+.ai-trigger-text {
+   display: none;
+   flex: 1 1 auto;
+   min-width: 0;
+   overflow: hidden;
+   text-align: left;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 0.9rem;
+   font-weight: 600;
+   opacity: 0.8;
+
+   @media (min-width: $md) {
+      display: block;
+   }
+}
+
+.ai-kbd {
+   display: none;
+   flex: 0 0 auto;
+   padding: 0.2rem 0.45rem;
+   border: 1px solid color-mix(in srgb, var(--bs-dark) 25%, transparent);
+   border-radius: 0.45rem;
+   background: color-mix(in srgb, var(--bs-dark) 10%, transparent);
+   color: inherit;
+   font: inherit;
+   font-size: 0.68rem;
+   font-weight: 700;
+   line-height: 1;
+   letter-spacing: 0.03em;
+
+   @media (min-width: $desktop) {
+      display: inline-block;
+   }
+}
+
+// #endregion Trigger
+
+// #region Panel
+
+.ai-backdrop {
+   position: fixed;
+   inset: 0;
+   z-index: 0;
+   background: rgba(0, 0, 0, 0.18);
+   animation: ai-fade 0.15s ease both;
+}
+
+.ai-panel {
+   position: fixed;
+   z-index: 1;
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+   max-height: calc(100dvh - 6rem);
+   padding: 0.6rem;
+   overflow-y: auto;
+   border: 1px solid $line;
+   border-radius: 1.1rem;
+   background: var(--bs-body-bg);
+   color: $text;
+   box-shadow:
+      0 1.4rem 3rem -1rem rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(0, 0, 0, 0.04);
+   transform-origin: top center;
+   animation: ai-panel-in 0.18s $ease both;
+}
+
+.ai-field {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   padding: 0.3rem 0.3rem 0.3rem 0.8rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
+   border-radius: 0.85rem;
+   background: $surface;
+   transition: border-color 0.2s ease;
+
+   &:focus-within {
+      border-color: var(--bs-primary);
+   }
+}
+
+.ai-field-icon {
+   flex: 0 0 auto;
+   opacity: 0.8;
+}
+
+.ai-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0.45rem 0;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   // 16px keeps iOS Safari from zooming the page on focus
+   font-size: 1rem;
+   font-weight: 600;
+
+   &::placeholder {
+      color: $text-muted;
+      font-weight: 500;
+   }
+}
+
+.ai-send {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2.25rem;
+   height: 2.25rem;
+   border: 0;
+   border-radius: 0.65rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   cursor: pointer;
+   transition:
+      opacity 0.2s ease,
+      transform 0.2s $ease;
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: default;
+   }
+
+   &:not(:disabled):active {
+      transform: scale(0.94);
+   }
+}
+
+.ai-suggestions {
+   display: flex;
+   flex-direction: column;
+   gap: 0.1rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.ai-suggestion {
+   display: flex;
+   align-items: center;
+   gap: 0.7rem;
+   width: 100%;
+   min-height: 2.75rem;
+   padding: 0.4rem 0.6rem;
+   border: 0;
+   border-radius: 0.7rem;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   text-align: left;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.15s ease;
+
+   &:hover,
+   &:focus-visible {
+      outline: none;
+      background: $surface-hover;
+
+      .ai-suggestion-go {
+         opacity: 0.9;
+         transform: translateX(0.15rem);
+      }
+   }
+
+   &.contextual {
+      background: $surface;
+
+      .ai-suggestion-icon {
+         background: var(--bs-primary);
+         color: var(--bs-body-bg);
+      }
+   }
+}
+
+.ai-suggestion-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2rem;
+   height: 2rem;
+   border-radius: 0.6rem;
+   background: $surface-hover;
+   font-size: 0.85rem;
+}
+
+.ai-suggestion-text {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   min-width: 0;
+   gap: 0.1rem;
+}
+
+.ai-suggestion-label {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 0.9rem;
+   font-weight: 700;
+   line-height: 1.2;
+}
+
+.ai-suggestion-hint {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   color: $text-muted;
+   font-size: 0.74rem;
+   line-height: 1.2;
+}
+
+.ai-suggestion-tag {
+   flex: 0 0 auto;
+   padding: 0.15rem 0.45rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.4);
+   border-radius: 999px;
+   font-size: 0.62rem;
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+   white-space: nowrap;
+}
+
+.ai-suggestion-go {
+   flex: 0 0 auto;
+   font-size: 0.8rem;
+   opacity: 0.4;
+   transition:
+      opacity 0.15s ease,
+      transform 0.2s $ease;
+}
+
+.ai-foot {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+   padding: 0.45rem 0.25rem 0.1rem;
+   border-top: 1px solid $line;
+}
+
+.ai-open-chat {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   padding: 0.35rem 0.5rem;
+   border: 0;
+   border-radius: 0.55rem;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-size: 0.8rem;
+   font-weight: 700;
+   cursor: pointer;
+
+   &:hover,
+   &:focus-visible {
+      outline: none;
+      background: $surface-hover;
+   }
+}
+
+.ai-foot-keys {
+   display: none;
+   align-items: center;
+   gap: 0.3rem;
+   color: $text-muted;
+   font-size: 0.7rem;
+
+   kbd {
+      padding: 0.1rem 0.35rem;
+      border: 1px solid $line;
+      border-radius: 0.35rem;
+      background: $surface;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+   }
+
+   // Keyboard hints only where there is likely a keyboard.
+   @media (hover: hover) and (pointer: fine) {
+      display: inline-flex;
+   }
+}
+
+@keyframes ai-fade {
+   from {
+      opacity: 0;
+   }
+}
+
+@keyframes ai-panel-in {
+   from {
+      opacity: 0;
+      transform: translateY(-0.4rem) scale(0.98);
+   }
+}
+
+// #endregion Panel
+
+@media (prefers-reduced-motion: reduce) {
+   .ai-trigger::before {
+      animation: none;
+   }
+
+   .ai-panel,
+   .ai-backdrop {
+      animation: none;
+   }
+}
+
+@media (forced-colors: active) {
+   .ai-trigger {
+      border: 1px solid ButtonText;
+   }
+
+   .ai-panel {
+      border-color: CanvasText;
+   }
+}

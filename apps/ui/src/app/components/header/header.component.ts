@@ -2,6 +2,7 @@ import { Component, DestroyRef, afterNextRender, inject, model, signal } from '@
 import { RouterLink } from '@angular/router';
 import { AppScrollService } from '@services/app-scroll.service';
 import { BackfillStatusComponent } from '../backfill-status/backfill-status.component';
+import { HeaderAiComponent } from '../header-ai/header-ai.component';
 import { LiveIconFlowComponent } from '../live-icon-flow/live-icon-flow.component';
 import { LiveStatInfoboxComponent } from '../live-stat-infobox/live-stat-infobox.component';
 import { OutdatedUsersBackfillStatusComponent } from '../outdated-users-backfill-status/outdated-users-backfill-status.component';
@@ -26,6 +27,7 @@ const SCROLLED_THRESHOLD_PX = 4;
             >
                <regor-spect-logo id="logo" aria-hidden="true" />
             </a>
+            <regor-header-ai class="app-header-ai" />
             <div class="app-header-actions">
                <div class="app-status">
                   <regor-backfill-status />
@@ -56,6 +58,7 @@ const SCROLLED_THRESHOLD_PX = 4;
    imports: [
       RouterLink,
       BackfillStatusComponent,
+      HeaderAiComponent,
       OutdatedUsersBackfillStatusComponent,
       LiveIconFlowComponent,
       LiveStatInfoboxComponent,

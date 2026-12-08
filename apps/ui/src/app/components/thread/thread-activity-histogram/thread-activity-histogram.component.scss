@@ -30,6 +30,10 @@
    align-items: center;
    gap: 0.5rem;
    color: inherit;
+
+   @media (max-width: 575.98px) {
+      gap: 0.35rem;
+   }
 }
 
 .tah-rails,
@@ -41,6 +45,10 @@
    line-height: var(--tah-lane, 14px);
    opacity: 0.6;
    user-select: none;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.56rem;
+   }
 }
 
 .tah-rail {
@@ -48,11 +56,20 @@
    align-items: center;
    justify-content: center;
    width: 0.9rem;
+
+   @media (max-width: 575.98px) {
+      width: 0.75rem;
+   }
 }
 
 .tah-totals {
    min-width: 1.4rem;
    text-align: right;
+
+   @media (max-width: 575.98px) {
+      min-width: 1.1rem;
+   }
+
    font-weight: 700;
    font-variant-numeric: tabular-nums;
    letter-spacing: 0.02em;
@@ -66,6 +83,11 @@
    /* Three lanes (14–30px each) plus the gaps; taller on large screens. */
    --tah-plot-full: clamp(3.2rem, 1.9rem + 2.2vw, 6.2rem);
    height: var(--tah-plot-full);
+
+   /* Phones: 11px lanes (MIN_LANE_HEIGHT) instead of 14px. */
+   @media (max-width: 575.98px) {
+      --tah-plot-full: 2.65rem;
+   }
 }
 
 /* One lane fewer: the same lane size, so two thirds of the full height minus the missing gap. */

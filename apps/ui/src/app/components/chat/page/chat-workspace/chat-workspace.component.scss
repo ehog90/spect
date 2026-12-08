@@ -2,7 +2,7 @@
 $phone: 575.98px;
 $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
-// SPECT.AI's own full-screen layout. The theme's colours only (the primary ink and tints of it), as in the rest of
+// Hector's own full-screen layout. The theme's colours only (the primary ink and tints of it), as in the rest of
 // the app, so light and dark both follow `html.light` / `html.dark`.
 :host {
    --tint: rgba(var(--bs-primary-rgb), 0.07);

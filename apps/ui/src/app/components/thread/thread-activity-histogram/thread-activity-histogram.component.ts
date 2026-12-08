@@ -37,7 +37,7 @@ const CLOCK_TICK_MS = 60_000;
 let instanceSequence = 0;
 
 /** Lane height bounds; lanes grow with the plot on large screens. */
-const MIN_LANE_HEIGHT = 14;
+const MIN_LANE_HEIGHT = 11;
 const MAX_LANE_HEIGHT = 30;
 const LANE_GAP = 4;
 /** Horizontal room one bucket may take when there is plenty of space (bar + gap). Keeps sparse data compact. */

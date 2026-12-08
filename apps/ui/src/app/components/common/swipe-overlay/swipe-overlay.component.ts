@@ -161,6 +161,32 @@ import { CommonModule } from '@angular/common';
             50% { transform: scale(1.1); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08); }
          }
 
+         @media (max-width: 575.98px) {
+            .action {
+               gap: 0.35rem;
+               width: 4rem;
+            }
+
+            .action.left {
+               left: 0.5rem;
+            }
+
+            .action.right {
+               right: 0.5rem;
+            }
+
+            .action-icon {
+               width: 2.4rem;
+               height: 2.4rem;
+               font-size: 1rem;
+            }
+
+            .action-label {
+               font-size: 0.6rem;
+               letter-spacing: 0.5px;
+            }
+         }
+
          @media (prefers-reduced-motion: reduce) {
             .action-icon {
                animation: none !important;

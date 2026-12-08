@@ -30,7 +30,7 @@ $phone: 575.98px;
 // #region Frog
 
 // The frogs are single-colour drawings; as masks they take the theme's ink, in light and dark alike. The chat uses the
-// SPECT.AI frog everywhere: the answers' avatar, the greeting and the backdrop.
+// Hector frog everywhere: the answers' avatar, the greeting and the backdrop.
 @mixin frog-mask($file: 'regorfrog_ai.svg') {
    mask: url('/assets/#{$file}') center / contain no-repeat;
 }

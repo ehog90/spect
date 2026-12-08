@@ -21,7 +21,7 @@ import { WatchSettingsComponent } from '@components/watch-settings/watch-setting
 import { TopCommentsComponent } from './../components/top-comments/top-comments.component';
 
 export const routes: Routes = [
-   // SPECT.AI has a full-screen layout of its own; its links lead into the shell's pages and back.
+   // Hector has a full-screen layout of its own; its links lead into the shell's pages and back.
    {
       path: 'chat',
       loadComponent: () =>

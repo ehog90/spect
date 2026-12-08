@@ -24,7 +24,7 @@ const WIDE_QUERY = '(min-width: 1024px)';
 const COLLAPSED_KEY = 'spect-chat-side-collapsed';
 
 /**
- * SPECT.AI as a full-screen app of its own, outside the Spect shell: the conversations in a sidebar, the chat in a
+ * Hector as a full-screen app of its own, outside the Spect shell: the conversations in a sidebar, the chat in a
  * reading column with its own header. It stays one app with Spect: the same services and storage (the conversation
  * survives a trip to a cadre sheet and back), the shell's scroll container contract (`#content`, so everything that
  * scrolls or observes through `AppScrollService` works unchanged), and links both ways: the blocks' links open the

@@ -143,7 +143,7 @@ type ForumsState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready';
 })
 export class ChatPageComponent {
    /**
-    * Shown in the full-screen SPECT.AI layout (`ChatWorkspaceComponent`), which has the title, the history and a
+    * Shown in the full-screen Hector layout (`ChatWorkspaceComponent`), which has the title, the history and a
     * new conversation in its own header and sidebar; the page then leaves out its floating bar.
     */
    public readonly standalone = input(false);

@@ -28,6 +28,12 @@
    backface-visibility: hidden;
    animation: thread-flow-rise 1.8s ease-out forwards;
 
+   @media (max-width: 575.98px) {
+      width: 1.35rem;
+      height: 1.35rem;
+      font-size: 0.75rem;
+   }
+
    @media (prefers-reduced-motion: reduce) {
       display: none;
    }
