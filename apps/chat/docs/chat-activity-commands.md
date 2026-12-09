@@ -232,6 +232,6 @@ Sending the command uses `ChatService.send(message, conversationId, command)` fr
 
 ## For other MCP clients
 
-The MCP prompts `last_active_users` and `last_active_threads` of `SpectBackend.Mcp` are unchanged. Other MCP
+The MCP prompts `last_active_users` and `last_active_threads` of `spect-mcp` (`apps/mcp`) are unchanged. Other MCP
 clients (for example Claude Desktop) still get the instruction text, and their model builds the table. Only the
 SPECT chat answers them with blocks.

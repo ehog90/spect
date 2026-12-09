@@ -1,7 +1,7 @@
 # Chat — UI guide to the 2026-12-01 changes
 
 This guide is for the SPECT UI developers. It collects everything the chat UI must change for the backend releases
-of 2026-12-01 (`2026-12-01-1` … `2026-12-01-5` in [`CHANGELOG.MD`](../../CHANGELOG.MD)), in the order to build
+of 2026-12-01 (`2026-12-01-1` … `2026-12-01-5` in [`CHANGELOG.MD`](../../backend/CHANGELOG.MD)), in the order to build
 them. Each section links to the detailed page with the full types, payloads and Angular examples.
 
 | # | What | New in `ChatResponse` | Details |

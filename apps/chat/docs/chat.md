@@ -677,5 +677,5 @@ which goes to `spect-api`:
   },
   ```
 
-To run the chat locally, start `SpectBackend.Mcp` (port `5030`) and `SpectBackend.Chat` (port `5040`). The Spect API
-is also needed for the user and comment cards.
+To run the chat locally, start the MCP server (`pnpm --filter spect-mcp start:dev`, port `5030`) and the chat
+(`pnpm --filter spect-chat start:dev`, port `5040`). The Spect API is also needed for the user and comment cards.

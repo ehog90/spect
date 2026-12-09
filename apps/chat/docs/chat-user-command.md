@@ -11,7 +11,7 @@ the full `User`) and a list of actions. The UI shows the actions as buttons. Whe
 the action's `message` as the next message, and Claude does it like a typed request (it opens the cadre sheet, shows
 the word cloud, asks for the Disqus block type…).
 
-Behind it are MCP primitives of `SpectBackend.Mcp`, which `spect-chat` proxies:
+Behind it are MCP primitives of `spect-mcp` (`apps/mcp`), which `spect-chat` proxies:
 
 | MCP | What | Chat endpoint |
 |-----|------|---------------|
@@ -293,7 +293,7 @@ export class ChatUserActionsComponent {
 
 ## For other MCP clients
 
-The same primitives work in any MCP client connected to `SpectBackend.Mcp` (`/mcp`), for example Claude Desktop:
+The same primitives work in any MCP client connected to `spect-mcp` (`apps/mcp`) (`/mcp`), for example Claude Desktop:
 
 - **Resource template** `spect://users/{userId}` (`application/json`): the user's details (names, status, label,
   join date, last seen), the same object as `get_user_details`. Reading an unknown ID fails with

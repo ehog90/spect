@@ -1,8 +1,8 @@
 # SPECT
 
-Monorepo of every SPECT service: the .NET backend, the NestJS workers, the Go media converter, the Angular UI
-and the shared entity package. The layout follows [`compose.yaml`](compose.yaml): one folder per deployable
-service, shared code under `packages/`.
+Monorepo of every SPECT service: the .NET backend, the NestJS services (workers, MCP server, chat), the Go media
+converter, the Angular UI and the shared entity package. The layout follows [`compose.yaml`](compose.yaml): one
+folder per deployable service, shared code under `packages/`.
 
 The repo was put together from the former `spect-backend`, `spect-user-worker`, `spect-comment-broker`,
 `spect-comment-stream`, `spect-ui` and `spect-entities` repos. Their full history is kept: `git log -- apps/ui`
@@ -26,16 +26,18 @@ shows the UI's commits, and `git blame` works across the move.
 ```
 .
 ├── apps/
-│   ├── backend/            .NET 11 solution (SpectBackend.sln): API, processor, reactor, MCP, chat, container monitor
+│   ├── backend/            .NET 11 solution (SpectBackend.sln): API, processor, reactor, container monitor
 │   ├── media-converter/    Go + libvips image converter
 │   ├── user-worker/        NestJS: Disqus user data and fast user search
 │   ├── comment-broker/     NestJS: Disqus API and live WebSocket streams → Kafka
 │   ├── comment-stream/     NestJS: Kafka → Socket.IO for the UI
+│   ├── mcp/                NestJS (@nestjs/mcp): MCP server over the comment archive
+│   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
 │   └── entities/           @ehog90/spect-entities: shared Mongoose models and types
 ├── docker/
-│   ├── nest.Dockerfile     shared image of the three NestJS services (build arg APP)
+│   ├── nest.Dockerfile     shared image of the NestJS services (build arg APP)
 │   └── ui.Dockerfile       UI build + Caddy
 ├── scripts/deploy.sh       server deployment
 ├── compose.yaml            the whole stack
@@ -51,13 +53,13 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/backend/SpectBackend.Processor` | `SpectBackend.Processor` | `spect-comment-processor` (×2) | – |
 | `apps/backend/SpectBackend.Reactor` | `SpectBackend.Reactor` | `spect-comment-reactor` (×2) | – |
 | `apps/backend/SpectBackend.ContainerMonitor` | `SpectBackend.ContainerMonitor` | `spect-container-monitor` | – |
-| `apps/backend/SpectBackend.Mcp` | `SpectBackend.Mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
-| `apps/backend/SpectBackend.Chat` | `SpectBackend.Chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/backend/SpectBackend.Core` | `SpectBackend.Core` | (library) | – |
 | `apps/media-converter` | `media-converter` | `spect-media-converter` (×3) | – |
 | `apps/user-worker` | `spect-user-worker` | `spect-user-worker` (×2) | 6525–6527 |
 | `apps/comment-broker` | `spect-comment-broker` | `spect-comment-broker` | 6700 |
 | `apps/comment-stream` | `spect-comment-stream` | `spect-comment-stream` | – |
+| `apps/mcp` | `spect-mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
+| `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
 

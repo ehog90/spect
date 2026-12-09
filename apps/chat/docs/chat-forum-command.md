@@ -12,7 +12,7 @@ one, the UI sends the action's `message` as the next message, and Claude does it
 activity graph, shows the last comments…). One action, *Legutóbb aktív felhasználók*, carries a `command` instead:
 it runs `/last_active_users` for the forum, also without Claude.
 
-It works like [`/user`](chat-user-command.md). Behind it are MCP primitives of `SpectBackend.Mcp`, which `spect-chat`
+It works like [`/user`](chat-user-command.md). Behind it are MCP primitives of `spect-mcp` (`apps/mcp`), which `spect-chat`
 proxies:
 
 | MCP | What | Chat endpoint |
@@ -242,7 +242,7 @@ Turns stored before this change have no `forumActions`: read it as `response.for
 
 ## For other MCP clients
 
-The same primitives work in any MCP client connected to `SpectBackend.Mcp` (`/mcp`), for example Claude Desktop:
+The same primitives work in any MCP client connected to `spect-mcp` (`apps/mcp`) (`/mcp`), for example Claude Desktop:
 
 - **Resource template** `spect://forums/{forumId}` (`application/json`): the forum (`disqusId`, `name`,
   `deactivated`), the same object as `get_watched_forum`. The ID is case-insensitive. Reading a forum that is not

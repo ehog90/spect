@@ -59,7 +59,7 @@ namespace SpectBackend.Controllers
         /// Returns what a user upvoted and/or downvoted on comments posted in a window: totals, the authors, forums
         /// and threads voted on most, a timeline, and the newest voted comments. Votes carry no time of their own, so
         /// the window is applied to the post time of the comments. The chat's <c>userVotes</c> block carries these
-        /// parameters (see <c>docs/api/chat-user-votes.md</c>).
+        /// parameters (see <c>apps/chat/docs/chat-user-votes.md</c>).
         /// </summary>
         /// <param name="userId">Disqus user ID of the voter.</param>
         /// <param name="vote"><c>all</c> (default), <c>up</c> or <c>down</c>.</param>
@@ -93,7 +93,7 @@ namespace SpectBackend.Controllers
         /// <summary>
         /// Returns the votes a user's comments posted in a window received: totals, the voters, forums and threads
         /// with the most votes, a timeline, and the newest voted comments. The chat's <c>userVotesReceived</c> block
-        /// carries these parameters (see <c>docs/api/chat-user-votes.md</c>).
+        /// carries these parameters (see <c>apps/chat/docs/chat-user-votes.md</c>).
         /// </summary>
         /// <param name="userId">Disqus user ID of the author.</param>
         /// <param name="vote"><c>all</c> (default), <c>up</c> or <c>down</c>.</param>
@@ -128,7 +128,7 @@ namespace SpectBackend.Controllers
         /// <summary>
         /// Returns the votes a user gave and received on comments posted in a window, side by side: totals of both
         /// directions, the users the most votes were exchanged with, and a timeline. The chat's
-        /// <c>userVoteBalances</c> block carries these parameters (see <c>docs/api/chat-user-votes.md</c>).
+        /// <c>userVoteBalances</c> block carries these parameters (see <c>apps/chat/docs/chat-user-votes.md</c>).
         /// </summary>
         /// <param name="userId">Disqus user ID.</param>
         /// <param name="vote"><c>all</c> (default), <c>up</c> or <c>down</c>.</param>
