@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Automerge minor dependency updates
-        uses: ahmadnassri/action-dependabot-auto-merge@v2.4.0
+        uses: ahmadnassri/action-dependabot-auto-merge@v2.6.6
         with:
           target: minor
           github-token: ${{ secrets.AUTOMERGE }}
