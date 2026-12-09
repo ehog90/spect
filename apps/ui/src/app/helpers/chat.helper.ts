@@ -131,12 +131,37 @@ export const CHAT_WAITING_QUIPS: readonly string[] = [
    'Mindjárt kész. Jinks szerint a férj olyan, mint a bankkártya: ha kell valami, ő van a háttérben XD',
 ];
 
-/** A random quip index, never the same as `previous`. */
+/** An unbiased random integer in [0, max), from the platform's CSPRNG (rejection sampling, no modulo bias). */
+function randomInt(max: number): number {
+   const limit = 0x1_0000_0000 - (0x1_0000_0000 % max);
+   const buffer = new Uint32Array(1);
+   do {
+      crypto.getRandomValues(buffer);
+   } while (buffer[0] >= limit);
+   return buffer[0] % max;
+}
+
+/** Quips still to come in this round: every quip is shown once before any comes back (a shuffled bag). */
+let quipBag: number[] = [];
+
+function refillQuipBag(avoid: number | null): void {
+   const order = Array.from({ length: CHAT_WAITING_QUIPS.length }, (_, i) => i);
+   // Fisher–Yates.
+   for (let i = order.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+   }
+   // `pop` takes from the end, so the quip just shown must not be last: no repeat across rounds.
+   if (order.length > 1 && order.at(-1) === avoid)
+      [order[0], order[order.length - 1]] = [order.at(-1)!, order[0]];
+   quipBag = order;
+}
+
+/** The next quip index: random, but a shuffled bag, so none repeats until all have been shown, and never `previous` twice in a row. */
 export function nextQuip(previous: number | null): number {
    if (CHAT_WAITING_QUIPS.length < 2) return 0;
-   let next = Math.floor(Math.random() * CHAT_WAITING_QUIPS.length);
-   if (next === previous) next = (next + 1) % CHAT_WAITING_QUIPS.length;
-   return next;
+   if (quipBag.length === 0) refillQuipBag(previous);
+   return quipBag.pop()!;
 }
 
 /** Typewriter pace (ms per character), with a longer beat after punctuation. */
