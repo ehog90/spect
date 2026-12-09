@@ -2,14 +2,17 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { McpModule } from '@nestjs/mcp';
 
-import { CommentsModule } from './comments/comments.module';
-import { McpErrorsInterceptor } from './common/mcp-errors';
-import { ForumsModule } from './forums/forums.module';
-import { HealthController } from './health.controller';
-import { SERVER_INSTRUCTIONS } from './instructions';
-import { MongoModule } from './mongo/mongo.module';
-import { ThreadsModule } from './threads/threads.module';
-import { UsersModule } from './users/users.module';
+import { McpErrorsInterceptor } from './common/errors/mcp-errors';
+import { SERVER_INSTRUCTIONS } from './config/instructions';
+import { HealthController } from './controllers/health.controller';
+import { BackfillModule } from './modules/backfill/backfill.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { DatesModule } from './modules/dates/dates.module';
+import { ForumsModule } from './modules/forums/forums.module';
+import { GeocodingModule } from './modules/geocoding/geocoding.module';
+import { MongoModule } from './modules/mongo/mongo.module';
+import { ThreadsModule } from './modules/threads/threads.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -23,6 +26,9 @@ import { UsersModule } from './users/users.module';
     CommentsModule,
     ThreadsModule,
     UsersModule,
+    DatesModule,
+    BackfillModule,
+    GeocodingModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: McpErrorsInterceptor }],

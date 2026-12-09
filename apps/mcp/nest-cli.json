@@ -5,6 +5,6 @@
     "builder": "swc",
     "typeCheck": true,
     "deleteOutDir": true,
-    "assets": [{ "include": "comments/word-lists/*.txt", "outDir": "dist" }]
+    "assets": [{ "include": "modules/comments/assets/word-lists/*.txt", "outDir": "dist" }]
   }
 }

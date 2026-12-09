@@ -35,18 +35,25 @@ In Compose it is `spect-mcp` (two replicas, host ports 5030–5031), built from 
 
 ## Layout
 
+Each feature is a module under `src/modules/`, with its files in purpose folders next to the module file:
+`tools/`, `prompts/`, `resources/` (the MCP primitives), `services/` (repository services for MongoDB, HTTP and
+Kafka clients), `dto/` (zod output schemas and mappers), `types/`, `utils/`.
+
 ```
 src/
-├── app.module.ts         McpModule (name, version, instructions), the feature modules
-├── instructions.ts       server instructions every client gets at initialisation
-├── common/               result helpers, error mapping, time windows, chronology cursor
-├── mongo/                Mongoose connection and models (from @ehog90/spect-entities)
-├── comments/             comment, search, regoring, image and word cloud tools, recent activity
-├── threads/              thread, forum comment and vote tools, activity prompts
-├── forums/               forum tools, the forum prompt and spect://forums/{forumId}
-├── users/                user tools, format_date, Disqus block, the user prompt and spect://users/{userId}
-├── backfill/             user (Kafka) and comment (comment broker) backfills
-└── geocoding/            Photon, Nominatim and the chain of them
+├── app.module.ts         McpModule (name, version, instructions) and the feature modules
+├── config/               server instructions every client gets at initialisation
+├── controllers/          GET /health/ready
+├── common/               error mapping (errors/), result helpers, time windows, chronology cursor (utils/)
+└── modules/
+    ├── mongo/            Mongoose connection and models (from @ehog90/spect-entities)
+    ├── comments/         comment, search, regoring, image and word cloud tools, recent activity
+    ├── threads/          thread, forum comment and vote tools, activity prompts
+    ├── forums/           forum tools, the forum prompt and spect://forums/{forumId}
+    ├── users/            user tools, Disqus block, the user prompt and spect://users/{userId}
+    ├── dates/            format_date (.NET date formats and culture data)
+    ├── backfill/         user (Kafka) and comment (comment broker) backfills
+    └── geocoding/        Photon, Nominatim and the chain of them
 ```
 
 ## Compatibility with the .NET server
