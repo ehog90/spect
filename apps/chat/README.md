@@ -40,17 +40,19 @@ It needs the MCP server (`MCP_URL`), MongoDB for the conversations and a Claude 
 
 ## Layout
 
+Each feature is a module under `src/modules/`, with its files in purpose folders next to the module file
+(`controllers/`, `services/`, `dto/`, `models/`, `types/`, `tools/`, `utils/`, `config/`, `providers/`).
+
 ```
 src/
-├── chat.controller.ts      the HTTP endpoints, SSE framing, error mapping
-├── chat-options.ts         CHAT_* settings
-├── anthropic.provider.ts   the Claude client
-├── chat/                   the turn loop, slash commands, local tools (show_results, locate_places)
-├── conversations/          MongoDB repository, in-memory store, summaries
-├── mcp/                    MCP client of spect-mcp
-├── responses/              response blocks, entity extraction and loading, place locator
-├── search/                 comment text query and time windows of the blocks
-└── common/                 JSON written the way the .NET service wrote it
+├── app.module.ts           MongoDB connection, the chat module, the error filter
+├── common/                 the empty-body error filter (filters/), .NET-compatible JSON, input readers (utils/)
+└── modules/
+    ├── chat/               the endpoints (controllers/), the turn loop (services/), local tools, messages
+    ├── claude/             the Claude client (providers/) and the CHAT_* settings (config/)
+    ├── conversations/      MongoDB repository service, in-memory store, summaries
+    ├── mcp/                MCP client of spect-mcp
+    └── responses/          response blocks (dto/), entity loading and the place locator (services/)
 ```
 
 The stored Claude messages are kept as the JSON string the .NET service wrote (thinking signatures and the prompt

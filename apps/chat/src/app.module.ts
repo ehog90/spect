@@ -1,24 +1,9 @@
-import {
-  ChatConversation,
-  ChatConversationSchema,
-  ChatConversationTurn,
-  ChatConversationTurnSchema,
-} from '@ehog90/spect-entities';
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { anthropicProvider } from './anthropic.provider';
-import { ChatController } from './chat.controller';
-import { ChatOptions } from './chat-options';
-import { ChatService } from './chat/chat.service';
-import { ConversationRepository } from './conversations/conversation-repository';
-import { ConversationStore } from './conversations/conversation-store';
-import { ConversationSummarizer } from './conversations/conversation-summarizer';
-import { EmptyErrorsFilter } from './empty-errors.filter';
-import { SpectMcpTools } from './mcp/spect-mcp-tools';
-import { EntityResolver } from './responses/entity-resolver';
-import { PlaceLocator } from './responses/place-locator';
+import { ChatModule } from './modules/chat/chat.module';
+import { EmptyErrorsFilter } from './common/filters/empty-errors.filter';
 
 const mongoHost = process.env.MONGO_HOST || 'localhost';
 const mongoPort = (() => {
@@ -49,23 +34,8 @@ const mongoPort = (() => {
         maxIdleTimeMS: 60_000,
       },
     ),
-    MongooseModule.forFeature([
-      { name: ChatConversation.name, schema: ChatConversationSchema },
-      { name: ChatConversationTurn.name, schema: ChatConversationTurnSchema },
-    ]),
+    ChatModule,
   ],
-  controllers: [ChatController],
-  providers: [
-    anthropicProvider,
-    ChatOptions,
-    SpectMcpTools,
-    ConversationRepository,
-    ConversationStore,
-    ConversationSummarizer,
-    EntityResolver,
-    PlaceLocator,
-    ChatService,
-    { provide: APP_FILTER, useClass: EmptyErrorsFilter },
-  ],
+  providers: [{ provide: APP_FILTER, useClass: EmptyErrorsFilter }],
 })
 export class AppModule {}

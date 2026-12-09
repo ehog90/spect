@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
-import { ChatOptions } from './chat-options';
+import { ChatOptions } from './modules/claude/config/chat-options';
 
 async function bootstrap() {
   // The chat request body is read by the controller, so a bad body is answered as the .NET chat answered it.
