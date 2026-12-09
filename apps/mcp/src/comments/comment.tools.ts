@@ -5,7 +5,7 @@ import * as z from 'zod';
 import { ArgumentError } from '../common/mcp-errors';
 import { listOf, listResult, readOnly } from '../common/mcp-schema';
 import { resolveTimeRange } from '../common/time-range';
-import { ChronologyCursor } from './chronology-cursor';
+import { ChronologyCursor } from '../common/chronology-cursor';
 import { CommentDao } from './comment.dao';
 import {
   CommentCount,

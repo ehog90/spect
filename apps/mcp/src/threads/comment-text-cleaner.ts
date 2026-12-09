@@ -1,32 +1,14 @@
+import { decodeHTMLStrict } from 'entities';
+
 /** The text that cannot name a place is stripped from a comment when the comments are read for places. */
 
 /** Longest text kept per comment; a longer one is cut at a word and ends with an ellipsis. */
 export const MAX_CLEAN_LENGTH = 1500;
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-  laquo: '«',
-  raquo: '»',
-  bdquo: '„',
-  ldquo: '“',
-  rdquo: '”',
-  lsquo: '‘',
-  rsquo: '’',
-  copy: '©',
-  reg: '®',
-  euro: '€',
-  deg: '°',
-};
-
-/** Decodes the HTML entities (named, decimal and hexadecimal), like WebUtility.HtmlDecode for comment texts. */
+/**
+ * Decodes the HTML entities like WebUtility.HtmlDecode: numeric ones up to U+10FFFF, named ones only with their
+ * semicolon; anything else is left as it is.
+ */
 export const htmlDecode = (text: string): string =>
   text.replace(
     /&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g,
@@ -39,7 +21,7 @@ export const htmlDecode = (text: string): string =>
         const code = Number.parseInt(body.slice(1), 10);
         return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
       }
-      return NAMED_ENTITIES[body] ?? entity;
+      return decodeHTMLStrict(entity);
     },
   );
 

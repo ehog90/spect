@@ -38,6 +38,7 @@
     "@nestjs/mongoose": "catalog:",
     "@nestjs/platform-express": "^12.6.3",
     "axios": "^1.22.0",
+    "entities": "^9.0.0",
     "kafkajs": "^2.2.4",
     "mongoose": "catalog:",
     "reflect-metadata": "^0.2.2",

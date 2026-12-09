@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, QueryFilter } from 'mongoose';
 
-import { ChronologyCursor } from './chronology-cursor';
+import { ChronologyCursor } from '../common/chronology-cursor';
 import { ChronologyRow } from './thread-dtos';
 import { CommentRecord, ThreadRecord } from './records';
 

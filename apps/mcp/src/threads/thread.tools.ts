@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 import { ArgumentError } from '../common/mcp-errors';
 import { listResult, readOnly } from '../common/mcp-schema';
-import { parseChronologyCursor } from './chronology-cursor';
+import { ChronologyCursor } from '../common/chronology-cursor';
 import * as schemas from './schemas';
 import {
   buildChronologyPage,
@@ -164,7 +164,7 @@ export class ThreadTools {
     limit,
     cursor,
   }: z.infer<typeof schemas.getThreadCommentsInput>) {
-    const after = cursor ? parseChronologyCursor(cursor) : null;
+    const after = cursor ? ChronologyCursor.tryParse(cursor) : null;
     if (cursor && !after) {
       throw new ArgumentError(
         'cursor is invalid; pass the NextCursor of the previous page.',
@@ -189,10 +189,10 @@ export class ThreadTools {
     const last = page.at(-1)?.comment;
     const next =
       rows.length > take && last
-        ? {
-            time: last.time ?? new Date(-62135596800000),
-            disqusId: last.disqusId ?? '',
-          }
+        ? new ChronologyCursor(
+            last.time ?? new Date(-62135596800000),
+            last.disqusId ?? '',
+          )
         : null;
     return toThreadCommentsPage(
       thread,

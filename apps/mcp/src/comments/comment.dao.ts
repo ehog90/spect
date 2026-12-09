@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { QueryFilter, Model, QueryOptions } from 'mongoose';
 
-import type { ChronologyCursor } from './chronology-cursor';
+import type { ChronologyCursor } from '../common/chronology-cursor';
 import type { CommentTextQuery } from './comment-text-query';
 
 /** Matches the per-user compound index `{ comment.author.userId: 1, comment.time: -1, comment.disqusId: -1 }`. */

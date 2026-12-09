@@ -28,7 +28,8 @@ export class ArgumentError extends Error {}
 
 /**
  * Errors of the MCP primitives as the .NET server reported them: an {@link McpError} (or an `HttpException`) with
- * its message, anything else logged and reported as "An error occurred invoking '<name>'." without the details.
+ * its message, anything else logged and reported without the details: "An error occurred invoking '<name>'." for a
+ * tool, "An error occurred." for a prompt or resource.
  */
 @Injectable()
 export class McpErrorsInterceptor implements NestInterceptor {
@@ -48,9 +49,8 @@ export class McpErrorsInterceptor implements NestInterceptor {
           this.logger.error(`"${name}" threw an unhandled exception.`, error instanceof Error ? error.stack : error);
         }
         if (kind !== 'tool') {
-          return throwError(() =>
-            expected ? error : new McpError(`An error occurred invoking '${name}'.`),
-          );
+          // The .NET server answered failed prompts and resources without naming them.
+          return throwError(() => (expected ? error : new McpError('An error occurred.')));
         }
         const text = expected ? (error as Error).message : `An error occurred invoking '${name}'.`;
         return of({ content: [{ type: 'text', text }], isError: true });

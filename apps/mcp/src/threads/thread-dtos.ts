@@ -1,4 +1,4 @@
-import { ChronologyCursor, encodeChronologyCursor } from './chronology-cursor';
+import { ChronologyCursor } from '../common/chronology-cursor';
 import { cleanCommentText } from './comment-text-cleaner';
 import { ordinal, utcDateTime } from './dotnet-json';
 import { CommentRecord, ThreadRecord } from './records';
@@ -186,7 +186,7 @@ export const toThreadCommentsPage = (
     thread: toThreadDto(thread),
     comments,
     participants,
-    nextCursor: next ? encodeChronologyCursor(next) : null,
+    nextCursor: next ? next.encode() : null,
   };
 };
 

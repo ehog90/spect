@@ -1,7 +1,4 @@
-import {
-  encodeChronologyCursor,
-  parseChronologyCursor,
-} from './chronology-cursor';
+import { ChronologyCursor } from '../common/chronology-cursor';
 import {
   cleanCommentText,
   htmlDecode,
@@ -19,20 +16,20 @@ import { buildThreadText } from './thread-text';
 describe('chronology cursor', () => {
   it('is compatible with the cursors of the .NET server', () => {
     // A NextCursor of the .NET server: 2026-12-09T16:03:02.559Z, comment 5004.
-    const cursor = parseChronologyCursor('NjM5MzI0Mjg5ODI1NTkwMDAwfDUwMDQ');
+    const cursor = ChronologyCursor.tryParse('NjM5MzI0Mjg5ODI1NTkwMDAwfDUwMDQ');
     expect(cursor).toEqual({
       time: new Date('2026-12-09T16:03:02.559Z'),
       disqusId: '5004',
     });
-    expect(encodeChronologyCursor(cursor!)).toBe(
+    expect(cursor!.encode()).toBe(
       'NjM5MzI0Mjg5ODI1NTkwMDAwfDUwMDQ',
     );
   });
 
   it('rejects values that are not cursors', () => {
-    expect(parseChronologyCursor('not-a-cursor')).toBeNull();
-    expect(parseChronologyCursor('MTIzfA')).toBeNull(); // "123|" without an ID
-    expect(parseChronologyCursor('###')).toBeNull();
+    expect(ChronologyCursor.tryParse('not-a-cursor')).toBeNull();
+    expect(ChronologyCursor.tryParse('MTIzfA')).toBeNull(); // "123|" without an ID
+    expect(ChronologyCursor.tryParse('###')).toBeNull();
   });
 });
 
