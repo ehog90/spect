@@ -1,6 +1,17 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
+export class WatchedForumVisualData {
+  @Prop()
+  bgColor: string;
+
+  @Prop()
+  fgColor: string;
+
+  @Prop()
+  icon?: string;
+}
+
 export type WatchedForumDocument = WatchedForum & Document;
 
 @Schema({ collection: 'watched-forums' })
@@ -13,6 +24,9 @@ export class WatchedForum {
 
   @Prop()
   deactivated: boolean;
+
+  @Prop({ type: WatchedForumVisualData })
+  visualData?: WatchedForumVisualData;
 }
 
 export const WatchedForumSchema = SchemaFactory.createForClass(WatchedForum);

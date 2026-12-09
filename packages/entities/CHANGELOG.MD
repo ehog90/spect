@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.7.0
+
+### Features
+
+- `Comment` describes the whole document: `forum`, `p` (parent), `comment.message`, `comment.author`, `thread`,
+  `nsMedia`, `images` and `votes`, with the new `CommentAuthorEntity`, `CommentMessageEntity`,
+  `CommentThreadEntity`, `LegacyMediaEntity`, `SavedMediaEntity` and `CommentVotesEntity` classes.
+- New `Regoring` schema (`regorings` collection, the same documents as `comments-all`).
+- New `TimestampedVote` schema (`votesWithTime`), with `TimestampedVoteKey` as its `_id`.
+- New `ChatConversation` (`chat-conversations`) and `ChatConversationTurn` (`chat-conversation-turns`) schemas.
+- `Thread.sk` (title search trigrams) and `WatchedForum.visualData` are declared.
+- `User.abf` and `User.hs` are typed (`UserActivityByForum`, `UserHourlyStatistics`).
+
 ## 6.1.0
 
 ### Features
