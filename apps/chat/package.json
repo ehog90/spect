@@ -4,6 +4,10 @@
   "description": "SPECT chat: Claude with the SPECT MCP tools, answers streamed to the UI.",
   "private": true,
   "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "system-prompt.md"
+  ],
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\"",
