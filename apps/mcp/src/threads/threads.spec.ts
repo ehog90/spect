@@ -21,9 +21,7 @@ describe('chronology cursor', () => {
       time: new Date('2026-12-09T16:03:02.559Z'),
       disqusId: '5004',
     });
-    expect(cursor!.encode()).toBe(
-      'NjM5MzI0Mjg5ODI1NTkwMDAwfDUwMDQ',
-    );
+    expect(cursor!.encode()).toBe('NjM5MzI0Mjg5ODI1NTkwMDAwfDUwMDQ');
   });
 
   it('rejects values that are not cursors', () => {

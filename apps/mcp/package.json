@@ -4,6 +4,9 @@
   "description": "MCP server of SPECT: read-only tools, prompts and resources over the Disqus comment archive.",
   "private": true,
   "license": "UNLICENSED",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\"",

@@ -6,14 +6,20 @@ import { Model } from 'mongoose';
 /** Watched forums (`watched-forums`). */
 @Injectable()
 export class ForumDao {
-  constructor(@InjectModel(WatchedForum.name) private readonly forums: Model<WatchedForum>) {}
+  constructor(
+    @InjectModel(WatchedForum.name)
+    private readonly forums: Model<WatchedForum>,
+  ) {}
 
   getAllWatchedForums(): Promise<WatchedForum[]> {
     return this.forums.find({}).lean<WatchedForum[]>().exec();
   }
 
   getActiveWatchedForums(): Promise<WatchedForum[]> {
-    return this.forums.find({ deactivated: { $ne: true } }).lean<WatchedForum[]>().exec();
+    return this.forums
+      .find({ deactivated: { $ne: true } })
+      .lean<WatchedForum[]>()
+      .exec();
   }
 
   async getWatchedForum(disqusId: string): Promise<WatchedForum | null> {

@@ -29,9 +29,14 @@ export class ForumTools {
   @Tool({
     name: 'get_watched_forum',
     title: 'Get watched forum',
-    description: 'Get a watched Disqus forum by its Disqus ID. Fails when the forum is not watched.',
+    description:
+      'Get a watched Disqus forum by its Disqus ID. Fails when the forum is not watched.',
     inputSchema: z.object({
-      forumId: z.string().describe('Disqus forum ID (short name), for example the ForumId of a comment or thread.'),
+      forumId: z
+        .string()
+        .describe(
+          'Disqus forum ID (short name), for example the ForumId of a comment or thread.',
+        ),
     }),
     outputSchema: WatchedForumDto,
     annotations: readOnly('Get watched forum'),
@@ -55,7 +60,9 @@ export class ForumTools {
         .string()
         .nullable()
         .default(null)
-        .describe('Part of the forum name or Disqus ID, for example "présház". Omit to list all active forums.'),
+        .describe(
+          'Part of the forum name or Disqus ID, for example "présház". Omit to list all active forums.',
+        ),
     }),
     outputSchema: listOf(WatchedForumDto),
     annotations: readOnly('Search active forums by name'),
@@ -67,9 +74,15 @@ export class ForumTools {
       .filter(
         (forum) =>
           !forum.deactivated &&
-          (wanted.length === 0 || fold(forum.name).includes(wanted) || fold(forum.disqusId).includes(wanted)),
+          (wanted.length === 0 ||
+            fold(forum.name).includes(wanted) ||
+            fold(forum.disqusId).includes(wanted)),
       )
-      .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'hu', { sensitivity: 'accent' }))
+      .sort((a, b) =>
+        (a.name ?? '').localeCompare(b.name ?? '', 'hu', {
+          sensitivity: 'accent',
+        }),
+      )
       .map(toWatchedForumDto);
     return listResult(result);
   }

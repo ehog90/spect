@@ -44,15 +44,23 @@ export class McpErrorsInterceptor implements NestInterceptor {
     const name = mcp.getName() ?? '';
     return next.handle().pipe(
       catchError((error: unknown) => {
-        const expected = error instanceof ProtocolError || error instanceof HttpException;
+        const expected =
+          error instanceof ProtocolError || error instanceof HttpException;
         if (!expected) {
-          this.logger.error(`"${name}" threw an unhandled exception.`, error instanceof Error ? error.stack : error);
+          this.logger.error(
+            `"${name}" threw an unhandled exception.`,
+            error instanceof Error ? error.stack : error,
+          );
         }
         if (kind !== 'tool') {
           // The .NET server answered failed prompts and resources without naming them.
-          return throwError(() => (expected ? error : new McpError('An error occurred.')));
+          return throwError(() =>
+            expected ? error : new McpError('An error occurred.'),
+          );
         }
-        const text = expected ? (error as Error).message : `An error occurred invoking '${name}'.`;
+        const text = expected
+          ? (error as Error).message
+          : `An error occurred invoking '${name}'.`;
         return of({ content: [{ type: 'text', text }], isError: true });
       }),
     );

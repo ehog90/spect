@@ -15,7 +15,9 @@ export const resolveTimeRange = (
   if (from == null && to == null) {
     const hours = lastHours ?? 24;
     if (hours <= 0 || hours * 3_600_000 > MAX_WINDOW_MS) {
-      throw new ArgumentError(`lastHours must be greater than 0 and at most ${MAX_WINDOW_MS / 3_600_000}.`);
+      throw new ArgumentError(
+        `lastHours must be greater than 0 and at most ${MAX_WINDOW_MS / 3_600_000}.`,
+      );
     }
     return { from: new Date(now.getTime() - hours * 3_600_000), to: now };
   }
@@ -31,7 +33,9 @@ export const resolveTimeRange = (
     throw new ArgumentError('from must be earlier than to.');
   }
   if (end.getTime() - start.getTime() > MAX_WINDOW_MS) {
-    throw new ArgumentError(`The window must not exceed ${MAX_WINDOW_MS / 86_400_000} days.`);
+    throw new ArgumentError(
+      `The window must not exceed ${MAX_WINDOW_MS / 86_400_000} days.`,
+    );
   }
   return { from: start, to: end };
 };
@@ -40,9 +44,13 @@ export const resolveTimeRange = (
 export const parseIsoDate = (value: string, name: string): Date => {
   const text = value.trim();
   const hasOffset = /([zZ]|[+-]\d{2}:?\d{2})$/.test(text);
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(text) || hasOffset ? text : `${text}Z`);
+  const date = new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(text) || hasOffset ? text : `${text}Z`,
+  );
   if (Number.isNaN(date.getTime())) {
-    throw new ArgumentError(`${name} must be an ISO 8601 date-time, for example 2026-11-26T10:00:00Z.`);
+    throw new ArgumentError(
+      `${name} must be an ISO 8601 date-time, for example 2026-11-26T10:00:00Z.`,
+    );
   }
   return date;
 };

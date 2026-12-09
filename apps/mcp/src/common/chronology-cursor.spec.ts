@@ -27,4 +27,3 @@ describe('ChronologyCursor', () => {
     expect(ChronologyCursor.tryParse(value)).toBeNull();
   });
 });
-

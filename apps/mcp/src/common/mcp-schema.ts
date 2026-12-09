@@ -1,11 +1,15 @@
-import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/server';
+import type {
+  CallToolResult,
+  ToolAnnotations,
+} from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
 /**
  * Output schema of a tool that returns a list. Structured content must be an object, so the list is
  * `{ result: [...] }` there, while the text block has the bare list (as the .NET server returned it).
  */
-export const listOf = <T extends z.ZodType>(item: T) => z.object({ result: z.array(item) });
+export const listOf = <T extends z.ZodType>(item: T) =>
+  z.object({ result: z.array(item) });
 
 /** The result of a tool with a {@link listOf} output schema. */
 export const listResult = <T>(items: T[]): CallToolResult => ({

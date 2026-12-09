@@ -6,7 +6,9 @@ export const WatchedForumDto = z
     disqusId: z
       .string()
       .nullable()
-      .describe('Disqus forum ID (short name). It is the ForumId of comments and threads from the other tools.'),
+      .describe(
+        'Disqus forum ID (short name). It is the ForumId of comments and threads from the other tools.',
+      ),
     name: z.string().nullable().describe('Display name of the forum.'),
     deactivated: z
       .boolean()
