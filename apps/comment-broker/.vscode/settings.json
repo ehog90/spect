@@ -1,0 +1,10 @@
+{
+  "files.eol": "\n",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "vsicons.presets.nestjs": true,
+  "vsicons.presets.angular": false,
+  "workbench.colorTheme": "Solarized Dark",
+}
