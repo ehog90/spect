@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+*.js
+!eslintrc.js
+!jest.config.js
+*.tgz
+coverage/
+package/
+.env
+.env.*
+!.env.example

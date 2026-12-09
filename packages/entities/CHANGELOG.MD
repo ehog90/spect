@@ -1,0 +1,30 @@
+# Changelog
+
+## 6.1.0
+
+### Features
+
+- New `Robot` schema for the `robots` collection, with a unique `apiKey` field and optional `at`, `notes` and `secret` fields.
+- New exports: `Robot`, `RobotDocument`, `RobotSchema`.
+
+## 6.0.0
+
+### Breaking changes
+
+- Merged the `BackfillProgress` (`backfill_progress`) and `OutdatedUsersSnapshot`
+  (`outdated_users_snapshots`) schemas into a single `UserBackfillRun` schema. The
+  `OutdatedUsersSnapshot` schema is the base; the old schemas and their exports
+  (`BackfillProgress`, `BackfillProgressDocument`, `BackfillProgressSchema`,
+  `OutdatedUsersSnapshot`, `OutdatedUsersSnapshotDocument`, `OutdatedUsersSnapshotSchema`) are removed.
+- New exports: `UserBackfillRun`, `UserBackfillRunDocument`, `UserBackfillRunSchema`.
+- The collection is now `user_backfill_runs`. Existing documents are not migrated automatically;
+  data in `outdated_users_snapshots` must be renamed (`db.outdated_users_snapshots.renameCollection('user_backfill_runs')`)
+  and `backfill_progress` can be dropped.
+- Field changes relative to `OutdatedUsersSnapshot`:
+  - `status` now accepts `'pending' | 'counting' | 'in_progress' | 'completed' | 'failed' | 'cancelled'`
+    (`'started'` from `BackfillProgress` is not carried over; use `'in_progress'`).
+  - `totalUsers` is now nullable (`null` while counting, previously `BackfillProgress.total`).
+  - Added `updatedUsers` and `failedUsers` (previously `BackfillProgress.updated` / `failed`).
+- Field changes relative to `BackfillProgress`: `startedAt` is replaced by `createdAt`, `total` by
+  `totalUsers`, `processed` by `processedUsers`, `updated` by `updatedUsers` and `failed` by `failedUsers`.
+  `snapshotId` is now required and unique, and `jobId` is no longer unique.

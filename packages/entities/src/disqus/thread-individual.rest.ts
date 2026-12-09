@@ -1,0 +1,31 @@
+export interface DisqusIndividualThread {
+  feed: string;
+  canModerate: boolean;
+  clean_title: string;
+  dislikes: number;
+  likes: number;
+  message: string;
+  ratingsEnabled: boolean;
+  isSpam: boolean;
+  isDeleted: boolean;
+  category: string;
+  adsDisabled: boolean;
+  author: string;
+  userScore: number;
+  id: string;
+  signedLink: string;
+  createdAt: Date;
+  hasStreaming: boolean;
+  raw_message: string;
+  isClosed: boolean;
+  link: string;
+  slug: string;
+  forum: string;
+  identifiers: string[];
+  posts: number;
+  userSubscription: boolean;
+  validateAllPosts: boolean;
+  title: string;
+  canPost: boolean;
+  highlightedPost?: unknown;
+}
