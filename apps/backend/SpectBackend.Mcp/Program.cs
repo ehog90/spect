@@ -39,9 +39,9 @@ builder.Services.AddHttpClient<CommentBrokerApiClient>(client =>
 });
 
 // Pluggable geocoders with precedence (geocode_place, geocode_places): GEOCODERS is the comma-separated list in the
-// order they are tried, photon,nominatim by default (Photon first; Nominatim when Photon fails or finds nothing).
+// order they are tried, nominatim by default (set photon,nominatim to try Photon first).
 // To add a geocoder, implement IGeocoder and add a case here.
-var geocoderNames = (Environment.GetEnvironmentVariable("GEOCODERS") ?? "photon,nominatim")
+var geocoderNames = (Environment.GetEnvironmentVariable("GEOCODERS") ?? "nominatim")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     .Select(name => name.ToLowerInvariant()).Distinct().ToList();
 if (geocoderNames.Count == 0)

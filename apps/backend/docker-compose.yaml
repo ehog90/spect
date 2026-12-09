@@ -482,7 +482,7 @@ services:
         - COMMENT_BROKER_URL=http://spect-comment-broker:6700
         - MEDIA_BASE_DIR=/dm
         # Geocoders in order of precedence: the next one is used when one fails or finds nothing.
-        - GEOCODERS=${GEOCODERS:-photon,nominatim}
+        - GEOCODERS=${GEOCODERS:-nominatim}
         - PHOTON_URL=${PHOTON_URL:-https://photon.komoot.io}
         - NOMINATIM_URL=${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
     healthcheck:

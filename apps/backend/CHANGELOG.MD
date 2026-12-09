@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09-3
+
+### Changed
+- MCP: the default of `GEOCODERS` is `nominatim` only (Photon is off); set `GEOCODERS=photon,nominatim` to turn it back on.
+
 ## 2026-12-09-2
 
 ### Changed
