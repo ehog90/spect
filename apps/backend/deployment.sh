@@ -15,7 +15,7 @@ send_telegram() {
     local MESSAGE=$1
     curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
         -d chat_id="${TELEGRAM_CHAT_ID}" \
-        -d text="${MESSAGE}" > /dev/null
+        --data-urlencode text="${MESSAGE}" > /dev/null
 }
 
 send_telegram_file() {
@@ -40,13 +40,29 @@ trap 'tput cnorm 2>/dev/null; printf "\n❌ Folyamat megszakítva!\n"; rm -f "$C
 GIT_PROJECTS=("spect-user-worker" "spect-comment-broker" "spect-backend" "spect-ui" "spect-comment-stream")
 TOTAL_PROJECTS=${#GIT_PROJECTS[@]}
 
+declare -A PROJECT_EMOJIS=(
+    ["spect-user-worker"]="👷"
+    ["spect-comment-broker"]="📨"
+    ["spect-backend"]="⚙️"
+    ["spect-ui"]="🎨"
+    ["spect-comment-stream"]="🌊"
+)
+
 CHANGED_FILE=$(mktemp)
 LOG_FILE=$(mktemp)
 DONE_FILE=$(mktemp)
 BUILD_LOG=$(mktemp --suffix=.log)
 
 # --- START ÉRTESÍTÉS KÜLDÉSE ---
-send_telegram "⏳ SPECT Deployment elindult a szerveren..."
+LAST_COMMITS_INFO=""
+for PROJECT in "${GIT_PROJECTS[@]}"; do
+    INFO=$(git -C "$GIT_ROOT/$PROJECT" log -1 --format='%h - %s%n👤 %an, %ar' 2>/dev/null)
+    LAST_COMMITS_INFO+="${PROJECT_EMOJIS[$PROJECT]:-📦} ${PROJECT}"$'\n'"${INFO:-nincs klónozva}"$'\n\n'
+done
+send_telegram "⏳ SPECT Deployment elindult a szerveren...
+
+📝 Utolsó commitok:
+${LAST_COMMITS_INFO}"
 
 if [ $FORCE_MODE -eq 1 ]; then
     echo "⚠️  FORCE mód aktív."
@@ -176,6 +192,13 @@ echo "🟢 Érintett Docker szervizek elindítása..."
 docker compose up -d
 
 echo "✅ Deployment sikeresen befejeződött!"
-send_telegram "✅ SPECT Deployment SIKERES! 🚀 Frissített és újraindított szolgáltatások: ${CHANGED_SERVICES[*]}"
+SERVICES_LIST=""
+for SERVICE in "${CHANGED_SERVICES[@]}"; do
+    SERVICES_LIST+="• ${SERVICE}"$'\n'
+done
+send_telegram "✅ SPECT Deployment SIKERES! 🚀
+
+Frissített és újraindított szolgáltatások:
+${SERVICES_LIST}"
 
 rm -f "$CHANGED_FILE" "$LOG_FILE" "$DONE_FILE" "$BUILD_LOG"
