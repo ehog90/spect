@@ -37,6 +37,13 @@ done
 
 trap 'tput cnorm 2>/dev/null; printf "\n❌ Folyamat megszakítva!\n"; rm -f "$CHANGED_FILE" "$LOG_FILE" "$DONE_FILE" "$BUILD_LOG"; exit 1' INT TERM
 
+# A repók a GitHubon vannak (a régi Bitbucket cím 403-at ad). Alapból SSH; HTTPS-hez: GIT_BASE_URL=https://github.com/ehog90
+# (token a git credential helperben, vagy GIT_BASE_URL=https://<token>@github.com/ehog90).
+GIT_BASE_URL="${GIT_BASE_URL:-git@github.com:ehog90}"
+# Webhookból nincs terminál: a git/ssh ne kérjen jelszót vagy megerősítést, hanem hibázzon.
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new}"
+
 GIT_PROJECTS=("spect-user-worker" "spect-comment-broker" "spect-backend" "spect-ui" "spect-comment-stream")
 TOTAL_PROJECTS=${#GIT_PROJECTS[@]}
 
@@ -75,6 +82,8 @@ for PROJECT in "${GIT_PROJECTS[@]}"; do
         if [ -d "$PROJECT" ]; then
             cd "$PROJECT" || exit
             LOCAL_COMMIT=$(git rev-parse HEAD 2>/dev/null)
+            # A meglévő klónok a régi (Bitbucket) címet is használhatják: mindig a jelenlegire állítjuk
+            git remote set-url origin "${GIT_BASE_URL}/${PROJECT}.git" 2>/dev/null
             
             git pull --progress 2>&1 | tr '\r' '\n' | while IFS= read -r line; do
                 [ -n "$line" ] && echo "[$PROJECT] $line" >> "$LOG_FILE"
@@ -85,7 +94,7 @@ for PROJECT in "${GIT_PROJECTS[@]}"; do
                 echo "$PROJECT" >> "$CHANGED_FILE"
             fi
         else
-            git clone --progress "https://ehog90@bitbucket.org/ehog90/${PROJECT}.git" 2>&1 | tr '\r' '\n' | while IFS= read -r line; do
+            git clone --progress "${GIT_BASE_URL}/${PROJECT}.git" 2>&1 | tr '\r' '\n' | while IFS= read -r line; do
                 [ -n "$line" ] && echo "[$PROJECT] $line" >> "$LOG_FILE"
             done
             echo "$PROJECT" >> "$CHANGED_FILE"
