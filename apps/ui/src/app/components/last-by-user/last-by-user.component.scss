@@ -1,0 +1,300 @@
+:host {
+   display: block;
+}
+
+.lbu-section {
+   margin: 0.75rem 0 1rem;
+   padding: 0.8rem 1rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.lbu-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.75;
+}
+
+// Number of loaded comments; tabular digits so the title row does not jiggle while pages arrive.
+.lbu-loaded {
+   min-width: 2.2rem;
+   margin-left: auto;
+   padding: 0.1rem 0.6rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 0.75rem;
+   font-variant-numeric: tabular-nums;
+   letter-spacing: normal;
+   text-align: center;
+}
+
+// Quick filter. Always rendered (disabled until there are comments), so the header never changes height.
+.lbu-filter {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   box-sizing: border-box;
+   height: 2.4rem;
+   margin-top: 0.8rem;
+   padding: 0 0.3rem 0 0.9rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   transition:
+      background 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s ease;
+
+   &:focus-within {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+      box-shadow: 0 0 0 0.18rem rgba(var(--bs-primary-rgb), 0.3);
+   }
+
+   @media (max-width: 575.98px) {
+      height: 2.75rem;
+   }
+}
+
+.lbu-filter-disabled {
+   opacity: 0.5;
+}
+
+.lbu-filter-icon {
+   flex: 0 0 auto;
+   font-size: 0.8rem;
+   opacity: 0.7;
+}
+
+.lbu-filter-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   height: 100%;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 0;
+   outline: 0;
+   box-shadow: none;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.88rem;
+   font-weight: 600;
+   -webkit-appearance: none;
+   appearance: none;
+
+   &::placeholder {
+      color: rgba(var(--bs-primary-rgb), 0.55);
+      font-weight: 500;
+   }
+
+   &::-webkit-search-cancel-button,
+   &::-webkit-search-decoration {
+      -webkit-appearance: none;
+      display: none;
+   }
+
+   // 16px stops iOS from zooming the page when the field gets focus.
+   @media (max-width: 575.98px) {
+      font-size: 1rem;
+   }
+}
+
+.lbu-filter-clear {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 1.8rem;
+   height: 1.8rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   cursor: pointer;
+   opacity: 0.75;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      opacity: 1;
+   }
+}
+
+// Triggers the next page shortly before it scrolls into view.
+.lbu-sentinel {
+   height: 1px;
+}
+
+.lbu-end {
+   margin: 0.4rem 0 0.8rem;
+   font-size: 0.78rem;
+   font-weight: 600;
+   text-align: center;
+   opacity: 0.55;
+}
+
+.lbu-list {
+   display: flex;
+   flex-direction: column;
+   gap: 0.8rem;
+
+   regor-comment {
+      margin-bottom: 0;
+   }
+}
+
+// ── Shimmer skeleton ────────────────────────────────────────────────────
+
+.lbu-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.8rem;
+}
+
+.lbu-skeleton {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.9rem;
+   padding: 1rem 1.1rem;
+   border-radius: 1.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+}
+
+.lbu-sk-lines {
+   flex: 1;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+}
+
+// Each placeholder shimmers on its own, clipped to its own border radius.
+.lbu-sk-avatar,
+.lbu-sk-line {
+   position: relative;
+   overflow: hidden;
+   isolation: isolate;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent 20%, rgba(var(--bs-primary-rgb), 0.2) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: lbu-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
+   }
+}
+
+.lbu-sk-avatar {
+   flex: 0 0 auto;
+   width: 3rem;
+   height: 3rem;
+   border-radius: 50%;
+}
+
+.lbu-sk-line {
+   height: 1rem;
+   border-radius: 0.4rem;
+
+   &.lbu-sk-line-sm {
+      height: 0.8rem;
+      opacity: 0.7;
+   }
+}
+
+@keyframes lbu-shimmer {
+   to {
+      transform: translateX(100%);
+   }
+}
+
+// ── Empty / error state ─────────────────────────────────────────────────
+
+.lbu-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   min-height: 12rem;
+   padding: 2rem 1.5rem;
+   border-radius: 1.4rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   background: rgba(var(--bs-primary-rgb), 0.03);
+   text-align: center;
+
+   // A failed later page: compact, below the comments that did load.
+   &.lbu-empty--inline {
+      min-height: 0;
+      padding: 1rem 1.5rem;
+
+      .lbu-empty-icon {
+         width: 2.6rem;
+         height: 2.6rem;
+         margin-bottom: 0.5rem;
+      }
+
+      .lbu-empty-title {
+         font-size: 0.95rem;
+      }
+   }
+}
+
+.lbu-empty-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   margin-bottom: 0.9rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 1.3rem;
+   opacity: 0.85;
+}
+
+.lbu-empty-title {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+}
+
+.lbu-empty-action {
+   margin-top: 1rem;
+   padding: 0.45rem 1.1rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: inherit;
+   font-weight: 700;
+   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lbu-sk-avatar,
+   .lbu-sk-line {
+      &::after {
+         animation: none;
+         display: none;
+      }
+   }
+}

@@ -1,0 +1,17 @@
+div {
+  &.selector-host {
+    cursor: pointer;
+
+    &>svg {
+      $size : 3.5rem;
+      width: $size;
+      height: $size;
+
+      @media (max-width: 575.98px) {
+        $size : 3rem;
+        width: $size;
+        height: $size;
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@use '../chat-vote' as *;
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+.cvt-list {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+
+   > li {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      min-width: 0;
+   }
+}
+
+.cvt-thread {
+   @include hover-row;
+
+   display: flex;
+   flex: 1 1 auto;
+   align-items: center;
+   gap: 0.45rem;
+   min-width: 0;
+   padding: 0.3rem 0.4rem;
+   font-size: 0.8rem;
+
+   @media (pointer: coarse) {
+      min-height: 2.75rem;
+   }
+}
+
+.cvt-glyph {
+   display: inline-flex;
+   flex: 0 0 auto;
+   font-size: 0.85rem;
+}
+
+.cvt-title {
+   @include ellipsis;
+
+   font-weight: 650;
+}
+
+.cvt-counts {
+   @include counts;
+
+   margin-left: auto;
+}
+
+.cvt-up {
+   color: var(--cuv-up);
+}
+
+.cvt-down {
+   color: var(--cuv-down);
+}
+
+.cvt-ext {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 1.7rem;
+   height: 1.7rem;
+   border-radius: 999px;
+   color: inherit;
+   font-size: 0.65rem;
+   opacity: 0.55;
+
+   &:hover,
+   &:focus-visible {
+      background: rgba(var(--bs-primary-rgb), 0.12);
+      opacity: 1;
+   }
+
+   @media (pointer: coarse) {
+      width: 2.5rem;
+      height: 2.5rem;
+   }
+}

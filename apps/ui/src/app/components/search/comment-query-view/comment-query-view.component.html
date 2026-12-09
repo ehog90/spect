@@ -1,0 +1,28 @@
+@if (node(); as n) {
+   @if (n.kind === 'condition') {
+      <span class="cqv-term" [class.cqv-term-not]="n.negated">
+         @if (n.negated) {
+            <span class="cqv-not">nem</span>
+         }
+         <span class="cqv-text">{{ flatten(n.text) }}</span>
+      </span>
+   } @else {
+      <span
+         class="cqv-group"
+         [class.cqv-group-framed]="nested() || n.negated"
+         [class.cqv-group-not]="n.negated"
+      >
+         @if (n.negated) {
+            <span class="cqv-not cqv-not-group">nem</span>
+         }
+         @for (child of n.rows; track child.id; let last = $last) {
+            <regor-comment-query-view [row]="child" [nested]="true" />
+            @if (!last) {
+               <span class="cqv-op" [class.cqv-op-or]="n.op === 'or'">{{
+                  n.op === 'and' ? 'és' : 'vagy'
+               }}</span>
+            }
+         }
+      </span>
+   }
+}

@@ -1,0 +1,150 @@
+<div class="wrapper">
+   <regor-header [(sidebarOpen)]="sidebarOpen" />
+   <nav id="sidebar" [class.open]="sidebarOpen()" aria-label="Főmenü">
+      <div class="sidebar-top">
+         <regor-spect-logo [inverseColor]="true" />
+         <button type="button" class="sidebar-close" (click)="closeSidebar()" aria-label="Menü bezárása">
+            <fa-icon [icon]="['fas', 'xmark']" />
+         </button>
+      </div>
+      <div class="sidebar-scroll">
+         <a
+            class="app-ai"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLink]="['chat']"
+            (click)="closeSidebar()"
+         >
+            <span class="app-ai-icon"><fa-icon [icon]="['fas', 'wand-magic-sparkles']" /></span>
+            <span class="app-ai-title">Hector a SPECTor</span>
+            <span class="app-ai-badge">AI</span>
+         </a>
+         <div class="app-search-block">
+            <div class="app-search">
+               <fa-icon class="app-search-icon" [icon]="['fas', 'magnifying-glass']" />
+               <input
+                  type="text"
+                  class="app-search-input"
+                  [(ngModel)]="searchString"
+                  (keyup.enter)="searchInComments()"
+                  placeholder="Keresés…"
+                  aria-label="Keresés"
+                  inputmode="search"
+                  enterkeyhint="search"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+               />
+               @if (searchString) {
+                  <button
+                     type="button"
+                     class="app-search-clear"
+                     (click)="clearSearchString()"
+                     aria-label="Törlés"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               }
+            </div>
+            <div class="app-search-targets">
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="['comment-search']"
+                  [queryParams]="searchQueryParams"
+                  (click)="closeSidebar()"
+               >
+                  <fa-icon [icon]="['fas', 'comments']" /> Kommentek
+               </a>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="['user-search']"
+                  [queryParams]="searchQueryParamsForUser"
+                  (click)="closeSidebar()"
+               >
+                  <fa-icon [icon]="['fas', 'id-card']" /> Káderlapok
+               </a>
+            </div>
+         </div>
+         @for (section of menuSections; track section.title) {
+            <section class="app-menu">
+               <h2 class="app-menu-title">{{ section.title }}</h2>
+               <ul>
+                  @for (item of section.items; track item.label) {
+                     <li>
+                        <a
+                           class="app-link"
+                           routerLinkActive="active"
+                           ariaCurrentWhenActive="page"
+                           [routerLink]="item.link"
+                           (click)="closeSidebar()"
+                        >
+                           <span class="app-link-icon"><fa-icon [icon]="['fas', item.icon]" /></span>
+                           <span class="app-link-label">{{ item.label }}</span>
+                        </a>
+                     </li>
+                  }
+               </ul>
+            </section>
+         }
+      </div>
+      <div class="sidebar-foot">
+         <a
+            class="app-link"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLink]="['settings']"
+            (click)="closeSidebar()"
+         >
+            <span class="app-link-icon"><fa-icon [icon]="['fas', 'cog']" /></span>
+            <span class="app-link-label">Beállítások</span>
+            <span
+               class="app-link-badge"
+               [class.ok]="notificationStatus() === 'ENABLED'"
+               [class.error]="notificationStatus() === 'ERROR'"
+               [title]="notificationTitle"
+            >
+               @switch (notificationStatus()) {
+                  @case ('ENABLED') {
+                     <fa-icon [icon]="['fas', 'bell']" />
+                  }
+                  @case ('ERROR') {
+                     <fa-icon [icon]="['fas', 'circle-exclamation']" />
+                  }
+                  @default {
+                     <fa-icon [icon]="['fas', 'bell-slash']" />
+                  }
+               }
+            </span>
+         </a>
+         <div class="sidebar-foot-row">
+            <div
+               class="sidebar-status"
+               [class.connected]="liveDataService.connected()"
+               [title]="liveDataService.connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
+            >
+               <span class="socket-status-dot"></span>
+               <span>{{ liveDataService.connected() ? 'Élő kapcsolat' : 'Kapcsolat szünetel' }}</span>
+            </div>
+            <div class="theme-toggle" role="group" aria-label="Témaváltás">
+               @for (theme of themeService.allThemes; track theme.name) {
+                  <button
+                     type="button"
+                     [class.active]="themeService.firstActiveStyle.name === theme.name"
+                     [attr.aria-pressed]="themeService.firstActiveStyle.name === theme.name"
+                     [attr.aria-label]="theme.name === 'dark-style' ? 'Sötét téma' : 'Világos téma'"
+                     [title]="theme.name === 'dark-style' ? 'Sötét téma' : 'Világos téma'"
+                     (click)="themeService.switchStyle(theme.name)"
+                  >
+                     <fa-icon [icon]="['fas', theme.name === 'dark-style' ? 'moon' : 'sun']" />
+                  </button>
+               }
+            </div>
+         </div>
+      </div>
+   </nav>
+   <main id="content" tabindex="-1" cdkScrollable>
+      <regor-announcement />
+      <router-outlet />
+   </main>
+</div>
+<div class="overlay" [class.active]="sidebarOpen()" (click)="closeSidebar()" aria-hidden="true"></div>

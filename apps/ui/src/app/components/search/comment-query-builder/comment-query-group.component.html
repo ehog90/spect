@@ -1,0 +1,113 @@
+<div class="cqg" [class.cqg-root]="isRoot()" [class.cqg-negated]="group().negated" role="group">
+   <div class="cqg-head">
+      <button
+         type="button"
+         class="cqg-not"
+         [class.cqg-not-on]="group().negated"
+         [attr.aria-pressed]="group().negated"
+         title="A teljes csoport tagadása"
+         (click)="toggleNegated()"
+      >
+         NEM
+      </button>
+      <regor-ui-segmented
+         ariaLabel="A sorok kapcsolata"
+         [options]="opOptions"
+         [selected]="group().op"
+         (selectedChange)="setOp($event)"
+      />
+      @if (!isRoot()) {
+         <button
+            type="button"
+            class="cqg-icon-btn cqg-danger"
+            title="Csoport törlése"
+            aria-label="Csoport törlése"
+            (click)="remove.emit()"
+         >
+            <fa-icon [icon]="['fas', 'trash']" />
+         </button>
+      }
+   </div>
+
+   <ul class="cqg-rows" role="list">
+      @for (row of group().rows; track row.id; let i = $index) {
+         <li class="cqg-row">
+            @if (i > 0) {
+               <span class="cqg-joiner" [class.cqg-joiner-or]="group().op === 'or'">{{ joiner() }}</span>
+            }
+            @if (row.kind === 'condition') {
+               <div class="cqg-cond" [class.cqg-cond-negated]="row.negated">
+                  <div class="cqg-cond-head">
+                     <div class="cqg-mode" role="radiogroup" aria-label="Feltétel">
+                        <button
+                           type="button"
+                           role="radio"
+                           class="cqg-mode-btn"
+                           [class.cqg-mode-on]="!row.negated"
+                           [attr.aria-checked]="!row.negated"
+                           (click)="setConditionNegated(i, false)"
+                        >
+                           tartalmazza
+                        </button>
+                        <button
+                           type="button"
+                           role="radio"
+                           class="cqg-mode-btn cqg-mode-not"
+                           [class.cqg-mode-on]="row.negated"
+                           [attr.aria-checked]="row.negated"
+                           (click)="setConditionNegated(i, true)"
+                        >
+                           nem tartalmazza
+                        </button>
+                     </div>
+                     <button
+                        type="button"
+                        class="cqg-icon-btn cqg-danger"
+                        title="Feltétel törlése"
+                        aria-label="Feltétel törlése"
+                        (click)="removeRow(i)"
+                     >
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
+                  </div>
+                  <textarea
+                     class="cqg-input"
+                     placeholder="szöveg"
+                     aria-label="Keresendő szöveg"
+                     autocomplete="off"
+                     autocapitalize="off"
+                     spellcheck="false"
+                     [rows]="countLines(row.text)"
+                     [maxLength]="maxTextLength"
+                     [value]="row.text"
+                     (input)="setText(i, $any($event.target).value)"
+                     (keydown.control.enter)="submit.emit()"
+                     (keydown.meta.enter)="submit.emit()"
+                  ></textarea>
+               </div>
+            } @else {
+               <regor-comment-query-group
+                  [group]="row"
+                  [depth]="depth() + 1"
+                  (groupChange)="replaceRow(i, $event)"
+                  (remove)="removeRow(i)"
+                  (submit)="submit.emit()"
+               />
+            }
+         </li>
+      } @empty {
+         <li class="cqg-empty">Üres csoport: adj hozzá feltételt.</li>
+      }
+   </ul>
+
+   <div class="cqg-actions">
+      <button type="button" class="cqg-add" (click)="addCondition()">
+         <fa-icon [icon]="['fas', 'plus']" />Feltétel
+      </button>
+      @if (canNest()) {
+         <button type="button" class="cqg-add" (click)="addGroup()">
+            <fa-icon [icon]="['fas', 'plus']" />Csoport
+         </button>
+      }
+   </div>
+</div>

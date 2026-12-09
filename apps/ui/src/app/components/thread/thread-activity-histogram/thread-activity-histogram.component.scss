@@ -1,0 +1,221 @@
+:host {
+   display: block;
+   min-width: 0;
+   padding: 0.5rem 0.6rem 0.45rem;
+   border-radius: 0.8rem;
+   background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.22));
+   box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/*
+ * Collapsed until there is activity to draw. The host stays in the flow, hidden, so the viewport observer and the
+ * plot measurement keep running. The negative margin cancels the card's flex gap, which would otherwise still apply.
+ */
+:host.tah-idle {
+   height: 0;
+   margin-top: calc(-1 * var(--thread-card-gap, 0.75rem));
+   padding: 0;
+   background: none;
+   box-shadow: none;
+   overflow: hidden;
+   visibility: hidden;
+   pointer-events: none;
+}
+
+.tah {
+   display: grid;
+   grid-template-columns: auto auto minmax(0, 1fr);
+   align-items: center;
+   gap: 0.5rem;
+   color: inherit;
+
+   @media (max-width: 575.98px) {
+      gap: 0.35rem;
+   }
+}
+
+.tah-rails,
+.tah-totals {
+   display: grid;
+   grid-auto-rows: var(--tah-lane, 14px);
+   row-gap: 4px;
+   font-size: 0.62rem;
+   line-height: var(--tah-lane, 14px);
+   opacity: 0.6;
+   user-select: none;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.56rem;
+   }
+}
+
+.tah-rail {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 0.9rem;
+
+   @media (max-width: 575.98px) {
+      width: 0.75rem;
+   }
+}
+
+.tah-totals {
+   min-width: 1.4rem;
+   text-align: right;
+
+   @media (max-width: 575.98px) {
+      min-width: 1.1rem;
+   }
+
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   letter-spacing: 0.02em;
+}
+
+.tah-plot {
+   position: relative;
+   display: flex;
+   align-items: center;
+   min-width: 0;
+   /* Three lanes (14–30px each) plus the gaps; taller on large screens. */
+   --tah-plot-full: clamp(3.2rem, 1.9rem + 2.2vw, 6.2rem);
+   height: var(--tah-plot-full);
+
+   /* Phones: 11px lanes (MIN_LANE_HEIGHT) instead of 14px. */
+   @media (max-width: 575.98px) {
+      --tah-plot-full: 2.65rem;
+   }
+}
+
+/* One lane fewer: the same lane size, so two thirds of the full height minus the missing gap. */
+.tah-compact .tah-plot {
+   height: calc((2 * var(--tah-plot-full) - 4px) / 3);
+}
+
+.tah-svg {
+   display: block;
+   flex: none;
+   overflow: visible;
+   touch-action: pan-y;
+}
+
+.tah-bar {
+   transform-box: fill-box;
+   transform-origin: center;
+   animation: tah-grow 0.55s cubic-bezier(0.34, 1.4, 0.5, 1) backwards;
+}
+
+.tah-dot {
+   fill: currentColor;
+   opacity: 0.22;
+}
+
+.tah-hover-col {
+   fill: currentColor;
+   opacity: 0.14;
+}
+
+.tah-start {
+   stroke: currentColor;
+   stroke-width: 1;
+   stroke-dasharray: 2 2;
+   opacity: 0.4;
+   vector-effect: non-scaling-stroke;
+}
+
+.tah-has-hover {
+   .tah-bar {
+      opacity: 0.38;
+   }
+
+   .tah-col-hovered .tah-bar {
+      opacity: 1;
+   }
+}
+
+.tah-tip {
+   display: grid;
+   gap: 0.2rem;
+   padding: 0.5rem 0.75rem;
+   border-radius: 0.8rem;
+   border: 1px solid rgba(255, 255, 255, 0.35);
+   /* Fallback when no forum colours are set; the forum background (inline) overrides it, the light sheen lifts it. */
+   background-color: #3a4152;
+   background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+   color: #fff;
+   box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0.8rem 1.8rem -0.6rem rgba(0, 0, 0, 0.5);
+   font-size: 0.74rem;
+   line-height: 1.3;
+   white-space: nowrap;
+   pointer-events: none;
+   animation: tah-tip-in 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.tah-tip-time {
+   padding-bottom: 0.25rem;
+   margin-bottom: 0.05rem;
+   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   letter-spacing: 0.01em;
+}
+
+.tah-tip-row {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   font-variant-numeric: tabular-nums;
+
+   fa-icon {
+      width: 0.9rem;
+      opacity: 0.85;
+   }
+
+   b {
+      min-width: 1ch;
+      font-weight: 800;
+   }
+
+   span {
+      opacity: 0.85;
+   }
+}
+
+.tah-tip-row-muted {
+   opacity: 0.6;
+}
+@keyframes tah-grow {
+   from {
+      transform: scaleY(0.15);
+      opacity: 0;
+   }
+
+   to {
+      transform: scaleY(1);
+   }
+}
+
+@keyframes tah-tip-in {
+   from {
+      opacity: 0;
+      transform: translateY(3px);
+   }
+
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .tah-bar,
+   .tah-tip {
+      animation: none;
+   }
+}

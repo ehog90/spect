@@ -1,0 +1,74 @@
+:host {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   pointer-events: none;
+}
+
+.flow-item {
+   position: absolute;
+   left: 0;
+   opacity: 0;
+   will-change: transform, opacity;
+   animation: flow-travel var(--flow-duration) linear forwards;
+}
+
+.flow-badge {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: var(--flow-size);
+   height: var(--flow-size);
+   border-radius: 50%;
+   background: rgba(var(--bs-dark-rgb), 0.45);
+   color: var(--bs-primary);
+   font-size: calc(var(--flow-size) * 0.48);
+   line-height: 1;
+   box-shadow: 0 0.08rem 0.3rem rgba(0, 0, 0, 0.22);
+   animation: flow-bob var(--flow-bob-duration) ease-in-out var(--flow-bob-delay) infinite alternate;
+}
+
+.flow-thumb {
+   display: block;
+   width: 78%;
+   height: 78%;
+   object-fit: cover;
+   border-radius: 50%;
+}
+
+@keyframes flow-travel {
+   0% {
+      transform: translateX(-3rem) scale(0.6);
+      opacity: 0;
+   }
+
+   6% {
+      transform: translateX(2vw) scale(1);
+      opacity: 0.95;
+   }
+
+   85% {
+      opacity: 0.95;
+   }
+
+   100% {
+      transform: translateX(calc(100vw + 3rem)) scale(0.85);
+      opacity: 0;
+   }
+}
+
+@keyframes flow-bob {
+   from {
+      transform: translateY(-24%);
+   }
+
+   to {
+      transform: translateY(24%);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   :host {
+      display: none;
+   }
+}

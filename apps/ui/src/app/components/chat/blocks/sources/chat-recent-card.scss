@@ -1,0 +1,200 @@
+@use '../votes/chat-vote' as *;
+
+// The views of the chat's "recent" blocks (`lastActiveUsers`, `lastActiveThreads`), inside the shared
+// `regor-chat-block` frame: the lists, their tiles and states, and the condensed views.
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+// #region Body and states
+
+.crc-body {
+   display: flex;
+   flex-direction: column;
+   gap: 0.9rem;
+   min-width: 0;
+}
+
+.crc-section {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   min-width: 0;
+   margin: 0;
+}
+
+.crc-section-title {
+   @include section-title;
+
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   opacity: 0.75;
+
+   .crc-section-name {
+      @include ellipsis;
+   }
+
+   .crc-section-count {
+      padding: 0.05rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(var(--bs-primary-rgb), 0.1);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+   }
+}
+
+.crc-empty {
+   @include empty;
+}
+
+.crc-error {
+   @include empty;
+
+   flex-wrap: wrap;
+
+   button {
+      @include pill-btn;
+   }
+}
+
+.crc-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+}
+
+.crc-skeleton {
+   height: 3rem;
+   border-radius: 0.85rem;
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.1) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: crc-sweep 1.4s ease-in-out infinite;
+
+   &:nth-child(2) {
+      opacity: 0.7;
+   }
+
+   &:nth-child(3) {
+      opacity: 0.45;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes crc-sweep {
+   from {
+      background-position:
+         100% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -50% 0,
+         0 0;
+   }
+}
+
+// A tile in a list: a soft surface that highlights on hover.
+.crc-tile {
+   @include focus-ring;
+
+   position: relative;
+   display: flex;
+   align-items: center;
+   gap: 0.65rem;
+   box-sizing: border-box;
+   width: 100%;
+   min-width: 0;
+   min-height: 3rem;
+   padding: 0.5rem 0.7rem;
+   overflow: hidden;
+   border: 1px solid transparent;
+   border-radius: 0.85rem;
+   background: var(--cuv-soft);
+   color: inherit;
+   font: inherit;
+   text-align: left;
+   text-decoration: none;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+   &:hover {
+      border-color: var(--cuv-line);
+      background: var(--cuv-hover);
+   }
+
+   @media (pointer: coarse) {
+      min-height: 3.25rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
+// Small "12 · 5 perce" details on the right of a tile.
+.crc-meta {
+   display: flex;
+   flex: 0 0 auto;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.1rem;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.crc-count {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.3rem;
+   padding: 0.1rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.74rem;
+   font-weight: 800;
+
+   fa-icon {
+      font-size: 0.62rem;
+      opacity: 0.7;
+   }
+}
+
+.crc-time {
+   font-size: 0.68rem;
+   font-weight: 600;
+   opacity: 0.6;
+}
+
+// #endregion Body and states
+
+// #region Condensed view
+
+.crc-mini {
+   @include mini-row;
+}
+
+.crc-mini-faces {
+   @include mini-faces(1.75rem);
+}
+
+.crc-mini-note {
+   @include mini-note;
+}
+
+.crc-mini-loading {
+   @include mini-loading;
+
+   flex: 1 1 auto;
+}
+
+// #endregion Condensed view

@@ -1,0 +1,134 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Comment } from '@app/types/comment.type';
+import { CommentDataService } from '@services/data/comment-data.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
+import { LiveDataService } from '@services/live-data.service';
+import { appendUniqueComment, prependUniqueComment } from '@helpers/comment.helper';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
+import { CommentsWithPaginationComponent } from '../comments-with-pagination/comments-with-pagination.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
+
+@UntilDestroy()
+@Component({
+   selector: 'regor-latest-regorings-child',
+   template: `
+      <div class="lrc-toolbar">
+         <regor-ui-button
+            [icon]="['fas', 'arrows-rotate']"
+            [disabled]="streamMonitor().isActive"
+            (click)="resetAndUpdate()"
+         >
+            <span class="lrc-refresh-label">Frissítés</span>
+         </regor-ui-button>
+      </div>
+      @if (latestRegorings()?.length === 0 && !streamMonitor().isActive) {
+         <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings() }}</h5>
+      }
+      <regor-comments-with-pagination
+         [limit]="limit"
+         [offset]="offset()"
+         [comments]="latestRegorings()"
+         [streamMonitor]="streamMonitor"
+         [hasMoreResults]="hasMoreResults()"
+         [highlights]="regorHighlights()"
+         (nextPage)="incrementOffset(); getRegorings()"
+      />
+   `,
+   styleUrls: ['./latest-regorings-child.component.scss'],
+   imports: [CommentsWithPaginationComponent, UiButtonComponent],
+})
+export class LatestRegoringsChildComponent implements OnInit {
+   private essentialDataService = inject(EssentialDataService);
+   private commentDataService = inject(CommentDataService);
+   private liveDataService = inject(LiveDataService);
+   private activatedRoute = inject(ActivatedRoute);
+
+   // #region Properties (7)
+
+   public forumId: string | null = null;
+   public hasMoreResults = signal(false);
+   public latestRegorings = signal<Comment[] | null>(null);
+   public limit = 100;
+   public offset = signal(0);
+   // TODO: Create a backend service for this.
+   public regorHighlights = signal<string[] | null>([]);
+   public streamMonitor = createMonitorSignal();
+
+   // #endregion Properties (7)
+
+   // #region Constructors (1)
+
+   constructor() {}
+
+   // #endregion Constructors (1)
+
+   // #region Public Methods (4)
+
+   public getRegorings() {
+      if (!this.forumId) {
+         return;
+      }
+      let count = 0;
+      return this.commentDataService
+         .getLastRegoringsStream(this.forumId, this.limit, this.offset())
+         .pipe(monitorSignal(this.streamMonitor))
+         .subscribe({
+            next: (regoring) => {
+               this.latestRegorings.update((regorings) => appendUniqueComment(regorings ?? [], regoring));
+               count++;
+            },
+            complete: () => {
+               this.hasMoreResults.set(count === this.limit);
+            },
+         });
+   }
+
+   public incrementOffset() {
+      this.offset.update((offset) => offset + this.limit);
+   }
+
+   public ngOnInit() {
+      // The regorings room is owned by the header's live-icon-flow; we only subscribe here.
+      this.liveDataService.regoringEvents
+         .pipe(untilDestroyed(this))
+         .subscribe((regoring) => this.addLiveRegoring(regoring));
+      this.activatedRoute.params.subscribe((params) => {
+         this.hasMoreResults.set(true);
+         this.offset.set(0);
+         this.latestRegorings.set(null);
+         this.forumId = params.forumId;
+         this.essentialDataService
+            .getRegorAllTokens()
+            .pipe(monitorSignal(this.streamMonitor))
+            .subscribe((regorAllTokens) => {
+               this.regorHighlights.set(regorAllTokens.map((x) => x.token));
+               this.getRegorings();
+            });
+      });
+   }
+
+   public resetAndUpdate() {
+      this.latestRegorings.set([]);
+      this.offset.set(0);
+      this.getRegorings();
+   }
+
+   // #endregion Public Methods (4)
+
+   // #region Private Methods (1)
+
+   private addLiveRegoring(regoring: Comment) {
+      const latestRegorings = this.latestRegorings();
+      if (latestRegorings === null) {
+         return;
+      }
+      if (this.forumId && this.forumId !== 'all' && regoring.forumId !== this.forumId) {
+         return;
+      }
+      this.latestRegorings.set(prependUniqueComment(latestRegorings, regoring));
+   }
+
+   // #endregion Private Methods (1)
+}

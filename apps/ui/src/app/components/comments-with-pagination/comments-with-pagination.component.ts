@@ -1,0 +1,58 @@
+import { Component, OnInit, output, input } from '@angular/core';
+import { Comment } from '@app/types/comment.type';
+import { CommentComponent } from '../comment/comment.component';
+import { createMonitorSignal } from '@rx/stream-monitor';
+@Component({
+   selector: 'regor-comments-with-pagination',
+   template: `
+      @for (comment of comments(); track comment.commentBody.disqusId) {
+         <regor-comment animate.enter="regoring-arrival" [comment]="comment" [highlights]="highlights()" />
+      }
+
+      @if (streamMonitor()().isActive) {
+         <div class="shimmer mb-4" aria-hidden="true"></div>
+      }
+      @if (!streamMonitor()().isActive && comments() !== null && comments().length > 0) {
+         <div class="card text-white bg-dark mb-4">
+            <div class="card-header text-center">
+               @if (!hasMoreResults()) {
+                  <h5 class="text-primary">Ennyi volt.</h5>
+               }
+               @if (hasMoreResults()) {
+                  <button class="btn btn-lg btn-primary" (click)="nextPage.emit(true)">
+                     Még többet akarok!
+                  </button>
+               }
+            </div>
+         </div>
+      }
+   `,
+   styleUrls: ['./comments-with-pagination.component.scss'],
+   imports: [CommentComponent],
+})
+export class CommentsWithPaginationComponent implements OnInit {
+   // #region Properties (7)
+
+   public readonly comments = input<Comment[]>([]);
+   public readonly hasMoreResults = input(false);
+   public readonly highlights = input<string[] | null>(undefined);
+   public readonly limit = input(0);
+   // #endregion Public Methods (1)
+   public nextPage = output<boolean>();
+   public readonly offset = input(0);
+   public readonly streamMonitor = input(createMonitorSignal());
+
+   // #endregion Properties (7)
+
+   // #region Constructors (1)
+
+   constructor() {}
+
+   // #endregion Constructors (1)
+
+   // #region Public Methods (1)
+
+   public ngOnInit() {}
+
+   // #endregion Public Methods (1)
+}

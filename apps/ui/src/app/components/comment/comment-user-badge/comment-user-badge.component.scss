@@ -1,0 +1,266 @@
+@use 'sass:math';
+@use '../../../../styling/_variables/variables.nontheme' as *;
+
+$glass-inset: 0.2rem;
+$avatar-size: $toolbar-height * 0.9 * 1.15;
+$avatar-size-sm: $toolbar-height * 0.8;
+
+:host {
+   display: flex;
+   align-items: center;
+   flex: 1 1 auto;
+   width: 100%;
+   min-width: 0;
+}
+
+.badge {
+   position: relative;
+   isolation: isolate;
+   display: flex;
+   flex: 1 1 auto;
+   align-items: center;
+   gap: math.div($toolbar-height, 8);
+   min-width: 0;
+   // The padding gives the glass pill room around its content; the negative margin keeps the content where it was.
+   padding: $glass-inset;
+   margin: -$glass-inset;
+   // The voters wrap onto a row of their own; the picture, name and actions keep the first row.
+   flex-wrap: wrap;
+   row-gap: 0.25rem;
+   // Where the name starts, for the voter row to line up with.
+   --vs-indent: #{$avatar-size + math.div($toolbar-height, 8)};
+   // A fixed radius, so the pill's corners look the same with or without the voter row.
+   border-radius: math.div($avatar-size, 2) + $glass-inset;
+   transition: color 0.35s ease;
+
+   @media (max-width: 575.98px) {
+      --vs-indent: #{$avatar-size-sm + math.div($toolbar-height, 8)};
+      border-radius: math.div($avatar-size-sm, 2) + $glass-inset;
+   }
+
+   &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border: 1px solid transparent;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+   }
+}
+
+.badge.badge-plain {
+   --vs-indent: 0px;
+}
+
+.badge-glass {
+   color: var(--badge-light);
+   text-shadow: 0 1px 2px color-mix(in srgb, var(--badge-dark) 80%, transparent);
+   // The comment time dims its secondary parts; keep them legible on the tinted glass.
+   --ct-muted-opacity: 0.85;
+
+   &::before {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--badge-light) 45%, transparent);
+      // Fill and sheen opacities mirror GLASS_FILL_ALPHA / GLASS_SHEEN_ALPHA in utils/avatar-palette.ts,
+      // which the contrast check is computed against.
+      background-color: color-mix(in srgb, var(--badge-dark) 90%, transparent);
+      background-image:
+         linear-gradient(135deg, color-mix(in srgb, var(--badge-light) 10%, transparent), transparent 55%),
+         radial-gradient(
+            120% 140% at 100% 100%,
+            color-mix(in srgb, var(--badge-dark) 45%, transparent),
+            transparent 70%
+         );
+      -webkit-backdrop-filter: blur(12px) saturate(170%);
+      backdrop-filter: blur(12px) saturate(170%);
+      box-shadow:
+         inset 0 1px 0 color-mix(in srgb, var(--badge-light) 40%, transparent),
+         inset 0 -1px 0 color-mix(in srgb, var(--badge-dark) 50%, transparent),
+         0 0.5rem 1.2rem -0.7rem color-mix(in srgb, var(--badge-dark) 85%, transparent);
+   }
+}
+
+.avatar {
+   position: relative;
+   flex: 0 0 auto;
+   box-sizing: border-box;
+   width: $avatar-size;
+   height: $avatar-size;
+   border-radius: 50%;
+   overflow: hidden;
+   background-color: rgba(255, 255, 255, 0.14);
+   background-position: center;
+   background-repeat: no-repeat;
+   background-size: 62% 62%;
+   transition: border-color 0.35s ease;
+
+   @media (max-width: 575.98px) {
+      width: $avatar-size-sm;
+      height: $avatar-size-sm;
+   }
+}
+
+.avatar-image {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   opacity: 0;
+   transition: opacity 0.3s ease;
+
+   .avatar-loaded > & {
+      opacity: 1;
+   }
+}
+
+.meta {
+   display: flex;
+   flex: 1 1 0;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.1rem;
+   min-width: 0;
+   max-width: 100%;
+   padding: 0;
+   transition: color 0.35s ease;
+
+   @media (max-width: 575.98px) {
+      gap: 0;
+   }
+}
+
+.meta-row.user {
+   display: flex;
+   align-items: center;
+   min-width: 0;
+   max-width: 100%;
+   font-size: $toolbar-height * 0.42;
+   font-weight: 700;
+   letter-spacing: -0.005em;
+   line-height: 1.2;
+
+   @media (max-width: 575.98px) {
+      font-size: $toolbar-height * 0.34;
+   }
+}
+
+// One row: the block chip shrinks (and drops its expiry) instead of wrapping under the time.
+.meta-time {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   max-width: 100%;
+
+   regor-comment-time {
+      flex: 0 0 auto;
+   }
+
+   regor-comment-block-chip {
+      flex: 0 1 auto;
+   }
+}
+
+.name {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.meta-icon {
+   flex: 0 0 auto;
+   margin-left: 0.25rem;
+   margin-right: 0.2rem;
+}
+
+.name-switcher {
+   cursor: pointer;
+}
+
+.badge-actions {
+   display: flex;
+   align-items: center;
+   flex: 0 0 auto;
+   margin-left: auto;
+   padding-left: 0.25rem;
+
+   &:empty {
+      display: none;
+   }
+}
+
+:host(.compact) {
+   .badge {
+      gap: 0.4rem;
+      --vs-indent: 2.15rem;
+
+      @media (max-width: 575.98px) {
+         --vs-indent: 2rem;
+      }
+   }
+
+   .badge.badge-plain {
+      --vs-indent: 0px;
+   }
+
+   .badge-actions {
+      gap: 0.3rem;
+   }
+   // The card is already tinted by the same palette, so the pill drops its own glass, border and shadow.
+   .badge-glass {
+      text-shadow: none;
+
+      &::before {
+         border-color: transparent;
+         background: none;
+         box-shadow: none;
+         -webkit-backdrop-filter: none;
+         backdrop-filter: none;
+      }
+   }
+
+   .avatar {
+      width: 1.75rem;
+      height: 1.75rem;
+      // A soft ring instead of a hard coloured outline.
+      border: 0 !important;
+      box-shadow: 0 0 0 0.12rem color-mix(in srgb, currentColor 55%, transparent);
+
+      @media (max-width: 575.98px) {
+         width: 1.6rem;
+         height: 1.6rem;
+      }
+   }
+
+   .meta {
+      flex-direction: row;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+   }
+
+   // The name gives way first, so the block chip next to the time keeps its pill.
+   .meta-row.user {
+      flex: 0 20 auto;
+      font-size: 0.84rem;
+      line-height: 1.15;
+
+      @media (max-width: 575.98px) {
+         font-size: 0.8rem;
+      }
+   }
+
+   regor-comment-time {
+      flex: 0 0 auto;
+      font-size: 0.68rem;
+   }
+
+   .meta-time {
+      flex: 0 1 auto;
+   }
+}

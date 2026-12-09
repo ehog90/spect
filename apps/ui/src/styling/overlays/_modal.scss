@@ -1,0 +1,277 @@
+/* Modal panel: a bordered, centered dialog over a moderate backdrop; a bottom sheet on phones.
+   Body-attached; one .regor-modal per open dialog. */
+.regor-modal {
+   position: fixed;
+   inset: 0;
+   z-index: 10000;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 1rem;
+   overflow: hidden;
+   overscroll-behavior: contain;
+   background: rgba(8, 10, 14, calc(0.55 * var(--regor-modal-fade, 1)));
+   -webkit-backdrop-filter: blur(6px);
+   backdrop-filter: blur(6px);
+   animation: regor-modal-fade 0.15s ease-out;
+   contain: layout paint style;
+
+   &__dialog {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 42rem;
+      max-height: min(92dvh, 56rem);
+      overflow: hidden;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
+      background:
+         linear-gradient(160deg, rgba(var(--bs-primary-rgb), 0.08), transparent 40%),
+         var(--bs-body-bg, #14161b);
+      box-shadow:
+         0 2rem 4rem -1.2rem rgba(0, 0, 0, 0.75),
+         inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: regor-modal-pop 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+   }
+
+   &--lg &__dialog,
+   &--xl &__dialog,
+   &--side &__dialog {
+      max-width: 64rem;
+   }
+
+   &--tinted &__dialog {
+      background:
+         linear-gradient(160deg, rgba(var(--bs-primary-rgb), 0.12), transparent 45%), var(--modal-dark);
+      border-color: rgba(var(--bs-primary-rgb), 0.35);
+   }
+
+   &--tinted &__content {
+      scrollbar-color: rgba(var(--bs-primary-rgb), 0.45) transparent;
+   }
+
+   &__bar {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1rem 0.9rem 1.4rem;
+      border-bottom: 1px solid rgba(var(--bs-primary-rgb), 0.14);
+   }
+
+   &__title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--bs-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   &__close {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+      background: rgba(var(--bs-primary-rgb), 0.08);
+      font-size: 1rem;
+      color: var(--bs-primary);
+      cursor: pointer;
+      transition:
+         background 0.2s ease,
+         transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+      &:hover {
+         background: rgba(var(--bs-primary-rgb), 0.2);
+         transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+         outline: none;
+         box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.25);
+      }
+   }
+
+   &__content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 1rem 1.2rem 1.2rem;
+
+      &--flush {
+         padding: 0;
+      }
+   }
+}
+
+body.regor-modal-open {
+   overflow: hidden;
+}
+
+@keyframes regor-modal-fade {
+   from {
+      opacity: 0;
+   }
+
+   to {
+      opacity: 1;
+   }
+}
+
+@keyframes regor-modal-pop {
+   from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.97);
+   }
+
+   to {
+      opacity: 1;
+      transform: none;
+   }
+}
+
+@keyframes regor-modal-side {
+   from {
+      transform: translateX(100%);
+   }
+
+   to {
+      transform: none;
+   }
+}
+
+@keyframes regor-modal-sheet {
+   from {
+      transform: translateY(100%);
+   }
+
+   to {
+      transform: none;
+   }
+}
+
+@media (max-width: 575.98px) {
+   .regor-modal {
+      align-items: flex-end;
+      padding: 0;
+
+      &__dialog,
+      &--lg &__dialog,
+      &--xl &__dialog,
+      &--side &__dialog {
+         max-width: none;
+         max-height: 94dvh;
+         padding-bottom: env(safe-area-inset-bottom, 0px);
+         border-radius: 1.5rem 1.5rem 0 0;
+         border-bottom: 0;
+         animation: regor-modal-sheet 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+
+      &__bar {
+         padding: 1.3rem 0.8rem 0.75rem 1.1rem;
+         // The header is the drag handle for swipe-to-dismiss.
+         touch-action: none;
+         cursor: grab;
+
+         // Grabber hinting that the sheet can be dismissed.
+         &::before {
+            content: '';
+            position: absolute;
+            top: 0.45rem;
+            left: 50%;
+            width: 2.5rem;
+            height: 0.28rem;
+            border-radius: 999px;
+            background: rgba(var(--bs-primary-rgb), 0.3);
+            transform: translateX(-50%);
+         }
+      }
+
+      &__title {
+         font-size: 1.05rem;
+      }
+
+      &__content {
+         padding: 0.8rem 0.9rem 1rem;
+
+         &--flush {
+            padding: 0;
+         }
+
+         // Fixed-height sheets: the content takes the leftover height so the viewer can fill it.
+         &--fill {
+            display: flex;
+            flex-direction: column;
+         }
+      }
+
+      &__dialog--fill {
+         height: 94dvh;
+      }
+   }
+}
+
+/* Large screens: `xl` modals become a wide, fixed-height workspace so content can lay out in columns. */
+@media (min-width: 1200px) {
+   .regor-modal--xl .regor-modal__dialog {
+      max-width: min(100%, 100rem);
+      height: min(92dvh, 60rem);
+   }
+
+   .regor-modal--xl .regor-modal__content {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+   }
+}
+
+/* Very large screens: `side` modals become a full-height panel floating from the right. */
+@media (min-width: 1200px) {
+   .regor-modal--side {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+      background: rgba(8, 10, 14, calc(0.25 * var(--regor-modal-fade, 1)));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+   }
+
+   // Flush to the top, right and bottom edges: a docked drawer, not a floating card.
+   .regor-modal--side .regor-modal__dialog {
+      width: clamp(44rem, 48vw, 100rem);
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      border-width: 0 0 0 1px;
+      box-shadow: -1.5rem 0 3rem -1rem rgba(0, 0, 0, 0.6);
+      animation: regor-modal-side 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+   }
+
+   .regor-modal--side .regor-modal__bar {
+      padding: 1rem 1.2rem 0.9rem 1.6rem;
+   }
+
+   .regor-modal--side .regor-modal__content {
+      padding: 1.2rem 1.6rem 1.6rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .regor-modal__dialog,
+   .regor-modal--side .regor-modal__dialog {
+      animation: none;
+   }
+}

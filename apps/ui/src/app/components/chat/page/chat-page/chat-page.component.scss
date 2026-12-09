@@ -1,0 +1,1668 @@
+@use '../../../../../styling/mixins' as *;
+// The header above `#content` and `#content`'s top padding: in the classic shell (keep in sync with app-shell's
+// `$navbar-height`), or the full-screen layout's own (`:host(.standalone)`). The page scrolls inside `#content`, which
+// starts below the header, so sticky offsets are measured from there; heights still subtract the header.
+$navbar-height: var(--chat-top-offset, 4.25rem);
+$content-padding-top: var(--chat-pad-top, 1.2rem);
+$phone: 575.98px;
+
+// Questions and answers share one text style.
+@mixin message-text {
+   font-size: 0.875rem;
+   font-weight: 600;
+   line-height: 1.5;
+}
+
+// Only the theme's own colours: the primary ink and tints of it, like the rest of the app.
+:host {
+   --tint: rgba(var(--bs-primary-rgb), 0.07);
+   --tint-strong: rgba(var(--bs-primary-rgb), 0.13);
+   --hairline: rgba(var(--bs-primary-rgb), 0.16);
+   --raised: color-mix(in srgb, var(--bs-body-bg) 94%, var(--bs-primary));
+
+   // Own stacking context, so the backdrop (z-index -1) sits behind the chat but above the page's background.
+   position: relative;
+   isolation: isolate;
+   display: block;
+   color: var(--bs-primary);
+}
+
+// #region Frog
+
+// The frogs are single-colour drawings; as masks they take the theme's ink, in light and dark alike. The chat uses the
+// Hector frog everywhere: the answers' avatar, the greeting and the backdrop.
+@mixin frog-mask($file: 'regorfrog_ai.svg') {
+   mask: url('/assets/#{$file}') center / contain no-repeat;
+}
+
+.frog {
+   @include frog-mask;
+
+   display: block;
+   width: 100%;
+   height: 100%;
+   background: currentColor;
+}
+
+// The plain regorfrog as a tool's icon: sized like a Font Awesome icon, in the text colour.
+.tool-frog {
+   @include frog-mask('regorfrog.svg');
+
+   display: inline-block;
+   width: 1.1em;
+   height: 1.1em;
+   background: currentColor;
+   vertical-align: -0.2em;
+}
+
+// Takes no room: a viewport-tall sticky layer pulled up by its own height, so it stays put while the chat scrolls
+// (unlike `background-attachment: fixed`, which iOS ignores) and is clipped to the chat's column, not the sidebar.
+.chat-backdrop {
+   position: sticky;
+   top: 0;
+   z-index: -1;
+   height: calc(100vh - #{$navbar-height});
+   height: calc(100svh - #{$navbar-height});
+   // The visible area (above the on-screen keyboard, see `VisualViewportService`), so the frog stays centred in it.
+   height: calc(var(--vv-height, 100svh) - #{$navbar-height});
+   // Starts at the very top of the page's scroll area (cancelling `#content`'s top padding), so it ends exactly at
+   // the bottom of the screen instead of hanging over it and making an empty chat scrollable.
+   margin-top: calc(-1 * #{$content-padding-top});
+   margin-bottom: calc(-100vh + #{$navbar-height} + #{$content-padding-top});
+   margin-bottom: calc(-100svh + #{$navbar-height} + #{$content-padding-top});
+   margin-bottom: calc(-1 * var(--vv-height, 100svh) + #{$navbar-height} + #{$content-padding-top});
+   overflow: hidden;
+   pointer-events: none;
+   contain: strict;
+}
+
+// A slow, breathing halo behind the frog.
+.chat-backdrop-glow {
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   width: min(110vmin, 60rem);
+   aspect-ratio: 1;
+   background: radial-gradient(closest-side, rgba(var(--bs-primary-rgb), 0.07), transparent 70%);
+   translate: -50% -50%;
+   animation: frog-glow 9s ease-in-out infinite;
+}
+
+// The frog itself, barely there: a gradient through the mask, fading out at the bottom, drifting a little.
+.chat-backdrop-frog {
+   @include frog-mask;
+
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   width: min(68vmin, 34rem);
+   aspect-ratio: 1141 / 1140;
+   background: linear-gradient(
+      170deg,
+      rgba(var(--bs-primary-rgb), 0.08),
+      rgba(var(--bs-primary-rgb), 0.035) 55%,
+      rgba(var(--bs-primary-rgb), 0) 95%
+   );
+   translate: -50% -50%;
+   animation: frog-drift 14s ease-in-out infinite;
+}
+
+// While the chat is talking, the frog steps further back so the answers stay easy to read.
+.chat-backdrop:not(.chat-backdrop-empty) .chat-backdrop-frog {
+   opacity: 0.6;
+}
+
+// Phones: the greeting and the answers take the whole width, so the frog sits higher, narrower and fainter, clear of
+// the composer at the bottom.
+@media (max-width: $phone) {
+   .chat-backdrop-frog {
+      top: 40%;
+      width: 82vw;
+   }
+
+   .chat-backdrop-glow {
+      top: 40%;
+      width: 130vw;
+   }
+
+   .chat-backdrop:not(.chat-backdrop-empty) .chat-backdrop-frog {
+      opacity: 0.45;
+   }
+}
+
+@keyframes frog-drift {
+   0%,
+   100% {
+      transform: translateY(0) rotate(-1.5deg);
+   }
+
+   50% {
+      transform: translateY(-1.2rem) rotate(1.5deg);
+   }
+}
+
+@keyframes frog-glow {
+   0%,
+   100% {
+      opacity: 0.7;
+      scale: 0.92;
+   }
+
+   50% {
+      opacity: 1;
+      scale: 1.05;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chat-backdrop-frog,
+   .chat-backdrop-glow {
+      animation: none;
+   }
+}
+
+// #endregion Frog
+
+.chat {
+   display: flex;
+   flex-direction: column;
+   width: 100%;
+   // Fills the screen below the navbar, so the composer sits at the bottom even when the chat is short.
+   // `vh` for browsers without the dynamic units; `svh` (smallest viewport, iOS toolbars shown) keeps the composer
+   // above Safari's bottom bar; `dvh` follows the toolbars where supported.
+   min-height: calc(100vh - #{$navbar-height} - 1.7rem);
+   min-height: calc(100svh - #{$navbar-height} - 1.7rem);
+   min-height: calc(100dvh - #{$navbar-height} - 1.7rem);
+   // What is really visible: iOS does not shrink `dvh` for the on-screen keyboard (`VisualViewportService`).
+   min-height: calc(var(--vv-height, 100dvh) - #{$navbar-height} - 1.7rem);
+}
+
+// #region Welcome
+
+.chat-welcome {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   // The bottom padding keeps the floating bar clear of the facts card.
+   padding: 1.5rem 0 3.6rem;
+   text-align: center;
+
+   // On phones the greeting sits low, right above the composer.
+   @media (max-width: $phone) {
+      justify-content: flex-end;
+      // The composer is fixed to the screen bottom, so leave room for it.
+      padding: 0.5rem 0 6.5rem;
+   }
+}
+
+// The frog above the greeting, in full ink.
+.chat-welcome-frog {
+   @include frog-mask;
+
+   width: clamp(4.5rem, 14vw, 6.5rem);
+   aspect-ratio: 1141 / 1140;
+   margin-bottom: 0.9rem;
+   background: var(--bs-primary);
+   animation: frog-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+   @media (max-width: $phone) {
+      width: 4rem;
+      margin-bottom: 0.6rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes frog-in {
+   from {
+      opacity: 0;
+      scale: 0.7;
+      translate: 0 0.6rem;
+   }
+}
+
+.chat-welcome-title {
+   margin: 0;
+   font-size: clamp(1.4rem, 4.5vw, 2.2rem);
+   font-weight: 800;
+   letter-spacing: -0.035em;
+}
+
+.chat-welcome-text {
+   max-width: 30rem;
+   margin: 0.45rem 0 1.5rem;
+   font-size: 0.92rem;
+   font-weight: 500;
+   opacity: 0.6;
+
+   @media (max-width: $phone) {
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+   }
+}
+
+// A shortcut to the `/user` command under the greeting: one tap instead of hunting for the slash on a phone keyboard.
+.chat-welcome-cmd {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   max-width: 100%;
+   min-height: 2.75rem;
+   margin: 0 0 1.4rem;
+   padding: 0.35rem 1rem 0.35rem 0.4rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--bs-body-bg) 60%, transparent);
+   backdrop-filter: blur(12px);
+   -webkit-backdrop-filter: blur(12px);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      transform 0.12s ease;
+
+   code {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bs-primary);
+      color: var(--bs-body-bg);
+      font-size: 0.75rem;
+      font-weight: 800;
+   }
+
+   > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.8;
+   }
+
+   &:hover {
+      background: var(--tint-strong);
+   }
+
+   &:active {
+      transform: scale(0.97);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.chat-keyboard .chat-welcome-cmd {
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
+// The verdict under the greeting: a short rule, then the line itself.
+.chat-verdict {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.7rem;
+   margin: 0;
+   font-size: 0.8rem;
+   font-weight: 800;
+   letter-spacing: 0.02em;
+
+   &::before,
+   &::after {
+      content: '';
+      width: 1.6rem;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.4;
+   }
+}
+
+// The on-screen keyboard leaves a phone a strip of a few hundred pixels: the greeting keeps its title and verdict only,
+// so it fits above the composer instead of being cut off.
+.chat-keyboard .chat-welcome {
+   @media (max-width: $phone) {
+      padding-bottom: 5.5rem;
+   }
+}
+
+.chat-keyboard .chat-welcome-frog,
+.chat-keyboard .chat-welcome-text {
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
+.chat-keyboard .chat-verdict {
+   @media (max-width: $phone) {
+      margin-top: 0.5rem;
+   }
+}
+
+// #endregion Welcome
+
+// #region Messages
+
+.chat-log {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   gap: 1.5rem;
+   margin: 0;
+   padding: 0 0 1.5rem;
+   list-style: none;
+
+   @media (max-width: $phone) {
+      gap: 1.2rem;
+   }
+}
+
+.msg {
+   display: flex;
+   min-width: 0;
+   animation: msg-in 0.25s ease-out;
+}
+
+// Older messages off-screen are not laid out or painted: a long conversation full of charts, maps and comment lists
+// costs only what is in view. They keep the height they last had (`auto`), so the scrollbar does not jump; the newest
+// two always render, as they stream and get scrolled to.
+.msg:not(:nth-last-child(-n + 2)) {
+   content-visibility: auto;
+   contain-intrinsic-size: auto 18rem;
+}
+
+@keyframes msg-in {
+   from {
+      opacity: 0;
+      transform: translateY(4px);
+   }
+}
+
+.msg-time {
+   font-size: 0.68rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.45;
+}
+
+.msg-user {
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.3rem;
+   padding-left: 15%;
+
+   @media (max-width: $phone) {
+      padding-left: 12%;
+   }
+}
+
+.msg-bubble {
+   // Readable line length even on a full-width page.
+   max-width: min(100%, 44rem);
+   padding: 0.65rem 0.95rem;
+   border-radius: 1.2rem 1.2rem 0.35rem 1.2rem;
+   border: 1px solid var(--hairline);
+   background: var(--tint-strong);
+   @include message-text;
+   white-space: pre-wrap;
+   overflow-wrap: anywhere;
+}
+
+// A slash command at the start of a sent message.
+.msg-cmd {
+   display: inline-block;
+   margin-right: 0.15rem;
+   padding: 0 0.45rem;
+   border-radius: 0.45rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.8em;
+   font-weight: 700;
+   line-height: 1.6;
+   vertical-align: 0.05em;
+}
+
+.msg-ai {
+   gap: 0.75rem;
+}
+
+// The assistant's mark next to its answers.
+.msg-avatar {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   // Just the frog, no disc behind it.
+   width: 2.75rem;
+   height: 2.75rem;
+   margin-top: -0.2rem;
+
+   // Phones give the whole width to the answer.
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
+.msg-streaming .msg-avatar {
+   animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+   50% {
+      opacity: 0.45;
+   }
+}
+
+.msg-col {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.35rem;
+   min-width: 0;
+}
+
+// The answer bubble: left-aligned, a lighter tint than the question, sized to its content up to the full width.
+.msg-body {
+   display: flex;
+   flex-direction: column;
+   gap: 0.75rem;
+   box-sizing: border-box;
+   max-width: 100%;
+   min-width: 0;
+   padding: 0.75rem 1rem;
+   border-radius: 0.35rem 1.2rem 1.2rem 1.2rem;
+   border: 1px solid var(--hairline);
+   background: var(--tint);
+
+   @media (max-width: $phone) {
+      padding: 0.65rem 0.85rem;
+   }
+}
+
+// With sources (or a long answer) the bubble takes the whole width, so the cards line up.
+// The action cards (`/user`, `/forum`) have no width of their own (they are size containers), so they get the whole
+// width too.
+.msg-body:has(regor-chat-entities),
+.msg-body:has(regor-chat-action-card) {
+   width: 100%;
+}
+
+// #region Tool steps
+
+.msg-steps {
+   align-self: flex-start;
+   max-width: 100%;
+   border-radius: 1rem;
+   border: 1px solid var(--hairline);
+   background: color-mix(in srgb, var(--bs-body-bg) 60%, transparent);
+
+   summary {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 2.5rem;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+
+      &::-webkit-details-marker {
+         display: none;
+      }
+
+      > span {
+         display: inline-flex;
+         align-items: center;
+         gap: 0.45rem;
+         min-width: 0;
+         opacity: 0.8;
+      }
+   }
+
+   &[open] .msg-steps-chevron {
+      transform: rotate(180deg);
+   }
+}
+
+.msg-steps-chevron {
+   margin-left: auto;
+   font-size: 0.65rem;
+   opacity: 0.5;
+   transition: transform 0.2s ease;
+}
+
+.msg-step-list {
+   display: flex;
+   flex-direction: column;
+   gap: 0.35rem;
+   margin: 0;
+   padding: 0.1rem 0.85rem 0.7rem;
+   list-style: none;
+}
+
+.msg-step {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   font-size: 0.78rem;
+   font-weight: 600;
+   opacity: 0.75;
+
+   &[data-status='running'] {
+      opacity: 1;
+   }
+
+   &[data-status='failed'] {
+      color: var(--bs-danger);
+   }
+}
+
+.msg-step-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 1.4rem;
+   height: 1.4rem;
+   border-radius: 0.45rem;
+   background: var(--tint-strong);
+   font-size: 0.65rem;
+}
+
+.msg-step-count {
+   font-variant-numeric: tabular-nums;
+   opacity: 0.55;
+}
+
+// #endregion Tool steps
+
+// While the answer is on its way: a thin ring, the quip, and the current step under it, inside the bubble. Its box is
+// fixed while tools run and quips change: a set width, two lines for the quip (three on phones) and one for the step,
+// so the bubble neither grows nor jumps.
+.msg-waiting {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   box-sizing: border-box;
+   width: 28rem;
+   max-width: 100%;
+   min-width: 0;
+
+   @media (max-width: $phone) {
+      width: 100vw;
+   }
+}
+
+.msg-spinner {
+   flex: 0 0 auto;
+   width: 1.1rem;
+   height: 1.1rem;
+   border-radius: 50%;
+   border: 2px solid rgba(var(--bs-primary-rgb), 0.18);
+   border-top-color: var(--bs-primary);
+   // Kept under reduced motion too: a still ring would not say that anything is happening.
+   animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+.msg-waiting-text {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   gap: 0.1rem;
+   min-width: 0;
+}
+
+// The quips wrap inside a fixed two-line slot (three on phones), clamped if one ever runs longer.
+.msg-quip {
+   --quip-lines: 2;
+
+   display: -webkit-box;
+   height: calc(var(--quip-lines) * 1.35em);
+   overflow: hidden;
+   font-size: 0.84rem;
+   font-weight: 600;
+   line-height: 1.35;
+   overflow-wrap: anywhere;
+   text-wrap: pretty;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: var(--quip-lines);
+   // Typed text must not re-wrap as it grows: whole words move to the next line only when they no longer fit.
+   text-wrap: wrap;
+
+   @media (max-width: $phone) {
+      --quip-lines: 3;
+   }
+}
+
+// The previous quip, one line above the one being typed.
+.msg-quip-prev {
+   display: block;
+   height: 1.2em;
+   overflow: hidden;
+   font-size: 0.72rem;
+   font-weight: 600;
+   line-height: 1.2;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.4;
+}
+
+.msg-caret {
+   display: inline-block;
+   width: 0.5ch;
+   height: 1em;
+   margin-left: 1px;
+   vertical-align: text-bottom;
+   background: currentColor;
+   animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+   50% {
+      opacity: 0;
+   }
+}
+
+.msg-waiting-step {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   min-width: 0;
+   height: 1.2rem;
+   font-size: 0.72rem;
+   font-weight: 600;
+   white-space: nowrap;
+   opacity: 0.55;
+
+   fa-icon {
+      flex: 0 0 auto;
+      width: 0.8rem;
+      font-size: 0.65rem;
+      text-align: center;
+   }
+}
+
+// One line: a long label is cut, never wrapped onto a second one.
+.msg-waiting-label {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+.msg-waiting-count {
+   flex: 0 0 auto;
+   font-variant-numeric: tabular-nums;
+}
+
+// #region Markdown
+
+.msg-md {
+   @include message-text;
+   min-width: 0;
+   overflow-wrap: anywhere;
+
+   ::ng-deep {
+      > :first-child {
+         margin-top: 0;
+      }
+
+      > :last-child {
+         margin-bottom: 0;
+      }
+
+      p {
+         margin: 0 0 0.6rem;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+         margin: 1rem 0 0.4rem;
+         font-weight: 800;
+         letter-spacing: -0.015em;
+         line-height: 1.25;
+      }
+
+      h1 {
+         font-size: 1.1rem;
+      }
+
+      h2 {
+         font-size: 1rem;
+      }
+
+      h3,
+      h4 {
+         font-size: 0.92rem;
+      }
+
+      ul,
+      ol {
+         margin: 0 0 0.75rem;
+         padding-left: 1.3rem;
+      }
+
+      li {
+         margin: 0.2rem 0;
+
+         &::marker {
+            color: rgba(var(--bs-primary-rgb), 0.55);
+         }
+      }
+
+      strong {
+         font-weight: 800;
+      }
+
+      a {
+         color: inherit;
+         text-decoration: underline;
+         text-decoration-color: rgba(var(--bs-primary-rgb), 0.45);
+         text-underline-offset: 0.18em;
+      }
+
+      code {
+         padding: 0.08rem 0.35rem;
+         border-radius: 0.4rem;
+         background: var(--tint-strong);
+         font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+         font-size: 0.85em;
+      }
+
+      pre {
+         max-width: 100%;
+         margin: 0 0 0.75rem;
+         padding: 0.8rem 1rem;
+         overflow-x: auto;
+         border-radius: 0.9rem;
+         background: var(--tint);
+
+         code {
+            padding: 0;
+            background: none;
+         }
+      }
+
+      blockquote {
+         margin: 0 0 0.75rem;
+         padding: 0.35rem 0 0.35rem 0.9rem;
+         border-left: 3px solid var(--hairline);
+         opacity: 0.85;
+      }
+
+      hr {
+         margin: 1rem 0;
+         border: 0;
+         border-top: 1px solid var(--hairline);
+      }
+
+      // Tables scroll in their own box instead of widening the page.
+      .md-table {
+         max-width: 100%;
+         margin: 0 0 0.85rem;
+         overflow-x: auto;
+         border-radius: 0.9rem;
+         border: 1px solid var(--hairline);
+      }
+
+      table {
+         width: 100%;
+         border-collapse: collapse;
+         font-size: 0.8rem;
+         font-variant-numeric: tabular-nums;
+         overflow-wrap: normal;
+      }
+
+      th,
+      td {
+         padding: 0.5rem 0.75rem;
+         text-align: left;
+         vertical-align: top;
+      }
+
+      th {
+         background: var(--tint);
+         font-size: 0.72rem;
+         font-weight: 800;
+         text-transform: uppercase;
+         letter-spacing: 0.05em;
+      }
+
+      tr + tr td {
+         border-top: 1px solid rgba(var(--bs-primary-rgb), 0.08);
+      }
+   }
+}
+
+// Caret at the end of a streaming answer.
+.msg-streaming .msg-md ::ng-deep > :last-child::after {
+   content: '';
+   display: inline-block;
+   width: 0.45em;
+   height: 1em;
+   margin-left: 0.15em;
+   border-radius: 2px;
+   background: currentColor;
+   opacity: 0.6;
+   vertical-align: -0.12em;
+   animation: caret 1s steps(2, start) infinite;
+}
+
+@keyframes caret {
+   to {
+      visibility: hidden;
+   }
+}
+
+// #endregion Markdown
+
+%msg-banner {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0;
+   padding: 0.6rem 0.85rem;
+   border-radius: 0.9rem;
+   font-size: 0.84rem;
+   font-weight: 600;
+   overflow-wrap: anywhere;
+}
+
+.msg-notice {
+   @extend %msg-banner;
+   border: 1px solid var(--hairline);
+   background: var(--tint);
+}
+
+.msg-error {
+   @extend %msg-banner;
+   border: 1px solid color-mix(in srgb, var(--bs-danger) 45%, transparent);
+   background: color-mix(in srgb, var(--bs-danger) 10%, transparent);
+
+   > fa-icon {
+      color: var(--bs-danger);
+   }
+
+   > span {
+      flex: 1 1 10rem;
+      min-width: 0;
+   }
+}
+
+.msg-cancelled {
+   @extend %msg-banner;
+   padding-inline: 0;
+   opacity: 0.7;
+}
+
+.msg-retry {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   min-height: 2.4rem;
+   margin-left: auto;
+   padding: 0.3rem 0.95rem;
+   border: 1px solid var(--hairline);
+   border-radius: 999px;
+   background: var(--tint);
+   color: var(--bs-primary);
+   font-size: 0.78rem;
+   font-weight: 700;
+   cursor: pointer;
+
+   &:hover:not(:disabled) {
+      background: var(--tint-strong);
+   }
+
+   &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+   }
+}
+
+.msg-actions {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding-left: 0.2rem;
+}
+
+.msg-action {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.5rem;
+   height: 2.5rem;
+   border: 0;
+   border-radius: 0.7rem;
+   background: transparent;
+   color: inherit;
+   font-size: 0.8rem;
+   cursor: pointer;
+   opacity: 0.6;
+
+   &:hover {
+      background: var(--tint-strong);
+      opacity: 1;
+   }
+}
+
+// #endregion Messages
+
+// #region Composer
+
+.composer-dock {
+   position: sticky;
+   bottom: 0;
+   z-index: 5;
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   gap: 0.4rem;
+   margin: 0 calc(-1 * var(--content-gutter, 0.5rem));
+   padding: 0.6rem var(--content-gutter, 0.5rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
+   // Plain page background, faded at the top so the log does not end in a hard line.
+   background: linear-gradient(to bottom, transparent, var(--bs-body-bg) 1.2rem);
+}
+
+// On wide screens the welcome composer sits right under the greeting.
+// Empty chat: the dock sits flush with the bottom of the screen (the page's own bottom padding is cancelled), also on
+// iPhone where `dvh` follows the toolbars.
+.chat-empty {
+   margin-bottom: -0.5rem;
+   min-height: calc(100vh - #{$navbar-height} - 1.2rem);
+   min-height: calc(100dvh - #{$navbar-height} - 1.2rem);
+   min-height: calc(var(--vv-height, 100dvh) - #{$navbar-height} - 1.2rem);
+}
+
+// Where the sidebar is a drawer (no desktop column beside the chat), the empty chat's composer is pinned to the bottom
+// of the screen itself, whatever the page's height does.
+.chat-empty .composer-dock {
+   @media (max-width: 1199.98px) {
+      position: fixed;
+      right: 0;
+      left: 0;
+      // At the bottom of the visible area, so it rides on top of the on-screen keyboard: iOS keeps fixed elements
+      // in the full-height layout viewport, where `bottom: 0` is behind the keyboard. `100%` is that layout
+      // viewport, so the offset is the part of it hidden below the visible area. (Anchored by `bottom`: a box whose
+      // `top` sits at the screen's bottom edge gets no room, and its contents spill out of it.)
+      bottom: calc(100% - var(--vv-top, 0px) - var(--vv-height, 100%));
+      margin: 0;
+      padding-right: 1rem;
+      padding-left: 1rem;
+   }
+}
+
+.chat-empty .composer-dock {
+   @media (min-width: 576px) and (min-width: 1200px) {
+      position: relative;
+      background: none;
+   }
+}
+
+// The chat's header: one floating glass pill under the navbar, as wide as its content, with the history, the
+// conversation's title and a new conversation. At rest it has its own room above the log, so it covers nothing;
+// while the log scrolls, the messages pass under the glass.
+.chat-bar {
+   position: sticky;
+   top: 0.6rem;
+   z-index: 6;
+   display: flex;
+   flex: none;
+   justify-content: center;
+   // At rest it sits where it sticks, so it does not jump when the log starts to scroll.
+   margin: calc(0.6rem - #{$content-padding-top}) 0 1rem;
+   pointer-events: none;
+}
+
+.chat-bar-pill {
+   display: flex;
+   align-items: center;
+   gap: 0.125rem;
+   min-width: 0;
+   max-width: min(100%, 38rem);
+   height: 2.75rem;
+   padding: 0.25rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.14);
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--bs-body-bg) 62%, transparent);
+   backdrop-filter: blur(20px) saturate(1.6);
+   -webkit-backdrop-filter: blur(20px) saturate(1.6);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 0.75rem 2rem -1rem rgba(0, 0, 0, 0.65);
+   pointer-events: auto;
+}
+
+.chat-bar-btn {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2.25rem;
+   height: 2.25rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--bs-primary);
+   font-size: 0.9rem;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      opacity 0.15s ease,
+      transform 0.15s ease;
+
+   &:hover:not(:disabled) {
+      background: var(--tint-strong);
+   }
+
+   &:active:not(:disabled) {
+      transform: scale(0.9);
+   }
+
+   // Always shown; faded while there is no conversation to leave.
+   &:disabled {
+      opacity: 0.35;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+}
+
+// The title between the buttons, on one line; it opens the history too.
+.chat-bar-title {
+   display: flex;
+   flex: 0 1 auto;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   height: 2.25rem;
+   margin: 0;
+   padding: 0 0.6rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: var(--bs-primary);
+   font-size: 0.85rem;
+   font-weight: 800;
+   letter-spacing: -0.01em;
+   cursor: pointer;
+   transition: background 0.15s ease;
+
+   > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   &:is(button):hover {
+      background: var(--tint);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+// No title yet: the same place, quieter.
+.chat-bar-title-muted {
+   font-weight: 700;
+   opacity: 0.55;
+}
+
+.chat-bar-loading {
+   font-weight: 700;
+   opacity: 0.7;
+}
+
+// Not a button: no pointer.
+.chat-bar-loading,
+.chat-bar-static {
+   cursor: default;
+}
+
+// While a stored conversation loads, the old one steps back.
+.chat-opening .chat-log,
+.chat-opening .chat-welcome {
+   opacity: 0.35;
+   pointer-events: none;
+   transition: opacity 0.2s ease;
+}
+
+.chat-open-error {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin: 0.25rem 0 1rem;
+   padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+   border: 1px solid color-mix(in srgb, var(--bs-danger) 45%, transparent);
+   border-radius: 0.9rem;
+   background: color-mix(in srgb, var(--bs-danger) 10%, transparent);
+   font-size: 0.8rem;
+   font-weight: 700;
+
+   > fa-icon {
+      color: var(--bs-danger);
+   }
+
+   > span {
+      flex: 1 1 auto;
+      min-width: 0;
+   }
+}
+
+.chat-open-error-close {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   cursor: pointer;
+
+   &:hover {
+      background: var(--tint);
+   }
+}
+
+.chat-jump {
+   position: absolute;
+   top: -2.7rem;
+   left: 50%;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   border-radius: 50%;
+   border: 1px solid var(--hairline);
+   background: var(--raised);
+   color: inherit;
+   box-shadow: 0 0.6rem 1.4rem -0.8rem rgba(0, 0, 0, 0.6);
+   cursor: pointer;
+   transform: translateX(-50%);
+}
+
+.composer {
+   position: relative;
+   display: flex;
+   align-items: flex-end;
+   gap: 0.5rem;
+   padding: 0.4rem 0.4rem 0.4rem 0.4rem;
+   border-radius: 1.5rem;
+   border: 1px solid var(--hairline);
+   background: var(--raised);
+   box-shadow: 0 1rem 2rem -1.6rem rgba(0, 0, 0, 0.7);
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.45);
+      box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
+   }
+}
+
+// The slash button, left of the field: phones hide `/` a keyboard layer deep.
+.composer-slash {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--bs-primary);
+   cursor: pointer;
+   transition: transform 0.12s ease;
+
+   &:hover:not(:disabled) .composer-slash-key {
+      border-color: rgba(var(--bs-primary-rgb), 0.55);
+      background: var(--tint-strong);
+      opacity: 1;
+   }
+
+   &:active:not(:disabled) {
+      transform: scale(0.9);
+   }
+
+   &:disabled {
+      opacity: 0.25;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+}
+
+// A key cap with a slash, like the shortcut hints of command palettes.
+.composer-slash-key {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.65rem;
+   height: 1.65rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+   border-bottom-width: 2px;
+   border-radius: 0.5rem;
+   background: var(--tint);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.9rem;
+   font-weight: 800;
+   line-height: 1;
+   opacity: 0.75;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease;
+}
+
+// The chips and the text share one wrapping row, like the recipients of a mail app.
+.composer-field {
+   display: flex;
+   flex: 1 1 auto;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem 0.35rem;
+   min-width: 0;
+   padding-left: 0.35rem;
+
+   // Without the slash button the text keeps its inset from the rounded edge.
+   .composer:not(:has(.composer-slash)) & {
+      padding-left: 0.6rem;
+   }
+}
+
+.composer-chip {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   gap: 0.35rem;
+   max-width: 100%;
+   height: 2rem;
+   margin: 0.3rem 0;
+   padding: 0 0.15rem 0 0.6rem;
+   border-radius: 999px;
+   font-size: 0.8rem;
+   font-weight: 800;
+   animation: chip-in 0.18s ease-out;
+}
+
+@keyframes chip-in {
+   from {
+      opacity: 0;
+      scale: 0.85;
+   }
+}
+
+.composer-chip-cmd {
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-family: var(--bs-font-monospace, ui-monospace, monospace);
+   font-size: 0.75rem;
+}
+
+.composer-chip-user {
+   min-width: 0;
+   padding-left: 0.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   background: var(--tint-strong);
+   color: var(--bs-primary);
+}
+
+.composer-chip-avatar {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 1.55rem;
+   height: 1.55rem;
+   overflow: hidden;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.65rem;
+
+   img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+}
+
+// A forum's glyph in its chip; an empty circle when the forum has no icon.
+.composer-chip-forum {
+   font-size: 0.8rem;
+}
+
+.composer-chip-name {
+   min-width: 0;
+   max-width: 14rem;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.composer-chip-x {
+   display: inline-flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 1.6rem;
+   height: 1.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   font-size: 0.7rem;
+   cursor: pointer;
+   opacity: 0.7;
+
+   &:hover {
+      background: rgba(127, 127, 127, 0.25);
+      opacity: 1;
+   }
+
+   // A bigger target for a thumb, without a bigger chip.
+   @media (pointer: coarse) {
+      position: relative;
+
+      &::after {
+         content: '';
+         position: absolute;
+         inset: -0.5rem;
+      }
+   }
+}
+
+.composer-input {
+   flex: 1 1 8rem;
+   min-width: 0;
+   margin: 0;
+   padding: 0.55rem 0;
+   // No scrollbar until the text outgrows the maximum height (set in `resizeInput`).
+   overflow-y: hidden;
+   border: 0;
+   outline: 0;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.9rem;
+   font-weight: 500;
+   line-height: 1.45;
+   resize: none;
+   @include pill-scrollbar(0.6rem);
+
+   &::placeholder {
+      overflow: hidden;
+      color: rgba(var(--bs-primary-rgb), 0.5);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+   }
+
+   // 16px stops iOS from zooming the page when the field gets focus.
+   @media (max-width: $phone) {
+      font-size: 1rem;
+   }
+}
+
+.composer-btn {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   border: 0;
+   border-radius: 50%;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 0.95rem;
+   cursor: pointer;
+   transition:
+      opacity 0.2s ease,
+      transform 0.15s ease;
+
+   &:active:not(:disabled) {
+      transform: scale(0.94);
+   }
+
+   &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.composer-stop {
+   background: var(--tint-strong);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+}
+
+.composer-hint {
+   margin: 0;
+   font-size: 0.68rem;
+   font-weight: 600;
+   text-align: center;
+   opacity: 0.45;
+
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
+.composer-kbd {
+   @media (hover: none) {
+      display: none;
+   }
+}
+
+kbd {
+   padding: 0.02rem 0.35rem;
+   border-radius: 0.3rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+   background: var(--tint);
+   font: inherit;
+   font-size: 0.65rem;
+}
+
+// #endregion Composer
+
+@media (prefers-reduced-motion: reduce) {
+   .msg,
+   .msg-streaming .msg-avatar,
+   .msg-quip,
+   .composer-chip {
+      animation: none;
+   }
+
+   .msg-streaming .msg-md ::ng-deep > :last-child::after {
+      animation: none;
+   }
+
+   .chat-bar-btn,
+   .chat-bar-title,
+   .chat-open-error,
+   .composer,
+   .composer-btn,
+   .composer-slash,
+   .chat-welcome-cmd,
+   .msg-steps-chevron {
+      transition: none;
+   }
+}
+
+// Empty chat: no page scrollbar, the composer stays put at the bottom.
+::ng-deep html:has(regor-chat-page .chat-empty),
+::ng-deep body:has(regor-chat-page .chat-empty) {
+   overflow: hidden;
+   overscroll-behavior: none;
+}
+
+// Editing a sent message, in place of its bubble.
+.msg-edit {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+   width: min(100%, 44rem);
+}
+
+.msg-edit-field {
+   width: 100%;
+   padding: 0.65rem 0.95rem;
+   border-radius: 1rem;
+   border: 1px solid var(--hairline);
+   background: var(--tint-strong);
+   color: inherit;
+   font: inherit;
+   resize: vertical;
+}
+
+.msg-edit-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 0.4rem;
+}
+
+.msg-edit-btn {
+   padding: 0.3rem 0.85rem;
+   border-radius: 0.7rem;
+   border: 1px solid var(--hairline);
+   background: none;
+   color: inherit;
+   font: inherit;
+   font-size: 0.82rem;
+   cursor: pointer;
+}
+
+.msg-edit-send {
+   border-color: rgba(var(--bs-primary-rgb), 0.5);
+   color: var(--bs-primary);
+   font-weight: 700;
+
+   &:disabled {
+      opacity: 0.5;
+      cursor: default;
+   }
+}
+
+// The pencil shows on hover (always on touch screens, which cannot hover).
+.msg-edit-open {
+   align-self: flex-end;
+   padding: 0.15rem 0.4rem;
+   border: 0;
+   background: none;
+   color: inherit;
+   font-size: 0.75rem;
+   opacity: 0.5;
+   cursor: pointer;
+
+   &:hover {
+      opacity: 1;
+   }
+
+   @media (hover: hover) {
+      opacity: 0;
+      .msg-user:hover &,
+      &:focus-visible {
+         opacity: 0.6;
+      }
+   }
+}
+
+// Flashes when a long press copied the message.
+.msg-copied {
+   outline: 2px solid rgba(var(--bs-primary-rgb), 0.6);
+   outline-offset: 2px;
+   border-radius: 0.8rem;
+}
+
+// A streaming answer's blocks lay out as if they were one text.
+.msg-md-part {
+   display: contents;
+
+   &:first-child ::ng-deep > :first-child {
+      margin-top: 0;
+   }
+
+   &:last-child ::ng-deep > :last-child {
+      margin-bottom: 0;
+   }
+}
+
+// #region Standalone
+
+// In the full-screen layout (`ChatWorkspaceComponent`): its header sits above `#content`, which has no top padding,
+// and the page fills the scroll area as a flex column, so the composer rests at the bottom without viewport maths.
+:host(.standalone) {
+   --chat-top-offset: var(--ws-head-h, 3.5rem);
+   --chat-pad-top: 0px;
+
+   display: flex;
+   flex: 1 0 auto;
+   flex-direction: column;
+
+   .chat,
+   .chat.chat-empty {
+      flex: 1 0 auto;
+      min-height: 0;
+      margin-bottom: 0;
+      padding-top: 1rem;
+   }
+
+   // Sticky in the flow on every width: the scroll area is already sized to what is visible above the keyboard.
+   .chat-empty .composer-dock {
+      position: sticky;
+      right: auto;
+      bottom: 0;
+      left: auto;
+      margin: 0 calc(-1 * var(--content-gutter, 0.5rem));
+      padding: 0.6rem var(--content-gutter, 0.5rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
+   }
+
+   .chat-welcome {
+      @media (max-width: $phone) {
+         padding-bottom: 1.5rem;
+      }
+   }
+}
+
+// #endregion Standalone

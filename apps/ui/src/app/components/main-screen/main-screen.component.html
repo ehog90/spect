@@ -1,0 +1,164 @@
+<div class="ms-grid">
+   <section class="ms-col" aria-labelledby="ms-threads-title">
+      <header class="ms-head">
+         <div class="ms-head-text">
+            <h2 class="ms-title" id="ms-threads-title">Legaktívabb Thread-ek</h2>
+            <p class="ms-subtitle" [title]="threadsSubtitle()">{{ threadsSubtitle() }}</p>
+         </div>
+         <div class="ms-head-actions">
+            <output class="ms-count" aria-label="Thread-ek száma">{{ lastThreads().length }}</output>
+            <regor-ui-button class="ms-jump" [icon]="['fas', 'arrow-down']" (click)="goToMentions()">
+               Említések
+            </regor-ui-button>
+         </div>
+      </header>
+
+      <div class="ms-panel" role="search" aria-label="Thread-ek szűrése">
+         <label class="ms-search">
+            <fa-icon class="ms-search-icon" [icon]="['fas', 'search']" />
+            <input
+               type="search"
+               [value]="search()"
+               regorInputThrottle
+               (input)="onSearchTyping()"
+               (valueChanged)="onFilterValueChanged($event)"
+               class="ms-search-input"
+               placeholder="Keresés az összes thread között"
+               aria-label="Thread keresése"
+               autocomplete="off"
+               enterkeyhint="search"
+            />
+            <button
+               type="button"
+               class="ms-search-clear"
+               [class.ms-search-clear-hidden]="!search()"
+               [tabindex]="search() ? 0 : -1"
+               (click)="onClearSearch()"
+               aria-label="Keresés törlése"
+            >
+               <fa-icon [icon]="['fas', 'times']" />
+            </button>
+         </label>
+
+         <section class="ms-block" [class.ms-block-muted]="searching()">
+            <div class="ms-block-head">
+               <h3 class="ms-block-title"><fa-icon [icon]="['fas', 'clock']" />Időablak</h3>
+               <output class="ms-value">{{ windowLabel() }}</output>
+            </div>
+            <regor-ui-segmented
+               class="ms-segmented"
+               ariaLabel="Időablak"
+               [options]="windowOptions"
+               [selected]="windowMode()"
+               [disabled]="searching()"
+               (selectedChange)="setWindowMode($event)"
+            />
+            <regor-range-selector
+               [value]="hoursBackward()"
+               [min]="1"
+               [max]="48"
+               [throttling]="100"
+               [disabled]="searching() || todayOnly()"
+               ariaLabel="Órák száma"
+               (rangeChangedDirty)="hoursDraft.set($event)"
+               (valueChange)="setHoursBack($event)"
+            />
+         </section>
+
+         <section class="ms-block">
+            <div class="ms-block-head">
+               <h3 class="ms-block-title"><fa-icon [icon]="['fas', 'list']" />Thread-ek száma</h3>
+               <output class="ms-value">{{ shownMaxResults() }}</output>
+            </div>
+            <regor-range-selector
+               [value]="maxResults()"
+               [min]="5"
+               [max]="50"
+               [throttling]="100"
+               ariaLabel="Thread-ek száma"
+               (rangeChangedDirty)="maxResultsDraft.set($event)"
+               (valueChange)="setMaxResults($event)"
+            />
+         </section>
+
+         <div
+            class="ms-progress"
+            [class.ms-progress-active]="threadsMonitor().isActive"
+            aria-hidden="true"
+         ></div>
+      </div>
+
+      <div
+         class="ms-list"
+         [class.ms-list-busy]="threadsMonitor().isActive && !searching()"
+         aria-live="polite"
+      >
+         @for (thread of lastThreads(); track thread.threadId) {
+            <regor-thread-result [thread]="thread" [activityRange]="activityRange()" />
+         } @empty {
+            @if (threadsMonitor().isActive) {
+               <div class="ms-skeletons" aria-hidden="true">
+                  @for (n of skeletonRows; track n) {
+                     <div class="ms-skeleton ms-skeleton-thread"></div>
+                  }
+               </div>
+            } @else {
+               <div class="ms-empty">
+                  <fa-icon
+                     class="ms-empty-icon"
+                     [icon]="['fas', threadsMonitor().error ? 'exclamation-triangle' : 'search']"
+                  />
+                  <p class="ms-empty-title">
+                     {{ threadsMonitor().error ? 'A keresés nem sikerült' : 'Nincs megjeleníthető thread' }}
+                  </p>
+                  <p class="ms-empty-text">
+                     @if (searching()) {
+                        Nincs találat erre: „{{ search().trim() }}”. Próbálj másik kifejezést.
+                     } @else {
+                        Ebben az időablakban nem volt aktív thread. Növeld az időablakot.
+                     }
+                  </p>
+               </div>
+            }
+         }
+      </div>
+   </section>
+
+   <section class="ms-col" id="mentions" aria-labelledby="ms-mentions-title">
+      <header class="ms-head">
+         <div class="ms-head-text">
+            <h2 class="ms-title" id="ms-mentions-title">Említések</h2>
+            <p class="ms-subtitle">A legfrissebb említések, élőben frissül</p>
+         </div>
+         <div class="ms-head-actions">
+            <regor-ui-button [routerLink]="['../latest', 'all']" [icon]="['fas', 'arrow-right']">
+               Összes
+            </regor-ui-button>
+         </div>
+      </header>
+
+      <div class="ms-list" aria-live="polite">
+         @for (comment of lastRegorings(); track comment.commentBody.disqusId) {
+            <regor-comment
+               animate.enter="regoring-arrival"
+               [comment]="comment"
+               [highlights]="regorTokens()"
+            />
+         } @empty {
+            @if (regoringsMonitor().isActive) {
+               <div class="ms-skeletons" aria-hidden="true">
+                  @for (n of skeletonRows; track n) {
+                     <div class="ms-skeleton ms-skeleton-comment"></div>
+                  }
+               </div>
+            } @else {
+               <div class="ms-empty">
+                  <fa-icon class="ms-empty-icon" [icon]="['fas', 'comments']" />
+                  <p class="ms-empty-title">Még nincs említés</p>
+                  <p class="ms-empty-text">Az új említések itt jelennek meg, amint megérkeznek.</p>
+               </div>
+            }
+         }
+      </div>
+   </section>
+</div>

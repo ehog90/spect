@@ -1,0 +1,108 @@
+<div class="ws" [class.ws-wide]="wide()" [class.ws-side-open]="sideShown()">
+   @if (wide()) {
+      <aside class="ws-side" aria-label="Beszélgetések Hectorral" [attr.inert]="sideShown() ? null : ''">
+         <div class="ws-side-top">
+            <regor-spect-logo class="ws-logo" [inverseColor]="true" />
+            <button
+               type="button"
+               class="ws-icon-btn"
+               (click)="toggleSide()"
+               title="Oldalsáv elrejtése"
+               aria-label="Oldalsáv elrejtése"
+            >
+               <fa-icon [icon]="['fas', 'angles-left']" />
+            </button>
+         </div>
+
+         <regor-chat-history
+            [docked]="true"
+            [activeId]="chat.conversationId()"
+            [busy]="chat.busy()"
+            [revision]="revision()"
+            (picked)="chat.openConversation($event)"
+            (deleted)="chat.onDeleted($event)"
+            (newChat)="chat.newChat()"
+         />
+
+         <div class="ws-side-foot">
+            <a class="ws-back" [href]="returnUrl()" (click)="back($event)">
+               <fa-icon [icon]="['fas', 'arrow-left']" />
+               <span>Vissza</span>
+            </a>
+            <span
+               class="ws-live"
+               [class.ws-live-on]="connected()"
+               [title]="connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
+               [attr.aria-label]="connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
+               role="img"
+            ></span>
+            <button
+               type="button"
+               class="ws-icon-btn"
+               (click)="switchTheme()"
+               [title]="dark ? 'Világos téma' : 'Sötét téma'"
+               [attr.aria-label]="dark ? 'Világos téma' : 'Sötét téma'"
+            >
+               <fa-icon [icon]="['fas', dark ? 'sun' : 'moon']" />
+            </button>
+         </div>
+      </aside>
+   }
+
+   <section class="ws-main">
+      <header class="ws-head">
+         @if (!sideShown()) {
+            <button
+               type="button"
+               class="ws-icon-btn"
+               (click)="showConversations()"
+               title="Beszélgetések"
+               aria-label="Korábbi beszélgetések"
+               [attr.aria-haspopup]="wide() ? null : 'dialog'"
+            >
+               <fa-icon [icon]="['fas', wide() ? 'angles-right' : 'clock-rotate-left']" />
+            </button>
+         }
+         <h1 class="ws-title" [class.ws-title-muted]="chat.empty() || !chat.summary()" [title]="title()">
+            @if (chat.opening()) {
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+            }
+            <span>{{ title() }}</span>
+         </h1>
+         <button
+            type="button"
+            class="ws-icon-btn"
+            (click)="chat.newChat()"
+            [disabled]="chat.empty() && !chat.opening()"
+            title="Új beszélgetés"
+            aria-label="Új beszélgetés"
+         >
+            <fa-icon [icon]="['fas', 'pen-to-square']" />
+         </button>
+         @if (!wide()) {
+            <button
+               type="button"
+               class="ws-icon-btn"
+               (click)="switchTheme()"
+               [title]="dark ? 'Világos téma' : 'Sötét téma'"
+               [attr.aria-label]="dark ? 'Világos téma' : 'Sötét téma'"
+            >
+               <fa-icon [icon]="['fas', dark ? 'sun' : 'moon']" />
+            </button>
+         }
+         <!-- Back into the classic app, where the user came from. -->
+         <a class="ws-spect" [href]="returnUrl()" (click)="back($event)" title="Vissza a Spectbe">
+            <fa-icon [icon]="['fas', 'arrow-left']" />
+            <span class="ws-spect-label">Vissza</span>
+         </a>
+      </header>
+
+      <!-- `#content` (`APP_SCROLL_ID`), static so it exists before the chat page subscribes to its scrolling: the
+           app's scroll container contract (`AppScrollService`), as in the classic shell. -->
+      <div class="ws-scroll" id="content" tabindex="-1" cdkScrollable>
+         <div class="ws-column">
+            <regor-chat-page #chat [standalone]="true" />
+         </div>
+      </div>
+   </section>
+</div>

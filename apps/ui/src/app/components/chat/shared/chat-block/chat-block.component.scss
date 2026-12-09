@@ -1,0 +1,330 @@
+@use '../chat-collapse' as *;
+@use '../chat-block' as *;
+
+// The frame of every source block of a chat answer (`regor-chat-block`). The blocks' own content is declared in
+// their components and inherits the tokens set here; wide layouts query the `cuv` container.
+
+// Keep in sync with `VIEW_DURATION_MS` in chat-block.component.ts.
+$view-duration: 0.32s;
+$view-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+.cb {
+   @include block-tokens;
+   --collapse-gap: 0.7rem;
+
+   container: cuv / inline-size;
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+   padding: 0.7rem;
+   border-radius: 1.1rem;
+   border: 1px solid var(--cuv-line);
+   background:
+      radial-gradient(120% 80% at 0% 0%, rgba(var(--bs-primary-rgb), 0.09), transparent 60%),
+      rgba(var(--bs-primary-rgb), 0.035);
+   color: var(--bs-primary);
+
+   @media (min-width: 576px) {
+      padding: 0.85rem;
+   }
+
+   // A light that runs around the border while data streams in (the comment search).
+   &::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+            110deg,
+            transparent 30%,
+            rgba(var(--bs-primary-rgb), 0.55) 50%,
+            transparent 70%
+         )
+         0 0 / 250% 100%;
+      // Only the border ring is painted.
+      mask:
+         linear-gradient(#000 0 0) content-box,
+         linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+   }
+
+   &.cb-live::before {
+      opacity: 1;
+      animation: cb-sweep 1.8s linear infinite;
+   }
+}
+
+@keyframes cb-sweep {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+.collapse-body {
+   @include collapse-body;
+}
+
+// #region Header
+
+.cb-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.5rem 0.6rem;
+   min-width: 0;
+}
+
+.cb-badge {
+   display: inline-flex;
+   flex: 0 1 auto;
+   min-width: 0;
+   max-width: 100%;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: none;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+   transition: opacity 0.15s ease;
+
+   &:hover {
+      opacity: 0.8;
+   }
+
+   @include focus-ring(2px);
+}
+
+.cb-toggle {
+   @include collapse-toggle;
+
+   flex: 1 1 12rem;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: -0.3rem 0 -0.3rem -0.3rem;
+   padding: 0.3rem;
+   border-radius: 0.9rem;
+   text-align: left;
+
+   .collapse-chevron {
+      flex: 0 0 auto;
+      margin-left: auto;
+   }
+}
+
+.cb-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2.2rem;
+   height: 2.2rem;
+   border-radius: 0.75rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.85rem;
+}
+
+// The regorfrog drawing is single-colour: as a mask it takes the text colour in light and dark alike.
+.cb-frog {
+   display: block;
+   width: 1.3rem;
+   height: 1.3rem;
+   background: currentColor;
+   mask: url('/assets/regorfrog.svg') center / contain no-repeat;
+}
+
+.cb-heading {
+   display: flex;
+   flex-direction: column;
+   gap: 0.05rem;
+   min-width: 0;
+}
+
+.cb-kind {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   font-size: 0.66rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.07em;
+   opacity: 0.6;
+}
+
+.cb-sub {
+   @include ellipsis;
+
+   font-size: 0.84rem;
+   font-weight: 650;
+
+   &:empty {
+      display: none;
+   }
+}
+
+.cb-actions {
+   display: flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.35rem;
+   margin-left: auto;
+
+   &:empty {
+      display: none;
+   }
+}
+
+.cb-btn {
+   @include pill-btn;
+
+   flex: 0 0 auto;
+   text-decoration: none;
+
+   &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+   }
+
+   // Phones: only the icon.
+   @media (max-width: 575.98px) {
+      justify-content: center;
+      width: 1.9rem;
+      padding: 0;
+
+      .cb-btn-text {
+         display: none;
+      }
+   }
+
+   @media (max-width: 575.98px) and (pointer: coarse) {
+      width: 2.4rem;
+   }
+}
+
+// Buttons that are only an icon on every width.
+.cb-btn-icon {
+   justify-content: center;
+   width: 1.9rem;
+   padding: 0;
+
+   @media (pointer: coarse) {
+      width: 2.4rem;
+   }
+}
+
+.cb-view-switch-on {
+   border-color: rgba(var(--bs-primary-rgb), 0.4);
+   background: rgba(var(--bs-primary-rgb), 0.16);
+}
+
+.cb-btn-primary {
+   border-color: rgba(var(--bs-primary-rgb), 0.45);
+   background: rgba(var(--bs-primary-rgb), 0.14);
+
+   // The load button keeps its text on phones too: it is the only thing to do here.
+   @media (max-width: 575.98px) {
+      width: auto;
+      padding: 0 0.75rem;
+   }
+}
+
+// #endregion Header
+
+// #region Body
+
+.cb-body {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+}
+
+.cb-views {
+   min-width: 0;
+}
+
+.cb-view {
+   min-width: 0;
+}
+
+// The view that comes in fades up while the body tweens to its height.
+.cb-view-enter {
+   animation: cb-view-in $view-duration $view-ease both;
+}
+
+@keyframes cb-view-in {
+   from {
+      opacity: 0;
+      transform: translateY(0.35rem);
+   }
+}
+
+// A restored answer's block: what it is stays in the header, the data waits for "Betöltés".
+.cb-dormant {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.6rem 0.8rem;
+   padding: 0.65rem 0.75rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   border-radius: 0.85rem;
+   background: var(--cuv-soft);
+}
+
+.cb-dormant-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.8rem;
+   opacity: 0.8;
+}
+
+.cb-dormant-text {
+   display: flex;
+   flex: 1 1 12rem;
+   flex-direction: column;
+   gap: 0.1rem;
+   min-width: 0;
+   font-size: 0.78rem;
+
+   strong {
+      font-size: 0.82rem;
+      font-weight: 750;
+   }
+
+   span {
+      opacity: 0.7;
+   }
+}
+
+// #endregion Body
+
+@media (prefers-reduced-motion: reduce) {
+   .cb.cb-live::before,
+   .cb-view-enter {
+      animation: none;
+   }
+}

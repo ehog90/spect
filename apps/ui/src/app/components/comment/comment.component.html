@@ -1,0 +1,94 @@
+<article
+   class="comment-card"
+   [style.--comment-bg]="forumBackground()"
+   [style.--comment-fg]="forumForeground()"
+   [class.swipe-active]="swipeProgress() > 0"
+   [style.--swipe-progress]="swipeProgress()"
+   [regorSwipeable]="{
+      leftLabel: 'Disqus',
+      rightLabel: 'Káderlap',
+      onSwipeLeft: navigateToComment.bind(this),
+      onSwipeRight: openCadreSheetDialog.bind(this)
+   }"
+   (swipeProgress)="onSwipeProgress($event)"
+>
+   <!-- Swipe Indicators -->
+   <regor-swipe-overlay
+      [progress]="swipeProgress()"
+      [direction]="swipeDirection()"
+      leftLabel="Disqus"
+      rightLabel="Káderlap"
+      [accentColor]="forumForeground()"
+   >
+      <fa-icon [icon]="['fas', 'id-card']" swipe-right-icon />
+      <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
+   </regor-swipe-overlay>
+   @if (showHeader()) {
+      <div class="comment-header" (click)="toggleExpanded()">
+         <regor-comment-header
+            [comment]="comment()"
+            [watchedForum]="watchedForum()"
+            [forumBackground]="forumBackground()"
+            [forumForeground]="forumForeground()"
+            [disqusDereferer]="disqusDereferer()"
+         />
+         <div class="comment-controls">
+            <a
+               class="arrow-icon"
+               [href]="disqusPageLink()"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+               regorForumColoring
+               [fgColor]="forumForeground()"
+            >
+               <fa-icon icon="external-link-square-alt" />
+            </a>
+            <span
+               class="chevron chevron-flip"
+               [class.chevron-flip-collapsed]="!expanded()"
+               regorForumColoring
+               [fgColor]="forumForeground()"
+            >
+               <fa-icon [icon]="['fas', 'chevron-up']" [class.chevron-primary]="!watchedForum()" />
+            </span>
+         </div>
+      </div>
+   }
+   @if (hasExcessiveLineBreaks() && !expanded()) {
+      <div class="comment-body" regorForumColoring [fgColor]="forumForeground()">
+         <div><fa-icon icon="water" class="body-icon" />Ez a komment túl sok sortörést tartalmaz.</div>
+      </div>
+   }
+   <div class="collapsible" [class.collapsible-closed]="!expanded()">
+      <div class="collapsible-inner">
+         <regor-comment-body
+            [comment]="comment()"
+            [forumBackground]="forumBackground()"
+            [forumForeground]="forumForeground()"
+            [blocking]="blocking()"
+            [highlights]="highlights()"
+            [animatedImagesEnabled]="animatedImagesEnabled()"
+            (mediaClicked)="displayMedia($event)"
+         />
+      </div>
+      <regor-comment-actions
+         [comment]="comment()"
+         [blocking]="blocking()"
+         [votesVisible]="votesVisible()"
+         [forumForeground]="forumForeground()"
+         [visualData]="visualData()"
+         [showActions]="showActions()"
+         [showBtnChronology]="showBtnChronology()"
+         [showBtnHistory]="showBtnHistory()"
+         (votesToggled)="toggleVotes()"
+         (speechRequested)="speech()"
+         (disqusNavigate)="navigateToComment()"
+         (pageNavigate)="navigateToOriginalPage()"
+         (cadreSheetDialogRequested)="openCadreSheetDialog()"
+         (imagesRequested)="openImages()"
+         (heatmapRequested)="displayHeatmap()"
+         (chronologyRequested)="displayChronology()"
+         (historyRequested)="displayHistory()"
+      />
+   </div>
+</article>

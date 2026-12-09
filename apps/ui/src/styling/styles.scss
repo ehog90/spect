@@ -1,0 +1,31 @@
+////
+/// Single global stylesheet entry (replaces the two compiled bundles
+/// dark-style.scss / light-style.scss). Theme is a class on <html>
+/// (`html.dark` / `html.light`); all themed colour comes from the custom
+/// properties in `_palette.scss`. Tailwind itself is loaded separately via
+/// `tailwind.css` (plain CSS, processed by PostCSS).
+////
+
+// Theme palette (CSS custom properties) + base/reboot.
+@use 'palette';
+@use 'base';
+
+// Component styles (formerly Bootstrap components + the per-theme triplets).
+@use 'buttons';
+@use 'buttons-circular';
+@use 'cards';
+@use 'inputs';
+@use 'badge';
+@use 'alerts';
+@use 'box-shadow';
+@use 'texts';
+@use 'main-layout';
+@use 'heatmap';
+@use 'compat';
+@use 'animations';
+
+// Self-contained overlay chrome (modal / tooltip / popover) + CDK overlay layer (typeahead).
+@use 'overlays/tooltip' as tooltip;
+@use 'overlays/popover' as popover;
+@use 'overlays/cdk-overlay' as cdk-overlay;
+@use 'overlays/modal' as modal;

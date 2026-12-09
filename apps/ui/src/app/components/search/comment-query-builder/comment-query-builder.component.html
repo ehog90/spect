@@ -1,0 +1,46 @@
+<div class="cqb">
+   <div class="cqb-body">
+      <p class="cqb-hint">
+         <fa-icon [icon]="['fas', 'circle-info']" />
+         <span>
+            A szöveg bárhol előfordulhat a kommentben, szó belsejében is: az „auti” az „autista” szót is
+            megtalálja. A kis- és nagybetű nem számít. Egy szöveg legalább {{ minLength }} karakter, összesen
+            legfeljebb {{ maxTexts }} különböző szöveg lehet. A szöveg több soros is lehet; keresés: Ctrl +
+            Enter.
+         </span>
+      </p>
+
+      <regor-comment-query-group [group]="root()" (groupChange)="setRoot($event)" (submit)="submit()" />
+
+      <section class="cqb-preview" aria-live="polite">
+         <h5 class="cqb-section-title"><fa-icon [icon]="['fas', 'eye']" />Előnézet</h5>
+         <p class="cqb-preview-text" [class.cqb-preview-empty]="!preview()">
+            {{ preview() || 'Nincs szöveges feltétel: a legfrissebb kommentek, a kiválasztott szűrőkkel.' }}
+         </p>
+      </section>
+
+      @if (serverError(); as reason) {
+         <p class="cqb-error" role="alert">
+            <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+            <span>A szerver elutasította a keresést: {{ reason }}</span>
+         </p>
+      } @else if (attempted() && errors().length > 0) {
+         <ul class="cqb-error cqb-error-list" role="alert">
+            @for (error of errors(); track error) {
+               <li><fa-icon [icon]="['fas', 'triangle-exclamation']" />{{ error }}</li>
+            }
+         </ul>
+      }
+   </div>
+   <div class="cqb-footer">
+      <regor-ui-button (click)="cancel()">Mégse</regor-ui-button>
+      <regor-ui-button
+         variant="primary"
+         [icon]="['fas', checking() ? 'spinner' : 'search']"
+         [disabled]="checking() || (attempted() && errors().length > 0)"
+         (click)="submit()"
+      >
+         Keresés
+      </regor-ui-button>
+   </div>
+</div>

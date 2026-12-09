@@ -1,0 +1,100 @@
+{
+    auto_https off
+    # Default grace period is infinite-ish for long-lived streams (WebSocket/SSE
+    # via flush_interval -1), so shutdown hangs until Docker SIGKILLs it.
+    # Must stay below the compose stop_grace_period.
+    grace_period 10s
+}
+
+:5003 {
+    handle /healthz {
+        respond "ok" 200
+    }
+
+    encode gzip
+
+    @backfill path_regexp backfill ^/api/backfill/?(.*)$
+    handle @backfill {
+   
+        rewrite * /backfill/backfill/{re.backfill.1}
+        reverse_proxy spect-comment-broker:6700 {
+            flush_interval -1
+        }
+    }
+
+    @socket path /api/socket /api/socket/*
+    handle @socket {
+        rewrite * /live/
+        reverse_proxy spect-comment-stream:5011 {
+            flush_interval -1
+        }
+    }
+    
+    @userApi path /api/user-data/*
+    handle @userApi {
+        uri strip_prefix /api/user-data
+        reverse_proxy spect-user-worker:6525 {
+            flush_interval -1
+        }
+    }
+
+    # Chat API (Claude + the MCP server). Must stay above the catch-all /api/* handler below.
+    # flush_interval -1 so a streamed answer reaches the browser as it is produced.
+    @chat path /api/chat /api/chat/*
+    handle @chat {
+        reverse_proxy spect-chat:5040 {
+            flush_interval -1
+        }
+    }
+
+    @api path /api/*
+    handle @api {
+        reverse_proxy spect-api:5010 {
+            flush_interval -1
+        }
+    }
+
+    @media path /spect-media*
+    handle @media {
+        root * /
+        header Cache-Control "public, max-age=15552000"
+        file_server
+    }
+
+    # Proxy Disqus avatars through our own origin so they are CORS-clean and
+    # usable as WebGL textures in the 3D vote visualizations. Disqus answers
+    # with a 302 to its CDN, so we rewrite that redirect back onto our own
+    # origin (/cdn-avatars) and proxy the CDN too — keeping the whole chain
+    # same-origin. (Verify the CDN host below matches what Disqus returns.)
+    handle_path /avatars/* {
+        rewrite * /api/users/avatars{path}
+        reverse_proxy https://disqus.com {
+            header_up Host disqus.com
+            header_down Location "https://c.disquscdn.com" "/cdn-avatars"
+        }
+        header Access-Control-Allow-Origin "*"
+        header Cache-Control "public, max-age=86400"
+    }
+
+    handle_path /cdn-avatars/* {
+        rewrite * {path}
+        reverse_proxy https://c.disquscdn.com {
+            header_up Host c.disquscdn.com
+        }
+        header Access-Control-Allow-Origin "*"
+        header Cache-Control "public, max-age=86400"
+    }
+
+    @static path_regexp static ^/.+\.(?:jpg|webp|png|gif|ico|css|svg|js|eot|woff|woff2)$
+    handle @static {
+        root * /ui
+        header Cache-Control "public, max-age=86400"
+        file_server
+    }
+
+    handle {
+        root * /ui
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}

@@ -1,0 +1,66 @@
+:host {
+   display: block;
+}
+
+.h3-wrap {
+   position: relative;
+   height: clamp(20rem, 60vh, 36rem);
+   border-radius: 1rem;
+   overflow: hidden;
+   // The cadre sheet / dialog provide --sheet-dark from the user's avatar; otherwise the theme background is used.
+   background:
+      radial-gradient(90% 70% at 0% 0%, rgba(var(--bs-primary-rgb), 0.18), transparent 65%),
+      var(--sheet-dark, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+}
+
+.h3-canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   cursor: grab;
+   touch-action: none;
+}
+
+.h3-tooltip {
+   position: absolute;
+   top: 0.7rem;
+   left: 0.7rem;
+   padding: 0.35rem 0.8rem;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.65);
+   backdrop-filter: blur(6px);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   font-weight: 700;
+   pointer-events: none;
+}
+
+.h3-scale {
+   position: absolute;
+   top: 0.7rem;
+   right: 0.8rem;
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.3rem 0.8rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   color: var(--bs-primary);
+   font-size: 0.72rem;
+   font-weight: 700;
+
+   regor-range-selector {
+      width: 7rem;
+   }
+}
+
+.h3-hint {
+   position: absolute;
+   right: 0.8rem;
+   bottom: 0.5rem;
+   font-size: 0.68rem;
+   opacity: 0.55;
+   color: var(--bs-primary);
+   pointer-events: none;
+}

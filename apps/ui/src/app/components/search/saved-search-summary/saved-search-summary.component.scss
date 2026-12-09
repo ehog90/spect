@@ -1,0 +1,77 @@
+:host {
+   display: block;
+   min-width: 0;
+   color: var(--bs-primary);
+}
+
+.sss {
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+}
+
+.sss-row {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   min-width: 0;
+   // Fits a badge, so a badge that is still loading does not change the row height.
+   min-height: 2.25rem;
+   overflow: hidden;
+
+   regor-user-badge,
+   regor-forum-badge {
+      flex: 0 1 auto;
+      min-width: 0;
+   }
+}
+
+.sss-expanded .sss-row {
+   flex-wrap: wrap;
+   overflow: visible;
+}
+
+.sss-icon {
+   flex: 0 0 auto;
+   width: 1rem;
+   font-size: 0.8rem;
+   text-align: center;
+   opacity: 0.55;
+}
+
+.sss-text {
+   flex: 0 1 auto;
+   min-width: 2.5rem;
+   padding: 0.28rem 0.7rem;
+   overflow: hidden;
+   border-radius: 0.7rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
+   background: rgba(var(--bs-primary-rgb), 0.07);
+   font-size: 0.85rem;
+   font-weight: 600;
+   line-height: 1.25;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.sss-expanded .sss-text {
+   max-width: 100%;
+}
+
+.sss-op,
+.sss-more {
+   flex: 0 0 auto;
+   font-size: 0.7rem;
+   font-weight: 800;
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+   opacity: 0.6;
+}
+
+.sss-more {
+   padding: 0.15rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-variant-numeric: tabular-nums;
+   opacity: 0.85;
+}

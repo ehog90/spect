@@ -1,0 +1,36 @@
+<section class="wc-section">
+   <h5 class="wc-title">
+      <fa-icon icon="cloud" />
+      Szófelhő
+      <span class="wc-window">elmúlt {{ draftDays() }} nap</span>
+   </h5>
+   <regor-range-selector
+      class="wc-slider"
+      [value]="sliderPosition()"
+      [min]="0"
+      [max]="sliderSteps"
+      [step]="1"
+      [throttling]="0"
+      [commitOnRelease]="true"
+      ariaLabel="Szófelhő időablak napokban"
+      (rangeChangedDirty)="onSliderDirty($event)"
+      (valueChange)="onSliderCommit($event)"
+   />
+   @if (state() === 'error') {
+      <div class="wc-empty">
+         <p>Nem sikerült betölteni a szófelhőt.</p>
+         <button type="button" class="wc-retry" (click)="retry()">Újrapróbálás</button>
+      </div>
+   } @else if (words(); as loaded) {
+      <!-- While the next window loads, the old cloud stays and then animates into the new one. -->
+      <regor-word-cloud-view
+         [class.wc-loading]="state() === 'loading'"
+         [words]="loaded"
+         [emptyText]="'Nincs elemezhető komment az elmúlt ' + days() + ' napban.'"
+      />
+   } @else {
+      <div class="wc-placeholder" aria-hidden="true">
+         <div class="wc-placeholder-shimmer"></div>
+      </div>
+   }
+</section>

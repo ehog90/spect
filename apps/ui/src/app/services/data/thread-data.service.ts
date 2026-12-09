@@ -1,0 +1,73 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { ChronologyView } from '@app/types/comment.type';
+import { Thread, ThreadStatPoint } from '@app/types/thread.type';
+import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
+import { ServerSentEventsService } from '@services/server-sent-events.service';
+import { TimezoneService } from '@services/timezone.service';
+import { ToastService } from '@services/toast.service';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+@Injectable({
+   providedIn: 'root',
+})
+export class ThreadDataService {
+   private http = inject(HttpClient);
+   private serverSentEvents = inject(ServerSentEventsService);
+   private timezoneService = inject(TimezoneService);
+   private toastr = inject(ToastService);
+
+   constructor() {}
+
+   public getThreadCronology(threadId: string, limit = 50, cursor: string | null = null): Observable<ChronologyView> {
+      const params: Record<string, string> = { limit: limit.toString() };
+      if (cursor) {
+         params['cursor'] = cursor;
+      }
+      return this.http
+         .get<ChronologyView>(`/api/threads/chronology/${threadId}`, { params })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   public searchThread(searchString: string, limit = 10): Observable<Thread[]> {
+      return this.http
+         .get<Thread[]>(`/api/threads/search`, {
+            params: { searchString, limit: limit.toString() },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   public searchThreadStream(searchString: string, limit = 10): Observable<Thread> {
+      const params = new URLSearchParams({ searchString, limit: limit.toString() });
+      return this.serverSentEvents.serverSendEventsFetch<Thread>(`/api/threads/search/stream?${params}`);
+   }
+
+   public getLastThreads(hours = 24, limit = 100, search: string | null = null): Observable<Thread[]> {
+      return this.http
+         .get<Thread[]>(`/api/threads`, {
+            params: { hours: hours.toString(), limit: limit.toString(), search: search ? search : '' },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   /**
+    * Per-thread activity in 10-minute buckets, oldest first. `hours > 0` restricts to buckets starting within
+    * the last `hours`. Errors (incl. 404 for threads without a stats document) resolve to an empty list: this
+    * feeds decorative histograms rendered for every list item, so a toast per failed card would be noise.
+    */
+   public getThreadStats(threadId: string, hours = 0): Observable<ThreadStatPoint[]> {
+      const params = hours > 0 ? { hours: hours.toString() } : {};
+      return this.http
+         .get<ThreadStatPoint[]>(`/api/threads/${threadId}/stats`, { params })
+         .pipe(catchError(() => of([] as ThreadStatPoint[])));
+   }
+
+   public getThreadsForToday(limit = 100, search: string | null = null): Observable<Thread[]> {
+      return this.http
+         .get<Thread[]>(`/api/threads/today`, {
+            params: { limit: limit.toString(), search: search ? search : '' },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+}

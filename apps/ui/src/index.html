@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8" />
+      <title>SPECT</title>
+      <base href="/" />
+      <link rel="manifest" href="public/manifest.json" crossorigin="use-credentials" />
+      <meta name="robots" content="noindex,nofollow" />
+      <meta
+         name="viewport"
+         content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+      />
+      <script>
+         // Set the theme class on <html> before first paint to avoid a flash.
+         // Mirrors ThemeService: persisted NGXS 'generic' slice holds { theme }.
+         (function () {
+            try {
+               var raw = localStorage.getItem('generic');
+               var theme = raw ? JSON.parse(raw).theme : 'dark-style';
+               document.documentElement.classList.add(theme === 'light-style' ? 'light' : 'dark');
+            } catch (e) {
+               document.documentElement.classList.add('dark');
+            }
+         })();
+      </script>
+
+      <link rel="icon" href="/assets/favicon.ico" sizes="48x48" />
+      <link rel="icon" href="/assets/spect-icon-raw.svg" sizes="any" type="image/svg+xml" />
+      <link rel="apple-touch-icon" href="/assets/apple-touch-icon-180x180.png" />
+      <meta name="theme-color" content="#ff9d00" />
+   </head>
+
+   <body>
+      <regor-root></regor-root>
+      <noscript>Please enable JavaScript to continue using this application.</noscript>
+   </body>
+</html>

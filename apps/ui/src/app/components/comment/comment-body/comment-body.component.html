@@ -1,0 +1,53 @@
+<div class="comment-body" regorForumColoring [fgColor]="forumForeground()">
+   @if (!blocking()) {
+      <div>
+         <div class="comment-text" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
+         @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
+            <div class="comment-media" [style.--media-accent]="forumForeground()">
+               @for (media of comment().unsavedMedia; track media) {
+                  @if (isMediaSupported(media)) {
+                     <a
+                        class="comment-media-tile"
+                        [class.video]="media.disqusMediaType === '3'"
+                        [href]="media.resolvedUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [style.background-image]="'url(' + media.thumbnailUrl + ')'"
+                     >
+                        @if (media.disqusMediaType === '3') {
+                           <span class="comment-media-play"><fa-icon [icon]="['fas', 'play']" /></span>
+                        }
+                     </a>
+                  }
+               }
+               @for (image of comment().images; track image) {
+                  @let savedImageUrl = getSavedImageUrl(image);
+                  <a
+                     class="comment-media-tile"
+                     role="button"
+                     tabindex="0"
+                     [style.background-image]="
+                        animatedImagesEnabled() || !image.isAnimated ? 'url(' + savedImageUrl + ')' : null
+                     "
+                     (click)="displayMedia(image)"
+                     (keydown.enter)="displayMedia(image)"
+                  >
+                     @if (!animatedImagesEnabled() && image.isAnimated) {
+                        <regor-still-image class="comment-media-still still-cover" [src]="savedImageUrl" />
+                     }
+                     @if (image.isAnimated) {
+                        <span class="gif-badge">GIF</span>
+                     }
+                  </a>
+               }
+            </div>
+         }
+      </div>
+   } @else {
+      <div regorForumColoring [fgColor]="forumForeground()" class="blocked-message">
+         <div class="frown">
+            <fa-icon [icon]="['fas', 'ban']" />
+         </div>
+      </div>
+   }
+</div>

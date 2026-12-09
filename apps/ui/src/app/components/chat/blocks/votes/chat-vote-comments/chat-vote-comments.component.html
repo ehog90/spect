@@ -1,0 +1,75 @@
+<div class="cvc-head">
+   <h5 class="cvc-title">{{ title() }}</h5>
+   @if (vote() === 'all') {
+      <div class="cvc-filter" role="group" aria-label="Szűrés">
+         <button
+            type="button"
+            [class.cvc-filter-on]="filter() === 'all'"
+            [attr.aria-pressed]="filter() === 'all'"
+            (click)="setFilter('all')"
+         >
+            Mind
+         </button>
+         <button
+            type="button"
+            [class.cvc-filter-on]="filter() === 'up'"
+            [attr.aria-pressed]="filter() === 'up'"
+            (click)="setFilter('up')"
+         >
+            ▲ Upvote
+         </button>
+         <button
+            type="button"
+            [class.cvc-filter-on]="filter() === 'down'"
+            [attr.aria-pressed]="filter() === 'down'"
+            (click)="setFilter('down')"
+         >
+            ▼ Downvote
+         </button>
+      </div>
+   }
+</div>
+
+@if (visible().length > 0) {
+   <ul class="cvc-list" role="list">
+      @for (item of visible(); track item.comment.commentBody.disqusId) {
+         @let side = lean(item);
+         <li [class.cvc-up]="side === 'up'" [class.cvc-down]="side === 'down'">
+            <span class="cvc-mark">
+               @if (mode() === 'given') {
+                  {{ item.upvotes > 0 ? '▲ Upvote' : '▼ Downvote' }}
+               } @else {
+                  @if (showUp()) {
+                     <span class="cvc-mark-up">▲ {{ item.upvotes }}</span>
+                  }
+                  @if (showDown()) {
+                     <span class="cvc-mark-down">▼ {{ item.downvotes }}</span>
+                  }
+               }
+            </span>
+            <regor-compact-comment [comment]="item.comment" />
+         </li>
+      }
+   </ul>
+} @else {
+   <p class="cvc-empty">Ebben a szűrésben nincs komment.</p>
+}
+
+@if (hidden() > 0) {
+   <button type="button" class="cvc-btn" (click)="showAll.set(true)">
+      <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} komment
+   </button>
+}
+@if (truncated()) {
+   <p class="cvc-note">
+      Az utolsó {{ items().length }} látható az összesen {{ total() }} szavazott kommentből.
+      @if (!canLoadMore()) {
+         Többért kérdezz rá rövidebb időszakra.
+      }
+   </p>
+   @if (canLoadMore()) {
+      <button type="button" class="cvc-btn" (click)="loadMore.emit()">
+         <fa-icon [icon]="['fas', 'plus']" />Több (legfeljebb 200)
+      </button>
+   }
+}

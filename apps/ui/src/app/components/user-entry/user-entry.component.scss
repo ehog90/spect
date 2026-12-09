@@ -1,0 +1,11 @@
+@use "../../../styling/_variables/variables.nontheme" as *;
+
+$circle-size: 2rem;
+
+
+img {
+    &.avatar {
+        width: $circle-size;
+        height: $circle-size;
+    }
+}

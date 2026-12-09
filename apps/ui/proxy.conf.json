@@ -1,0 +1,32 @@
+{
+   "/api/socket": {
+      "target": "https://spect.regor",
+      "secure": false,
+      "changeOrigin": true,
+      "ws": true
+   },
+   "/api/chat": {
+      "target": "http://localhost:5040",
+      "secure": false
+   },
+   "/api": {
+      "target": "http://localhost:5010",
+      "secure": false
+   },
+   "/microservice": {
+      "target": "http://localhost:5010",
+      "secure": false
+   },
+   "/spect-media": {
+      "target": "https://spect.regor",
+      "secure": false,
+      "changeOrigin": true
+   },
+   "/avatars": {
+      "target": "https://disqus.com",
+      "secure": true,
+      "changeOrigin": true,
+      "followRedirects": true,
+      "pathRewrite": { "^/avatars": "/api/users/avatars" }
+   }
+}

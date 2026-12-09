@@ -1,0 +1,166 @@
+<section class="cmr" aria-labelledby="cmr-title">
+   <header class="cmr-head">
+      <h3 class="cmr-title" id="cmr-title"><fa-icon [icon]="['fas', 'chart-line']" />Erőforrások</h3>
+      <regor-ui-segmented
+         class="cmr-metric"
+         ariaLabel="Megjelenített metrika"
+         [options]="metricOptions"
+         [selected]="metric()"
+         (selectedChange)="setMetric($event)"
+      />
+   </header>
+
+   <div class="cmr-body">
+      <div class="cmr-split">
+         <div class="cmr-donut">
+            <div class="cmr-donut-chart" [chart]="splitChart"></div>
+            <div class="cmr-donut-center" aria-hidden="true">
+               <span class="cmr-donut-value">{{ total() }}</span>
+               <span class="cmr-donut-label">{{ metricLabel() }} összesen</span>
+            </div>
+         </div>
+
+         <div class="cmr-legend-head">
+            <span>Szolgáltatás</span>
+            @if (anyHidden()) {
+               <button type="button" class="cmr-legend-reset" (click)="showAll()">
+                  <fa-icon [icon]="['fas', 'eye']" />Mind
+               </button>
+            } @else {
+               <span class="cmr-legend-hint">kattints az elrejtéshez</span>
+            }
+         </div>
+         <ul class="cmr-legend" role="list" (mouseleave)="highlight(null)">
+            @for (row of legend(); track row.id) {
+               <li
+                  class="cmr-legend-item"
+                  [class.cmr-legend-item-child]="row.level === 1"
+                  [class.cmr-legend-item-group]="row.expandable"
+               >
+                  <button
+                     type="button"
+                     class="cmr-legend-row"
+                     [class.cmr-legend-row-hidden]="row.hidden"
+                     [style.--entity]="row.color"
+                     [attr.aria-pressed]="!row.hidden"
+                     [title]="row.title"
+                     (click)="toggle(row.id)"
+                     (dblclick)="solo(row.id)"
+                     (mouseenter)="highlight(row.hidden ? null : row.id)"
+                     (focus)="highlight(row.hidden ? null : row.id)"
+                     (blur)="highlight(null)"
+                  >
+                     <span class="cmr-legend-icon"
+                        ><regor-container-service-icon [icon]="row.icon" [brand]="row.brand"
+                     /></span>
+                     <span class="cmr-legend-text">
+                        <span class="cmr-legend-name">{{ row.label }}</span>
+                        @if (row.detail) {
+                           <span class="cmr-legend-detail">{{ row.detail }}</span>
+                        }
+                     </span>
+                     <span class="cmr-legend-figures">
+                        <span class="cmr-legend-value">{{ row.value }}</span>
+                        <span class="cmr-legend-share">
+                           {{
+                              row.share === null
+                                 ? row.hidden
+                                    ? 'rejtve'
+                                    : ''
+                                 : (row.share | number: '1.0-0') + '%'
+                           }}
+                        </span>
+                     </span>
+                     <span class="cmr-legend-bar" aria-hidden="true">
+                        <span class="cmr-legend-bar-fill" [style.width.%]="row.share ?? 0"></span>
+                     </span>
+                  </button>
+                  @if (row.expandable) {
+                     <button
+                        type="button"
+                        class="cmr-legend-expand"
+                        [attr.aria-expanded]="row.expanded"
+                        [attr.aria-label]="row.expanded ? 'Egyéb összecsukása' : 'Egyéb kibontása'"
+                        [title]="row.expanded ? 'Összecsukás' : 'Kibontás'"
+                        (click)="toggleExpanded()"
+                     >
+                        <fa-icon [icon]="['fas', row.expanded ? 'chevron-up' : 'chevron-down']" />
+                     </button>
+                  }
+               </li>
+            }
+         </ul>
+      </div>
+
+      <div class="cmr-trend">
+         <div class="cmr-trend-head">
+            <div class="cmr-trend-heading">
+               <span class="cmr-trend-title">
+                  {{ metricLabel() }} {{ rangeTitle() }}
+                  @if (refreshing()) {
+                     <fa-icon class="cmr-trend-spin" [icon]="['fas', 'spinner']" animation="spin" />
+                  }
+               </span>
+               <span class="cmr-trend-note">
+                  {{ resolutionNote() }}<span class="cmr-zoom-hint"> · húzással nagyíthatsz</span>
+               </span>
+            </div>
+            <regor-ui-segmented
+               class="cmr-range"
+               ariaLabel="Időszak"
+               [options]="rangeOptions"
+               [selected]="range()"
+               (selectedChange)="setRange($event)"
+            />
+         </div>
+
+         <dl class="cmr-stats" [class.cmr-stats-idle]="trendState() !== 'ready'">
+            @let st = stats();
+            <div class="cmr-stat">
+               <dt>Átlag</dt>
+               <dd>{{ st.avg }}</dd>
+            </div>
+            <div class="cmr-stat">
+               <dt>Csúcs</dt>
+               <dd>{{ st.peak }}</dd>
+               <span class="cmr-stat-sub">{{ st.peakAt ?? ' ' }}</span>
+            </div>
+            <div class="cmr-stat">
+               <dt>Utolsó</dt>
+               <dd>{{ st.last }}</dd>
+            </div>
+         </dl>
+
+         <div class="cmr-trend-chart-wrap">
+            <div class="cmr-trend-chart" [chart]="trendChart"></div>
+            @switch (trendState()) {
+               @case ('loading') {
+                  <div class="cmr-trend-state cmr-trend-loading" role="status">
+                     <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                     <span>Előzmények betöltése&#8230;</span>
+                  </div>
+               }
+               @case ('error') {
+                  <div class="cmr-trend-state" role="alert">
+                     <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+                     <span>Nem sikerült betölteni az előzményeket.</span>
+                     <button type="button" class="cmr-trend-action" (click)="retry()">Újrapróbálás</button>
+                  </div>
+               }
+               @case ('empty') {
+                  <div class="cmr-trend-state">
+                     <fa-icon [icon]="['fas', 'clock']" />
+                     <span>
+                        {{
+                           range() === 'live'
+                              ? 'A görbe a következő mintavétellel indul.'
+                              : 'Erre az időszakra nincs mentett adat.'
+                        }}
+                     </span>
+                  </div>
+               }
+            }
+         </div>
+      </div>
+   </div>
+</section>

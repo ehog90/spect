@@ -1,0 +1,294 @@
+@if (showBar()) {
+   <div class="hm-bar" role="toolbar" aria-label="Hőtérkép beállítások">
+      <div class="hm-bar-main">
+         <div class="hm-bar-group">
+            @if (scopes().length > 1) {
+               <div
+                  class="hm-seg"
+                  role="group"
+                  aria-label="Hőtérkép típusa"
+                  [style.--hm-seg-count]="scopes().length"
+                  [style.--hm-seg-index]="activeScopeIndex()"
+               >
+                  <span class="hm-seg-thumb" aria-hidden="true"></span>
+                  @for (item of scopes(); track item.id) {
+                     <button
+                        type="button"
+                        class="hm-seg-item"
+                        [class.hm-seg-active]="scope() === item.id"
+                        [attr.aria-pressed]="scope() === item.id"
+                        [attr.title]="item.title ?? null"
+                        [disabled]="awaiting() || item.disabled"
+                        (click)="scopeChange.emit(item.id)"
+                     >
+                        <svg class="hm-icon" viewBox="0 0 16 16" aria-hidden="true">
+                           @switch (item.icon) {
+                              @case ('user') {
+                                 <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 14a5.5 5.5 0 0 1 11 0z" />
+                              }
+                              @case ('tag') {
+                                 <path
+                                    d="M2.5 2.5h5.2l6 6a1 1 0 0 1 0 1.4l-3.8 3.8a1 1 0 0 1-1.4 0l-6-6zM5.5 5.5h.01"
+                                 />
+                              }
+                           }
+                        </svg>
+                        <span class="hm-seg-label">{{ item.label }}</span>
+                     </button>
+                  }
+               </div>
+            }
+            <div
+               class="hm-seg"
+               role="group"
+               aria-label="Nézet"
+               [style.--hm-seg-count]="viewOptions().length"
+               [style.--hm-seg-index]="activeViewIndex()"
+            >
+               <span class="hm-seg-thumb" aria-hidden="true"></span>
+               @for (option of viewOptions(); track option.id) {
+                  <button
+                     type="button"
+                     class="hm-seg-item"
+                     [class.hm-seg-active]="activeView() === option.id"
+                     [attr.aria-pressed]="activeView() === option.id"
+                     [attr.title]="option.title"
+                     [disabled]="awaiting()"
+                     (click)="view.set(option.id)"
+                  >
+                     <svg class="hm-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        @switch (option.id) {
+                           @case ('2d') {
+                              <path
+                                 d="M2.5 2.5h3v3h-3zM6.5 2.5h3v3h-3zM10.5 2.5h3v3h-3zM2.5 6.5h3v3h-3zM6.5 6.5h3v3h-3zM10.5 6.5h3v3h-3zM2.5 10.5h3v3h-3zM6.5 10.5h3v3h-3zM10.5 10.5h3v3h-3z"
+                              />
+                           }
+                           @case ('condensed') {
+                              <path d="M2 4v8M4.6 2.5v11M7.2 5v6M9.8 3v10M12.4 6v5M15 4.5v7" />
+                           }
+                           @case ('3d') {
+                              <path d="M8 1.8 14 5v6L8 14.2 2 11V5zM2 5l6 3.2L14 5M8 8.2v6" />
+                           }
+                        }
+                     </svg>
+                     <span class="hm-seg-label">{{ option.label }}</span>
+                  </button>
+               }
+            </div>
+         </div>
+
+         <div class="hm-bar-group hm-bar-group-end">
+            @if (showForumToggle()) {
+               <button
+                  type="button"
+                  class="hm-chip"
+                  [class.hm-chip-active]="showForums()"
+                  [attr.aria-pressed]="showForums()"
+                  [attr.aria-expanded]="showForums()"
+                  [disabled]="awaiting()"
+                  (click)="showForums.set(!showForums())"
+               >
+                  <svg class="hm-icon" viewBox="0 0 16 16" aria-hidden="true">
+                     <path
+                        d="M2.5 3h11a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H8l-3 2.5V11H2.5a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5z"
+                     />
+                  </svg>
+                  Fórumok
+               </button>
+            }
+
+            @if (awaiting() || legend()) {
+               <div
+                  class="hm-legend"
+                  [class.hm-legend-loading]="awaiting()"
+                  [class.hm-legend-off]="activeView() === '3d'"
+                  aria-hidden="true"
+               >
+                  <span class="hm-legend-value">{{ awaiting() ? '' : legend()?.min }}</span>
+                  <span class="hm-legend-bar"></span>
+                  <span class="hm-legend-value"
+                     >{{ awaiting() ? '' : legend()?.max
+                     }}{{ !awaiting() && legend()?.capped ? '+' : '' }}</span
+                  >
+               </div>
+            }
+         </div>
+      </div>
+
+      @if (displayControls() && activeForums().length) {
+         <div
+            class="hm-bar-forums"
+            [class.hm-bar-forums-open]="showForums()"
+            [attr.inert]="showForums() ? null : ''"
+         >
+            <div class="hm-bar-forums-inner">
+               <div class="hm-forums">
+                  <regor-ui-button [active]="currentForum() === null" (click)="selectForum(null)"
+                     >Mindenhol</regor-ui-button
+                  >
+                  @for (forum of activeForums(); track forum.disqusID) {
+                     <regor-forum-toggle
+                        [forum]="forum"
+                        [active]="currentForum() === forum.disqusID"
+                        (toggled)="selectForum(forum.disqusID)"
+                     />
+                  }
+               </div>
+            </div>
+         </div>
+      }
+   </div>
+}
+
+@if (activeView() === '3d') {
+   <regor-heatmap-3d
+      [cells]="cells3d()"
+      [dayCount]="days().length"
+      [maxCount]="colorMax()"
+      (cellClick)="clickCellAt($event)"
+   />
+} @else {
+   <div class="hm-card">
+      @if (showCondensed()) {
+         <div class="hm-frame" [style.--hm-reserved]="reservedHeight() + 'px'">
+            <regor-heatmap-condensed
+               [cells]="cells()"
+               [days]="dayDates()"
+               [daylight]="daylights()"
+               (cellClick)="clickCellAt($event)"
+            />
+         </div>
+      } @else {
+         <div #scroller class="hm-scroll" [style.--hm-reserved]="reservedHeight() + 'px'">
+            @if (isLoading()) {
+               <div
+                  class="hm-chart hm-chart-skeleton"
+                  aria-hidden="true"
+                  [style.--hm-block]="gridBlockSize() + 'px'"
+                  [style.--hm-days]="gridDayCount()"
+                  [style.--hm-date]="dateAxisSize() + 'px'"
+                  [style.--hm-hour]="hourAxisSize() + 'px'"
+                  [style.--hm-pad]="extraPadding() + 'px'"
+               >
+                  @if (displayDateAxis()) {
+                     <div class="hm-date-axis"></div>
+                  }
+                  @if (displayHourAxis()) {
+                     <div class="hm-hour-axis"></div>
+                  }
+                  <div class="hm-plot">
+                     @for (brick of skeletonBricks(); track brick.key) {
+                        <span
+                           class="hm-skeleton-brick"
+                           [style.grid-column-start]="brick.day + 1"
+                           [style.grid-row-start]="brick.hour + 1"
+                           [style.animation-delay.ms]="brick.delay"
+                        ></span>
+                     }
+                  </div>
+               </div>
+            }
+            @if (userActivity()?.allComments) {
+               <div
+                  class="hm-chart"
+                  [class.hm-animated]="animations() && introAnimating()"
+                  [style.--hm-block]="gridBlockSize() + 'px'"
+                  [style.--hm-days]="gridDayCount()"
+                  [style.--hm-date]="dateAxisSize() + 'px'"
+                  [style.--hm-hour]="hourAxisSize() + 'px'"
+                  [style.--hm-pad]="extraPadding() + 'px'"
+                  role="region"
+                  aria-label="Hőtérkép"
+               >
+                  @if (displayDateAxis()) {
+                     <div class="hm-date-axis">
+                        <div class="hm-date-bands" aria-hidden="true">
+                           @for (column of visibleColumns(); track column.index) {
+                              @if (column.index % 2 === 0) {
+                                 <span class="hm-date-band" [style.left.px]="column.x"></span>
+                              }
+                           }
+                        </div>
+                        <div class="hm-date-labels" aria-hidden="true">
+                           @for (column of visibleColumns(); track column.index) {
+                              <span
+                                 class="hm-axis-text hm-date-label"
+                                 [style.left.px]="column.x + gridBlockSize() / 2 + 6"
+                                 [style.top.px]="dateAxisSize() - 6"
+                                 >{{ column.label }}</span
+                              >
+                           }
+                        </div>
+                     </div>
+                  }
+                  @if (displayHourAxis()) {
+                     <div class="hm-hour-axis" aria-hidden="true">
+                        @for (hour of hours; track hour) {
+                           <span class="hm-axis-text">{{ hour }}h</span>
+                        }
+                     </div>
+                  }
+
+                  <div class="hm-plot" [class.hm-plot-grid]="showGridLines()">
+                     @if (showGridLines()) {
+                        @for (brick of gridBricks(); track brick.key) {
+                           <span
+                              class="hm-brick"
+                              aria-hidden="true"
+                              [class.hm-brick-major]="brick.major"
+                              [class.hm-brick-last]="brick.last"
+                              [style.grid-column-start]="brick.day + 1"
+                              [style.grid-row-start]="brick.hour + 1"
+                           ></span>
+                        }
+                     }
+                     <span class="hm-business" aria-hidden="true"></span>
+                     @for (column of visibleColumns(); track column.index) {
+                        @if (column.weekend) {
+                           <span
+                              class="hm-weekend"
+                              aria-hidden="true"
+                              [style.grid-column-start]="column.index + 1"
+                           ></span>
+                        }
+                     }
+                     @for (column of visibleColumns(); track column.index) {
+                        @if (column.sun; as sun) {
+                           <span
+                              class="hm-daylight"
+                              aria-hidden="true"
+                              [style.grid-column-start]="column.index + 1"
+                              [style.--hm-rise]="sun.rise"
+                              [style.--hm-set]="sun.set"
+                           ></span>
+                        }
+                     }
+                     @for (cell of visibleCells(); track cell.key) {
+                        <button
+                           type="button"
+                           class="hm-cell"
+                           [style.grid-column-start]="cell.day + 1"
+                           [style.grid-row-start]="cell.hour + 1"
+                           [style.background-color]="cell.color"
+                           [style.--hm-cell]="cell.color"
+                           [style.animation-delay.ms]="cell.delay"
+                           [attr.aria-label]="cell.label"
+                           [attr.title]="cell.label"
+                           (click)="clickCell(cell)"
+                        >
+                           @if (displayCounts()) {
+                              <span class="hm-count">{{ cell.count }}</span>
+                           }
+                        </button>
+                     }
+                  </div>
+               </div>
+            }
+         </div>
+      }
+   </div>
+}
+
+@if (isEmpty()) {
+   <p class="hm-empty">Nincs megjeleníthető adat.</p>
+}

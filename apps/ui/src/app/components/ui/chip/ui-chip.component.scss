@@ -1,0 +1,41 @@
+:host {
+   display: inline-flex;
+}
+
+.ui-chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.55rem;
+   padding: 0.3rem 0.5rem;
+   border-radius: 999px;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   color: var(--bs-primary);
+   font-size: 0.85rem;
+   font-weight: 700;
+   white-space: nowrap;
+}
+
+.ui-chip-remove {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.55rem;
+   height: 1.55rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.16);
+   color: inherit;
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &:hover {
+      background: var(--bs-primary);
+      color: var(--bs-dark);
+      transform: scale(1.08);
+   }
+}

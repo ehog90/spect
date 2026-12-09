@@ -1,0 +1,84 @@
+import { Component, inject, signal } from '@angular/core';
+import { Comment } from '@app/types/comment.type';
+import { SetMaxHours } from '@app/store/comment/comment.actions';
+import { CommentState } from '@app/store/comment/comment.state';
+import { Store } from '@ngxs/store';
+import { CommentDataService } from '@services/data/comment-data.service';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { CommentComponent } from '../comment/comment.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
+@Component({
+   selector: 'regor-top-comments',
+   template: `
+      <h2 class="tc-title">Topkommentek</h2>
+      <section class="tc-section">
+         <h5 class="tc-section-title"><fa-icon icon="trophy" />Időablak</h5>
+         <regor-range-selector
+            [value]="maxHours()"
+            (valueChange)="setMaxHours($event)"
+            [min]="1"
+            [max]="48"
+            [textTemplateStable]="textTemplateStable"
+            [textTemplateDirty]="textTemplateDirty"
+            (rangeChanged)="loadTopComments()"
+         />
+         <ng-template let-value #textTemplateStable>
+            <span class="tc-range-label">
+               Legtöbbet upvote-olt kommentek az elmúlt <b>{{ value }}</b> órában
+            </span>
+         </ng-template>
+         <ng-template let-dirtyValue #textTemplateDirty>
+            <span class="tc-range-label tc-range-label-dirty"
+               >Legtöbbet upvote-olt kommentek az elmúlt <b>{{ dirtyValue }}</b> órában</span
+            >
+         </ng-template>
+      </section>
+      <div class="tc-results">
+         @if (streamMonitor().isActive) {
+            <div class="shimmer" aria-hidden="true"></div>
+         } @else {
+            @for (comment of comments(); track comment) {
+               <regor-comment [comment]="comment" />
+            }
+         }
+      </div>
+   `,
+   styleUrls: ['./top-comments.component.scss'],
+   imports: [RangeSelectorComponent, CommentComponent, FaIconComponent],
+})
+export class TopCommentsComponent {
+   private readonly commentDataService = inject(CommentDataService);
+   private readonly store = inject(Store);
+
+   // #region Properties (4)
+
+   public readonly comments = signal<Comment[]>([]);
+   public limit = 100;
+   public maxHours = this.store.selectSignal(CommentState.getMaxHours);
+   public streamMonitor = createMonitorSignal();
+
+   // #endregion Properties (4)
+
+   // #region Constructors (1)
+
+   constructor() {}
+
+   // #endregion Constructors (1)
+
+   // #region Public Methods (2)
+
+   public loadTopComments() {
+      this.commentDataService
+         .getMostUpvotedComments(this.maxHours(), this.limit)
+         .pipe(monitorSignal(this.streamMonitor))
+         .subscribe((comments) => this.comments.set(comments));
+   }
+
+   public setMaxHours(hours: number) {
+      this.store.dispatch(new SetMaxHours(hours));
+   }
+
+   // #endregion Public Methods (2)
+}

@@ -1,0 +1,338 @@
+:host {
+   display: block;
+   margin-bottom: 0.75rem;
+}
+
+.user-header {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   // Lets the watermark size itself against the header's width (cqi units).
+   container-type: inline-size;
+   border-radius: 1.2rem;
+   background:
+      linear-gradient(
+         160deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 45%,
+         transparent
+      ),
+      #171a1f;
+   background-position: center;
+   background-size: cover;
+   box-shadow: 0 0.8rem 1.8rem -1.2rem rgba(0, 0, 0, 0.4);
+   backdrop-filter: blur(12px);
+   -webkit-backdrop-filter: blur(12px);
+   color: #fff;
+
+   &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.78));
+      content: '';
+   }
+
+   &.deleted {
+      background-color: #481d24;
+
+      &::before {
+         background: linear-gradient(145deg, rgba(73, 18, 25, 0.88), rgba(27, 15, 18, 0.94));
+      }
+   }
+
+   // Tinted by the avatar's own palette once it has loaded. The overlay never drops below the
+   // 90% fill / 10% sheen that utils/avatar-palette.ts guarantees its 7:1 text contrast against.
+   &.tinted {
+      box-shadow: 0 0.8rem 1.8rem -1.2rem color-mix(in srgb, var(--header-dark) 85%, transparent);
+      color: var(--header-light);
+      text-shadow: 0 1px 2px color-mix(in srgb, var(--header-dark) 80%, transparent);
+
+      &::before {
+         background:
+            linear-gradient(
+               135deg,
+               color-mix(in srgb, var(--header-light) 10%, transparent),
+               transparent 55%
+            ),
+            linear-gradient(
+               145deg,
+               color-mix(in srgb, var(--header-dark) 90%, transparent),
+               color-mix(in srgb, var(--header-dark) 96%, transparent)
+            );
+      }
+
+      .avatar {
+         border-color: var(--header-light);
+         box-shadow:
+            0 0 0 0.25rem color-mix(in srgb, var(--header-light) 18%, transparent),
+            0 0.35rem 0.9rem color-mix(in srgb, var(--header-dark) 70%, transparent);
+      }
+
+      .about {
+         color: var(--header-light);
+      }
+
+      // The secondary name is dimmed; keep it legible on the tinted overlay.
+      .smaller {
+         opacity: 0.92;
+      }
+
+      .watermark {
+         text-shadow: none;
+      }
+   }
+}
+
+// Oversized name behind the content. Its size follows the name's length so short names fill the
+// width; long names bottom out at the minimum size and fade out at the edge instead of wrapping.
+.watermark {
+   position: absolute;
+   z-index: 0;
+   right: 0;
+   bottom: -0.14em;
+   left: 0;
+   overflow: hidden;
+   // Extra room on the right for the italic slant of the last letter.
+   padding: 0 0.25em 0 0.12em;
+   color: currentColor;
+   font-size: clamp(3rem, calc(140cqi / max(var(--name-length, 10), 4)), 9rem);
+   font-style: italic;
+   font-weight: 700;
+   letter-spacing: -0.04em;
+   line-height: 1;
+   text-align: right;
+   text-transform: uppercase;
+   white-space: nowrap;
+   opacity: 0.09;
+   pointer-events: none;
+   user-select: none;
+   // Fades under the avatar on the left, and softens a clipped end on the right.
+   -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 92%, transparent);
+   mask-image: linear-gradient(to right, transparent, #000 30%, #000 92%, transparent);
+
+   @media (max-width: 575.98px) {
+      font-size: clamp(2.25rem, calc(140cqi / max(var(--name-length, 10), 4)), 6rem);
+   }
+}
+
+.user-header-content {
+   position: relative;
+   z-index: 1;
+   display: flex;
+   min-height: 9rem;
+   align-items: center;
+   gap: 1.1rem;
+   padding: 1.25rem 1.4rem;
+}
+
+.avatar-link {
+   display: inline-flex;
+   flex: 0 0 auto;
+   border-radius: 50%;
+   color: inherit;
+   transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &:hover {
+      transform: translateY(-2px) scale(1.04);
+   }
+
+   &:active {
+      transform: scale(0.97);
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 0.3rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
+.avatar {
+   width: 5.5rem;
+   height: 5.5rem;
+   border: 2px solid rgba(255, 255, 255, 0.78);
+   border-radius: 50%;
+   // Placeholder disc while the lazily loaded picture arrives.
+   background-color: rgba(255, 255, 255, 0.14);
+   object-fit: cover;
+   box-shadow: 0 0.35rem 0.9rem rgba(0, 0, 0, 0.4);
+   transition:
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+}
+
+.avatar-deleted {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 1.9rem;
+}
+
+.user-details {
+   display: flex;
+   min-width: 0;
+   flex: 1 1 auto;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.25rem;
+}
+
+.custom-name,
+.display-name {
+   max-width: 100%;
+   margin: 0;
+   font-size: clamp(1.25rem, 3vw, 1.85rem);
+   font-weight: 700;
+   line-height: 1.2;
+   // Long names wrap (even without spaces) rather than overflow; past three lines they are clamped.
+   overflow-wrap: anywhere;
+   display: -webkit-box;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 3;
+   line-clamp: 3;
+   overflow: hidden;
+
+   &.smaller {
+      font-size: clamp(0.95rem, 2.3vw, 1.2rem);
+      font-weight: 500;
+      opacity: 0.84;
+   }
+}
+
+.about {
+   max-width: 42rem;
+   margin: 0.35rem 0 0;
+   color: rgba(255, 255, 255, 0.86);
+   font-size: 0.95rem;
+   line-height: 1.5;
+   overflow-wrap: anywhere;
+}
+
+.deleted-badge {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   margin-top: 0.35rem;
+   padding: 0.3rem 0.7rem;
+   border: 1px solid rgba(255, 255, 255, 0.25);
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.24);
+   font-size: 0.75rem;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+}
+
+// ── Shimmer skeleton ────────────────────────────────────────────────────
+
+// Same box as the loaded header (min-height, padding, avatar size) so nothing shifts on load.
+.user-header-skeleton {
+   display: flex;
+   min-height: 9rem;
+   align-items: center;
+   gap: 1.1rem;
+   padding: 1.25rem 1.4rem;
+   border-radius: 1.2rem;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   box-shadow: 0 0.8rem 1.8rem -1.2rem rgba(0, 0, 0, 0.4);
+}
+
+.uh-sk-lines {
+   display: flex;
+   min-width: 0;
+   flex: 1;
+   flex-direction: column;
+   gap: 0.6rem;
+}
+
+// Each placeholder shimmers on its own, clipped to its own border radius.
+.uh-sk-avatar,
+.uh-sk-line {
+   position: relative;
+   overflow: hidden;
+   isolation: isolate;
+   background: rgba(var(--bs-primary-rgb), 0.16);
+
+   &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(100deg, transparent 20%, rgba(var(--bs-primary-rgb), 0.2) 50%, transparent 80%);
+      content: '';
+      pointer-events: none;
+      transform: translateX(-100%);
+      animation: uh-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
+   }
+}
+
+.uh-sk-avatar {
+   flex: 0 0 auto;
+   width: 5.5rem;
+   height: 5.5rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.2);
+}
+
+.uh-sk-line {
+   height: 1.8rem;
+   border-radius: 0.45rem;
+
+   &.uh-sk-line-sm {
+      height: 1rem;
+      opacity: 0.7;
+   }
+}
+
+@keyframes uh-shimmer {
+   to {
+      transform: translateX(100%);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .uh-sk-avatar,
+   .uh-sk-line {
+      &::after {
+         display: none;
+         animation: none;
+      }
+   }
+}
+
+@media (max-width: 575.98px) {
+   .user-header-skeleton {
+      min-height: 7.5rem;
+      gap: 0.8rem;
+      padding: 1rem 0.9rem;
+   }
+
+   .uh-sk-avatar {
+      width: 4rem;
+      height: 4rem;
+   }
+}
+
+@media (max-width: 575.98px) {
+   .user-header-content {
+      min-height: 7.5rem;
+      gap: 0.8rem;
+      padding: 1rem 0.9rem;
+   }
+
+   .avatar {
+      width: 4rem;
+      height: 4rem;
+   }
+
+   .avatar-deleted {
+      font-size: 1.4rem;
+   }
+
+   .about {
+      font-size: 0.88rem;
+   }
+}

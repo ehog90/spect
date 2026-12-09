@@ -1,0 +1,92 @@
+// The parent's flex row wraps the chips, so the view itself adds no box.
+:host {
+   display: contents;
+}
+
+.cqv-group {
+   display: inline-flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem;
+   min-width: 0;
+   max-width: 100%;
+}
+
+// A nested group: a light frame where the text would have parentheses.
+.cqv-group-framed {
+   padding: 0.2rem 0.35rem;
+   border-radius: 0.65rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+}
+
+.cqv-group-not {
+   border-style: dashed;
+   border-color: rgba(var(--bs-primary-rgb), 0.45);
+}
+
+.cqv-term {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.3rem;
+   min-width: 0;
+   max-width: 100%;
+   padding: 0.15rem 0.6rem;
+   border-radius: 0.5rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 0.78rem;
+   font-weight: 750;
+   overflow-wrap: anywhere;
+}
+
+.cqv-text {
+   min-width: 0;
+
+   &::before {
+      content: '„';
+      opacity: 0.6;
+   }
+
+   &::after {
+      content: '”';
+      opacity: 0.6;
+   }
+}
+
+// An excluded text: an outlined chip instead of a filled one, so it does not read as one the comments contain.
+.cqv-term-not {
+   padding-left: 0.3rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
+   background: transparent;
+   color: var(--bs-primary);
+}
+
+.cqv-not {
+   flex: 0 0 auto;
+   padding: 0.02rem 0.35rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.16);
+   color: var(--bs-primary);
+   font-size: 0.58rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+}
+
+.cqv-op {
+   flex: 0 0 auto;
+   padding: 0.05rem 0.4rem;
+   border-radius: 999px;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.4);
+   color: var(--bs-primary);
+   font-size: 0.6rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   opacity: 0.8;
+}
+
+.cqv-op-or {
+   border-style: dotted;
+}

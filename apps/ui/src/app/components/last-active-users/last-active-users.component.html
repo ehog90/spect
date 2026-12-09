@@ -1,0 +1,116 @@
+<header class="lau-head">
+   <div class="lau-title-block">
+      <h2 class="lau-title">Éppen aktív felhasználók</h2>
+      <p class="lau-subtitle">
+         <span class="lau-window">
+            @let current = snapshot();
+            @if (current) {
+               @if (query()) {
+                  {{ matchedUsers() }} találat · {{ totalUsers() }} aktív
+               } @else {
+                  utolsó {{ current.windowMinutes }} perc · {{ totalUsers() }} aktív
+               }
+            }
+         </span>
+         @if (!connected()) {
+            <span class="lau-offline">
+               <span class="lau-offline-dot"></span>
+               Kapcsolódás…
+            </span>
+         }
+      </p>
+   </div>
+
+   <label class="lau-search" [class.lau-search-disabled]="loading()">
+      <fa-icon class="lau-search-icon" icon="search" />
+      <input
+         type="search"
+         class="lau-search-input"
+         placeholder="Keresés a névsorban"
+         autocomplete="off"
+         aria-label="Aktív felhasználók keresése"
+         [value]="query()"
+         [disabled]="loading()"
+         (input)="setQuery($any($event.target).value)"
+         (keydown.escape)="setQuery('')"
+      />
+      <button
+         type="button"
+         class="lau-search-clear"
+         aria-label="Keresés törlése"
+         [class.lau-hidden]="!query()"
+         [tabindex]="query() ? 0 : -1"
+         (click)="setQuery('')"
+      >
+         <fa-icon icon="xmark" />
+      </button>
+   </label>
+</header>
+
+@if (loading()) {
+   <section class="lau-forum" aria-busy="true">
+      <div class="lau-forum-head">
+         <span class="lau-skel lau-skel-badge"></span>
+      </div>
+      <div class="lau-grid">
+         @for (tile of skeletonTiles; track tile) {
+            <span class="lau-skel lau-skel-tile"></span>
+         }
+      </div>
+   </section>
+} @else {
+   @for (section of sections(); track section.forumId) {
+      <section
+         class="lau-forum"
+         regorAnimateHeight
+         animate.enter="lau-section-enter"
+         [animate.leave]="collapseSection"
+         [style.--forum-bg]="section.background"
+         [style.--forum-fg]="section.foreground"
+      >
+         <div class="lau-forum-head">
+            <span class="lau-badge">
+               <span class="lau-badge-icon">
+                  @if (section.icon) {
+                     <svg [innerHTML]="section.icon | safeHtml"></svg>
+                  } @else {
+                     <span class="lau-badge-abbr">{{ section.abbr }}</span>
+                  }
+               </span>
+               <span class="lau-badge-name">{{ section.name }}</span>
+               <span class="lau-badge-count">
+                  {{ query() ? section.users.length + '/' + section.total : section.total }}
+               </span>
+            </span>
+         </div>
+         @if (section.users.length) {
+            <div class="lau-grid" regorFlipList>
+               @for (activeUser of section.users; track activeUser.userId) {
+                  <regor-active-user
+                     class="lau-tile"
+                     animate.enter="lau-enter"
+                     animate.leave="lau-leave"
+                     [attr.data-flip-id]="activeUser.userId"
+                     [userId]="activeUser.userId"
+                     [user]="userOf(activeUser.userId)"
+                     [lastActiveAt]="activeUser.lastActiveAt"
+                     [now]="now()"
+                     (opened)="openUser($event)"
+                  />
+               }
+            </div>
+         } @else {
+            <p class="lau-empty">Most senki sem aktív ebben a fórumban.</p>
+         }
+      </section>
+   } @empty {
+      @if (query()) {
+         <p class="lau-no-results">
+            <fa-icon icon="search" />
+            Nincs találat a(z) „{{ query() }}” keresésre.
+         </p>
+      } @else {
+         <p class="lau-no-results">Nincs megfigyelt fórum.</p>
+      }
+   }
+}

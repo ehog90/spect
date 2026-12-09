@@ -1,0 +1,14 @@
+:host {
+    box-sizing: content-box;
+    display: inline-block;
+    vertical-align: text-bottom;
+
+    ::ng-deep {
+        svg {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            fill: currentColor;
+        }
+    }
+}

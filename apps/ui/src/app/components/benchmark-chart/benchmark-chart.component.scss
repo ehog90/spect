@@ -1,0 +1,7 @@
+:host {
+   display: block;
+}
+
+.chart-container {
+   height: clamp(220px, 62vw, var(--benchmark-chart-height, 300px));
+}

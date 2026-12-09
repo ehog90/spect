@@ -1,0 +1,32 @@
+@use 'mixins' as *;
+
+////
+/// Main layout: logo fills + sidebar scrollbar. Was main-layout/{dark,light}
+/// (byte-identical). Logo uses `$logo-text-color` (= `$dark`) and
+/// `$logo-inverse-text-color` (= `$primary`); scrollbar colours precomputed in
+/// `_palette.scss` as `--sidebar-sb-*`.
+////
+
+svg.logo {
+   .st0 {
+      fill: var(--bs-dark);
+   }
+
+   path {
+      fill: var(--bs-dark);
+   }
+}
+
+svg.logo-inverse {
+   .st0 {
+      fill: var(--bs-primary);
+   }
+
+   path {
+      fill: var(--bs-primary);
+   }
+}
+
+#sidebar {
+   @include menu-scrollbar(var(--sidebar-sb-track), var(--sidebar-sb-thumb), var(--sidebar-sb-hover), 0.2rem);
+}

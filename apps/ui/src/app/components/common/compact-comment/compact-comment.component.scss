@@ -1,0 +1,182 @@
+:host {
+   display: block;
+}
+
+.compact-comment {
+   --tc-bg-resolved: var(--tc-bg, #1c1f27);
+   --tc-fg-resolved: var(--tc-fg, #ffffff);
+   --swipe-progress: 0;
+
+   position: relative;
+   overflow: hidden;
+   border-radius: 1rem;
+   color: var(--tc-fg-resolved);
+   border: 2px solid color-mix(in srgb, var(--tc-fg-resolved) 70%, var(--tc-bg-resolved));
+   background-color: var(--tc-bg-resolved);
+   background-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--tc-fg-resolved) 9%, transparent),
+      transparent 60%
+   );
+   // Lifted off the page by neutral shadows only: a tight contact shadow and a soft ambient one.
+   --tc-elevation: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0.5rem 1.1rem -0.2rem rgba(0, 0, 0, 0.5);
+   box-shadow: var(--tc-elevation);
+   transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      transform 0.1s ease-out,
+      box-shadow 0.2s ease-out;
+   will-change: transform;
+   transform: translateZ(0);
+
+   &.swipe-active {
+      transform: scale(calc(1 - var(--swipe-progress) * 0.02)) translateZ(0);
+      box-shadow:
+         var(--tc-elevation),
+         0 calc(1.5rem * var(--swipe-progress)) calc(3rem * var(--swipe-progress))
+            rgba(0, 0, 0, calc(0.25 * var(--swipe-progress)));
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
+// Segments of the actions pill: the pill itself provides the background and rounding.
+.chip {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   gap: 0.3rem;
+   height: 1.7rem;
+   padding: 0 0.55rem;
+   border: 0;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-size: 0.72rem;
+   font-weight: 700;
+   line-height: 1;
+   white-space: nowrap;
+
+   &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      right: 0;
+      width: 1px;
+      background: color-mix(in srgb, currentColor 22%, transparent);
+   }
+}
+
+.chip-replies {
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.2s ease;
+
+   &:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor 14%, transparent);
+   }
+
+   &:disabled {
+      cursor: default;
+      opacity: 0.6;
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+   }
+
+   fa-icon {
+      font-size: 0.65rem;
+   }
+
+   @media (max-width: 575.98px) {
+      padding: 0 0.5rem;
+
+      .replies-label {
+         display: none;
+      }
+   }
+}
+
+// The dots only move with transforms, so the chip never changes size while it animates.
+.chip-typing {
+   width: 2.1rem;
+   padding: 0;
+   animation: chip-in 0.25s ease-out;
+}
+
+.typing-dots {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.2rem;
+
+   span {
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 50%;
+      background: currentColor;
+      animation: typing-bounce 1.2s ease-in-out infinite;
+
+      &:nth-child(2) {
+         animation-delay: 0.15s;
+      }
+
+      &:nth-child(3) {
+         animation-delay: 0.3s;
+      }
+   }
+}
+
+@keyframes chip-in {
+   from {
+      opacity: 0;
+      transform: scale(0.8);
+   }
+}
+
+@keyframes typing-bounce {
+   0%,
+   60%,
+   100% {
+      transform: translateY(0);
+      opacity: 0.4;
+   }
+
+   30% {
+      transform: translateY(-0.18rem);
+      opacity: 1;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chip-typing,
+   .typing-dots span {
+      animation: none;
+   }
+}
+
+.unfold {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   width: 100%;
+   padding: 0.2rem 0.75rem 0.6rem;
+   border: 0;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-size: 0.85rem;
+   text-align: left;
+   cursor: pointer;
+
+   strong {
+      margin-left: auto;
+      flex: 0 0 auto;
+   }
+}

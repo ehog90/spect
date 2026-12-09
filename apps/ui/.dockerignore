@@ -1,0 +1,11 @@
+node_modules
+dist
+.github
+.vscode
+.angular
+e2e
+scripts
+*.md
+npm-debug.log
+Dockerfile
+.dockerignore

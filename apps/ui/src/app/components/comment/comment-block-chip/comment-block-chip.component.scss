@@ -1,0 +1,74 @@
+:host {
+   display: flex;
+   min-width: 0;
+   font-size: 0.68rem;
+   line-height: 1.2;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.62rem;
+   }
+}
+
+$pill-padding: 0.1rem;
+$pill-height: calc(1.2em + 2 * #{$pill-padding} + 2px);
+
+// A single line: whatever does not fit next to the pill wraps below it and is clipped, so the expiry
+// disappears as a whole instead of breaking onto a second line.
+.chip {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   column-gap: 0.4rem;
+   row-gap: 1rem;
+   min-width: 0;
+   height: $pill-height;
+   overflow: hidden;
+}
+
+// Everything derives from the inherited text colour, so the chip suits the forum colours and the avatar tint alike.
+.chip-pill {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.35rem;
+   padding: $pill-padding 0.5rem;
+   border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+   border-radius: 999px;
+   background: color-mix(in srgb, currentColor 12%, transparent);
+   font-weight: 700;
+   white-space: nowrap;
+
+   @media (max-width: 575.98px) {
+      gap: 0.25rem;
+      padding-inline: 0.4rem;
+   }
+}
+
+.chip-icon {
+   font-size: 0.85em;
+}
+
+.chip-pips {
+   display: inline-flex;
+   gap: 0.12rem;
+
+   i {
+      width: 0.28rem;
+      height: 0.28rem;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.25;
+
+      &.on {
+         opacity: 1;
+      }
+   }
+}
+
+.chip-until {
+   flex: 0 0 auto;
+   font-weight: 500;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   opacity: 0.85;
+}

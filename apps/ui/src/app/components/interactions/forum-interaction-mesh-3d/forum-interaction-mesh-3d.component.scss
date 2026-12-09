@@ -1,0 +1,739 @@
+@use 'sass:map';
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+.g3-wrap {
+   position: relative;
+   width: 100%;
+   height: clamp(28rem, 82vh, 62rem);
+   border-radius: 0.9rem;
+   overflow: hidden;
+   background:
+      radial-gradient(120% 90% at 50% 0%, rgba(var(--bs-primary-rgb), 0.08), transparent 60%),
+      var(--card-body-bg, transparent);
+}
+
+.g3-canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   touch-action: none;
+}
+
+.g3-empty {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 0.6rem;
+   color: rgba(var(--bs-primary-rgb), 0.65);
+   font-weight: 600;
+   text-align: center;
+
+   fa-icon {
+      font-size: 1.75rem;
+      opacity: 0.7;
+   }
+}
+
+.g3-loading {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.6rem;
+   color: var(--bs-primary);
+   font-weight: 600;
+}
+
+.g3-spinner {
+   width: 1.1rem;
+   height: 1.1rem;
+   border: 0.18rem solid rgba(var(--bs-primary-rgb), 0.3);
+   border-top-color: var(--bs-primary);
+   border-radius: 50%;
+   animation: g3-spin 0.7s linear infinite;
+}
+
+.g3-spinner--sm {
+   width: 0.85rem;
+   height: 0.85rem;
+   border-width: 0.14rem;
+}
+
+// Leiden community summary of the minimal mode, bottom right (the full mode shows it in the legend).
+.g3-cluster-info {
+   position: absolute;
+   right: 0.7rem;
+   bottom: 0.7rem;
+   z-index: 3;
+   display: inline-flex;
+   flex-wrap: wrap;
+   justify-content: flex-end;
+   align-items: center;
+   gap: 0.3rem 0.4rem;
+   max-width: calc(100% - 1.4rem);
+   padding: 0.35rem 0.6rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.72rem;
+   font-weight: 600;
+   pointer-events: none;
+
+   fa-icon {
+      opacity: 0.7;
+   }
+}
+
+// Modularity (Q): value, a 0–1 meter banded like the levels, the level label and an explanation popover.
+// Bands step through one hue so they read as "more grouped", not as good / bad.
+$q-bands: (
+   weak: 0.22,
+   medium: 0.45,
+   strong: 0.7,
+   very-strong: 1,
+);
+
+.g3-q {
+   position: relative;
+   display: inline-flex;
+   flex-shrink: 0;
+   align-items: center;
+   gap: 0.35rem;
+   white-space: nowrap;
+
+   // The meter and the level pill keep their size; the whole indicator wraps as one piece instead.
+   > * {
+      flex-shrink: 0;
+   }
+   pointer-events: auto; // the minimal-mode chip itself ignores the pointer
+   cursor: help;
+   border-radius: 0.35rem;
+   outline: none;
+
+   &:focus-visible {
+      box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.5);
+   }
+
+   &:hover .g3-q-pop,
+   &:focus .g3-q-pop,
+   &:focus-within .g3-q-pop {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+   }
+}
+
+.g3-q-meter {
+   position: relative;
+   display: inline-block;
+   width: 3.6rem;
+   height: 0.4rem;
+   border-radius: 999px;
+   background: linear-gradient(
+      90deg,
+      rgba(var(--bs-primary-rgb), map.get($q-bands, weak)) 0 30%,
+      rgba(var(--bs-primary-rgb), map.get($q-bands, medium)) 30% 50%,
+      rgba(var(--bs-primary-rgb), map.get($q-bands, strong)) 50% 70%,
+      rgba(var(--bs-primary-rgb), map.get($q-bands, very-strong)) 70% 100%
+   );
+}
+
+.g3-q-marker {
+   position: absolute;
+   top: 50%;
+   width: 0.2rem;
+   height: 0.8rem;
+   border-radius: 1px;
+   background: var(--bs-primary);
+   box-shadow: 0 0 0 2px var(--card-body-bg, var(--bs-body-bg));
+   transform: translate(-50%, -50%);
+}
+
+.g3-q-level {
+   padding: 0.05rem 0.4rem;
+   border-radius: 999px;
+   font-size: 0.66rem;
+   font-weight: 700;
+   white-space: nowrap;
+}
+
+.g3-q-level,
+.g3-q-swatch {
+   @each $key, $alpha in $q-bands {
+      &[data-level='#{$key}'] {
+         background: rgba(var(--bs-primary-rgb), $alpha);
+         color: var(--bs-primary);
+
+         @if $alpha >= 0.7 {
+            color: var(--card-body-bg, var(--bs-body-bg));
+         }
+      }
+   }
+}
+
+.g3-q-info {
+   font-size: 0.72rem;
+   opacity: 0.6;
+}
+
+.g3-q-pop {
+   position: absolute;
+   right: 0;
+   bottom: calc(100% + 0.55rem);
+   z-index: 7;
+   display: flex;
+   flex-direction: column;
+   gap: 0.45rem;
+   width: min(19rem, 80vw);
+   padding: 0.65rem 0.75rem;
+   border-radius: 0.6rem;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   box-shadow: 0 0.6rem 1.4rem -0.7rem rgba(0, 0, 0, 0.45);
+   color: var(--bs-primary);
+   font-size: 0.74rem;
+   font-weight: 500;
+   line-height: 1.4;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+   opacity: 0;
+   visibility: hidden;
+   transform: translateY(0.25rem);
+   transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0.15s;
+}
+
+.g3-q-pop-title {
+   font-weight: 700;
+   font-size: 0.78rem;
+}
+
+.g3-q-scale {
+   display: flex;
+   flex-direction: column;
+   gap: 0.2rem;
+}
+
+.g3-q-scale-row {
+   display: flex;
+   align-items: baseline;
+   gap: 0.4rem;
+   padding: 0.1rem 0.3rem;
+   border-radius: 0.35rem;
+   opacity: 0.75;
+
+   &.current {
+      opacity: 1;
+      background: rgba(var(--bs-primary-rgb), 0.1);
+   }
+}
+
+.g3-q-swatch {
+   flex-shrink: 0;
+   width: 0.65rem;
+   height: 0.65rem;
+   border-radius: 0.15rem;
+   align-self: center;
+}
+
+.g3-q-pop-note {
+   opacity: 0.7;
+   font-size: 0.7rem;
+}
+
+// In the legend (bottom left) the popover opens towards the right.
+.g3-legend .g3-q-pop {
+   right: auto;
+   left: 0;
+}
+
+@keyframes g3-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+.g3-tooltip {
+   position: absolute;
+   z-index: 5;
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.35rem 0.6rem;
+   border-radius: 0.55rem;
+   pointer-events: none;
+   white-space: nowrap;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   box-shadow: 0 0.5rem 1.2rem -0.6rem rgba(0, 0, 0, 0.35);
+
+   strong {
+      font-weight: 700;
+   }
+
+   .g3-tt-row.g3-up {
+      color: var(--bs-success);
+   }
+
+   .g3-tt-row.g3-in {
+      color: #f0a35e;
+   }
+
+   .g3-tt-row.g3-reply {
+      color: var(--bs-info);
+   }
+
+   .g3-tt-row.g3-tt-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+   }
+}
+
+.g3-legend {
+   position: absolute;
+   left: 0.7rem;
+   bottom: 0.7rem;
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem 0.9rem;
+   // Wraps inside the card instead of running past its right edge.
+   max-width: calc(100% - 1.4rem);
+   padding: 0.45rem 0.7rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.72rem;
+   font-weight: 600;
+
+   // Only the legend items themselves: the Q indicator inside the cluster item has its own layout.
+   > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+   }
+
+   // The cluster summary takes its own row, and its Q indicator drops below the counts when it does not fit.
+   > .g3-legend-cluster {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      row-gap: 0.3rem;
+   }
+}
+
+.g3-dot {
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+
+   &.g3-up {
+      background: var(--bs-success);
+   }
+
+   &.g3-down {
+      background: var(--bs-danger);
+   }
+
+   &.g3-reply {
+      background: var(--bs-info);
+   }
+}
+
+.g3-ring {
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+   border: 2px solid transparent;
+
+   &.g3-voter {
+      border-color: #5aa9e6;
+   }
+
+   &.g3-author {
+      border-color: #f0a35e;
+   }
+}
+
+.g3-hint {
+   position: absolute;
+   right: 0.7rem;
+   top: 0.7rem;
+   padding: 0.3rem 0.55rem;
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.68rem;
+}
+
+.g3-top-right {
+   position: absolute;
+   top: 0.7rem;
+   right: 0.7rem;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.4rem;
+   max-width: calc(100% - 1.4rem);
+
+   .g3-hint {
+      position: static;
+   }
+}
+
+.g3-controls {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: flex-end;
+   gap: 0.4rem;
+   max-width: 100%;
+}
+
+.g3-ctrl-sep {
+   width: 1px;
+   align-self: stretch;
+   margin: 0.15rem 0.1rem;
+   background: rgba(var(--bs-primary-rgb), 0.25);
+}
+
+// Vote-type filter buttons: colored when active, muted when off.
+.g3-vt {
+   &.active.g3-vt-up {
+      background: color-mix(in srgb, var(--bs-success) 30%, transparent);
+      border-color: var(--bs-success);
+      color: var(--bs-success);
+   }
+
+   &.active.g3-vt-down {
+      background: color-mix(in srgb, var(--bs-danger) 30%, transparent);
+      border-color: var(--bs-danger);
+      color: var(--bs-danger);
+   }
+
+   // All votes, up and down together.
+   &.active.g3-vt-votes {
+      background: linear-gradient(
+         135deg,
+         color-mix(in srgb, var(--bs-success) 30%, transparent) 50%,
+         color-mix(in srgb, var(--bs-danger) 30%, transparent) 50%
+      );
+      border-color: var(--bs-primary);
+      color: var(--bs-primary);
+   }
+
+   &.active.g3-vt-reply {
+      background: color-mix(in srgb, var(--bs-info) 30%, transparent);
+      border-color: var(--bs-info);
+      color: var(--bs-info);
+   }
+
+   &:not(.active) {
+      opacity: 0.55;
+   }
+}
+
+// Connections/profiles slider panel.
+.g3-conn {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   width: min(14rem, 70vw);
+   padding: 0.45rem 0.6rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+}
+
+.g3-conn-label {
+   font-size: 0.7rem;
+   font-weight: 600;
+   color: var(--bs-primary);
+
+   &.g3-conn-dirty {
+      opacity: 0.7;
+   }
+}
+
+.g3-glow-wrap {
+   position: relative;
+}
+
+.g3-glow-menu {
+   position: absolute;
+   top: calc(100% + 0.35rem);
+   right: 0;
+   z-index: 6;
+   display: flex;
+   flex-direction: column;
+   min-width: 11rem;
+   padding: 0.3rem;
+   border-radius: 0.6rem;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   box-shadow: 0 0.6rem 1.4rem -0.7rem rgba(0, 0, 0, 0.4);
+
+   button {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: none;
+      border-radius: 0.4rem;
+      background: transparent;
+      color: var(--bs-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+         background: rgba(var(--bs-primary-rgb), 0.1);
+      }
+
+      &.active {
+         background: rgba(var(--bs-primary-rgb), 0.2);
+      }
+   }
+
+   .g3-glow-off {
+      margin-top: 0.2rem;
+      border-top: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+      border-radius: 0;
+      opacity: 0.75;
+      font-weight: 500;
+
+      fa-icon {
+         font-size: 0.7rem;
+      }
+   }
+}
+
+.g3-swatch {
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+   flex-shrink: 0;
+
+   &.g3-loved {
+      background: var(--bs-success);
+   }
+
+   &.g3-hated {
+      background: var(--bs-danger);
+   }
+
+   &.g3-engaged {
+      background: #ffd24a;
+   }
+
+   &.g3-all {
+      background: conic-gradient(var(--bs-success), var(--bs-danger), #ffd24a, var(--bs-success));
+   }
+}
+
+.g3-ctrl-btn {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.4rem;
+   height: 2.4rem;
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   cursor: pointer;
+   font-size: 0.9rem;
+   transition:
+      background 0.15s,
+      color 0.15s;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.22);
+      color: var(--bs-primary);
+   }
+
+   &.active {
+      background: rgba(var(--bs-primary-rgb), 0.35);
+      color: var(--bs-primary);
+   }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+   }
+}
+
+.g3-conn--disabled {
+   opacity: 0.35;
+   pointer-events: none;
+}
+
+.g3-wrap.g3-minimal {
+   height: clamp(20rem, 55vh, 34rem);
+
+   // Leaves room for the toggles on the right (votes, replies, clusters, fullscreen).
+   .g3-search-wrap {
+      width: min(16rem, calc(100% - 14rem));
+   }
+}
+
+.g3-wrap.g3-fakescreen {
+   position: fixed;
+   inset: 0;
+   height: 100% !important;
+   max-height: 100dvh;
+   border-radius: 0 !important;
+   z-index: 9000;
+}
+
+.g3-search-wrap {
+   position: absolute;
+   top: 0.7rem;
+   left: 0.7rem;
+   width: min(16rem, calc(100% - 14rem));
+   z-index: 4;
+}
+
+.g3-search-row {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.3rem 0.55rem;
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+
+   fa-icon {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      flex-shrink: 0;
+   }
+}
+
+.g3-search-text {
+   flex: 1;
+   min-width: 0;
+   background: transparent;
+   border: none;
+   outline: none;
+   color: var(--bs-primary);
+   font-size: 0.78rem;
+
+   &::-webkit-search-cancel-button {
+      display: none;
+   }
+
+   &::placeholder {
+      color: rgba(var(--bs-primary-rgb), 0.4);
+   }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+   }
+}
+
+.g3-search-clear {
+   background: none;
+   border: none;
+   color: var(--bs-primary);
+   cursor: pointer;
+   padding: 0;
+   font-size: 0.72rem;
+   line-height: 1;
+   opacity: 0.6;
+   flex-shrink: 0;
+
+   &:hover {
+      opacity: 1;
+   }
+}
+
+.g3-search-dropdown {
+   margin-top: 0.25rem;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 0.5rem;
+   overflow-y: auto;
+   max-height: 12rem;
+}
+
+.g3-search-item {
+   display: block;
+   width: 100%;
+   text-align: left;
+   padding: 0.35rem 0.65rem;
+   background: transparent;
+   border: none;
+   color: var(--bs-primary);
+   font-size: 0.78rem;
+   cursor: pointer;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.1);
+   }
+}
+
+// --- Mobile: keep the toolbar compact and inside the card ----------------
+@media (max-width: 36rem) {
+   // Search spans the top; the controls drop below it so they no longer
+   // overlap (search was ending up beneath the icon buttons).
+   .g3-search-wrap {
+      left: 0.7rem;
+      right: 0.7rem;
+      width: auto;
+      z-index: 5;
+   }
+
+   .g3-top-right {
+      top: 3.5rem;
+      gap: 0.3rem;
+      max-width: calc(100% - 1.4rem);
+      z-index: 3;
+
+      .g3-hint {
+         display: none;
+      }
+   }
+
+   .g3-controls {
+      gap: 0.3rem;
+   }
+
+   .g3-ctrl-btn {
+      width: 2rem;
+      height: 2rem;
+      font-size: 0.78rem;
+   }
+
+   .g3-conn {
+      width: min(12rem, 60vw);
+      padding: 0.35rem 0.5rem;
+   }
+
+   // Keep the legend inside the card and let it wrap instead of flowing out.
+   .g3-legend {
+      right: 0.7rem;
+      gap: 0.3rem 0.6rem;
+      padding: 0.4rem 0.55rem;
+      font-size: 0.66rem;
+   }
+}

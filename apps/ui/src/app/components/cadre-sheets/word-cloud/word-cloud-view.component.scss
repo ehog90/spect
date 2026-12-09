@@ -1,0 +1,153 @@
+@use 'word-cloud-frame';
+
+:host {
+   display: block;
+}
+
+// The stage the canvas fills. Without a fixed height the renderer sets `--wc-auto-h` to the drawing's natural
+// height; kept at zero specificity, so a parent's own `.wc-cloud` height wins and the drawing fits into that.
+.wc-cloud {
+   position: relative;
+   display: block;
+   width: 100%;
+   touch-action: pan-y;
+
+   &.is-empty {
+      display: none;
+   }
+}
+
+:where(.wc-cloud) {
+   height: var(--wc-auto-h, 18rem);
+}
+
+// The canvas is sized by the renderer to its backing store, which grows in steps and may be taller than the stage.
+.wc-viewport {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+}
+
+.wc-canvas {
+   position: absolute;
+   top: 0;
+   left: 0;
+   display: block;
+   // Read by the renderer as the color of search hits.
+   color: var(--bs-primary);
+}
+
+// With a fixed height, the cloud takes what the search row leaves, and the loading and empty states fill the same box.
+:host(.wc-fixed-height) {
+   display: flex;
+   flex-direction: column;
+   height: var(--wc-fixed-height, var(--wc-height));
+
+   .wc-search-row {
+      flex: none;
+   }
+
+   .wc-cloud {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+   }
+
+   .wc-placeholder,
+   .wc-empty {
+      flex: 1;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+   }
+}
+
+.wc-search-row {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin-bottom: 0.6rem;
+}
+
+.wc-search {
+   flex: 1;
+   min-width: 0;
+   padding: 0.35rem 0.75rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   color: inherit;
+   font-size: 0.85rem;
+
+   &:focus {
+      outline: none;
+      border-color: rgba(var(--bs-primary-rgb), 0.5);
+   }
+}
+
+.wc-hits {
+   font-size: 0.75rem;
+   white-space: nowrap;
+   opacity: 0.8;
+}
+
+.wc-modes {
+   flex: none;
+   display: inline-flex;
+   padding: 2px;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+}
+
+.wc-mode {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.9rem;
+   height: 1.6rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: var(--bs-primary);
+   font-size: 0.75rem;
+   opacity: 0.6;
+   cursor: pointer;
+   transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease;
+
+   &:hover {
+      opacity: 1;
+   }
+
+   &.is-active {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      opacity: 1;
+   }
+
+   &:focus-visible {
+      outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+      outline-offset: 1px;
+   }
+}
+
+.wc-tooltip {
+   position: absolute;
+   z-index: 1;
+   translate: -50% calc(-100% - 6px);
+   padding: 0.2rem 0.55rem;
+   border-radius: 0.45rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg, #fff);
+   font-size: 0.75rem;
+   font-weight: 600;
+   white-space: nowrap;
+   pointer-events: none;
+   box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(0, 0, 0, 0.45);
+}
+
+.wc-tooltip-count {
+   opacity: 0.75;
+   font-weight: 500;
+}

@@ -1,0 +1,4 @@
+// CDK overlay layer (typeahead panel). Sits above the modal layer.
+.cdk-overlay-container {
+   z-index: 10200;
+}

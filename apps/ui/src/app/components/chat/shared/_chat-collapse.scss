@@ -1,0 +1,102 @@
+// Collapsible source cards in the chat: the body (`ChatCollapseDirective`) and the chevron button that toggles it.
+
+// Keep in sync with `DURATION_MS` in chat-collapse.directive.ts.
+$collapse-duration: 0.28s;
+$collapse-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+// The body folds through a grid row (0fr ↔ 1fr), which animates to and from the content's own height. The single
+// child is the row; it is clipped only while it moves (`.collapse-moving`) and while closed.
+@mixin collapse-body {
+   display: grid;
+   grid-template-rows: 1fr;
+   min-width: 0;
+   transition:
+      grid-template-rows $collapse-duration $collapse-ease,
+      opacity $collapse-duration ease,
+      visibility 0s;
+
+   > * {
+      min-width: 0;
+      min-height: 0;
+   }
+
+   &.collapse-moving > *,
+   &.collapse-closed > * {
+      overflow: hidden;
+   }
+
+   // Closed: no height and, once folded, not painted at all. The card's own gap would still leave a strip under
+   // the header, so the body pulls it back with a negative margin set by the card (`--collapse-gap`).
+   &.collapse-closed {
+      grid-template-rows: 0fr;
+      margin-top: calc(-1 * var(--collapse-gap, 0px));
+      opacity: 0;
+      visibility: hidden;
+      transition:
+         grid-template-rows $collapse-duration $collapse-ease,
+         margin-top $collapse-duration $collapse-ease,
+         opacity $collapse-duration ease,
+         visibility 0s linear $collapse-duration;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &.collapse-closed {
+         transition: none;
+      }
+   }
+}
+
+// The toggle: the card's kind label (or title) and a chevron, as one button. The chevron points down when open.
+@mixin collapse-toggle {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.45rem;
+   min-height: 2rem;
+   margin: -0.25rem -0.35rem -0.25rem auto;
+   padding: 0.25rem 0.4rem 0.25rem 0.55rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.1);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+
+   .collapse-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 50%;
+      background: rgba(var(--bs-primary-rgb), 0.1);
+      font-size: 0.58rem;
+      transition: transform $collapse-duration $collapse-ease;
+   }
+
+   &[aria-expanded='false'] .collapse-chevron {
+      transform: rotate(-90deg);
+   }
+
+   @media (pointer: coarse) {
+      min-height: 2.5rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .collapse-chevron {
+         transition: none;
+      }
+   }
+}

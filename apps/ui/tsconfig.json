@@ -1,0 +1,40 @@
+{
+   "compileOnSave": false,
+   "compilerOptions": {
+      "outDir": "./dist/out-tsc",
+      "incremental": true,
+      "tsBuildInfoFile": "./.angular/cache/tsconfig.tsbuildinfo",
+      "sourceMap": true,
+      "declaration": false,
+      "skipLibCheck": true,
+      "skipDefaultLibCheck": true,
+      "module": "es2020",
+      "moduleResolution": "bundler",
+      "experimentalDecorators": true,
+      "strict": false,
+      "importHelpers": true,
+      "target": "ES2022",
+      "esModuleInterop": true,
+      "typeRoots": ["node_modules/@types"],
+      "isolatedModules": true,
+      "noImplicitAny": false,
+      "paths": {
+         "@app/*": ["./src/app/*"],
+         "@components-base/*": ["./src/app/components-base/*"],
+         "@components/*": ["./src/app/components/*"],
+         "@constants/*": ["./src/app/constants/*"],
+         "@directives/*": ["./src/app/directives/*"],
+         "@eouting/*": ["./src/app/routing/*"],
+         "@helpers/*": ["./src/app/helpers/*"],
+         "@pipes/*": ["./src/app/pipes/*"],
+         "@rx/*": ["./src/app/rx-extensions/*"],
+         "@services/*": ["./src/app/services/*"],
+         "@strategies/*": ["./src/app/strategies/*"],
+         "environments/*": ["./src/environments/*"]
+      },
+      "useDefineForClassFields": false
+   },
+   "angularCompilerOptions": {
+      "strictTemplates": true
+   }
+}

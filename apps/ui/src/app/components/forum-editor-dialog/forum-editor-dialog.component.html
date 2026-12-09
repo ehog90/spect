@@ -1,0 +1,151 @@
+<div class="fe">
+   <div class="fe-scroll">
+      <div class="fe-preview">
+         <regor-watched-forum-card [forum]="preview()">
+            <p wfc-body class="fe-sample">
+               Így fog kinézni egy komment ebből a fórumból. <b>Félkövér</b> és
+               <span class="fe-link">link</span>
+               is látszik.
+            </p>
+            <regor-comment-user-badge
+               fallbackName="Minta Elek"
+               [time]="sampleTime"
+               [foreground]="foregroundColor()"
+            />
+         </regor-watched-forum-card>
+         <p class="fe-hint" [class.is-warning]="isLowContrast()">
+            <fa-icon [icon]="['fas', isLowContrast() ? 'exclamation-triangle' : 'check-circle']" />
+            Kontraszt: {{ contrast().toFixed(1) }}:1
+            @if (isLowContrast()) {
+               – nehezen olvasható színkombináció
+            }
+         </p>
+      </div>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'id-card']" />Alapadatok</h5>
+         <div class="fe-grid">
+            <div class="fe-field">
+               <label class="fe-label" for="disqusId">Disqus-azonosító</label>
+               <input
+                  id="disqusId"
+                  name="disqusId"
+                  type="text"
+                  class="fe-input"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="pl. regor"
+                  [value]="disqusId()"
+                  (input)="disqusId.set(inputValue($event))"
+                  (keydown.enter)="submit()"
+                  required
+               />
+            </div>
+            <div class="fe-field">
+               <label class="fe-label" for="name">Elnevezés</label>
+               <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  class="fe-input"
+                  autocomplete="off"
+                  placeholder="pl. Regor"
+                  [value]="name()"
+                  (input)="name.set(inputValue($event))"
+                  (keydown.enter)="submit()"
+                  required
+               />
+            </div>
+         </div>
+      </section>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'palette']" />Színek</h5>
+         <div class="fe-grid">
+            <label class="fe-color" for="backgroundColor">
+               <span class="fe-swatch" [style.background]="backgroundColor()">
+                  <input
+                     id="backgroundColor"
+                     name="backgroundColor"
+                     type="color"
+                     [value]="backgroundColor()"
+                     (input)="backgroundColor.set(inputValue($event))"
+                  />
+               </span>
+               <span class="fe-color-text">
+                  <span class="fe-color-name">Háttérszín</span>
+                  <span class="fe-hex">{{ backgroundColor() }}</span>
+               </span>
+            </label>
+            <label class="fe-color" for="foregroundColor">
+               <span class="fe-swatch" [style.background]="foregroundColor()">
+                  <input
+                     id="foregroundColor"
+                     name="foregroundColor"
+                     type="color"
+                     [value]="foregroundColor()"
+                     (input)="foregroundColor.set(inputValue($event))"
+                  />
+               </span>
+               <span class="fe-color-text">
+                  <span class="fe-color-name">Betűszín</span>
+                  <span class="fe-hex">{{ foregroundColor() }}</span>
+               </span>
+            </label>
+         </div>
+      </section>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'image']" />Ikon</h5>
+         <div class="fe-icon-row">
+            <div
+               class="fe-icon-preview"
+               [style.background]="backgroundColor()"
+               [style.color]="foregroundColor()"
+            >
+               @if (icon()) {
+                  <svg [style.fill]="foregroundColor()" [innerHTML]="icon() | safeHtml"></svg>
+               } @else {
+                  <fa-icon [icon]="['fas', 'image']" class="fe-icon-empty" />
+               }
+            </div>
+            <div class="fe-icon-actions">
+               <label class="fe-upload" for="svg">
+                  <fa-icon [icon]="['fas', 'upload']" />
+                  <span>{{ icon() ? 'Ikon cseréje' : 'SVG-ikon feltöltése' }}</span>
+                  <input
+                     id="svg"
+                     name="svg"
+                     type="file"
+                     accept=".svg,image/svg+xml"
+                     #svgUpload
+                     (change)="uploadSvg(svgUpload)"
+                  />
+               </label>
+               @if (icon()) {
+                  <regor-ui-button variant="danger" [icon]="['fas', 'trash']" (click)="removeSvg()">
+                     Eltávolítás
+                  </regor-ui-button>
+               }
+            </div>
+         </div>
+         @if (iconError(); as error) {
+            <p class="fe-hint is-warning"><fa-icon [icon]="['fas', 'exclamation-triangle']" />{{ error }}</p>
+         }
+      </section>
+   </div>
+
+   <div class="fe-footer">
+      <regor-ui-button (click)="cancel()">Mégse</regor-ui-button>
+      <regor-ui-button
+         id="save-forum-details"
+         variant="primary"
+         [icon]="['fas', 'save']"
+         [disabled]="!isValid()"
+         (click)="submit()"
+      >
+         Mentés
+      </regor-ui-button>
+   </div>
+</div>

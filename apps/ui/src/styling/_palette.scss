@@ -1,0 +1,181 @@
+@use 'sass:color';
+
+////
+/// Single source of truth for every themed colour in the app.
+///
+/// Replaces the old two-compiled-bundle system (dark-style.css / light-style.css)
+/// and the Bootstrap-generated `:root` custom properties. Values are the exact
+/// current palette; shades are computed at build time with the same `dk()` /
+/// `lt()` the old per-theme partials used (so results are byte-identical,
+/// including clamping to black/white), then emitted as CSS custom properties so a
+/// single stylesheet can switch theme via a class on `<html>`
+/// (`html.dark` / `html.light`).
+///
+/// The `--bs-*` names are kept (they are now plain strings, no Bootstrap behind
+/// them) so the 300+ existing `var(--bs-*)` references across component SCSS
+/// keep working untouched.
+////
+
+/// Emit the `R, G, B` channel triplet for a colour (for `rgba(var(--x-rgb), a)`).
+@function channels($c) {
+   @return color.channel($c, 'red', $space: rgb), color.channel($c, 'green', $space: rgb),
+      color.channel($c, 'blue', $space: rgb);
+}
+
+/// Darken / lighten by an HSL-lightness amount, clamped to gamut. These are the
+/// modern, non-deprecated equivalents of the old `darken()` / `lighten()` and
+/// produce byte-identical values (including clamping to black / white).
+@function dk($c, $amount) {
+   @return color.to-gamut(color.adjust($c, $lightness: -$amount), $method: local-minde);
+}
+
+@function lt($c, $amount) {
+   @return color.to-gamut(color.adjust($c, $lightness: $amount), $method: local-minde);
+}
+
+/// All custom properties whose formula is identical in both themes (only the
+/// base colours differ). `$sb-base` is the base the global scrollbar lightens.
+@mixin theme-vars($primary, $dark, $secondary, $body-bg, $sb-base) {
+   // --- base palette (keep --bs-* names for existing references) ---
+   --bs-primary: #{$primary};
+   --bs-primary-rgb: #{channels($primary)};
+   --bs-dark: #{$dark};
+   --bs-dark-rgb: #{channels($dark)};
+   --bs-secondary: #{$secondary};
+   --bs-body-bg: #{$body-bg};
+
+   // --- primary shades (uniform formula) ---
+   --primary-hover: #{dk($primary, 10%)};
+   --primary-dimmed: #{dk($primary, 18%)};
+   --primary-darker: #{dk($primary, 5%)};
+   --primary-group-text: #{dk($primary, 8%)};
+
+   // --- dark/surface shades (uniform formula) ---
+   --card-shadow: #{dk($dark, 15%)};
+   --card-header-bg: #{dk($dark, 9%)};
+   --card-body-bg: #{dk($dark, 5%)};
+   --card-footer-bg: #{dk($dark, 7%)};
+
+   // --- circular fa-buttons (buttons-circular) ---
+   --fa-rounded-fg: #{dk($dark, 10%)};
+   --fa-rounded-busy-bg: #{lt($dark, 20%)};
+   --fa-rounded-busy-fg: #{lt($dark, 60%)};
+
+   // --- global scrollbar (menu uses lighten of the base) ---
+   --scrollbar-track: #{lt($sb-base, 10%)};
+   --scrollbar-thumb: #{lt($sb-base, 15%)};
+   --scrollbar-hover: #{lt($sb-base, 20%)};
+
+   // --- sidebar scrollbar: menu-scrollbar(lt($dark, 25%)) ---
+   --sidebar-sb-track: #{dk(lt($dark, 25%), 10%)};
+   --sidebar-sb-thumb: #{dk(lt($dark, 25%), 20%)};
+   --sidebar-sb-hover: #{dk(lt($dark, 25%), 25%)};
+
+   // --- heatmap scrollbar: menu-scrollbar($dark) ---
+   --heat-sb-track: #{dk($dark, 10%)};
+   --heat-sb-thumb: #{dk($dark, 20%)};
+   --heat-sb-hover: #{dk($dark, 25%)};
+
+   // --- heatmap shared ---
+   --heat-axis: #{dk($dark, 15%)};
+   --heat-header-bg: #{dk($dark, 15%)};
+   --heat-header-alt: #{$primary};
+}
+
+:root {
+   // constants (same in both themes). Alerts always rendered Bootstrap's :root
+   // light values historically (data-bs-theme was never set), so they are fixed.
+   --bs-white: #fff;
+   --bs-success: #198754;
+   --bs-success-rgb: 25, 135, 84;
+   --bs-danger: #dc3545;
+   --bs-danger-rgb: 220, 53, 69;
+   --bs-body-color: #212529; // effective legacy body colour in both themes
+
+   --box-shadow-green: #198754;
+   --box-shadow-green-dark: #{dk(#198754, 10%)};
+   --box-shadow-red: #dc3545;
+   --box-shadow-red-dark: #{dk(#dc3545, 10%)};
+
+   --alert-danger-color: #58151c;
+   --alert-danger-bg: #f8d7da;
+   --alert-danger-border: #f1aeb5;
+   --alert-warning-color: #664d03;
+   --alert-warning-bg: #fff3cd;
+   --alert-warning-border: #ffe69c;
+}
+
+// ---------------------------------------------------------------------------
+// LIGHT (also the default under :root so first paint before JS is light-safe)
+// ---------------------------------------------------------------------------
+:root,
+html.light {
+   @include theme-vars($primary: #cc4b00, $dark: #fafafa, $secondary: #afafaf, $body-bg: #ffffff, $sb-base: #949494);
+
+   // divergent (light-specific formulas)
+   --input-placeholder: #{lt(#cc4b00, 40%)};
+   --input-focus-bg: #{lt(#cc4b00, 2%)};
+   --input-inverse-focus-bg: #{lt(#cc4b00, 2%)};
+   --range-track: #{dk(#cc4b00, 5%)};
+   --range-thumb: #{lt(#cc4b00, 10%)};
+   --range-thumb-disabled: #{dk(#fafafa, 50%)};
+   --text-on-pic: #{lt(#fafafa, 28%)};
+   --badge-outline: #fafafa; // $dark
+   --btn-primary-fg: #fff; // color-contrast(#cc4b00)
+
+   // heatmap (light)
+   --heat-hour-label: #000; // dk($dark, 100%)
+   --heat-hour-weight: 700;
+   --heat-business: rgba(0, 0, 0, 0.2);
+   --heat-weekend: rgba(0, 0, 0, 0.1);
+   --heat-border: #{dk(#fafafa, 40%)};
+   --heat-grid: #{dk(#fafafa, 40%)};
+   --heat-grid-primary: #{dk(#fafafa, 60%)};
+   --heat-axis-text: #000;
+   --heat-axis-text-weight: 700;
+   --heat-axis-text-alt: #fafafa; // $dark
+
+   // charts
+   --chart-main: #cc4b00;
+   --chart-legend-bg: #cc4b00;
+   --chart-legend-fg: #fafafa;
+   --chart-foreground: #cc4b00;
+   --chart-background: #fafafa;
+}
+
+// ---------------------------------------------------------------------------
+// DARK
+// ---------------------------------------------------------------------------
+html.dark {
+   @include theme-vars($primary: #ff9d00, $dark: #222, $secondary: #afafaf, $body-bg: #222, $sb-base: #222);
+
+   // divergent (dark-specific formulas)
+   --input-placeholder: #{dk(#ff9d00, 27%)};
+   --input-focus-bg: #{lt(#ff9d00, 10%)};
+   --input-inverse-focus-bg: #{lt(#222, 1%)};
+   --range-track: #{lt(#222, 10%)};
+   --range-thumb: #ff9d00; // $primary
+   --range-thumb-disabled: #{lt(#222, 50%)};
+   --text-on-pic: #{lt(#ff9d00, 5%)};
+   --badge-outline: #ff9d00; // $primary
+   --btn-primary-fg: #000; // color-contrast(#ff9d00)
+
+   // heatmap (dark)
+   --heat-hour-label: #{dk(#222, 10%)};
+   --heat-hour-weight: 400;
+   --heat-business: rgba(0, 0, 0, 0.7);
+   --heat-weekend: rgba(0, 0, 0, 0.4);
+   --heat-border: rgba(255, 157, 0, 0.4);
+   --heat-grid: rgba(255, 157, 0, 0.2);
+   --heat-grid-primary: rgba(255, 157, 0, 0.4);
+   --heat-axis-text: #ff9d00; // $primary
+   --heat-axis-text-weight: 400;
+   --heat-axis-text-alt: #{dk(#222, 15%)};
+
+   // charts
+   --chart-main: #ffc107;
+   --chart-legend-bg: transparent;
+   --chart-legend-fg: #ffc107;
+   --chart-foreground: #ffc107;
+   --chart-background: #3c4248;
+}

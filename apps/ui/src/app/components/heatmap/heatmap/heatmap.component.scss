@@ -1,0 +1,605 @@
+:host {
+   display: block;
+   color: var(--bs-primary);
+}
+
+// One bar for every action of the heatmap: view switch, forum filter and colour legend.
+.hm-bar {
+   --hm-bar-h: 2.4rem;
+
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   margin-bottom: 0.6rem;
+   padding: 0.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 1.1rem;
+   background-color: rgba(var(--bs-primary-rgb), 0.06);
+   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0.6rem 1.4rem -1rem rgba(0, 0, 0, 0.6);
+   backdrop-filter: blur(12px) saturate(160%);
+
+   @media (pointer: coarse) {
+      --hm-bar-h: 2.9rem;
+   }
+}
+
+.hm-bar-main {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+}
+
+.hm-bar-group {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.5rem;
+}
+
+// The chip and legend group wraps below the switches at a fixed basis, so it does not depend on which of them show.
+.hm-bar-group-end {
+   flex: 1 1 14rem;
+}
+
+.hm-seg-label {
+   max-width: 9rem;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+// Segmented switch with a thumb that slides to the active segment.
+.hm-seg {
+   position: relative;
+   display: grid;
+   grid-template-columns: repeat(var(--hm-seg-count, 2), 1fr);
+   flex: none;
+   height: var(--hm-bar-h);
+   padding: 0.2rem;
+   box-sizing: border-box;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.22);
+   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.hm-seg-thumb {
+   position: absolute;
+   top: 0.2rem;
+   bottom: 0.2rem;
+   left: 0.2rem;
+   width: calc((100% - 0.4rem) / var(--hm-seg-count, 2));
+   border-radius: 999px;
+   background: var(--bs-primary);
+   box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.7);
+   transform: translateX(calc(var(--hm-seg-index, 0) * 100%));
+   transition: transform 0.35s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.hm-seg-item,
+.hm-chip {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.4rem;
+   border: 0;
+   color: inherit;
+   font-size: 0.78rem;
+   font-weight: 700;
+   line-height: 1;
+   white-space: nowrap;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+
+   &:disabled {
+      opacity: 0.45;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.hm-seg-item {
+   position: relative;
+   z-index: 1;
+   padding: 0 0.95rem;
+   border-radius: 999px;
+   background: transparent;
+   transition: color 0.25s ease;
+
+   &:hover:not(:disabled):not(.hm-seg-active) {
+      color: #fff;
+   }
+
+   &.hm-seg-active {
+      color: #14171a;
+   }
+}
+
+.hm-chip {
+   height: var(--hm-bar-h);
+   padding: 0 1rem;
+   box-sizing: border-box;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.25);
+   transition:
+      background 0.22s ease,
+      box-shadow 0.22s ease;
+
+   &:hover:not(:disabled) {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+
+   &.hm-chip-active {
+      background: rgba(var(--bs-primary-rgb), 0.24);
+      box-shadow:
+         inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.7),
+         0 0 1rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
+   }
+}
+
+.hm-icon {
+   flex: none;
+   width: 1rem;
+   height: 1rem;
+   fill: none;
+   stroke: currentColor;
+   stroke-width: 1.4;
+   stroke-linecap: round;
+   stroke-linejoin: round;
+}
+
+// Forum filter: unfolds inside the bar, collapsed it takes no space.
+.hm-bar-forums {
+   display: grid;
+   grid-template-rows: 0fr;
+   transition: grid-template-rows 0.3s ease;
+
+   &.hm-bar-forums-open {
+      grid-template-rows: 1fr;
+
+      .hm-forums {
+         opacity: 1;
+      }
+   }
+}
+
+.hm-bar-forums-inner {
+   min-height: 0;
+   overflow: hidden;
+}
+
+.hm-forums {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.55rem 0.1rem 0.15rem;
+   opacity: 0;
+   transition: opacity 0.25s ease;
+}
+
+@media (max-width: 575.98px) {
+   .hm-bar-group:not(.hm-bar-group-end) {
+      flex: 1 1 100%;
+   }
+
+   .hm-seg {
+      flex: 1 1 100%;
+   }
+
+   .hm-seg-item {
+      padding: 0 0.4rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-seg-thumb,
+   .hm-bar-forums,
+   .hm-forums {
+      transition: none;
+   }
+}
+
+// The card is a separate non-scrolling wrapper so the scrollbar sits inside its padding instead of on the rounded edge.
+.hm-card {
+   padding: 0.7rem 0.8rem 0.55rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 1rem;
+   background-color: rgba(var(--bs-primary-rgb), 0.04);
+   background-image:
+      radial-gradient(90% 70% at 0% 0%, rgba(var(--bs-primary-rgb), 0.1), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 40%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0.6rem 1.4rem -0.9rem rgba(0, 0, 0, 0.55);
+}
+
+.hm-scroll,
+.hm-frame {
+   // Fixed height: chart + vertical padding + room for the scrollbar track, so the card never changes size
+   // between the idle, skeleton, loaded and condensed states. Content that does not fit is clipped (overflow-y hidden).
+   box-sizing: border-box;
+   height: max(4rem, calc(var(--hm-reserved, 0px) + 0.6rem + 18px));
+   padding: 0.2rem 0 0.4rem;
+}
+
+.hm-scroll {
+   // Always reserve the scrollbar track so the card height is identical while loading and once loaded.
+   overflow-x: scroll;
+   overflow-y: hidden;
+   -webkit-overflow-scrolling: touch;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.35) transparent;
+
+   &::-webkit-scrollbar {
+      height: 6px;
+   }
+
+   &::-webkit-scrollbar-track {
+      background: transparent;
+   }
+
+   &::-webkit-scrollbar-thumb {
+      background: rgba(var(--bs-primary-rgb), 0.35);
+      border-radius: 999px;
+
+      &:hover {
+         background: rgba(var(--bs-primary-rgb), 0.6);
+      }
+   }
+}
+
+.hm-chart {
+   display: grid;
+   grid-template-columns: var(--hm-hour) repeat(var(--hm-days), var(--hm-block));
+   grid-template-rows: var(--hm-date) auto;
+   width: max-content;
+   // The 45° date header leans right by its own height, so reserve that much room at the end.
+   padding: 0 calc(var(--hm-pad) + var(--hm-date)) var(--hm-pad) 0;
+   font-family: inherit;
+}
+
+.hm-axis-text {
+   color: rgba(var(--bs-primary-rgb), 0.8);
+   font-size: 0.68rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   pointer-events: none;
+}
+
+.hm-date-axis {
+   position: relative;
+   grid-column: 2 / -1;
+   grid-row: 1;
+   // Extend the header over the reserved end padding so the last skewed bands and rotated labels stay inside it.
+   margin-right: calc(var(--hm-date) * -1);
+   background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.1), rgba(var(--bs-primary-rgb), 0.02));
+   border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.hm-date-bands {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   pointer-events: none;
+}
+
+.hm-date-band {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   width: var(--hm-block);
+   background: rgba(var(--bs-primary-rgb), 0.06);
+   transform-origin: bottom left;
+   transform: skewX(-45deg);
+}
+
+.hm-date-labels {
+   position: absolute;
+   inset: 0;
+   pointer-events: none;
+}
+
+.hm-date-label {
+   position: absolute;
+   margin-top: -0.5em;
+   line-height: 1;
+   transform-origin: 0 50%;
+   transform: rotate(-45deg);
+}
+
+.hm-hour-axis {
+   grid-column: 1;
+   grid-row: 2;
+   display: grid;
+   grid-template-rows: repeat(24, var(--hm-block));
+   background-image:
+      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.4) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.16) 1px, transparent 1px);
+   background-size:
+      100% calc(var(--hm-block) * 6),
+      100% var(--hm-block);
+   box-shadow: inset -1px 0 0 rgba(var(--bs-primary-rgb), 0.2);
+
+   .hm-axis-text {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      opacity: 0.55;
+   }
+
+   .hm-axis-text:last-child {
+      box-shadow: inset 0 -1px 0 rgba(var(--bs-primary-rgb), 0.5);
+   }
+
+   // Rows 9-17 are hours 8-16, the same range as the business band in the plot.
+   .hm-axis-text:nth-child(n + 9):nth-child(-n + 17) {
+      font-weight: 700;
+      opacity: 1;
+   }
+}
+
+.hm-plot {
+   position: relative;
+   grid-column: 2 / -1;
+   grid-row: 2;
+   display: grid;
+   grid-template-columns: repeat(var(--hm-days), var(--hm-block));
+   grid-template-rows: repeat(24, var(--hm-block));
+}
+
+.hm-plot-grid {
+   background-image: linear-gradient(to right, rgba(var(--bs-primary-rgb), 0.08) 1px, transparent 1px);
+   background-size: var(--hm-block) 100%;
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.16);
+}
+
+// Empty bricks under the cells carrying the horizontal hour lines. Same pattern as the hour axis:
+// thin line on every hour, thick line on every 6th (between 5h and 6h, ...), closing line under 23h.
+.hm-brick {
+   box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.16);
+   pointer-events: none;
+
+   &.hm-brick-major {
+      box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.4);
+   }
+
+   &.hm-brick-last {
+      box-shadow:
+         inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.16),
+         inset 0 -1px 0 rgba(var(--bs-primary-rgb), 0.4);
+   }
+}
+
+.hm-business {
+   grid-column: 1 / -1;
+   grid-row: 9 / 18;
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   pointer-events: none;
+}
+
+.hm-weekend {
+   grid-row: 1 / -1;
+   background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.2) 0 3px, rgba(0, 0, 0, 0.1) 3px 6px);
+   pointer-events: none;
+}
+
+// Daylight of one day column; --hm-rise and --hm-set are hours since the local midnight. The hours between sunrise
+// and sunset get a solid tint with hard edges, and sunrise and sunset a thin 1px line across the column, so lines of
+// neighbouring days join up. It follows the user's avatar colour (--hm-accent) and falls back to the primary colour.
+.hm-daylight {
+   --hm-sun: var(--hm-accent, var(--bs-primary));
+   --hm-tick: linear-gradient(color-mix(in srgb, var(--hm-sun) 60%, transparent) 0 0);
+   --hm-day: color-mix(in srgb, var(--hm-sun) 20%, transparent);
+
+   grid-row: 1 / -1;
+   background-image:
+      var(--hm-tick), var(--hm-tick),
+      linear-gradient(
+         to bottom,
+         transparent calc(var(--hm-rise) * var(--hm-block)),
+         var(--hm-day) calc(var(--hm-rise) * var(--hm-block)),
+         var(--hm-day) calc(var(--hm-set) * var(--hm-block)),
+         transparent calc(var(--hm-set) * var(--hm-block))
+      );
+   background-size:
+      100% 1px,
+      100% 1px,
+      100% 100%;
+   background-repeat: no-repeat;
+   background-position:
+      0 calc(var(--hm-rise) * var(--hm-block)),
+      0 calc(var(--hm-set) * var(--hm-block)),
+      0 0;
+   pointer-events: none;
+}
+
+.hm-cell {
+   --hm-cell: var(--bs-primary);
+
+   position: relative;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   margin: 1px;
+   padding: 0;
+   border: 0;
+   border-radius: 5px;
+   color: #14171a;
+   cursor: pointer;
+   font: inherit;
+   outline: none;
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+   transition:
+      transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1),
+      box-shadow 0.18s ease,
+      filter 0.18s ease;
+
+   &:hover,
+   &:focus-visible {
+      z-index: 2;
+      transform: scale(1.35);
+      filter: saturate(1.15) brightness(1.08);
+      box-shadow:
+         inset 0 0 0 1.5px rgba(255, 255, 255, 0.9),
+         0 0.2rem 0.9rem color-mix(in srgb, var(--hm-cell) 75%, transparent);
+   }
+}
+
+.hm-count {
+   font-size: 0.7rem;
+   font-weight: 600;
+   line-height: 1;
+   pointer-events: none;
+}
+
+.hm-animated .hm-cell {
+   // `backwards` (not `both`) so the finished animation does not pin the transform and block the hover scale.
+   animation: hm-pop 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes hm-pop {
+   from {
+      opacity: 0;
+      transform: scale(0.4);
+   }
+
+   to {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-animated .hm-cell {
+      animation: none;
+   }
+}
+
+.hm-legend {
+   // Block-level flex (not inline-flex): an inline box takes its baseline from the first value, which is empty
+   // while loading, so the line box would grow once the numbers appear.
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin-left: auto;
+   padding: 0 0.5rem;
+   font-size: 0.7rem;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+
+   // The 3D view has its own scale; the slot stays so the bar keeps its size.
+   &.hm-legend-off {
+      visibility: hidden;
+   }
+
+   @media (max-width: 575.98px) {
+      flex: 1 1 auto;
+      padding: 0 0.2rem;
+
+      .hm-legend-bar {
+         flex: 1 1 auto;
+         width: auto;
+         min-width: 3rem;
+      }
+   }
+}
+
+.hm-legend-value {
+   min-width: 2.2rem;
+   min-height: 1.2em;
+   line-height: 1.2;
+   text-align: center;
+}
+
+.hm-legend-loading {
+   .hm-legend-value,
+   .hm-legend-bar {
+      border-radius: 999px;
+      background: rgba(var(--bs-primary-rgb), 0.3);
+      box-shadow: none;
+      animation: hm-legend-shimmer 1.6s ease-in-out infinite;
+   }
+}
+
+@keyframes hm-legend-shimmer {
+   0%,
+   100% {
+      opacity: 0.25;
+   }
+
+   50% {
+      opacity: 0.8;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-legend-loading .hm-legend-value,
+   .hm-legend-loading .hm-legend-bar {
+      animation: none;
+   }
+}
+
+.hm-legend-bar {
+   width: 7rem;
+   height: 0.5rem;
+   border-radius: 999px;
+   background: linear-gradient(
+      to right,
+      hsl(210 85% 56%),
+      hsl(175 85% 56%),
+      hsl(130 85% 56%),
+      hsl(85 85% 56%),
+      hsl(50 85% 56%),
+      hsl(25 85% 56%),
+      hsl(0 85% 56%)
+   );
+   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.hm-empty {
+   margin: 0.8rem 0;
+   font-weight: 600;
+}
+
+.hm-skeleton-brick {
+   margin: 1px;
+   border-radius: 5px;
+   background: rgba(var(--bs-primary-rgb), 0.3);
+   animation: hm-skeleton-pulse 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+}
+
+@keyframes hm-skeleton-pulse {
+   0%,
+   100% {
+      opacity: 0.12;
+      transform: scale(0.4);
+   }
+
+   40%,
+   60% {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-skeleton-brick {
+      animation: none;
+   }
+}

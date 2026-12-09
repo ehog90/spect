@@ -1,0 +1,161 @@
+<section class="wc-section">
+   <h5 class="wc-title">
+      <fa-icon icon="cloud" />
+      Szófelhő
+      <span class="wc-window">
+         {{ windowLabel() }}
+         @if (state() === 'loaded') {
+            <span class="swc-offset">· {{ offsetLabel() }}</span>
+         }
+      </span>
+   </h5>
+   @if (state() === 'error') {
+      <div class="wc-empty">
+         <p>Nem sikerült betölteni a szófelhőt.</p>
+         <button type="button" class="wc-retry" (click)="retry()">Újrapróbálás</button>
+      </div>
+   } @else if (words(); as loaded) {
+      <div class="swc-controls">
+         <button
+            type="button"
+            class="swc-play"
+            [disabled]="maxOffset() === 0"
+            [attr.aria-label]="playing() ? 'Megállítás' : 'Lejátszás'"
+            [title]="playing() ? 'Megállítás' : 'Lejátszás a mai napig'"
+            (click)="togglePlay()"
+         >
+            <fa-icon [icon]="playing() ? 'pause' : 'play'" />
+         </button>
+         <regor-range-selector
+            class="swc-slider"
+            [value]="sliderValue()"
+            [min]="0"
+            [max]="maxOffset()"
+            [step]="1"
+            [throttling]="0"
+            [disabled]="maxOffset() === 0"
+            ariaLabel="Szófelhő időablak eltolása napokban"
+            (rangeChangedDirty)="onSlide($event)"
+         />
+         <div class="swc-popover-wrap">
+            <button
+               type="button"
+               class="swc-speed"
+               title="Lejátszási sebesség"
+               aria-haspopup="dialog"
+               [attr.aria-expanded]="speedMenuOpen()"
+               [attr.aria-label]="'Lejátszási sebesség: ' + (speed() | number: '1.0-2') + '×'"
+               (click)="toggleSpeedMenu()"
+            >
+               <fa-icon icon="gauge-high" class="swc-chevron" />
+               {{ speed() | number: '1.0-2' }}×
+            </button>
+            @if (speedMenuOpen()) {
+               <div class="swc-popover swc-speed-popover" role="dialog" aria-label="Lejátszási sebesség">
+                  <div class="swc-speed-head">
+                     <span>Sebesség</span>
+                     <strong>{{ speed() | number: '1.0-2' }}×</strong>
+                  </div>
+                  <input
+                     type="range"
+                     class="swc-speed-slider"
+                     min="0"
+                     max="1"
+                     step="0.005"
+                     aria-label="Lejátszási sebesség"
+                     [value]="speedSlider()"
+                     [style.--swc-fill.%]="speedSlider() * 100"
+                     (input)="onSpeedSlider($any($event.target).value)"
+                  />
+                  <div class="swc-speed-presets">
+                     @for (preset of speedPresets; track preset) {
+                        <button
+                           type="button"
+                           class="swc-chip"
+                           [class.is-active]="speed() === preset"
+                           (click)="setSpeed(preset)"
+                        >
+                           {{ preset }}×
+                        </button>
+                     }
+                  </div>
+               </div>
+            }
+         </div>
+         <div class="swc-popover-wrap">
+            <button
+               type="button"
+               class="swc-speed swc-gif"
+               aria-haspopup="dialog"
+               [attr.aria-expanded]="gifMenuOpen()"
+               [disabled]="maxOffset() === 0 || exporting()"
+               [title]="
+                  exporting()
+                     ? exportStage() === 'encoding'
+                        ? 'GIF kódolása…'
+                        : 'Felvétel… ' + (exportProgress() * 100 | number: '1.0-0') + '%'
+                     : 'Exportálás GIF-be'
+               "
+               aria-label="Exportálás GIF-be"
+               (click)="toggleGifMenu()"
+            >
+               <fa-icon [icon]="exporting() ? 'spinner' : 'download'" [class.fa-spin]="exporting()" />
+               @if (exporting()) {
+                  {{ exportStage() === 'encoding' ? 'Kódolás' : (exportProgress() * 100 | number: '1.0-0') + '%' }}
+               } @else {
+                  GIF
+               }
+            </button>
+            @if (gifMenuOpen()) {
+               <div class="swc-popover swc-gif-popover" role="dialog" aria-label="GIF exportálás">
+                  <div class="swc-speed-head">
+                     <span>Méret × képfrissítés</span>
+                     <strong>{{ quality().maxWidth }} px · {{ quality().fps }} kép/mp</strong>
+                  </div>
+                  <div class="swc-matrix" role="grid" aria-label="GIF méret és kép/mp">
+                     <div class="swc-matrix-row swc-matrix-head" role="row">
+                        <span class="swc-matrix-corner">px \ kép/mp</span>
+                        @for (fps of gifFps; track fps) {
+                           <span role="columnheader" [class.is-active]="fps === quality().fps">{{ fps }}</span>
+                        }
+                     </div>
+                     @for (size of gifSizes; track size) {
+                        <div class="swc-matrix-row" role="row">
+                           <span role="rowheader" class="swc-matrix-size" [class.is-active]="size === quality().maxWidth">
+                              {{ size }}
+                           </span>
+                           @for (fps of gifFps; track fps) {
+                              <button
+                                 type="button"
+                                 role="gridcell"
+                                 class="swc-cell"
+                                 [class.is-in-line]="size === quality().maxWidth || fps === quality().fps"
+                                 [class.is-active]="size === quality().maxWidth && fps === quality().fps"
+                                 [attr.aria-label]="size + ' pixel, ' + fps + ' kép másodpercenként'"
+                                 [attr.aria-selected]="size === quality().maxWidth && fps === quality().fps"
+                                 (click)="setQuality(size, fps)"
+                              ></button>
+                           }
+                        </div>
+                     }
+                  </div>
+                  <button type="button" class="swc-start" (click)="exportGif()">
+                     <fa-icon icon="download" /> GIF készítése ({{ speed() | number: '1.0-2' }}×)
+                  </button>
+               </div>
+            }
+         </div>
+      </div>
+      <regor-word-cloud-view
+         [words]="loaded"
+         [moveMs]="moveMs()"
+         [linearMotion]="playing()"
+         [height]="cloudHeight"
+         [emptyText]="'Nincs elemezhető komment ebben az időablakban.'"
+      />
+   } @else {
+      <div class="wc-placeholder" aria-hidden="true">
+         <div class="wc-placeholder-shimmer"></div>
+      </div>
+   }
+</section>

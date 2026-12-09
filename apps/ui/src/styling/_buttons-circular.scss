@@ -1,0 +1,17 @@
+////
+/// Circular fa-buttons (`span.fa-rounded-button`). Was buttons-circular.nontheme
+/// (var-driven on `$dark`/`$primary`); shades now in `_palette.scss`.
+////
+
+span.fa-rounded-button {
+   color: var(--fa-rounded-fg);
+
+   &.busy {
+      background-color: var(--fa-rounded-busy-bg);
+      color: var(--fa-rounded-busy-fg);
+   }
+
+   &.default {
+      background-color: var(--bs-primary);
+   }
+}

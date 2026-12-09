@@ -1,0 +1,42 @@
+:host {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   font-size: 0.78rem;
+   line-height: 1.2;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+
+   @media (max-width: 575.98px) {
+      gap: 0.25rem;
+      font-size: 0.72rem;
+   }
+}
+
+.ct-icon {
+   font-size: 0.7em;
+   opacity: var(--ct-muted-opacity, 0.6);
+}
+
+.ct-rel {
+   font-weight: 600;
+}
+
+.ct-abs {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   opacity: var(--ct-muted-opacity, 0.6);
+
+   &::before {
+      content: '';
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+   }
+
+   @media (max-width: 575.98px) {
+      display: none;
+   }
+}

@@ -1,0 +1,211 @@
+<regor-chat-block
+   [ctx]="ctx()"
+   [kind]="title()"
+   [subtitle]="period()"
+   [subtitleTitle]="range()"
+   [userId]="block().userId"
+   [icon]="block().vote === 'down' ? 'thumbs-down' : 'thumbs-up'"
+   [loading]="loading()"
+>
+   <ng-template chatBlockFull>
+      <div class="cuv-body">
+         <p class="cuv-hint">
+            <fa-icon [icon]="['fas', 'circle-info']" />A kommentek írási ideje alapján · {{ range() }}
+         </p>
+
+         @if (data(); as v) {
+            @if (total() === 0) {
+               <p class="cuv-empty">
+                  <fa-icon [icon]="['fas', 'box-open']" />Nincs szavazat ebben az időszakban
+               </p>
+            } @else {
+               <!-- Totals and the timeline: side by side on wide cards, stacked on narrow ones. -->
+               <div class="cuv-top">
+                  <div class="cuv-overview">
+                     <div class="cuv-stats">
+                        @if (showUp()) {
+                           <div class="cuv-stat cuv-up">
+                              <span class="cuv-stat-value"
+                                 ><span aria-hidden="true">▲</span>{{ v.upvotes }}</span
+                              >
+                              <span class="cuv-stat-label">upvote</span>
+                           </div>
+                        }
+                        @if (showDown()) {
+                           <div class="cuv-stat cuv-down">
+                              <span class="cuv-stat-value"
+                                 ><span aria-hidden="true">▼</span>{{ v.downvotes }}</span
+                              >
+                              <span class="cuv-stat-label">downvote</span>
+                           </div>
+                        }
+                     </div>
+                     @if (showUp() && showDown()) {
+                        <div class="cuv-ratio" aria-hidden="true">
+                           <span class="cuv-ratio-up" [style.flex-grow]="v.upvotes"></span>
+                           <span class="cuv-ratio-down" [style.flex-grow]="v.downvotes"></span>
+                        </div>
+                     }
+                     <!-- The faces voted on most, with the number of different authors. -->
+                     <div class="cuv-faces">
+                        @if (topFaces().length > 0) {
+                           <span class="cuv-face-stack">
+                              @for (author of topFaces(); track author.authorUserId) {
+                                 <button
+                                    type="button"
+                                    class="cuv-face"
+                                    title="Káderlap megnyitása"
+                                    (click)="openUser(author.authorUserId)"
+                                 >
+                                    <regor-chat-voter
+                                       [userId]="author.authorUserId"
+                                       [fallback]="author.authorDisplayName"
+                                       [showName]="false"
+                                    />
+                                 </button>
+                              }
+                           </span>
+                        }
+                        <span class="cuv-faces-text"
+                           ><strong>{{ v.authorCount }}</strong> szerzőre szavazott</span
+                        >
+                     </div>
+                  </div>
+
+                  @if (v.timeline.length > 0) {
+                     <figure class="cuv-section">
+                        <figcaption class="cuv-section-title">
+                           {{ v.bucketHours === 1 ? 'Óránként' : 'Naponta' }}
+                        </figcaption>
+                        <div class="cuv-chart">
+                           @defer (on viewport) {
+                              <regor-chat-vote-timeline
+                                 [starts]="starts()"
+                                 [series]="series()"
+                                 [bucketHours]="v.bucketHours"
+                              />
+                           } @placeholder {
+                              <div class="cuv-chart-placeholder" aria-hidden="true"></div>
+                           }
+                        </div>
+                     </figure>
+                  }
+               </div>
+
+               <div class="cuv-lists">
+                  @if (v.authors.length > 0) {
+                     <div class="cuv-section">
+                        <h5 class="cuv-section-title">Akikre szavazott</h5>
+                        <regor-chat-vote-bars
+                           [rows]="authorRows()"
+                           [more]="moreAuthors()"
+                           [showUp]="showUp()"
+                           [showDown]="showDown()"
+                           [columns]="v.forums.length <= 1 && v.threads.length === 0"
+                           (userOpened)="openUser($event)"
+                        />
+                     </div>
+                  }
+                  @if (v.forums.length > 1) {
+                     <div class="cuv-section">
+                        <h5 class="cuv-section-title">Fórumok</h5>
+                        <regor-chat-vote-bars
+                           [rows]="forumRows()"
+                           [showUp]="showUp()"
+                           [showDown]="showDown()"
+                        />
+                     </div>
+                  }
+                  @if (v.threads.length > 0) {
+                     <div class="cuv-section">
+                        <h5 class="cuv-section-title">Thread-ek</h5>
+                        <regor-chat-vote-threads
+                           [threads]="v.threads"
+                           [showUp]="showUp()"
+                           [showDown]="showDown()"
+                        />
+                     </div>
+                  }
+               </div>
+
+               @if (v.comments.length > 0) {
+                  <regor-chat-vote-comments
+                     mode="given"
+                     [items]="comments()"
+                     [vote]="v.vote"
+                     [total]="total()"
+                     [truncated]="v.commentsTruncated"
+                     [canLoadMore]="canLoadMore()"
+                     (loadMore)="loadMore()"
+                  />
+               }
+            }
+         } @else if (failure(); as reason) {
+            <p class="cuv-empty cuv-error">
+               <fa-icon [icon]="['fas', 'triangle-exclamation']" />{{ reason }}
+               <button type="button" class="cuv-btn" (click)="refresh()">Újra</button>
+            </p>
+         } @else {
+            <div class="shimmer cuv-loading" role="status" aria-label="Szavazatok betöltése"></div>
+         }
+      </div>
+   </ng-template>
+
+   <ng-template chatBlockCompact>
+      <div class="cuv-mini">
+         @if (data(); as v) {
+            @if (total() === 0) {
+               <p class="cuv-mini-empty">
+                  <fa-icon [icon]="['fas', 'box-open']" />Nincs szavazat ebben az időszakban
+               </p>
+            } @else {
+               @if (showUp()) {
+                  <span class="cuv-mini-chip cuv-up" [attr.aria-label]="v.upvotes + ' upvote'"
+                     ><span aria-hidden="true">▲</span>{{ v.upvotes }}</span
+                  >
+               }
+               @if (showDown()) {
+                  <span class="cuv-mini-chip cuv-down" [attr.aria-label]="v.downvotes + ' downvote'"
+                     ><span aria-hidden="true">▼</span>{{ v.downvotes }}</span
+                  >
+               }
+               @if (showUp() && showDown()) {
+                  <span class="cuv-ratio cuv-mini-ratio" aria-hidden="true">
+                     <span class="cuv-ratio-up" [style.flex-grow]="v.upvotes"></span>
+                     <span class="cuv-ratio-down" [style.flex-grow]="v.downvotes"></span>
+                  </span>
+               }
+               <span class="cuv-mini-people">
+                  @if (topFaces().length > 0) {
+                     <span class="cuv-mini-faces">
+                        @for (author of topFaces(); track author.authorUserId) {
+                           <button
+                              type="button"
+                              title="Káderlap megnyitása"
+                              (click)="openUser(author.authorUserId)"
+                           >
+                              <regor-chat-voter
+                                 [userId]="author.authorUserId"
+                                 [fallback]="author.authorDisplayName"
+                                 [showName]="false"
+                              />
+                           </button>
+                        }
+                     </span>
+                  }
+                  <span class="cuv-mini-note"
+                     ><strong>{{ v.authorCount }}</strong> szerző</span
+                  >
+               </span>
+            }
+         } @else if (failure(); as reason) {
+            <p class="cuv-mini-empty cuv-error">
+               <fa-icon [icon]="['fas', 'triangle-exclamation']" />{{ reason }}
+               <button type="button" class="cuv-btn" (click)="refresh()">Újra</button>
+            </p>
+         } @else {
+            <div class="cuv-mini-loading" role="status" aria-label="Szavazatok betöltése"></div>
+         }
+      </div>
+   </ng-template>
+</regor-chat-block>

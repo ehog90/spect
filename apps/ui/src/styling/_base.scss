@@ -1,0 +1,117 @@
+@use 'mixins' as *;
+@use '_variables/variables.nontheme' as *;
+
+////
+/// Base / reboot layer. Replaces the parts of Bootstrap's reboot the app relied
+/// on (body background/colour/font, heading sizes, link colour) which Tailwind's
+/// preflight otherwise strips. Also folds in the former structural `texts.nontheme`
+/// and the global scrollbar sizing from `scrollbar.nontheme`.
+////
+
+$font-family-base:
+   'manrope', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif,
+   'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+
+html {
+   -webkit-text-size-adjust: 100%;
+   // The document itself never scrolls: the app shell scrolls `#content` below the header (app.component.scss).
+   // `overscroll-behavior` also stops iOS from rubber-banding the whole shell, header included.
+   height: 100%;
+   overflow: hidden;
+   overscroll-behavior: none;
+}
+
+body {
+   margin: 0;
+   font-family: $font-family-base;
+   font-size: 1rem;
+   font-weight: 400;
+   line-height: 1.5;
+   text-align: left;
+   color: var(--bs-body-color);
+   background-color: var(--bs-body-bg);
+   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+// Headings — preserve Bootstrap's default scale + the app's weight-300 look.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+   margin-top: 0;
+   margin-bottom: 0.5rem;
+   font-weight: 300;
+   line-height: 1.2;
+}
+
+h1 {
+   font-size: 2.5rem;
+}
+h2 {
+   font-size: 2rem;
+   margin-bottom: 1rem;
+
+   @include media-down-sm {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+   }
+}
+h3 {
+   font-size: 1.75rem;
+   margin-bottom: 1rem;
+
+   @include media-down-sm {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+   }
+}
+h4 {
+   font-size: 1.5rem;
+}
+h5 {
+   font-size: 1.25rem;
+}
+h6 {
+   font-size: 1rem;
+}
+
+a {
+   color: var(--bs-primary);
+   text-decoration: none;
+
+   &:hover {
+      text-decoration: none;
+   }
+}
+
+.strike {
+   text-decoration: line-through;
+}
+
+.pointer {
+   cursor: pointer;
+}
+
+// Global scrollbar (was scrollbar.nontheme + per-theme track/thumb colours).
+::-webkit-scrollbar {
+   width: $scrollbar-size;
+   height: $scrollbar-size;
+}
+
+::-webkit-scrollbar-corner {
+   background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+   background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+   background: var(--scrollbar-thumb);
+
+   &:hover {
+      background: var(--scrollbar-hover);
+   }
+}

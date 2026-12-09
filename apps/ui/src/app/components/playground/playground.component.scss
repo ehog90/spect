@@ -1,0 +1,101 @@
+div.main {
+  background-color: white;
+  height: 50rem;
+}
+img {
+  margin: 10rem;
+  width: 25rem;
+  animation: rotating 1.5s infinite linear;
+}
+
+@keyframes rotating {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+$red : red;
+$yellow : yellow;
+$green : blue;
+
+svg {
+  width: 500px;
+  background-color: white;
+  padding: 5rem;
+  .cls-1 {
+    fill: $red;
+    animation: redanim 3s infinite linear;
+  }
+  .cls-2 {
+    fill: $yellow;
+    animation: yellowanim 3s infinite linear
+  }
+  .cls-3 {
+    fill: $green;
+    animation: greenanim 3s infinite linear
+  }
+  .cls-4 {
+    fill: none;
+    stroke: #fff;
+    stroke-miterlimit: 10;
+    stroke-width: 15px;
+  }
+}
+
+@keyframes redanim {
+  0% {
+    fill: $red;
+  }
+  25% {
+    fill: $yellow;
+  }
+  50% {
+    fill: $green;
+  }
+  75% {
+    fill: $yellow;
+  }
+  100% {
+    fill: $red;
+  }
+}
+@keyframes yellowanim {
+  0% {
+    fill: $yellow;
+  }
+  25% {
+    fill: $green;
+  }
+  50% {
+    fill: $red;
+  }
+  75% {
+    fill: $green;
+  }
+  100% {
+    fill: $yellow;
+  }
+}
+@keyframes greenanim {
+  0% {
+    fill: $green;
+  }
+  25% {
+    fill: $red;
+  }
+  50% {
+    fill: $yellow;
+  }
+  75% {
+    fill: $red;
+  }
+  100% {
+    fill: $green;
+  }
+}

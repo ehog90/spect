@@ -1,0 +1,137 @@
+:host {
+   // The badge sets --vs-indent to the picture's width and gap, so the voters start in line with the name.
+   display: block;
+   flex: 0 0 calc(100% - var(--vs-indent, 0px));
+   min-width: 0;
+   margin-left: var(--vs-indent, 0px);
+   // Separates the overlapping pictures; follows the badge's own tint when it has one.
+   --vs-gap-color: var(--badge-dark, rgba(0, 0, 0, 0.45));
+   --vs-size: 1.6rem;
+
+   @media (max-width: 575.98px) {
+      --vs-size: 1.3rem;
+   }
+}
+
+:host-context(.compact) {
+   --vs-size: 1.4rem;
+
+   @media (max-width: 575.98px) {
+      --vs-size: 1.15rem;
+   }
+}
+
+.row {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem 0;
+   min-width: 0;
+   // Room for the rings and thumbs that stick out of the pictures.
+   padding: 0.15rem 0.35rem 0.25rem 0;
+
+   @media (max-width: 575.98px) {
+      gap: 0.2rem 0;
+      padding: 0.1rem 0.25rem 0.15rem 0;
+   }
+}
+
+.voter {
+   position: relative;
+   display: inline-flex;
+   flex: 0 0 auto;
+   // Overlaps the next picture, which sits under this one so this one's thumb stays visible. The overlap is on
+   // the right so a wrapped row still starts flush with the name.
+   margin-right: calc(var(--vs-size) * -0.3);
+
+   regor-chat-voter {
+      --cv-size: var(--vs-size);
+      --cv-ring: 0 0 0 0.13rem var(--vs-gap-color);
+   }
+}
+
+// The vote direction, on the picture's lower-right edge: thumb up in green, thumb down in red.
+.mark {
+   position: absolute;
+   right: calc(var(--vs-size) * -0.2);
+   bottom: calc(var(--vs-size) * -0.2);
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: calc(var(--vs-size) * 0.58);
+   height: calc(var(--vs-size) * 0.58);
+   border-radius: 50%;
+   background: #15803d;
+   box-shadow: 0 0 0 0.1rem var(--vs-gap-color);
+   color: #fff;
+   font-size: calc(var(--vs-size) * 0.3);
+   line-height: 1;
+   text-shadow: none;
+}
+
+.mark-down {
+   background: #b91c1c;
+}
+
+.more {
+   position: relative;
+   flex: 0 0 auto;
+   min-width: var(--vs-size);
+   height: var(--vs-size);
+   margin-left: calc(var(--vs-size) * 0.5 + 0.3rem);
+   padding: 0 0.55rem;
+   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+   border-radius: 999px;
+   background: color-mix(in srgb, currentColor 12%, transparent);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+   color: inherit;
+   font: inherit;
+   font-size: 0.72rem;
+   font-weight: 700;
+   line-height: 1;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.2s ease;
+
+   @media (max-width: 575.98px) {
+      padding: 0 0.4rem;
+      font-size: 0.66rem;
+   }
+
+   // The pill stays small while the touch target stays comfortable.
+   &::after {
+      content: '';
+      position: absolute;
+      inset: -0.4rem -0.2rem;
+   }
+
+   &:hover {
+      background: color-mix(in srgb, currentColor 22%, transparent);
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+   }
+}
+
+// The full list: every voter, the pictures apart.
+:host(.expanded) {
+   .row {
+      gap: 0.6rem 0.45rem;
+
+      @media (max-width: 575.98px) {
+         gap: 0.4rem 0.3rem;
+      }
+   }
+
+   .voter {
+      margin-right: 0;
+   }
+
+   .more {
+      margin-left: 0;
+   }
+}

@@ -1,0 +1,50 @@
+<div
+   class="badge"
+   [class.badge-glass]="palette()"
+   [class.badge-plain]="blocked() || isDeleted()"
+   [style.--badge-dark]="palette()?.dark"
+   [style.--badge-light]="palette()?.light"
+   [style.color]="textColor()"
+>
+   @if (!blocked() && !isDeleted()) {
+      <span class="avatar" [class.avatar-loaded]="avatarLoaded()" [ngStyle]="avatarStyles()">
+         <img class="avatar-image" alt="" [regorAvatar]="userName()" />
+      </span>
+   }
+   <div class="meta">
+      <div class="meta-row user">
+         @if (blocked()) {
+            <span class="name">Blokkolt felhasználó</span>
+         } @else {
+            <span class="name">{{ displayName() }}</span>
+            @if (user()?.customName) {
+               <fa-icon
+                  [icon]="['fas', 'id-card']"
+                  (click)="toggleCustomNameDisplayed()"
+                  class="meta-icon name-switcher"
+               />
+            }
+         }
+         @if (isDeleted()) {
+            <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
+         }
+      </div>
+      <div class="meta-row meta-time">
+         <regor-comment-time [time]="time()" />
+         @if (!blocked()) {
+            <regor-comment-block-chip [disqusBlock]="user()?.disqusBlocked" />
+         }
+      </div>
+   </div>
+   <!-- Trailing actions (e.g. the comment's menu button) inherit the badge's text colour. -->
+   <div class="badge-actions"><ng-content /></div>
+   <!-- The voters get a row of their own under the picture, name and actions. -->
+   @if (upvoters().length > 0 || downvoters().length > 0) {
+      <regor-comment-voter-stack
+         [upvoters]="upvoters()"
+         [downvoters]="downvoters()"
+         [expanded]="votesVisible()"
+         (toggled)="votesToggled.emit()"
+      />
+   }
+</div>

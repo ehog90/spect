@@ -1,0 +1,76 @@
+<article
+   class="compact-comment"
+   [style.--tc-bg]="visualData().backgroundColor"
+   [style.--tc-fg]="visualData().foregroundColor"
+   [class.swipe-active]="swipeProgress() > 0"
+   [style.--swipe-progress]="swipeProgress()"
+   [regorSwipeable]="swipeConfig"
+   (swipeProgress)="onSwipeProgress($event)"
+>
+   <regor-swipe-overlay
+      [progress]="swipeProgress()"
+      [direction]="swipeDirection()"
+      leftLabel="Disqus"
+      rightLabel="Káderlap"
+      [accentColor]="visualData().foregroundColor"
+   >
+      <fa-icon [icon]="['fas', 'id-card']" swipe-right-icon />
+      <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
+   </regor-swipe-overlay>
+   <regor-comment-actions
+      [comment]="comment()"
+      [compact]="true"
+      [blocking]="blocking()"
+      [votesVisible]="votesVisible()"
+      [forumForeground]="visualData().foregroundColor"
+      [visualData]="visualData()"
+      [showActions]="true"
+      [showBtnChronology]="false"
+      (votesToggled)="toggleVotes()"
+      (speechRequested)="speech()"
+      (disqusNavigate)="navigateToComment()"
+      (pageNavigate)="navigateToOriginalPage()"
+      (cadreSheetDialogRequested)="openCadreSheetDialog()"
+      (imagesRequested)="openImages()"
+      (heatmapRequested)="displayHeatmap()"
+      (historyRequested)="displayHistory()"
+   >
+      @if (typing()) {
+         <span class="chip chip-typing" role="status" aria-live="polite" aria-label="Valaki gépel">
+            <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+         </span>
+      }
+      @if (replyCount() > 0) {
+         <button
+            type="button"
+            class="chip chip-replies"
+            [disabled]="repliesDisabled()"
+            [attr.aria-expanded]="!repliesCollapsed()"
+            [attr.aria-label]="replyCount() + ' válasz' + (repliesCollapsed() ? ' elrejtve' : '')"
+            (click)="repliesToggled.emit()"
+         >
+            <fa-icon [icon]="['fas', repliesCollapsed() ? 'chevron-right' : 'chevron-down']" />
+            <span class="replies-count">{{ replyCount() }}</span>
+            <span class="replies-label">válasz</span>
+         </button>
+      }
+   </regor-comment-actions>
+   @if (expanded()) {
+      <regor-comment-body
+         [comment]="comment()"
+         [compact]="true"
+         [forumBackground]="visualData().backgroundColor"
+         [forumForeground]="visualData().foregroundColor"
+         [blocking]="blocking()"
+         [highlights]="highlights()"
+         [animatedImagesEnabled]="animatedImagesEnabled()"
+         (mediaClicked)="displayMedia($event)"
+      />
+   } @else {
+      <button type="button" class="unfold" (click)="expanded.set(true)">
+         <fa-icon icon="water" />
+         <span>Ez a komment túl sok sortörést tartalmaz.</span>
+         <strong>Kibontás</strong>
+      </button>
+   }
+</article>

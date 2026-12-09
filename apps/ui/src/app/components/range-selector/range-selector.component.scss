@@ -1,0 +1,140 @@
+:host {
+   --rs-track-size: 0.4rem;
+   --rs-thumb-size: 1.2rem;
+
+   display: block;
+}
+
+.rs-track {
+   padding: 0.15rem 0;
+
+   input[type='range'] {
+      // The thumb centre travels from half a thumb to the track width minus half a thumb, so the fill has to end
+      // there too (not at a plain percentage of the track) to stay under the thumb.
+      --rs-fill-end: calc(var(--rs-thumb-size) / 2 + (100% - var(--rs-thumb-size)) * var(--rs-fill, 0.5));
+      --rs-fill-color: var(--bs-primary);
+      --rs-rail-color: rgba(var(--bs-primary-rgb), 0.18);
+
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: max(var(--rs-track-size), var(--rs-thumb-size));
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      touch-action: pan-y;
+
+      &:disabled {
+         opacity: 0.45;
+         cursor: not-allowed;
+      }
+
+      &::-webkit-slider-runnable-track {
+         height: var(--rs-track-size);
+         border-radius: 999px;
+         background: linear-gradient(
+            to right,
+            var(--rs-fill-color) var(--rs-fill-end),
+            var(--rs-rail-color) var(--rs-fill-end)
+         );
+      }
+
+      &::-webkit-slider-thumb {
+         -webkit-appearance: none;
+         appearance: none;
+         box-sizing: border-box;
+         width: var(--rs-thumb-size);
+         height: var(--rs-thumb-size);
+         margin-top: calc((var(--rs-track-size) - var(--rs-thumb-size)) / 2);
+         border: 0.2rem solid var(--bs-dark);
+         border-radius: 50%;
+         background: var(--rs-fill-color);
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+         transition:
+            box-shadow 0.2s ease,
+            transform 0.15s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+
+      &::-moz-range-track {
+         height: var(--rs-track-size);
+         border-radius: 999px;
+         background: var(--rs-rail-color);
+      }
+
+      &::-moz-range-progress {
+         height: var(--rs-track-size);
+         border-radius: 999px;
+         background: var(--rs-fill-color);
+      }
+
+      &::-moz-range-thumb {
+         box-sizing: border-box;
+         width: var(--rs-thumb-size);
+         height: var(--rs-thumb-size);
+         border: 0.2rem solid var(--bs-dark);
+         border-radius: 50%;
+         background: var(--rs-fill-color);
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+         transition:
+            box-shadow 0.2s ease,
+            transform 0.15s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+
+      &:hover:not(:disabled)::-webkit-slider-thumb {
+         transform: scale(1.1);
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0 0 0.4rem rgba(var(--bs-primary-rgb), 0.22),
+            0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+      }
+
+      &:hover:not(:disabled)::-moz-range-thumb {
+         transform: scale(1.1);
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0 0 0.4rem rgba(var(--bs-primary-rgb), 0.22),
+            0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+      }
+
+      &:active:not(:disabled)::-webkit-slider-thumb {
+         transform: scale(1.18);
+      }
+
+      &:active:not(:disabled)::-moz-range-thumb {
+         transform: scale(1.18);
+      }
+
+      &:focus-visible::-webkit-slider-thumb {
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0 0 0.4rem rgba(var(--bs-primary-rgb), 0.4);
+      }
+
+      &:focus-visible::-moz-range-thumb {
+         box-shadow:
+            0 0 0 1px var(--rs-fill-color),
+            0 0 0 0.4rem rgba(var(--bs-primary-rgb), 0.4);
+      }
+   }
+}
+
+.rs-label {
+   display: flex;
+   align-items: center;
+   margin: 0.3rem 0 0.35rem;
+   width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .rs-track input[type='range']::-webkit-slider-thumb,
+   .rs-track input[type='range']::-moz-range-thumb {
+      transition: none;
+   }
+}

@@ -1,0 +1,20 @@
+////
+/// Box-shadow helpers. Were Bootstrap `$green`/`$red`; now fixed palette
+/// constants (`--box-shadow-*`) in `_palette.scss`.
+////
+
+.box-shadow-green {
+   box-shadow: 0 0 0.2rem var(--box-shadow-green);
+}
+
+.box-shadow-green-dark {
+   box-shadow: 0 0 0.2rem var(--box-shadow-green-dark);
+}
+
+.box-shadow-red {
+   box-shadow: 0 0 0.2rem var(--box-shadow-red);
+}
+
+.box-shadow-red-dark {
+   box-shadow: 0 0 0.2rem var(--box-shadow-red-dark);
+}

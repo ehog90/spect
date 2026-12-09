@@ -1,0 +1,284 @@
+@if (thread()) {
+   <div class="chron-dock" role="search">
+      <div class="chron-bar" [class.chron-bar--active]="normalizedQuery()">
+         <label class="chron-field">
+            <fa-icon class="chron-field__icon" [icon]="['fas', 'magnifying-glass']" />
+            <input
+               type="search"
+               class="chron-field__input"
+               placeholder="{{ verticalMode() ? 'Függőleges szó (P É N Z)' : 'Keresés a hozzászólásokban' }}"
+               aria-label="Keresés a hozzászólásokban"
+               enterkeyhint="search"
+               autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               [value]="rawQuery()"
+               (input)="onQueryInput($event)"
+               (keydown.enter)="onSearchEnter($event)"
+               (keydown.escape)="clearSearch()"
+            />
+            @if (rawQuery()) {
+               <button type="button" class="chron-btn chron-btn--ghost" aria-label="Keresés törlése" (click)="clearSearch()">
+                  <fa-icon [icon]="['fas', 'xmark']" />
+               </button>
+            }
+         </label>
+
+         <button
+            type="button"
+            class="chron-btn chron-btn--toggle"
+            title="Függőleges keresés: soronként egy betűvel írt szavak (P É N Z)"
+            aria-label="Függőleges keresés"
+            [class.chron-btn--on]="verticalMode()"
+            [attr.aria-pressed]="verticalMode()"
+            (click)="toggleVertical()"
+         >
+            <fa-icon [icon]="['fas', 'text-height']" />
+            <span class="chron-btn__label">Függőleges</span>
+         </button>
+
+         @if (normalizedQuery()) {
+            <div class="chron-nav">
+               <span class="chron-nav__count" aria-live="polite">{{ matchLabel() }}</span>
+               <div class="chron-nav__buttons">
+                  <button
+                     type="button"
+                     class="chron-btn"
+                     aria-label="Előző találat"
+                     title="Előző találat (Shift+Enter)"
+                     [disabled]="matchingIndices().length === 0"
+                     (click)="stepMatch(-1)"
+                  >
+                     <fa-icon [icon]="['fas', 'chevron-up']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="chron-btn"
+                     aria-label="Következő találat"
+                     title="Következő találat (Enter)"
+                     [disabled]="matchingIndices().length === 0"
+                     (click)="stepMatch(1)"
+                  >
+                     <fa-icon [icon]="['fas', 'chevron-down']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="chron-btn"
+                     aria-label="Csak a találatok"
+                     title="Csak a találatok"
+                     [class.chron-btn--on]="onlyMatches()"
+                     [attr.aria-pressed]="onlyMatches()"
+                     (click)="toggleOnlyMatches()"
+                  >
+                     <fa-icon [icon]="['fas', 'filter']" />
+                  </button>
+               </div>
+            </div>
+         }
+
+         @if (searchIsPartial()) {
+            <p class="chron-hint">
+               Csak a betöltött {{ rows().length }} hozzászólásban keres.
+               @if (fetchingAll()) {
+                  <span class="chron-hint__busy"><fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Betöltés…</span>
+               } @else {
+                  <button type="button" class="chron-link" (click)="startFetchAll()">Keresés az összesben</button>
+               }
+            </p>
+         }
+      </div>
+   </div>
+}
+
+<div class="chron-dock-spacer" aria-hidden="true"></div>
+
+@if (thread(); as current) {
+   <header class="chron-hero">
+      <div class="chron-hero__glyph">
+         <regor-forum-glyph [forumId]="current.forumId" />
+      </div>
+
+      <div class="chron-hero__main">
+         <p class="chron-hero__eyebrow">Hozzászólás-idővonal</p>
+         <h1 class="chron-hero__title">{{ current.cleanTitle }}</h1>
+         <div class="chron-hero__meta">
+            <span class="chron-pill" [title]="current.created | date: 'yyyy.MM.dd. HH:mm'">
+               <fa-icon [icon]="['fas', 'clock']" />
+               {{ current.created | formatToNow }}
+            </span>
+            <span class="chron-pill">
+               <fa-icon [icon]="['fas', 'comments']" />
+               {{ rows().length }}
+               @if (totalComments() > 0) {
+                  <span class="chron-pill__muted">/ {{ totalComments() }}</span>
+               }
+               betöltve
+            </span>
+            @if (isLive()) {
+               <span
+                  class="chron-pill chron-pill--live"
+                  title="Élő szál: az új hozzászólások és értékelések azonnal megjelennek"
+               >
+                  <span class="chron-live-dot"></span>
+                  Élő
+                  @if (liveAdded() > 0) {
+                     <span class="chron-pill__count">+{{ liveAdded() }}</span>
+                  }
+               </span>
+            }
+            @if (typing()) {
+               <span class="chron-pill chron-pill--typing" role="status" aria-live="polite">
+                  <span class="chron-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  Valaki gépel…
+               </span>
+            }
+            @if (pendingLive().length > 0) {
+               @if (fetchingAll()) {
+                  <span class="chron-pill chron-pill--pending">
+                     <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                     {{ pendingLive().length }} új hozzászólás betöltése…
+                  </span>
+               } @else {
+                  <button type="button" class="chron-pill chron-pill--pending" (click)="startFetchAll()">
+                     <fa-icon [icon]="['fas', 'angle-double-down']" />
+                     {{ pendingLive().length }} új hozzászólás betöltésre vár
+                  </button>
+               }
+            }
+         </div>
+      </div>
+
+      <div class="chron-hero__actions">
+         @if (originalUrl(); as url) {
+            <a
+               class="chron-action chron-action--compact"
+               [href]="url"
+               target="_blank"
+               rel="noopener"
+               title="Eredeti oldal"
+               aria-label="Eredeti oldal"
+            >
+               <fa-icon [icon]="['fas', 'globe']" />
+               <span class="chron-action__label">Eredeti</span>
+            </a>
+         }
+         <a
+            class="chron-action chron-action--compact"
+            [href]="'/api/threads/chronology/' + current.threadId + '/txt'"
+            download
+            title="Letöltés TXT"
+            aria-label="Letöltés TXT"
+         >
+            <fa-icon [icon]="['fas', 'file-alt']" />
+            <span class="chron-action__label">TXT</span>
+         </a>
+         @if (nextCursor() !== null) {
+            @if (fetchingAll()) {
+               <button type="button" class="chron-action chron-action--busy" (click)="stopFetchAll()">
+                  <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                  <span>Leállítás</span>
+               </button>
+            } @else {
+               <button type="button" class="chron-action chron-action--primary" (click)="startFetchAll()">
+                  <fa-icon [icon]="['fas', 'angle-double-down']" />
+                  <span>Összes betöltése</span>
+               </button>
+            }
+         }
+      </div>
+
+      <div class="chron-hero__progress" [class.chron-hero__progress--done]="progress() === 100" aria-hidden="true">
+         <span [style.width.%]="progress()"></span>
+      </div>
+   </header>
+} @else if (streamMonitor().isActive) {
+   <header class="chron-hero chron-hero--pending">
+      <div class="chron-hero__main">
+         <p class="chron-hero__eyebrow">Hozzászólás-idővonal</p>
+         <h1 class="chron-hero__title chron-hero__title--muted">Thread: {{ threadId() }}</h1>
+      </div>
+   </header>
+}
+
+@if (streamMonitor().isActive) {
+   <div class="shimmer mt-2 mb-2" aria-hidden="true"></div>
+}
+
+@if (!streamMonitor().isActive && thread() !== null) {
+   <div class="chron-list" #listHost [style.height.px]="totalSize()">
+      @for (item of virtualItems(); track item.key) {
+         @let row = displayRows()[item.index];
+         @if (row) {
+            @let cols = columnsFor(row);
+            <div
+               class="chron-item"
+               regorVirtualRow
+               [index]="item.index"
+               [regorVirtualRowOf]="virtualizer()"
+               [style.transform]="'translateY(' + (item.start - scrollMargin()) + 'px)'"
+               [class.chron-item--match]="matchKeys().has(row.key)"
+               [class.chron-item--active]="activeKey() === row.key"
+               [class.chron-item--fresh]="freshKeys().has(row.key)"
+            >
+               @if (cols > 0) {
+                  <div class="chron-gutter" aria-hidden="true" [style.--chron-cols]="cols">
+                     @for (continues of row.trail; track $index) {
+                        @if ($index < cols - 1) {
+                           <span class="chron-g" [class.chron-g--line]="continues"></span>
+                        }
+                     }
+                     <span class="chron-g chron-g--elbow" [class.chron-g--mid]="connectorContinues(row, cols)"></span>
+                  </div>
+               }
+               <div
+                  class="chron-body"
+                  [class.chron-body--stem]="row.replyCount > 0 && !flatMode() && !isCollapsed(row)"
+                  [class.chron-body--capped]="row.depth >= maxDepth()"
+               >
+                  <div class="chron-card">
+                     @if (cols > 0 && row.depth > cols) {
+                        <span class="chron-depth" [title]="row.depth + '. szint'">{{ row.depth }}</span>
+                     }
+                     <regor-compact-comment
+                        [comment]="row.comment"
+                        [highlights]="highlightTerms()"
+                        [typing]="typingCommentIds().has(row.comment.commentBody.disqusId)"
+                        [replyCount]="flatMode() ? 0 : row.replyCount"
+                        [repliesCollapsed]="isCollapsed(row)"
+                        [repliesDisabled]="normalizedQuery().length > 0"
+                        (repliesToggled)="toggleCollapse(row.key)"
+                     />
+                  </div>
+               </div>
+            </div>
+         }
+      }
+   </div>
+
+   <footer class="chron-footer">
+      @if (loadingMore()) {
+         <span class="chron-status">
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Betöltés… ({{ rows().length }} betöltve)
+         </span>
+      } @else if (loadError()) {
+         <span class="chron-status chron-status--error">
+            <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem sikerült betölteni a következő oldalt.
+         </span>
+         <regor-ui-button [icon]="['fas', 'rotate-right']" variant="primary" (click)="loadMore()">
+            Újrapróbálkozás
+         </regor-ui-button>
+      } @else if (nextCursor()) {
+         <span class="chron-status">{{ rows().length }} hozzászólás betöltve</span>
+         <div class="chron-footer__actions">
+            <regor-ui-button [icon]="['fas', 'angle-down']" (click)="loadMore()">Több betöltése</regor-ui-button>
+            <regor-ui-button [icon]="['fas', 'angle-double-down']" (click)="startFetchAll()">
+               Összes betöltése
+            </regor-ui-button>
+         </div>
+      } @else {
+         <span class="chron-status">
+            <fa-icon [icon]="['fas', 'check']" /> Az összes hozzászólás betöltve ({{ rows().length }})
+         </span>
+      }
+   </footer>
+}

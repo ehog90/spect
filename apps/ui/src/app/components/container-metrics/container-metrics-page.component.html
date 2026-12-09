@@ -1,0 +1,135 @@
+<header class="cm-hero">
+   <div class="cm-hero-text">
+      <h2 class="cm-title">Konténer metrikák</h2>
+      <p class="cm-subtitle">A Docker konténerek erőforrás-használata, élőben.</p>
+   </div>
+   <div class="cm-hero-status" role="status" aria-live="polite">
+      @if (!liveDataService.connected()) {
+         <span class="cm-pill cm-pill-off"
+            ><fa-icon [icon]="['fas', 'plug-circle-xmark']" />Nincs kapcsolat</span
+         >
+      } @else if (stalled()) {
+         <span class="cm-pill cm-pill-warn"
+            ><fa-icon [icon]="['fas', 'triangle-exclamation']" />Nem érkezik adat ·
+            {{ lastSampleLabel() }}</span
+         >
+      } @else {
+         <span class="cm-pill cm-pill-live"><span class="cm-live-dot"></span>Élő</span>
+      }
+      @if (lastSampleLabel(); as age) {
+         <span class="cm-hero-meta">
+            <fa-icon [icon]="['fas', 'clock']" />{{ age === 'most' ? 'épp most' : age + ' ezelőtt' }} ·
+            {{ intervalLabel() }}-enként
+         </span>
+      }
+   </div>
+</header>
+
+@if (hasData()) {
+   <!-- KPI tiles -->
+   <ul class="cm-kpis" role="list">
+      @for (kpi of kpis(); track kpi.id) {
+         <li class="cm-kpi" [attr.data-sev]="kpi.severity">
+            <div class="cm-kpi-head">
+               <fa-icon class="cm-kpi-icon" [icon]="['fas', kpi.icon]" />
+               <span class="cm-kpi-label">{{ kpi.label }}</span>
+            </div>
+            <span class="cm-kpi-value">{{ kpi.value }}</span>
+            <span class="cm-kpi-detail" [title]="kpi.detail">{{ kpi.detail }}</span>
+            @if (kpi.trend) {
+               <span class="cm-kpi-trend"><regor-container-sparkline [path]="kpi.trend" /></span>
+            }
+         </li>
+      }
+   </ul>
+
+   <regor-container-resource-panel
+      [entities]="chartEntities()"
+      [current]="currentUsage()"
+      [cycles]="cycles()"
+      [intervalMs]="intervalMs()"
+      [dark]="dark()"
+   />
+
+   <!-- Services -->
+   <section class="cm-services" aria-labelledby="cm-services-title">
+      @let shown = visibleServices().length;
+      @let total = services().length;
+      @let filtering = filterText().trim().length > 0;
+
+      <div class="cm-toolbar">
+         <h3 class="cm-section-title" id="cm-services-title">
+            <fa-icon [icon]="['fas', 'server']" />Szolgáltatások
+            <span class="cm-count">{{ filtering ? shown + ' / ' + total : total }}</span>
+         </h3>
+         <div class="cm-toolbar-controls">
+            <label class="cm-filter">
+               <fa-icon class="cm-filter-icon" [icon]="['fas', 'filter']" />
+               <input
+                  type="search"
+                  class="cm-filter-input"
+                  placeholder="Szűrés név vagy ID alapján"
+                  aria-label="Szolgáltatások szűrése"
+                  enterkeyhint="search"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  [value]="filterText()"
+                  (input)="onFilterInput($event)"
+                  (keydown.escape)="clearFilter()"
+               />
+               @if (filtering) {
+                  <button
+                     type="button"
+                     class="cm-filter-clear"
+                     aria-label="Szűrő törlése"
+                     (click)="clearFilter()"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               }
+            </label>
+            <regor-ui-segmented
+               class="cm-sort"
+               ariaLabel="Rendezés"
+               [options]="sortOptions"
+               [selected]="sort()"
+               (selectedChange)="setSort($event)"
+            />
+         </div>
+      </div>
+
+      @if (shown > 0) {
+         <div class="cm-grid">
+            @for (service of visibleServices(); track service.name) {
+               <regor-container-service-card [service]="service" [now]="now()" />
+            }
+         </div>
+      } @else {
+         <div class="cm-empty">
+            <fa-icon class="cm-empty-icon" [icon]="['fas', 'filter']" />
+            <p class="cm-empty-title">Egy szolgáltatás sem felel meg a szűrőnek</p>
+            <p class="cm-empty-text">A szűrő a szolgáltatás nevére és a konténer ID-ra keres.</p>
+            <button type="button" class="cm-empty-action" (click)="clearFilter()">Szűrő törlése</button>
+         </div>
+      }
+   </section>
+} @else if (liveDataService.connected()) {
+   <div class="cm-waiting" role="status">
+      <ul class="cm-kpis" aria-hidden="true">
+         @for (n of skeletons; track n) {
+            <li class="cm-skeleton cm-skeleton-kpi"></li>
+         }
+      </ul>
+      <div class="cm-skeleton cm-skeleton-panel" aria-hidden="true"></div>
+      <p class="cm-waiting-text">
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" />Várakozás az első mintára&#8230;
+      </p>
+   </div>
+} @else {
+   <div class="cm-empty">
+      <fa-icon class="cm-empty-icon" [icon]="['fas', 'plug-circle-xmark']" />
+      <p class="cm-empty-title">Nincs élő kapcsolat</p>
+      <p class="cm-empty-text">A metrikák a kapcsolat helyreállása után automatikusan megjelennek.</p>
+   </div>
+}

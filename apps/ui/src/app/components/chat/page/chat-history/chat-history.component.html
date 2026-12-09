@@ -1,0 +1,175 @@
+<!-- The panel, shown either in place (docked) or in the dialog. -->
+<ng-template #panel>
+   <div class="history-panel">
+      @if (!docked()) {
+         <!-- Phones: drag the handle down to put the sheet away. -->
+         <div
+            class="history-handle"
+            aria-hidden="true"
+            (pointerdown)="onHandleDown($event)"
+            (pointermove)="onHandleMove($event)"
+            (pointerup)="onHandleUp()"
+            (pointercancel)="onHandleUp()"
+         >
+            <span></span>
+         </div>
+
+         <header class="history-head">
+            <h2 id="chat-history-title" class="history-title">Beszélgetések</h2>
+            <button
+               type="button"
+               class="history-icon-btn"
+               (click)="close()"
+               aria-label="Bezárás"
+               title="Bezárás"
+            >
+               <fa-icon [icon]="['fas', 'xmark']" />
+            </button>
+         </header>
+      }
+
+      <div class="history-tools">
+         <label class="history-search">
+            <fa-icon class="history-search-icon" [icon]="['fas', 'magnifying-glass']" />
+            <input
+               #search
+               type="search"
+               placeholder="Keresés a címekben"
+               aria-label="Keresés a beszélgetések címeiben"
+               autocomplete="off"
+               enterkeyhint="search"
+               [value]="filter()"
+               (input)="onFilter($event)"
+            />
+            @if (filtering()) {
+               <button
+                  type="button"
+                  class="history-search-clear"
+                  (click)="clearFilter()"
+                  aria-label="Keresés törlése"
+               >
+                  <fa-icon [icon]="['fas', 'circle-xmark']" />
+               </button>
+            }
+         </label>
+         <button type="button" class="history-new" (click)="startNew()">
+            <fa-icon [icon]="['fas', 'pen-to-square']" /><span>Új beszélgetés</span>
+         </button>
+      </div>
+
+      <div class="history-list" role="list" aria-label="Mentett beszélgetések">
+         @for (group of groups(); track group.label) {
+            <section class="history-group" role="presentation">
+               <h3 class="history-group-label">{{ group.label }}</h3>
+               @for (item of group.items; track item.id) {
+                  @let confirming = confirmId() === item.id;
+                  <div
+                     class="history-item"
+                     role="listitem"
+                     [class.history-item-active]="item.id === activeId()"
+                     [class.history-item-confirm]="confirming"
+                  >
+                     <button
+                        type="button"
+                        class="history-item-main"
+                        (click)="pick(item)"
+                        [disabled]="busy() || confirming"
+                        [attr.aria-current]="item.id === activeId() ? 'true' : null"
+                     >
+                        <span class="history-item-title">{{ title(item) }}</span>
+                        <span class="history-item-meta">
+                           <span>{{ when(item) }}</span>
+                           <span class="history-dot" aria-hidden="true"></span>
+                           <span>{{ item.turnCount }} kérdés</span>
+                        </span>
+                     </button>
+                     @if (confirming) {
+                        <div class="history-confirm" role="group" aria-label="Törlés megerősítése">
+                           <span class="history-confirm-text">Törlöd?</span>
+                           <button type="button" class="history-chip" (click)="cancelDelete($event)">
+                              Mégse
+                           </button>
+                           <button
+                              type="button"
+                              class="history-chip history-chip-danger"
+                              (click)="confirmDelete($event, item.id)"
+                              [disabled]="deletingId() === item.id"
+                           >
+                              @if (deletingId() === item.id) {
+                                 <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                              } @else {
+                                 Törlés
+                              }
+                           </button>
+                        </div>
+                     } @else {
+                        <button
+                           type="button"
+                           class="history-delete"
+                           (click)="askDelete($event, item.id)"
+                           aria-label="Beszélgetés törlése"
+                           title="Törlés"
+                        >
+                           <fa-icon [icon]="['fas', 'trash-can']" />
+                        </button>
+                     }
+                  </div>
+               }
+            </section>
+         }
+
+         @if (loading()) {
+            <div class="history-skeletons" aria-hidden="true">
+               @for (s of skeletons; track s) {
+                  <div class="history-skeleton">
+                     <span></span>
+                     <span></span>
+                  </div>
+               }
+            </div>
+            <span class="visually-hidden" role="status">Betöltés…</span>
+         }
+
+         @if (error(); as message) {
+            <div class="history-state history-error" role="alert">
+               <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+               <p>{{ message }}</p>
+               <button type="button" class="history-chip" (click)="items().length ? loadMore() : reload()">
+                  <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+               </button>
+            </div>
+         } @else if (!loading() && groups().length === 0) {
+            <div class="history-state">
+               @if (filtering()) {
+                  <fa-icon [icon]="['fas', 'magnifying-glass']" />
+                  <p>Nincs ilyen című beszélgetés a betöltöttek között.</p>
+               } @else {
+                  <fa-icon [icon]="['fas', 'comments']" />
+                  <p>Még nincs mentett beszélgetés.<br />Kérdezz valamit, és itt megtalálod.</p>
+               }
+            </div>
+         }
+
+         <!-- Reaching it loads the next page. -->
+         <span #sentinel class="history-sentinel" aria-hidden="true"></span>
+      </div>
+   </div>
+</ng-template>
+
+@if (docked()) {
+   <div class="history-docked">
+      <ng-container [ngTemplateOutlet]="panel" />
+   </div>
+} @else {
+   <dialog
+      #dialog
+      class="history"
+      aria-labelledby="chat-history-title"
+      [style.--drag.px]="drag()"
+      [class.history-dragging]="drag() > 0"
+      (close)="onClosed()"
+      (click)="onDialogClick($event)"
+   >
+      <ng-container [ngTemplateOutlet]="panel" />
+   </dialog>
+}

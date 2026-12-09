@@ -1,0 +1,694 @@
+@use 'sass:math';
+@use '../../../styling/_variables/variables.nontheme' as *;
+
+$sidebar-width: 19rem;
+$generic-padding: 0.5rem;
+$navbar-height: 4.25rem;
+$navbar-height-compact: 4rem; // header.component.scss, below 768px
+$ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+$desktop: 1200px;
+
+// Sidebar surfaces are primary tints so they sit flat on the page background;
+// all text and icons use the primary colour, muted text uses the darker shade.
+$line: rgba(var(--bs-primary-rgb), 0.16);
+$surface: rgba(var(--bs-primary-rgb), 0.08);
+$surface-hover: rgba(var(--bs-primary-rgb), 0.14);
+$text: var(--bs-primary);
+$text-muted: var(--primary-dimmed);
+
+// Page scrollbar: primary tints, so it reads as part of the theme in light and dark alike.
+$scrollbar-thumb: rgba(var(--bs-primary-rgb), 0.3);
+$scrollbar-thumb-hover: rgba(var(--bs-primary-rgb), 0.5);
+$scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
+
+::ng-deep .sidebar-top > regor-spect-logo svg {
+   display: block;
+   width: 12.5rem;
+   max-width: 100%;
+}
+
+#sidebar {
+   position: fixed;
+   left: 0;
+   z-index: 9999;
+   display: flex;
+   flex-direction: column;
+   width: $sidebar-width;
+   max-width: 88vw;
+   height: 100vh;
+   // Above the on-screen keyboard while its search field is focused (`VisualViewportService`).
+   top: var(--vv-top, 0px);
+   height: var(--vv-height, 100dvh);
+   color: $text;
+   background: var(--bs-body-bg);
+   border-radius: 0 1.4rem 1.4rem 0;
+   box-shadow: 0.4rem 0 1.6rem rgba(0, 0, 0, 0.35);
+   transform: translateX(-105%);
+   visibility: hidden;
+   transition:
+      transform 0.35s $ease,
+      visibility 0s linear 0.35s;
+
+   &.open {
+      transform: none;
+      visibility: visible;
+      transition-delay: 0s;
+   }
+}
+
+.sidebar-top {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+   flex: 0 0 auto;
+   padding: 0.9rem 0.9rem 0.3rem 1rem;
+}
+
+.sidebar-close {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: $surface;
+   color: $text;
+   font-size: 1.1rem;
+   cursor: pointer;
+   flex: 0 0 auto;
+   transition: background 0.2s ease;
+
+   &:active {
+      background: $surface-hover;
+   }
+}
+
+.sidebar-scroll {
+   flex: 1 1 auto;
+   min-height: 0;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   padding: 0.5rem 0.75rem 1rem;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.3) transparent;
+}
+
+.sidebar-foot {
+   flex: 0 0 auto;
+   padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+   border-top: 1px solid $line;
+   background: var(--bs-body-bg);
+}
+
+.sidebar-foot-row {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+   margin-top: 0.4rem;
+   padding: 0 0.2rem;
+}
+
+.sidebar-status {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   padding: 0.4rem 0.75rem;
+   border-radius: 999px;
+   background: $surface;
+   font-size: 0.7rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.04em;
+   line-height: 1.2;
+   white-space: nowrap;
+   color: $text-muted;
+
+   .socket-status-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--primary-dimmed);
+      flex-shrink: 0;
+   }
+
+   &.connected {
+      color: $text;
+
+      .socket-status-dot {
+         background: var(--bs-primary);
+         animation: socket-status-blink 1.5s ease-in-out infinite;
+      }
+   }
+}
+
+@keyframes socket-status-blink {
+   0%,
+   100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0.45);
+   }
+
+   50% {
+      opacity: 0.4;
+      box-shadow: 0 0 0 0.3rem rgba(var(--bs-primary-rgb), 0);
+   }
+}
+
+.app-search-block {
+   padding: 0.25rem 0 0.4rem;
+}
+
+.app-search {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-height: 2.9rem;
+   padding: 0 0.45rem 0 0.95rem;
+   border-radius: 999px;
+   border: 1px solid $line;
+   background: $surface;
+   color: $text-muted;
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.7);
+      background: $surface-hover;
+      box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+      color: var(--bs-primary);
+   }
+}
+
+// Featured Hector entry: a soft primary gradient card with a sparkle tile and
+// an AI badge; the frog sits faintly in the background.
+.app-ai {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   min-height: 3.25rem;
+   margin: 0.25rem 0 0.6rem;
+   padding: 0.4rem 0.7rem 0.4rem 0.5rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.28);
+   border-radius: 1.1rem;
+   background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.16), rgba(var(--bs-primary-rgb), 0.04));
+   color: $text;
+   transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+
+   &:hover {
+      text-decoration: none;
+      border-color: rgba(var(--bs-primary-rgb), 0.55);
+      background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.22), rgba(var(--bs-primary-rgb), 0.07));
+   }
+
+   &:active {
+      transform: scale(0.985);
+   }
+
+   &.active {
+      border-color: var(--bs-primary);
+      background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.24), rgba(var(--bs-primary-rgb), 0.08));
+   }
+
+   &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -0.9rem;
+      z-index: -1;
+      width: 4.6rem;
+      aspect-ratio: 1141 / 1140;
+      background: linear-gradient(200deg, var(--bs-primary), transparent 85%);
+      mask: url('/assets/regorfrog_ai.svg') center / contain no-repeat;
+      opacity: 0.18;
+      transform: translateY(-50%) rotate(-12deg);
+      transition:
+         opacity 0.3s ease,
+         transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      pointer-events: none;
+   }
+
+   &:hover::after,
+   &.active::after {
+      opacity: 0.32;
+      transform: translateY(-50%) rotate(-4deg) scale(1.06);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      &::after,
+      & {
+         transition: opacity 0.3s ease;
+      }
+   }
+}
+
+.app-ai-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2.3rem;
+   height: 2.3rem;
+   border-radius: 0.8rem;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 1rem;
+}
+
+.app-ai-title {
+   flex: 1 1 auto;
+   font-size: 0.95rem;
+   font-weight: 800;
+   letter-spacing: 0.04em;
+}
+
+.app-ai-badge {
+   flex: 0 0 auto;
+   padding: 0.15rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.16);
+   font-size: 0.65rem;
+   font-weight: 800;
+   letter-spacing: 0.08em;
+}
+
+.app-search-icon {
+   flex: 0 0 auto;
+}
+
+.app-search-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0.5rem 0;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: var(--bs-primary);
+   // 16px keeps iOS Safari from zooming the page on focus
+   font: inherit;
+   font-size: 1rem;
+   font-weight: 600;
+
+   &::placeholder {
+      color: $text-muted;
+      font-weight: 500;
+   }
+}
+
+.app-search-clear {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: $text-muted;
+   cursor: pointer;
+   flex: 0 0 auto;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+   &:active {
+      background: $surface-hover;
+      color: $text;
+   }
+}
+
+.app-search-targets {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 0.4rem;
+   margin-top: 0.5rem;
+
+   a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 2.5rem;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.85rem;
+      border: 1px solid $line;
+      color: $text;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition:
+         background 0.2s ease,
+         border-color 0.2s ease;
+
+      &:active {
+         background: $surface-hover;
+      }
+
+      &.active {
+         background: $surface;
+         border-color: rgba(var(--bs-primary-rgb), 0.55);
+         color: var(--bs-primary);
+      }
+   }
+}
+
+.app-menu {
+   padding: 0.3rem 0 0.2rem;
+
+   ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+}
+
+.app-menu-title {
+   margin: 0.75rem 0.7rem 0.25rem;
+   font-size: 0.7rem;
+   font-weight: 700;
+   line-height: 1.2;
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   color: $text-muted;
+}
+
+.app-link {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   min-height: 2.75rem;
+   padding: 0.3rem 0.6rem 0.3rem 0.4rem;
+   margin: 0.1rem 0;
+   border-radius: 0.95rem;
+   font-size: 0.95rem;
+   font-weight: 600;
+   color: $text;
+   cursor: pointer;
+   transition: background 0.2s ease;
+
+   &:hover {
+      text-decoration: none;
+   }
+
+   &:active {
+      background: $surface-hover;
+   }
+
+   &.active {
+      background: $surface;
+      color: var(--bs-primary);
+
+      .app-link-icon {
+         background: var(--bs-primary);
+         color: var(--bs-dark);
+      }
+   }
+}
+
+.app-link-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.1rem;
+   height: 2.1rem;
+   border-radius: 0.7rem;
+   background: $surface;
+   color: var(--bs-primary);
+   flex: 0 0 auto;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
+}
+
+.app-link-label {
+   flex: 1 1 auto;
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.app-link-badge {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.6rem;
+   flex: 0 0 auto;
+   color: $text-muted;
+
+   &.ok {
+      color: var(--bs-primary);
+   }
+
+   &.error {
+      color: var(--bs-danger);
+   }
+}
+
+.theme-toggle {
+   display: inline-flex;
+   gap: 0.15rem;
+   padding: 0.2rem;
+   border-radius: 999px;
+   border: 1px solid $line;
+   background: $surface;
+   flex: 0 0 auto;
+
+   button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.3rem;
+      height: 2.3rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: $text-muted;
+      cursor: pointer;
+      transition:
+         background 0.2s ease,
+         color 0.2s ease;
+
+      &.active {
+         background: var(--bs-primary);
+         color: var(--bs-dark);
+      }
+   }
+}
+
+#sidebar :focus-visible {
+   outline: 2px solid rgba(var(--bs-primary-rgb), 0.8);
+   outline-offset: 2px;
+}
+
+// The search pill draws its own focus ring via :focus-within; the bare input
+// must not add a second, rectangular outline inside it.
+#sidebar .app-search-input:focus,
+#sidebar .app-search-input:focus-visible {
+   outline: none;
+   box-shadow: none;
+}
+
+.overlay {
+   position: fixed;
+   inset: 0;
+   z-index: 1052;
+   cursor: pointer;
+   background: rgba(0, 0, 0, 0.55);
+   backdrop-filter: blur(2px);
+   opacity: 0;
+   pointer-events: none;
+   transition: opacity 0.3s ease;
+
+   &.active {
+      opacity: 1;
+      pointer-events: auto;
+   }
+}
+
+// The app shell: the header is fixed on top, and the page scrolls inside `#content` below it, so the scrollbar
+// (and iOS's scroll indicator) starts under the header instead of running behind it.
+#content {
+   position: fixed;
+   right: 0;
+   bottom: 0;
+   left: 0;
+   // Sized to the visible area, not the whole screen: iOS keeps the layout viewport full height when the keyboard
+   // opens, so `bottom: 0` would end behind the keyboard. `--vv-*` come from `VisualViewportService`; without them
+   // the height is invalid and `top` + `bottom` apply as before.
+   top: calc(var(--vv-top, 0px) + #{$navbar-height});
+   height: calc(var(--vv-height, 100dvh) - #{$navbar-height});
+   // Side gutter: on screens with a mouse the scrollbar (often an overlay one on macOS) gets clear room from the
+   // content; phones keep the narrow edge. Pages that run edge to edge (the chat composer) use the variable too.
+   --content-gutter: #{$generic-padding};
+   padding: 1.2rem var(--content-gutter) $generic-padding;
+
+   @media (min-width: 576px) {
+      --content-gutter: 1rem;
+   }
+
+   @media (min-width: $desktop) {
+      --content-gutter: 1.5rem;
+   }
+   // The track is always reserved, so the width (and the virtualized media grid columns) never jump when the page
+   // grows past the screen. `scroll` covers browsers without `scrollbar-gutter` (Safari before 18.2); the gutter
+   // keeps the room while a modal or the empty chat switches scrolling off.
+   overflow: hidden scroll;
+   overscroll-behavior-y: contain;
+   scrollbar-gutter: stable;
+   transition: left 0.35s $ease;
+
+   // A slim, rounded thumb on a clear track. Chrome and Firefox take the standard properties (which switch the
+   // `::-webkit-scrollbar` rules off there); Safari takes the pseudo-elements.
+   scrollbar-width: thin;
+   scrollbar-color: $scrollbar-thumb transparent;
+
+   &::-webkit-scrollbar {
+      width: 0.75rem;
+   }
+
+   &::-webkit-scrollbar-track {
+      background: transparent;
+   }
+
+   &::-webkit-scrollbar-thumb {
+      min-height: 3rem;
+      border: 0.25rem solid transparent;
+      border-radius: 999px;
+      background: $scrollbar-thumb padding-box;
+
+      &:hover {
+         border-width: 0.2rem;
+         background-color: $scrollbar-thumb-hover;
+      }
+
+      &:active {
+         background-color: $scrollbar-thumb-active;
+      }
+   }
+
+   @media (hover: hover) {
+      &:hover {
+         scrollbar-color: $scrollbar-thumb-hover transparent;
+      }
+   }
+
+   @media (forced-colors: active) {
+      scrollbar-color: auto;
+   }
+
+   // Focused by the skip link and after navigation, so the keyboard scrolls it; no ring around the whole page.
+   &:focus {
+      outline: none;
+   }
+
+   @media (max-width: 768px) {
+      top: calc(var(--vv-top, 0px) + #{$navbar-height-compact});
+      height: calc(var(--vv-height, 100dvh) - #{$navbar-height-compact});
+   }
+}
+
+// Modals and the open drawer freeze the page behind them. The empty chat fills the screen exactly, so it never
+// scrolls (its sticky backdrop would otherwise leave a few pixels of empty scroll).
+::ng-deep body.regor-modal-open #content,
+::ng-deep #content:has(regor-chat-page .chat-empty) {
+   overflow-y: hidden;
+}
+
+@media (hover: hover) {
+   .app-link:not(.active):hover {
+      background: $surface;
+   }
+
+   .app-search-targets a:not(.active):hover {
+      background: $surface;
+   }
+
+   .app-search-clear:hover {
+      background: $surface-hover;
+      color: $text;
+   }
+
+   .sidebar-close:hover {
+      background: $surface-hover;
+   }
+
+   .theme-toggle button:not(.active):hover {
+      background: $surface-hover;
+      color: $text;
+   }
+}
+
+@media (pointer: coarse) {
+   .app-link {
+      min-height: 3rem;
+   }
+
+   .theme-toggle button {
+      width: 2.5rem;
+      height: 2.5rem;
+   }
+}
+
+@media (max-width: #{$desktop - 0.02px}) {
+   #sidebar.open ~ #content {
+      overflow-y: hidden;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   #sidebar,
+   #content,
+   .overlay {
+      transition-duration: 0.01ms;
+   }
+
+   .sidebar-status.connected .socket-status-dot {
+      animation: none;
+   }
+}
+
+@media (min-width: $desktop) {
+   #sidebar {
+      top: calc(var(--vv-top, 0px) + #{$navbar-height});
+      height: calc(100vh - #{$navbar-height});
+      height: calc(var(--vv-height, 100dvh) - #{$navbar-height});
+      z-index: 1000;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+      visibility: visible;
+      transition: none;
+   }
+
+   .sidebar-top {
+      display: none;
+   }
+
+   .overlay,
+   .overlay.active {
+      opacity: 0;
+      pointer-events: none;
+   }
+
+   .app-link {
+      min-height: 2.6rem;
+   }
+
+   #content {
+      left: $sidebar-width;
+   }
+}

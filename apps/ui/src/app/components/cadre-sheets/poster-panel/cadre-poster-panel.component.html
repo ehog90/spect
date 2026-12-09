@@ -1,0 +1,109 @@
+<section class="pp-section">
+   <h5 class="pp-title"><fa-icon icon="download" />Káderlap letöltése</h5>
+
+   @if (steps(); as run) {
+      <div class="pp-progress" [class.is-busy]="isGenerating()" role="status" aria-live="polite">
+         <div class="pp-progress-head">
+            <span class="pp-progress-label">
+               @if (isGenerating()) {
+                  Adatok lekérdezése és a kép összeállítása…
+               } @else if (failedSteps().length > 0) {
+                  Elkészült, de néhány adat hiányzik
+               } @else {
+                  Kész, a kép letöltődött
+               }
+            </span>
+            <span class="pp-percent">{{ overall() * 100 | number: '1.0-0' }}%</span>
+         </div>
+         <div
+            class="pp-bar"
+            role="progressbar"
+            aria-label="A káderlap elkészülése"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="(overall() * 100).toFixed(0)"
+         >
+            <span class="pp-bar-fill" [style.width.%]="overall() * 100"></span>
+         </div>
+         <ul class="pp-steps">
+            @for (step of run; track step.id) {
+               <li class="pp-step" [attr.data-status]="step.status">
+                  <span class="pp-step-icon" aria-hidden="true">
+                     @switch (step.status) {
+                        @case ('done') {
+                           <fa-icon icon="check" />
+                        }
+                        @case ('error') {
+                           <fa-icon icon="circle-exclamation" />
+                        }
+                        @case ('active') {
+                           <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                        }
+                        @default {
+                           <span class="pp-step-dot"></span>
+                        }
+                     }
+                  </span>
+                  <span class="pp-step-label">{{ step.label }}</span>
+                  <span class="pp-step-detail">{{ step.detail }}</span>
+                  <span class="pp-step-bar" aria-hidden="true">
+                     <span [style.width.%]="step.progress * 100"></span>
+                  </span>
+               </li>
+            }
+         </ul>
+      </div>
+   }
+
+   <p class="pp-hint">
+      Fix méretű, nagy felbontású PNG. A hőtérkép, az elfogadottság, a legutóbbi képek és a szófelhő a
+      kiválasztott időszakra, a megjelenített adatoktól függetlenül, külön kerül lekérdezésre.
+   </p>
+
+   <div class="pp-days">
+      <span class="pp-days-label">Időszak</span>
+      <div class="pp-chips" role="group" aria-label="Időszak napokban">
+         @for (preset of presets; track preset) {
+            <button
+               type="button"
+               class="pp-chip"
+               [class.is-active]="days() === preset"
+               [attr.aria-pressed]="days() === preset"
+               [disabled]="isGenerating()"
+               (click)="setDays(preset)"
+            >
+               {{ preset }} nap
+            </button>
+         }
+      </div>
+      <label class="pp-custom">
+         <span>Egyedi</span>
+         <input
+            #daysInput
+            type="number"
+            inputmode="numeric"
+            [min]="minDays"
+            [max]="maxDays"
+            step="1"
+            [value]="days()"
+            [disabled]="isGenerating()"
+            aria-label="Időszak napokban"
+            (change)="onDaysInput(daysInput)"
+            (keyup.enter)="onDaysInput(daysInput)"
+         />
+         <span>nap</span>
+      </label>
+   </div>
+
+   <regor-ui-button
+      [icon]="isGenerating() ? undefined : ['fas', 'download']"
+      [disabled]="isGenerating()"
+      (click)="download()"
+   >
+      @if (isGenerating()) {
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+      }
+      {{ isGenerating() ? 'Készítés folyamatban…' : 'Kép letöltése' }}
+   </regor-ui-button>
+   <regor-spect-logo #posterLogo class="pp-logo" aria-hidden="true" />
+</section>

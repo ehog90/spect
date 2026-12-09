@@ -1,0 +1,377 @@
+:host {
+   display: block;
+   color: var(--bs-primary);
+}
+
+// #region Header
+
+.ss-hero {
+   margin: 0.2rem 0 1rem;
+}
+
+.ss-title {
+   margin: 0;
+   font-size: clamp(1.4rem, 2.8vw, 2rem);
+   font-weight: 800;
+   letter-spacing: -0.03em;
+   line-height: 1.15;
+   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.5));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+}
+
+.ss-subtitle {
+   margin: 0.25rem 0 0;
+   font-size: 0.9rem;
+   font-weight: 500;
+   opacity: 0.6;
+}
+
+.ss-toolbar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.8rem;
+   // The button is the tallest child, so the toolbar is the same height before and after loading.
+   min-height: 2.4rem;
+   margin: 0 0 0.9rem;
+}
+
+.ss-count {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.55rem;
+   min-width: 0;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.85;
+}
+
+// #endregion Header
+
+// #region Grid
+
+.ss-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+   gap: 0.9rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.ss-item {
+   min-width: 0;
+   animation: ss-in 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+   animation-delay: calc(var(--ss-i, 0) * 35ms);
+}
+
+.ss-card {
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   height: 100%;
+   min-height: 13rem;
+   padding: 0.9rem 1rem 0.8rem;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background:
+      linear-gradient(
+         165deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 45%,
+         transparent
+      ),
+      color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+   box-shadow:
+      0 1rem 2rem -1.6rem rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+   transition:
+      transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
+
+   @media (hover: hover) {
+      &:hover {
+         transform: translateY(-2px);
+         border-color: rgba(var(--bs-primary-rgb), 0.4);
+         box-shadow:
+            0 1.3rem 2.4rem -1.5rem rgba(var(--bs-primary-rgb), 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+   }
+
+   &:active {
+      transform: scale(0.985);
+   }
+
+   &:has(.ss-link:focus-visible) {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.ss-card-busy {
+   opacity: 0.5;
+   pointer-events: none;
+}
+
+.ss-head {
+   display: flex;
+   align-items: center;
+   gap: 0.7rem;
+   min-width: 0;
+}
+
+.ss-tile {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2.4rem;
+   height: 2.4rem;
+   border-radius: 0.9rem;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.95rem;
+}
+
+.ss-name {
+   flex: 1 1 auto;
+   min-width: 0;
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+   line-height: 1.25;
+   letter-spacing: -0.01em;
+}
+
+// The whole card is the click target: the link's pseudo-element covers it, and the delete button sits above.
+.ss-link {
+   display: -webkit-box;
+   overflow: hidden;
+   color: inherit;
+   text-decoration: none;
+   overflow-wrap: anywhere;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 2;
+   line-clamp: 2;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+   }
+
+   &:focus-visible {
+      outline: none;
+   }
+}
+
+.ss-delete {
+   position: relative;
+   z-index: 1;
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   // A comfortable touch target.
+   width: 2.5rem;
+   height: 2.5rem;
+   margin-right: -0.4rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: rgba(var(--bs-primary-rgb), 0.65);
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+   &:hover,
+   &:focus-visible {
+      background: rgba(var(--bs-danger-rgb), 0.2);
+      color: var(--bs-danger);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-danger);
+      outline-offset: 1px;
+   }
+}
+
+regor-saved-search-summary {
+   flex: 1 1 auto;
+}
+
+.ss-meta {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem;
+   padding-top: 0.6rem;
+   border-top: 1px solid rgba(var(--bs-primary-rgb), 0.1);
+   font-size: 0.78rem;
+   font-weight: 600;
+}
+
+.ss-usage {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.6;
+}
+
+.ss-go {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.3rem 0.8rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-weight: 800;
+   transition:
+      background 0.22s ease,
+      color 0.22s ease;
+
+   fa-icon {
+      transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+   }
+}
+
+.ss-card:hover .ss-go,
+.ss-card:has(.ss-link:focus-visible) .ss-go {
+   background: var(--bs-primary);
+   color: var(--bs-dark);
+
+   fa-icon {
+      transform: translateX(3px);
+   }
+}
+
+// #endregion Grid
+
+// #region States
+
+// Same box as a card, so the content replaces the placeholders without moving anything below.
+.ss-skeleton {
+   min-height: 13rem;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.12) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: ss-shimmer 1.4s ease-in-out infinite;
+}
+
+.ss-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   min-height: 16rem;
+   padding: 2rem 1.5rem;
+   border-radius: 1.4rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   background: rgba(var(--bs-primary-rgb), 0.03);
+   text-align: center;
+}
+
+.ss-empty-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   margin-bottom: 0.9rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 1.3rem;
+   opacity: 0.85;
+}
+
+.ss-empty-title {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+}
+
+.ss-empty-text {
+   max-width: 26rem;
+   margin: 0.35rem 0 0;
+   font-size: 0.88rem;
+   font-weight: 500;
+   opacity: 0.6;
+}
+
+.ss-empty-action {
+   margin-top: 1rem;
+   padding: 0.55rem 1.3rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   font-weight: 700;
+   cursor: pointer;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+}
+
+// #endregion States
+
+@keyframes ss-in {
+   from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+   }
+
+   to {
+      opacity: 1;
+      transform: none;
+   }
+}
+
+@keyframes ss-shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .ss-item,
+   .ss-skeleton {
+      animation: none;
+   }
+
+   .ss-card,
+   .ss-go,
+   .ss-go fa-icon,
+   .ss-delete {
+      transition: none;
+   }
+
+   .ss-card:hover,
+   .ss-card:active {
+      transform: none;
+   }
+}

@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* Manrope webfont (moved here from SCSS so these stay native CSS @imports). */
+@import '@fontsource/manrope/200.css';
+@import '@fontsource/manrope/300.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/700.css';
+
+/* CDK overlay base layout (connected overlays: typeahead). */
+@import '@angular/cdk/overlay-prebuilt.css';
+
+/*
+ * Class-based dark mode. The app toggles `html.dark` / `html.light`
+ * (ThemeService), so Tailwind's `dark:` variant keys off `html.dark`.
+ */
+@custom-variant dark (&:where(html.dark, html.dark *));
+
+/*
+ * Map Tailwind colour utilities onto the app palette (defined as CSS custom
+ * properties in styling/_palette.scss). This keeps the familiar Bootstrap
+ * utility names working (`text-primary`, `bg-dark`, `text-danger`, ...) AND
+ * makes them theme-reactive, since the --bs-* values change per theme.
+ */
+@theme {
+   --color-primary: var(--bs-primary);
+   --color-secondary: var(--bs-secondary);
+   --color-danger: var(--bs-danger);
+   --color-success: var(--bs-success);
+   --color-dark: var(--bs-dark);
+   --color-white: #fff;
+   --color-muted: #6c757d;
+
+   --font-sans:
+      'manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
+      'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+}

@@ -1,0 +1,404 @@
+::ng-deep .pull-refresh {
+   overflow-x: hidden !important;
+}
+
+$two-column: 992px;
+
+:host {
+   display: block;
+   color: var(--bs-primary);
+}
+
+::ng-deep .pull-refresh {
+   overflow-x: hidden !important;
+}
+
+// #region Layout
+
+.ms-grid {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 1.75rem 1.25rem;
+   align-items: start;
+
+   @media (min-width: $two-column) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+.ms-col {
+   min-width: 0;
+   // Keeps the anchor jump clear of the sticky header.
+   scroll-margin-top: 5rem;
+}
+
+.ms-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.75rem;
+   // Same height whatever the subtitle or the actions contain.
+   min-height: 3.6rem;
+   margin-bottom: 0.8rem;
+}
+
+.ms-head-text {
+   min-width: 0;
+}
+
+.ms-title {
+   margin: 0;
+   font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+   font-weight: 800;
+   letter-spacing: -0.03em;
+   line-height: 1.15;
+   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.5));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+}
+
+.ms-subtitle {
+   margin: 0.25rem 0 0;
+   overflow: hidden;
+   font-size: 0.85rem;
+   font-weight: 500;
+   line-height: 1.3;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.6;
+}
+
+.ms-head-actions {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   flex: 0 0 auto;
+}
+
+.ms-count {
+   min-width: 2.4rem;
+   padding: 0.2rem 0.7rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.85rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   text-align: center;
+}
+
+.ms-jump {
+   @media (min-width: $two-column) {
+      display: none;
+   }
+}
+
+// #endregion Layout
+
+// #region Filter panel
+
+.ms-panel {
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 1.1rem;
+   margin-bottom: 1rem;
+   padding: 1rem 1.1rem;
+   overflow: hidden;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background:
+      linear-gradient(
+         165deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 40%,
+         transparent
+      ),
+      color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+   box-shadow:
+      0 1.4rem 2.6rem -1.8rem rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+   @media (min-width: 640px) and (max-width: #{$two-column - 0.02px}) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem 1.5rem;
+
+      .ms-search {
+         grid-column: 1 / -1;
+      }
+   }
+}
+
+.ms-block {
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+   transition: opacity 0.2s ease;
+}
+
+// The time window does not apply to a text search.
+.ms-block-muted {
+   opacity: 0.55;
+}
+
+.ms-block-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem;
+}
+
+.ms-block-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0;
+   font-size: 0.78rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   opacity: 0.75;
+}
+
+.ms-value {
+   // Wide enough for the longest label, so the value changing never moves the title.
+   min-width: 6.4rem;
+   padding: 0.15rem 0.7rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.85rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   text-align: center;
+   white-space: nowrap;
+}
+
+.ms-segmented {
+   align-self: flex-start;
+}
+
+.ms-search {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   min-height: 2.9rem;
+   padding: 0 0.4rem 0 0.95rem;
+   border-radius: 999px;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   cursor: text;
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.6);
+      background: rgba(var(--bs-primary-rgb), 0.09);
+      box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.16);
+   }
+}
+
+.ms-search-icon {
+   flex: 0 0 auto;
+   width: 1.1rem;
+   text-align: center;
+   opacity: 0.75;
+}
+
+.ms-search-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0.5rem 0;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: var(--bs-primary);
+   // 16px keeps iOS Safari from zooming the page on focus
+   font: inherit;
+   font-size: 1rem;
+   font-weight: 600;
+
+   &::placeholder {
+      color: var(--primary-dimmed);
+      font-weight: 500;
+      opacity: 1;
+   }
+
+   &::-webkit-search-cancel-button {
+      display: none;
+   }
+}
+
+.ms-search-clear {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--primary-dimmed);
+   cursor: pointer;
+   flex: 0 0 auto;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      color: var(--bs-primary);
+   }
+}
+
+// Always occupies its slot, so the input does not resize when text appears.
+.ms-search-clear-hidden {
+   visibility: hidden;
+   pointer-events: none;
+}
+
+.ms-progress {
+   position: absolute;
+   inset: auto 0 0;
+   height: 3px;
+   overflow: hidden;
+   opacity: 0;
+   transition: opacity 0.2s ease;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--bs-primary), transparent);
+      animation: ms-progress 1.3s ease-in-out infinite;
+   }
+}
+
+.ms-progress-active {
+   opacity: 1;
+}
+
+@keyframes ms-progress {
+   from {
+      transform: translateX(-100%);
+   }
+
+   to {
+      transform: translateX(250%);
+   }
+}
+
+// #endregion Filter panel
+
+// #region Lists
+
+.ms-list {
+   min-width: 0;
+}
+
+// Only the time-window list is replaced wholesale; a search fills in progressively and stays fully opaque.
+.ms-list-busy regor-thread-result {
+   opacity: 0.55;
+   transition: opacity 0.2s ease;
+}
+
+.ms-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+}
+
+.ms-skeleton {
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.12) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: ms-shimmer 1.4s ease-in-out infinite;
+}
+
+.ms-skeleton-thread {
+   height: 11rem;
+}
+
+.ms-skeleton-comment {
+   height: 9rem;
+}
+
+@keyframes ms-shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+.ms-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   min-height: 16rem;
+   padding: 2rem 1.5rem;
+   border-radius: 1.4rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   background: rgba(var(--bs-primary-rgb), 0.03);
+   text-align: center;
+}
+
+.ms-empty-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   margin-bottom: 0.9rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 1.3rem;
+   opacity: 0.85;
+}
+
+.ms-empty-title {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+}
+
+.ms-empty-text {
+   max-width: 26rem;
+   margin: 0.35rem 0 0;
+   font-size: 0.88rem;
+   font-weight: 500;
+   opacity: 0.6;
+}
+
+// #endregion Lists
+
+@media (prefers-reduced-motion: reduce) {
+   .ms-progress::after,
+   .ms-skeleton {
+      animation: none;
+   }
+
+   .ms-search,
+   .ms-block,
+   .ms-progress,
+   .ms-list-busy regor-thread-result {
+      transition: none;
+   }
+}

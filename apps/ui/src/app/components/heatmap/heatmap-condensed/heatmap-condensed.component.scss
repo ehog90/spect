@@ -1,0 +1,96 @@
+:host {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+   height: 100%;
+   color: var(--bs-primary);
+}
+
+.hc-stage {
+   position: relative;
+   flex: 1 1 auto;
+   min-height: 0;
+   border-radius: 0.6rem;
+   overflow: hidden;
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.16);
+}
+
+.hc-canvas {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   cursor: crosshair;
+   // Horizontal drags scrub the cells, vertical ones still scroll the page.
+   touch-action: pan-y;
+   outline: none;
+   -webkit-tap-highlight-color: transparent;
+
+   &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--bs-primary);
+   }
+}
+
+// Fixed height, so showing or hiding the details never moves the layout.
+.hc-readout {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   box-sizing: border-box;
+   height: 1.9rem;
+   padding: 0 0.3rem;
+   overflow: hidden;
+   font-size: 0.78rem;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.hc-dot {
+   flex: none;
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.hc-when {
+   font-weight: 700;
+}
+
+.hc-sun {
+   min-width: 0;
+   overflow: hidden;
+   font-size: 0.72rem;
+   text-overflow: ellipsis;
+   opacity: 0.7;
+}
+
+.hc-value {
+   margin-left: auto;
+   opacity: 0.9;
+
+   strong {
+      font-size: 0.95rem;
+   }
+}
+
+.hc-hint {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   opacity: 0.65;
+}
+
+.hc-range {
+   flex: none;
+   margin-left: auto;
+   font-weight: 600;
+   opacity: 0.85;
+}
+
+@media (max-width: 575.98px) {
+   .hc-range {
+      display: none;
+   }
+}

@@ -1,0 +1,234 @@
+@use '../../../../styling/_variables/variables.nontheme' as *;
+
+:host {
+   display: block;
+}
+
+.comment-footer {
+   padding: 0.6rem 0.95rem 0.7rem;
+
+   @media (max-width: 575.98px) {
+      padding: 0.4rem 0.55rem 0.5rem 0.65rem;
+   }
+}
+
+.comment-footer-row {
+   display: flex;
+   align-items: center;
+   min-width: 0;
+}
+
+.actions-group {
+   display: contents;
+}
+
+.actions-trigger {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   flex: 0 0 auto;
+   height: 2.4rem;
+   min-width: 2.4rem;
+   padding: 0 0.75rem;
+   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+   border-radius: 999px;
+   background: color-mix(in srgb, currentColor 12%, transparent);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+   color: inherit;
+   font: inherit;
+   font-size: 0.82rem;
+   font-weight: 700;
+   line-height: 1;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition:
+      background-color 0.2s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: -0.3rem;
+   }
+
+   &:hover,
+   &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentColor 22%, transparent);
+   }
+
+   &:active {
+      transform: scale(0.95);
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+   }
+
+   @media (max-width: 575.98px) {
+      gap: 0.3rem;
+      height: 2rem;
+      min-width: 2rem;
+      padding: 0 0.55rem;
+      font-size: 0.76rem;
+   }
+}
+
+.trigger-votes {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.3rem;
+   font-variant-numeric: tabular-nums;
+
+   @media (max-width: 359.98px) {
+      display: none;
+   }
+}
+
+.trigger-icon {
+   font-size: 1.1rem;
+
+   @media (max-width: 575.98px) {
+      font-size: 1rem;
+   }
+}
+
+:host(.compact) {
+   .comment-footer {
+      padding: 0.45rem 0.55rem 0.3rem 0.7rem;
+   }
+
+   // The row keeps the trigger's height even without a trigger, so chips appearing in it never move the body.
+   .comment-footer-row {
+      min-height: 1.7rem;
+   }
+
+   // The trigger and any projected segments (reply count, typing) share one pill.
+   .actions-group {
+      display: inline-flex;
+      align-items: stretch;
+      overflow: hidden;
+      border-radius: 999px;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+   }
+
+   .actions-trigger {
+      gap: 0.3rem;
+      height: 1.7rem;
+      min-width: 1.7rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.72rem;
+
+      &:hover,
+      &[aria-expanded='true'] {
+         background: color-mix(in srgb, currentColor 14%, transparent);
+      }
+   }
+
+   .trigger-icon {
+      font-size: 0.95rem;
+   }
+}
+
+.actions-menu {
+   --menu-surface: #121419;
+   --menu-text: #f3f4f6;
+   --menu-accent: #ffffff;
+
+   display: flex;
+   flex-direction: column;
+   min-width: min(15rem, calc(100vw - 1rem));
+   max-width: min(20rem, calc(100vw - 1rem));
+   padding: 0.35rem;
+   border: 1px solid color-mix(in srgb, var(--menu-text) 14%, transparent);
+   border-radius: 1rem;
+   color: var(--menu-text);
+   background-color: color-mix(in srgb, var(--menu-surface) 95%, transparent);
+   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%);
+   -webkit-backdrop-filter: blur(16px) saturate(150%);
+   backdrop-filter: blur(16px) saturate(150%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 1.2rem 2.4rem -1rem rgba(0, 0, 0, 0.8);
+   transform-origin: top right;
+   animation: actions-menu-in 0.14s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   @supports (color: oklch(from red l c h)) {
+      --menu-surface: oklch(from var(--menu-bg) min(l, 0.22) min(c, 0.07) h);
+      --menu-text: oklch(from var(--menu-bg) 0.96 min(c, 0.02) h);
+      --menu-accent: oklch(from var(--menu-fg) max(l, 0.82) min(c, 0.14) h);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes actions-menu-in {
+   from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.97);
+   }
+}
+
+.menu-item {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   width: 100%;
+   min-height: 2.5rem;
+   padding: 0.5rem 0.75rem;
+   border: 0;
+   border-radius: 0.65rem;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-size: 0.92rem;
+   font-weight: 600;
+   line-height: 1.2;
+   text-align: left;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.15s ease;
+
+   &:hover,
+   &:focus-visible {
+      outline: none;
+      background: color-mix(in srgb, var(--menu-text) 10%, transparent);
+   }
+
+   &:active {
+      background: color-mix(in srgb, var(--menu-text) 16%, transparent);
+   }
+
+   @media (pointer: coarse) {
+      min-height: 2.9rem;
+      font-size: 1rem;
+   }
+}
+
+.menu-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 1.25rem;
+   width: 1.25rem;
+   font-size: 1rem;
+   color: var(--menu-accent);
+}
+
+.menu-label {
+   flex: 1 1 auto;
+   min-width: 0;
+}
+
+.menu-separator {
+   height: 1px;
+   margin: 0.3rem 0.5rem;
+   background: color-mix(in srgb, var(--menu-text) 12%, transparent);
+}
