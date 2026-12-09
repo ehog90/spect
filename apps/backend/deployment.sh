@@ -3,9 +3,16 @@
 # Webhook kompatibilitás (ha nincs terminál, ne dobjon hibát az animáció)
 export TERM=${TERM:-xterm}
 
-# A git mappák (és a docker-compose.yml) a script mappájához képest egy szinttel feljebb vannak
-GIT_ROOT="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
+# A git mappák a script mappájához képest egy szinttel feljebb vannak
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+GIT_ROOT="${SCRIPT_DIR}/.."
 cd "$GIT_ROOT" || exit 1
+
+# A docker-compose.yaml a spect-backend repóban van (a script mellett), nem a GIT_ROOT-ban: ha ott nincs, azt használjuk.
+# A build contextek (../spect-ui stb.) a compose fájl mappájához képest oldódnak fel, így ez ugyanúgy működik.
+if [ -z "$COMPOSE_FILE" ] && [ ! -f docker-compose.yml ] && [ ! -f docker-compose.yaml ] && [ ! -f compose.yaml ] && [ ! -f compose.yml ]; then
+    export COMPOSE_FILE="${SCRIPT_DIR}/docker-compose.yaml"
+fi
 
 # --- TELEGRAM ÉRTESÍTŐ FÜGGVÉNYEK ---
 TELEGRAM_BOT_TOKEN="***REMOVED***"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09-5
+
+### Fixed
+- deployment.sh: `no configuration file provided` — the script runs from the git root, where there is no compose file; now `COMPOSE_FILE` points to the `docker-compose.yaml` next to the script when the git root has none (an already set `COMPOSE_FILE` or a compose file in the git root still wins).
+
 ## 2026-12-09-4
 
 ### Fixed
