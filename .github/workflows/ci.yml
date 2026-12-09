@@ -26,7 +26,7 @@ jobs:
           restore-keys: pnpm-
       - run: pnpm install --frozen-lockfile
       - run: dotnet restore apps/backend/SpectBackend.sln
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@v5
       - name: Lint, test and build what changed
         run: pnpm nx affected -t lint test build --outputStyle=static
 
