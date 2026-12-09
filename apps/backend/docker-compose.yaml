@@ -481,7 +481,9 @@ services:
         - USER_WORKER_URL=http://spect-user-worker:6525
         - COMMENT_BROKER_URL=http://spect-comment-broker:6700
         - MEDIA_BASE_DIR=/dm
-        - GEOCODER=${GEOCODER:-nominatim}
+        # Geocoders in order of precedence: the next one is used when one fails or finds nothing.
+        - GEOCODERS=${GEOCODERS:-photon,nominatim}
+        - PHOTON_URL=${PHOTON_URL:-https://photon.komoot.io}
         - NOMINATIM_URL=${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
     healthcheck:
         test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5030/health/ready"]

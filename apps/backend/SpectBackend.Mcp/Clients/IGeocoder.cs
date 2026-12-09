@@ -2,13 +2,13 @@ namespace SpectBackend.Mcp.Clients;
 
 /// <summary>
 /// A forward geocoder: turns a place name or address into coordinates. The MCP tools only know this interface; the
-/// implementation is chosen at start by the <c>GEOCODER</c> environment variable (see Program.cs). To add another
-/// geocoder, implement this interface, register it in the <c>switch</c> in Program.cs under a new name, and set
-/// <c>GEOCODER</c> to that name.
+/// implementations and their precedence are chosen at start by the <c>GEOCODERS</c> environment variable (see
+/// Program.cs), and <see cref="ChainedGeocoder"/> tries them in that order. To add another geocoder, implement this
+/// interface, register it in the <c>switch</c> in Program.cs under a new name, and put the name into <c>GEOCODERS</c>.
 /// </summary>
 public interface IGeocoder
 {
-    /// <summary>The name the geocoder is selected by in <c>GEOCODER</c>, for example <c>nominatim</c>.</summary>
+    /// <summary>The name the geocoder is selected by in <c>GEOCODERS</c>, for example <c>nominatim</c>.</summary>
     string Name { get; }
 
     /// <summary>

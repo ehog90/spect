@@ -57,7 +57,8 @@ public sealed class GeocodingTools(IGeocoder geocoder)
         }
 
         var lang = string.IsNullOrWhiteSpace(language) ? "hu" : language.Trim();
-        // The geocoder decides how the calls run (the Nominatim client serialises them, one request per second).
+        // The geocoders decide how the calls run: Photon answers in parallel; a place it cannot find or a Photon failure
+        // falls back to Nominatim, which serialises its calls (one request per second).
         var tasks = places.Take(MaxBatch).Select(async place =>
         {
             var text = place.Query?.Trim() ?? string.Empty;

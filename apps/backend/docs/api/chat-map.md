@@ -5,7 +5,7 @@ The chat can answer with a map. A `maps` block comes with the answer when
 - the user asks where a place is ("Hol van Sal Rei?", "Hol van a Beller Imre utca Budapesten?"): always, with the best match (or the first two or three when the name is ambiguous), or
 - the user asks for **háromszögelés** ("háromszögeld a Présház kommentjeit") or asks Claude to analyse comments, and they mention where someone was or is ("ma a Bakács téren voltam Budapesten", "a Lánchídnál vagyok"): one marker per place, with the `commentId` and `userId` of the comment.
 
-A place for a direct question is geocoded by Claude with the MCP tool `geocode_place` (OpenStreetMap Nominatim, at most one request per second; cached) and Claude passes only the coordinates it got from there.
+A place for a direct question is geocoded by Claude with the MCP tool `geocode_place` (Photon first, with OpenStreetMap Nominatim as the fallback when Photon fails or finds nothing; cached) and Claude passes only the coordinates it got from there.
 
 ## Háromszögelés (`locate_places`)
 
@@ -13,7 +13,7 @@ The places of comments are found on the server, not by Claude, so no ID or coord
 
 1. The chat tool `locate_places` (`forumId`, and `lastHours`, `lastThread` or `limit`) reads the comments of the forum.
 2. A separate model call (`CHAT_PLACE_MODEL`, default the chat model) extracts the places as JSON: `commentId`, the geocoder query, a label, a country code and a zoom. Besides streets, squares, settlements, regions and countries it takes monuments, sights, bridges, mountains, stations and other well-known places named on their own ("a Lánchídnál", "Hősök tere"), and adds their city or country from its own knowledge ("Lánchíd, Budapest"). Invented `commentId`s and duplicates are dropped.
-3. `geocode_places` finds the coordinates (10 places per call, one request per second).
+3. `geocode_places` finds the coordinates (10 places per call, in parallel; Nominatim, one request per second, only for the places Photon does not find).
 4. Each marker gets its `commentId` and `userId` from the comment, and the answer's `maps` block carries them.
 
 Claude only gets the counts (`comments`, `located`, `notFound`) and writes one short sentence. A place the geocoder cannot find has no marker. At most 20 markers are returned. The chat loads nothing more: **the UI draws the map** from the block (for example with Leaflet and OSM tiles; attribution "© OpenStreetMap contributors" is required).

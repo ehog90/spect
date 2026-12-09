@@ -38,26 +38,52 @@ builder.Services.AddHttpClient<CommentBrokerApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// Pluggable geocoder (geocode_place, geocode_places): GEOCODER selects the implementation of IGeocoder, nominatim by
-// default. To add one, implement IGeocoder and add a case here.
-var geocoderName = (Environment.GetEnvironmentVariable("GEOCODER") ?? NominatimClient.GeocoderName).Trim().ToLowerInvariant();
-switch (geocoderName)
+// Pluggable geocoders with precedence (geocode_place, geocode_places): GEOCODERS is the comma-separated list in the
+// order they are tried, photon,nominatim by default (Photon first; Nominatim when Photon fails or finds nothing).
+// To add a geocoder, implement IGeocoder and add a case here.
+var geocoderNames = (Environment.GetEnvironmentVariable("GEOCODERS") ?? "photon,nominatim")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(name => name.ToLowerInvariant()).Distinct().ToList();
+if (geocoderNames.Count == 0)
 {
-    case NominatimClient.GeocoderName:
-        // The public Nominatim policy asks for an identifying User-Agent.
-        builder.Services.AddHttpClient<NominatimClient>(client =>
-        {
-            var nominatimUrl = Environment.GetEnvironmentVariable("NOMINATIM_URL") ?? "https://nominatim.openstreetmap.org";
-            client.BaseAddress = new Uri(nominatimUrl.TrimEnd('/') + "/");
-            client.Timeout = TimeSpan.FromSeconds(20);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
-        });
-        builder.Services.AddTransient<IGeocoder>(services => services.GetRequiredService<NominatimClient>());
-        break;
-    default:
-        throw new InvalidOperationException(
-            $"Unknown GEOCODER '{geocoderName}'. Available: {NominatimClient.GeocoderName}.");
+    throw new InvalidOperationException("GEOCODERS is empty. Available: photon, nominatim.");
 }
+
+var geocoderTypes = new List<Type>();
+foreach (var name in geocoderNames)
+{
+    switch (name)
+    {
+        case PhotonClient.GeocoderName:
+            builder.Services.AddHttpClient<PhotonClient>(client =>
+            {
+                var photonUrl = Environment.GetEnvironmentVariable("PHOTON_URL") ?? "https://photon.komoot.io";
+                client.BaseAddress = new Uri(photonUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
+            });
+            geocoderTypes.Add(typeof(PhotonClient));
+            break;
+        case NominatimClient.GeocoderName:
+            // The public Nominatim policy asks for an identifying User-Agent.
+            builder.Services.AddHttpClient<NominatimClient>(client =>
+            {
+                var nominatimUrl = Environment.GetEnvironmentVariable("NOMINATIM_URL") ?? "https://nominatim.openstreetmap.org";
+                client.BaseAddress = new Uri(nominatimUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
+            });
+            geocoderTypes.Add(typeof(NominatimClient));
+            break;
+        default:
+            throw new InvalidOperationException(
+                $"Unknown geocoder '{name}' in GEOCODERS. Available: {PhotonClient.GeocoderName}, {NominatimClient.GeocoderName}.");
+    }
+}
+
+builder.Services.AddTransient<IGeocoder>(services => new ChainedGeocoder(
+    geocoderTypes.Select(type => (IGeocoder)services.GetRequiredService(type)).ToList(),
+    services.GetRequiredService<ILogger<ChainedGeocoder>>()));
 
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
@@ -99,7 +125,7 @@ builder.Services.AddMcpServer(options =>
     .WithCompleteHandler(Completions.CompleteAsync);
 
 var app = builder.Build();
-app.Logger.LogInformation("Geocoder: {Geocoder}", geocoderName);
+app.Logger.LogInformation("Geocoders in order of precedence: {Geocoders}", string.Join(", ", geocoderNames));
 WordCloudBuilder.Preload();
 app.MapMcp("/mcp");
 app.MapGet("/health/ready", () => Results.Ok("ready"));

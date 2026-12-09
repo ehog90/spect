@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09-2
+
+### Changed
+- MCP: geocoders have a precedence: `GEOCODERS` (comma-separated, default `photon,nominatim`; also in `docker-compose.yaml`, with `PHOTON_URL` and `NOMINATIM_URL`) lists the geocoders in the order they are tried. Photon (parallel, fast) comes first; Nominatim is used when Photon fails (a failed geocoder is skipped for a minute) or finds nothing. When every geocoder fails, the call fails; an unknown name stops the start. `GEOCODER` is gone. `PhotonClient` is back, `ChainedGeocoder` tries the list. Only `nominatim` as `GEOCODERS` gives the previous behaviour.
+
 ## 2026-12-09-1
 
 ### Changed
