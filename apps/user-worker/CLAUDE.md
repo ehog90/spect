@@ -1,0 +1,8 @@
+# Claude Instructions for spect-user-worker
+
+## TypeScript
+
+- Use `type` aliases, not `interface`, for every type declaration.
+- Shared types live in `src/app/types/<purpose>.type.ts` (`theme`, `chart`, `comment`, `vote`, `user`, `forum`, `thread`, `search`, `media`, `firebase`, `live`, `backfill`, `timeline`).
+- Import types with `@spect-user-worker/types/<purpose>` (for example `@spect-user-worker/types/comment.type`), not relative paths.
+- Type names have no `I` prefix.

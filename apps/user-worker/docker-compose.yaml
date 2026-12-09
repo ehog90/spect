@@ -1,0 +1,32 @@
+version: "3.9"
+services:
+  spect-user-worker:
+    container_name: spect-user-worker
+    init: true
+    stop_grace_period: 30s
+    build:
+      context: .
+      args: 
+        - NPM_TOKEN_ARG=${NPM_TOKEN}
+    ports: 
+      - 6525:6525
+    networks:
+      - spect
+      - spect-kafka
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6525/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+      - KAFKA_BROKERS=spect-kafka:9092
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-user-worker}
+networks:
+  spect:
+    external: true
+  spect-kafka:
+    external: true
