@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Anthropic" Version="13.14.0" />
+    <PackageVersion Include="Anthropic" Version="13.18.0" />
     <PackageVersion Include="AspNetCore.Proxy" Version="4.5.0" />
     <PackageVersion Include="Confluent.Kafka" Version="2.15.1" />
     <PackageVersion Include="FirebaseAdmin" Version="3.7.0" />
