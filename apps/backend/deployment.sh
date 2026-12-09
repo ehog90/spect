@@ -3,6 +3,10 @@
 # Webhook kompatibilitás (ha nincs terminál, ne dobjon hibát az animáció)
 export TERM=${TERM:-xterm}
 
+# A git mappák (és a docker-compose.yml) a script mappájához képest egy szinttel feljebb vannak
+GIT_ROOT="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
+cd "$GIT_ROOT" || exit 1
+
 # --- TELEGRAM ÉRTESÍTŐ FÜGGVÉNYEK ---
 TELEGRAM_BOT_TOKEN="***REMOVED***"
 TELEGRAM_CHAT_ID="5767270310"
