@@ -37,7 +37,7 @@
     "lodash": "^4.17.23",
     "moment": "^2.30.1",
     "mongoose": "catalog:",
-    "redis": "^4.7.0",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "websocket": "^1.0.35"
