@@ -232,6 +232,11 @@ export class HeaderAiComponent {
    }
 
    public toggle(): void {
+      // On phones the icon is a plain way into Hector: a fresh conversation, no panel.
+      if (!matchMedia(WIDE_QUERY).matches) {
+         this.ask('');
+         return;
+      }
       if (this.open()) {
          this.close();
       } else {
@@ -265,12 +270,12 @@ export class HeaderAiComponent {
       this.ask(suggestion.prompt);
    }
 
-   /** Over to Hector; an empty question just opens it. */
+   /** Over to Hector in a new conversation; an empty question just opens a blank one. */
    public ask(question: string): void {
       const q = question.trim();
       this.open.set(false);
       this.draft.set('');
-      void this.router.navigate(['/chat'], q ? { queryParams: { q } } : {});
+      void this.router.navigate(['/chat'], { queryParams: q ? { new: 1, q } : { new: 1 } });
    }
 
    /** Under the trigger on wide screens, across the screen under the header on phones. */

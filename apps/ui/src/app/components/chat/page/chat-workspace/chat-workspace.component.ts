@@ -4,6 +4,7 @@ import {
    Component,
    afterNextRender,
    computed,
+   DestroyRef,
    inject,
    signal,
    viewChild,
@@ -14,7 +15,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LiveDataService } from '@services/live-data.service';
 import { ShellReturnService } from '@services/shell-return.service';
 import { ThemeService } from '@services/theme.service';
-import { fromEvent } from 'rxjs';
+import { fromEvent, skip } from 'rxjs';
 import { ChatHistoryComponent } from '../chat-history/chat-history.component';
 import { ChatPageComponent } from '../chat-page/chat-page.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
@@ -40,6 +41,7 @@ const COLLAPSED_KEY = 'spect-chat-side-collapsed';
 export class ChatWorkspaceComponent {
    private readonly router = inject(Router);
    private readonly route = inject(ActivatedRoute);
+   private readonly destroyRef = inject(DestroyRef);
 
    public readonly themeService = inject(ThemeService);
    public readonly connected = inject(LiveDataService).connected;
@@ -72,12 +74,26 @@ export class ChatWorkspaceComponent {
          .pipe(takeUntilDestroyed())
          .subscribe((event) => this.wide.set(event.matches));
 
-      // `/chat?q=…`: another page of Spect hands over a question; it waits in the field to be sent.
+      // `/chat?new=1&q=…`: another page of Spect starts a fresh conversation, optionally with a question that waits
+      // in the field to be sent. Also while Hector is already open, so it follows the query params, not just the first.
       afterNextRender(() => {
-         const question = this.route.snapshot.queryParamMap.get('q');
-         if (!question) return;
-         this.page()?.prefill(question);
-         void this.router.navigate([], { relativeTo: this.route, queryParams: { q: null }, replaceUrl: true });
+         this.handleHandover();
+         this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.handleHandover());
+      });
+   }
+
+   private handleHandover(): void {
+      const params = this.route.snapshot.queryParamMap;
+      const question = params.get('q');
+      const fresh = params.has('new');
+      if (!question && !fresh) return;
+      const page = this.page();
+      if (fresh) page?.newChat();
+      if (question) page?.prefill(question);
+      void this.router.navigate([], {
+         relativeTo: this.route,
+         queryParams: { q: null, new: null },
+         replaceUrl: true,
       });
    }
 
