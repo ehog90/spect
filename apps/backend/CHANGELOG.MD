@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09-1
+
+### Changed
+- MCP: geocoding uses OpenStreetMap Nominatim only; Photon (`PHOTON_URL`, `PhotonClient`, `GeocodingService`) is removed. `geocode_places` now looks its places up one by one (Nominatim allows one request per second), so 10 places take about 10 seconds. Results are still cached for 12 hours.
+- MCP: the geocoder is pluggable: the tools use the `IGeocoder` interface, and the `GEOCODER` environment variable (default `nominatim`) selects the implementation at start; an unknown name stops the start with the list of available ones. To add a geocoder, implement `IGeocoder` and add a case in `Program.cs`. The chosen geocoder is logged at start.
+- MCP: fewer tokens for geocoding: `geocode_place` returns 1 match by default (was 3; `limit` up to 5 for an ambiguous place), and the descriptions of `geocode_place`, `geocode_places` and the server instructions are shorter.
+- MCP: less log noise: `Microsoft.AspNetCore` and `System.Net.Http.HttpClient` log warnings and errors only. `ModelContextProtocol` is not filtered, so the MCP queries (tool calls) stay in the log.
+
 ## 2026-12-06-1
 
 ### Added

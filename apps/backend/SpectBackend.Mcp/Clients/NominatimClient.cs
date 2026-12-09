@@ -9,8 +9,12 @@ namespace SpectBackend.Mcp.Clients;
 /// public instance by default). The public usage policy applies: at most one request per second, an identifying
 /// User-Agent, and no repeated identical queries, so requests are serialised and answers are cached.
 /// </summary>
-public sealed class NominatimClient(HttpClient httpClient)
+public sealed class NominatimClient(HttpClient httpClient) : IGeocoder
 {
+    public const string GeocoderName = "nominatim";
+
+    public string Name => GeocoderName;
+
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static DateTime _lastRequest = DateTime.MinValue;
     private static readonly ConcurrentDictionary<string, (DateTime At, IReadOnlyList<GeocodeResult> Results)> Cache = new();
@@ -124,9 +128,3 @@ public sealed class NominatimClient(HttpClient httpClient)
                double.TryParse(v.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 }
-
-/// <param name="DisplayName">Short name of the place: the first two parts of the OpenStreetMap name and the country.</param>
-/// <param name="Lat">Latitude in degrees (WGS84), 4 decimals.</param>
-/// <param name="Lon">Longitude in degrees (WGS84), 4 decimals.</param>
-/// <param name="Type">OSM type, for example <c>residential</c>, <c>town</c>, <c>city</c>; tells a street from a city.</param>
-public sealed record GeocodeResult(string DisplayName, double Lat, double Lon, string? Type);

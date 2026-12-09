@@ -10,6 +10,12 @@ using SpectBackend.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Less log noise: one line per request from ASP.NET Core and the HTTP clients is too much (health checks, every
+// outgoing call); warnings and errors still show. The MCP SDK (ModelContextProtocol) is not filtered: its
+// information logs are the record of the MCP queries and must stay.
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
+
 if (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null)
 {
     builder.WebHost.UseUrls("http://localhost:5030");
@@ -32,24 +38,26 @@ builder.Services.AddHttpClient<CommentBrokerApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// Free forward geocoding (geocode_place). The public Nominatim policy asks for an identifying User-Agent.
-builder.Services.AddHttpClient<NominatimClient>(client =>
+// Pluggable geocoder (geocode_place, geocode_places): GEOCODER selects the implementation of IGeocoder, nominatim by
+// default. To add one, implement IGeocoder and add a case here.
+var geocoderName = (Environment.GetEnvironmentVariable("GEOCODER") ?? NominatimClient.GeocoderName).Trim().ToLowerInvariant();
+switch (geocoderName)
 {
-    var nominatimUrl = Environment.GetEnvironmentVariable("NOMINATIM_URL") ?? "https://nominatim.openstreetmap.org";
-    client.BaseAddress = new Uri(nominatimUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(20);
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
-});
-
-// Photon (PHOTON_URL) is tried first and runs in parallel; Nominatim is the fallback.
-builder.Services.AddHttpClient<PhotonClient>(client =>
-{
-    var photonUrl = Environment.GetEnvironmentVariable("PHOTON_URL") ?? "https://photon.komoot.io";
-    client.BaseAddress = new Uri(photonUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(15);
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
-});
-builder.Services.AddSingleton<GeocodingService>();
+    case NominatimClient.GeocoderName:
+        // The public Nominatim policy asks for an identifying User-Agent.
+        builder.Services.AddHttpClient<NominatimClient>(client =>
+        {
+            var nominatimUrl = Environment.GetEnvironmentVariable("NOMINATIM_URL") ?? "https://nominatim.openstreetmap.org";
+            client.BaseAddress = new Uri(nominatimUrl.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("spect-backend-geocoder/1.0");
+        });
+        builder.Services.AddTransient<IGeocoder>(services => services.GetRequiredService<NominatimClient>());
+        break;
+    default:
+        throw new InvalidOperationException(
+            $"Unknown GEOCODER '{geocoderName}'. Available: {NominatimClient.GeocoderName}.");
+}
 
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
@@ -73,7 +81,7 @@ builder.Services.AddMcpServer(options =>
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. Use get_user_votes for what a user upvoted or downvoted in a period (statistics and the voted comment IDs). Use get_user_votes_received for how many upvotes or downvotes a user's comments got in a period and from whom, and get_user_vote_balance for the votes a user gave and received in a period side by side. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. Users are also resources, spect://users/{userId} (completion offers the IDs of users matching a typed name), and the user prompt offers the actions for one user. Forums are resources too, spect://forums/{forumId} (completion offers the IDs of forums matching a typed name), and the forum prompt offers the actions for one forum. " +
-            "geocode_places is the same for up to 10 places in one call (cheaper); geocode_place turns a place name or address into coordinates (OpenStreetMap Nominatim); use it when the user asks where a place is, or when comments the user asked you to analyse mention a place, then show the places on a map with show_results (maps). " +
+            "geocode_place and geocode_places (up to 10 places in one call) turn place names into coordinates; use them when the user asks where a place is, or when analysed comments mention a place, then show the places on a map with show_results (maps). " +
             "Use search_comments to find comments by text and/or author, and search_regorings, get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords; search_regorings takes the same query object). A bare \"regor\" in a request is the user called regor, not a regoring. " +
             "To find the ID of an active forum from its name (for example Présház, preshaz-1), use search_forums. To show regorings to the user, use build_regoring_search: like build_comment_search, by default it returns only the query and the client loads the regorings. " +
             "To show comments to the user (a user's or a forum's last comments, or comments that do or do not contain texts), use build_comment_search: by default it returns only the query and the client loads the comments. " +
@@ -91,6 +99,7 @@ builder.Services.AddMcpServer(options =>
     .WithCompleteHandler(Completions.CompleteAsync);
 
 var app = builder.Build();
+app.Logger.LogInformation("Geocoder: {Geocoder}", geocoderName);
 WordCloudBuilder.Preload();
 app.MapMcp("/mcp");
 app.MapGet("/health/ready", () => Results.Ok("ready"));

@@ -53,7 +53,7 @@ export type ChatToolEvent = {
 | `build_regoring_search` | Preparing the regoring search | See [search tools](#search-tools). |
 | `get_forum_comments`, `get_forum_last_thread_comments` | Reading the forum | Loads the comments for Claude (only when the user asks to read or analyse them), so it can take a moment. |
 | `format_date` | Formatting dates | |
-| `geocode_place` | Looking up places | A place the user asks about directly ("Hol van Sal Rei?"). Finds coordinates with Photon, and OpenStreetMap Nominatim as the fallback (at most one request per second); results are cached. Followed by a `maps` block in the `done` event. `failed` when the geocoder is unavailable. |
+| `geocode_place` | Looking up places | A place the user asks about directly ("Hol van Sal Rei?"). Finds coordinates with OpenStreetMap Nominatim (at most one request per second); results are cached. Followed by a `maps` block in the `done` event. `failed` when the geocoder is unavailable. |
 | `locate_places` | Triangulating places (háromszögelés) | Reads the comments of a forum, finds the places in them (addresses, settlements, monuments, sights and other well-known places) and geocodes them, so it can take several seconds. Followed by a `maps` block in the `done` event, with the `commentId` and `userId` of every marker. `failed` when the comments cannot be read. |
 | `start_user_backfill` | Starting the user backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
 | `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |
