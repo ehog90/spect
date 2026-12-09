@@ -1,0 +1,23 @@
+{
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:10706",
+      "sslPort": 44314
+    }
+  },
+  "profiles": {
+    "SpectBackend.Api": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5003",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MONGO_HOST": "localhost",
+        "MONGO_PORT": "27017",
+        "MEDIA_BASE_DIR": "./dm"
+      }
+    }
+  }
+}

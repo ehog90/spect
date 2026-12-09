@@ -1,0 +1,20 @@
+namespace SpectBackend.Chat.Responses.Blocks;
+
+/// <summary>
+/// Asks the client to load and show what a user upvoted and/or downvoted in a window, with
+/// <c>GET /api/votes/user-votes?userId={UserId}&amp;vote={Vote}&amp;from={From}&amp;to={To}&amp;limit={Limit}</c>
+/// (statistics and the voted comments). The chat does not load it; built from the <c>get_user_votes</c> arguments.
+/// </summary>
+/// <param name="UserId">Disqus user ID of the voter.</param>
+/// <param name="Vote"><c>all</c>, <c>up</c> or <c>down</c>.</param>
+/// <param name="From">Window start (inclusive), fixed when the answer was written; applied to the comments' post time.</param>
+/// <param name="To">Window end (exclusive).</param>
+/// <param name="LastHours">The hours the user asked for ("az elmúlt 5 órában"), for the label; null when from/to were given.</param>
+/// <param name="Limit">How many voted comments to list (0-200).</param>
+public sealed record UserVotesBlock(
+    string UserId,
+    string Vote,
+    DateTimeOffset From,
+    DateTimeOffset To,
+    double? LastHours,
+    int Limit);

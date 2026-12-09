@@ -1,0 +1,10 @@
+bin
+downloaded-media
+obj
+.idea
+.vs
+**/runtimes
+wwwroot/**/*.*
+**/*.log
+**/dm
+SpectBackend.Api/firebase-creds.json

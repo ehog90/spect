@@ -1,0 +1,196 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using SpectBackend.Entities.Mongo;
+using SpectBackend.Extensions;
+using SpectBackend.Utils;
+
+namespace SpectBackend.Entities.Intermediate
+{
+    public class UserActivity
+    {
+        public string UserId { get; }
+        public List<DailyActivity> DailyActivity { get; set; }
+        public string IanaTimeZoneId { get; }
+        public int AllComments => DailyActivity.Sum(x => x.AllComments);
+        public int MaxCommentCount => DailyActivity.Max(x => x.HourlyComments.Max());
+
+        public static UserActivity GetActivityForUserFromUsersData(
+            Dictionary<long, Dictionary<string, int>> commentStats, FullUserData fullUser,
+            string ianaTimeZoneId)
+        {
+            var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
+            var byDate = commentStats.Keys.Select(key =>
+                    Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.UnixToDateTime(), timeZoneInfo), commentStats[key]))
+                .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
+            var oldestDate = byDate.Last().Key;
+            var userActivity = new UserActivity(fullUser.UserId, ianaTimeZoneId);
+            var currentDate = oldestDate;
+            var todayDate = DateTime.Now.Date;
+            do
+            {
+                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == currentDate.Date);
+                if (onThisDay != null)
+                {
+                    var dailyActivity = new DailyActivity(currentDate);
+                    dailyActivity.AddStatEntries(onThisDay);
+                    userActivity.DailyActivity.Insert(0, dailyActivity);
+                }
+                else
+                {
+                    userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
+                }
+
+                currentDate = currentDate.AddDays(1);
+            } while (currentDate <= todayDate);
+
+            if (fullUser.Status != EntityStatus.ALIVE)
+            {
+                userActivity.DailyActivity = userActivity.DailyActivity.SkipWhile(x => x.isEmpty()).ToList();
+            }
+
+            return userActivity;
+        }
+
+        public UserActivity(string userId, string ianaTimeZoneId)
+        {
+            UserId = userId;
+            DailyActivity = new List<DailyActivity>();
+            IanaTimeZoneId = ianaTimeZoneId;
+        }
+
+        public void MergeWith(UserActivity userActivity)
+        {
+            var dailyActivities = new Dictionary<DateTime, DailyActivity>();
+            foreach (var dailyActivity in DailyActivity)
+            {
+                dailyActivities.Add(dailyActivity.Date.Date, dailyActivity);
+            }
+
+            foreach (var dailyActivity in userActivity.DailyActivity)
+            {
+                if (dailyActivities.ContainsKey(dailyActivity.Date.Date))
+                {
+                    dailyActivities[dailyActivity.Date.Date].MergeWith(dailyActivity);
+                }
+                else
+                {
+                    dailyActivities.Add(dailyActivity.Date.Date, dailyActivity);
+                }
+            }
+            DailyActivity = dailyActivities.ToList().OrderByDescending(x => x.Key).Select(x => x.Value).ToList();
+        }
+    }
+
+    public class DailyActivity
+    {
+        private int[] _hourlyComments;
+        private Dictionary<string, int>[] _hourlyCommentsByForum;
+        public DateTime Date { get; }
+        public int[] HourlyComments => _hourlyComments;
+        public Dictionary<string, int>[] HourlyCommentsByForum => _hourlyCommentsByForum;
+        public int AllComments => HourlyComments.Sum(x => x);
+        public int DayOfWeek { get; }
+
+        public DailyActivity(DateTime date)
+        {
+            _hourlyComments = new int[24];
+            _hourlyCommentsByForum = new Dictionary<string, int>[24];
+            for (int i = 0; i < _hourlyCommentsByForum.Length; ++i)
+            {
+                _hourlyCommentsByForum[i] = new Dictionary<string, int>();
+            }
+
+            Date = date.Date;
+            DayOfWeek = (int) Date.DayOfWeek;
+        }
+
+        public void AddStatEntry(Tuple<DateTime, Dictionary<string, int>> entry)
+        {
+            var date = entry.Item1;
+            if (date.Date == Date)
+            {
+                entry.Item2.ToList().ForEach(item =>
+                {
+                    if ("_all" == item.Key)
+                    {
+                        _hourlyComments[date.Hour] += item.Value;
+                    }
+                    else
+                    {
+                        if (!_hourlyCommentsByForum[date.Hour].ContainsKey(item.Key))
+                        {
+                            _hourlyCommentsByForum[date.Hour][item.Key] = item.Value;
+                        }
+                        else
+                        {
+                            _hourlyCommentsByForum[date.Hour][item.Key] += item.Value;
+                        }
+                    }
+                });
+            }
+        }
+
+        public bool isEmpty()
+        {
+            return !_hourlyComments.Any(x => x > 0);
+        }
+
+        public void AddStatEntries(IEnumerable<Tuple<DateTime, Dictionary<string, int>>> entries)
+        {
+            foreach (var entry in entries)
+            {
+                AddStatEntry(entry);
+            }
+        }
+
+        public void AddComment(Comment comment)
+        {
+            var date = comment.CommentBody.Time;
+            if (date.Date == Date)
+            {
+                _hourlyComments[date.Hour] += 1;
+                if (!_hourlyCommentsByForum[date.Hour].ContainsKey(comment.ForumId))
+                {
+                    _hourlyCommentsByForum[date.Hour][comment.ForumId] = 1;
+                }
+                else
+                {
+                    _hourlyCommentsByForum[date.Hour][comment.ForumId] += 1;
+                }
+            }
+        }
+
+        public void AddComments(IEnumerable<Comment> comments)
+        {
+            foreach (var comment in comments)
+            {
+                AddComment(comment);
+            }
+        }
+
+        public DailyActivity MergeWith(DailyActivity dailyActivity)
+        {
+            if (dailyActivity.Date.Date == Date.Date)
+            {
+                for (int i = 0; i < _hourlyComments.Length; ++i)
+                {
+                    _hourlyComments[i] += dailyActivity.HourlyComments[i];
+                    foreach (var otherHourlyActivity in dailyActivity._hourlyCommentsByForum[i])
+                    {
+                        if (_hourlyCommentsByForum[i].ContainsKey(otherHourlyActivity.Key))
+                        {
+                            _hourlyCommentsByForum[i][otherHourlyActivity.Key] += otherHourlyActivity.Value;
+                        }
+                        else
+                        {
+                            _hourlyCommentsByForum[i][otherHourlyActivity.Key] = otherHourlyActivity.Value;
+                        }
+                    }
+                }
+            }
+
+            return this;
+        }
+    }
+}

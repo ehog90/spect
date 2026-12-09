@@ -1,0 +1,103 @@
+# Local infrastructure with Docker
+
+This starts the local MongoDB and Redpanda dependencies without starting the application containers.
+
+## Windows PowerShell
+
+Prerequisites:
+
+- Docker Desktop is running.
+- `X:\mongo_4.4` is available for MongoDB data.
+
+From the repository root:
+
+```powershell
+.\setup-local.ps1
+```
+
+The script creates or starts:
+
+- `spect-mongo`, MongoDB `4.4.6`, published on `localhost:27019`, with data in `X:\mongo_4.4`.
+- `spect-redpanda`, Redpanda, published on `localhost:9094`, with data in the Docker volume `spect-redpanda-data`.
+
+## WSL
+
+Run these commands in WSL with Docker Desktop integration enabled. The `/mnt/x` path is the WSL equivalent of `X:`.
+
+```bash
+mkdir -p /mnt/x/mongo_4.4
+
+docker run -d \
+  --name spect-mongo \
+  --publish 27019:27017 \
+  --volume /mnt/x/mongo_4.4:/data/db \
+  --restart unless-stopped \
+  --health-cmd "mongo --eval \"db.adminCommand('ping')\"" \
+  --health-interval 10s \
+  --health-timeout 5s \
+  --health-retries 5 \
+  --health-start-period 30s \
+  mongo:4.4.6
+
+docker run -d \
+  --name spect-redpanda \
+  --publish 9094:9094 \
+  --volume spect-redpanda-data:/var/lib/redpanda/data \
+  --memory 300m \
+  --restart unless-stopped \
+  docker.redpanda.com/redpandadata/redpanda:latest \
+  redpanda start \
+  --mode dev-container \
+  --smp 1 \
+  --memory 300M \
+  --reserve-memory 0M \
+  --overprovisioned \
+  --node-id 0 \
+  --kafka-addr 0.0.0.0:9094 \
+  --advertise-kafka-addr localhost:9094
+```
+
+Check the containers:
+
+```bash
+docker ps --filter 'name=^/spect-mongo$' --filter 'name=^/spect-redpanda$'
+```
+
+Stop them without deleting data:
+
+```bash
+docker stop spect-mongo spect-redpanda
+```
+
+Remove the containers while keeping MongoDB files and the Kafka named volume:
+
+```bash
+docker rm spect-mongo spect-redpanda
+```
+
+## Container monitor
+
+`spect-container-monitor` polls every running Docker container for CPU, memory, network and block I/O metrics via the **Tecnativa Docker socket proxy** (`spect-docker-proxy`). It runs as a single instance (no replicas). Metrics are written to the `container_metrics` MongoDB collection and published to the `container-metrics` Kafka topic.
+
+### Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `DOCKER_PROXY_URL` | `http://spect-docker-proxy:2375` | URL of the Tecnativa proxy |
+| `COMPOSE_PROJECT` | `spect` | Scope monitoring to this Compose project name; unset = all host containers |
+| `KAFKA_METRICS_TOPIC` | `spect-container-metrics` | Kafka topic for metric events |
+| `COLLECTION_INTERVAL_SECONDS` | `30` | How often to poll (minimum 5) |
+
+### Kafka message format
+
+Each message is a JSON-serialised `ContainerMetric`. The message **key** is `{serviceName}/{replicaIndex}` (e.g. `spect-api/2`), so all metrics for the same service replica land on the same partition.
+
+### MongoDB collection
+
+Collection `container_metrics` in the `disqus-finder-dotnet` database. Indexed on `collectedAt` (descending) and on `(serviceName, collectedAt)`.
+
+### Replica tracking
+
+For each container the `replicaIndex` field stores the 1-based integer from the `com.docker.compose.container-number` label. Services with multiple replicas produce separate metric documents per replica, identifiable by `(serviceName, replicaIndex)`.
+
+See [`docs/api/container-metrics.md`](docs/api/container-metrics.md) for the full Kafka consumer reference including the JSON payload schema, field semantics, and partitioning behaviour.

@@ -1,0 +1,577 @@
+services:
+  spect-api:
+    build:
+      context: ../spect-backend
+      dockerfile: SpectBackend.Api/Dockerfile
+    deploy:
+        replicas: 2
+    ports: 
+      - 5010-5012:5010
+    networks:
+      - spect-ui
+      - spect-db
+      - spect-broker
+    volumes: 
+      - /regor/spect-images:/dm
+      - /regor/ui/spect:/ui
+      - /regor/spect-creds:/creds
+    restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+      spect-user-worker:
+        condition: service_started
+      spect-comment-broker:
+        condition: service_started
+      spect-redpanda:
+        condition: service_healthy
+    environment: 
+      - ASPNETCORE_URLS=http://+:5010
+      - REDIS_HOST=spect-redis
+      - CREDENTIALS_DIR=/creds
+      - USER_WORKER_URL=http://spect-user-worker:6525
+      - REDIS_WORKER_URL=http://spect-user-worker:6525
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - MEDIA_BASE_DIR=/dm
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-comment-reactor:
+    build:
+      context: ../spect-backend
+      dockerfile: SpectBackend.Reactor/Dockerfile
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 300M
+    networks:
+      - spect-db
+      - spect-broker
+    volumes:
+      - /regor/spect-creds:/creds
+    restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+      spect-user-worker:
+        condition: service_started
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - REDIS_HOST=spect-redis
+      - CREDENTIALS_DIR=/creds
+      - USER_WORKER_URL=http://spect-user-worker:6525
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_CONSUMER_GROUP_ID=${REACTOR_GROUP_ID:-spect-comment-reactor}
+      - KAFKA_COMMENTS_MIN_PARTITIONS=${KAFKA_COMMENTS_MIN_PARTITIONS:-2}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-comment-processor:
+    build:
+      context: ../spect-backend
+      dockerfile: SpectBackend.Processor/Dockerfile
+    deploy:
+      replicas: 2
+    networks:
+      - spect-db
+      - spect-broker
+    volumes:
+      - /regor/spect-images:/dm
+      - /regor/spect-creds:/creds
+    restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - REDIS_HOST=spect-redis
+      - CREDENTIALS_DIR=/creds
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - MEDIA_BASE_DIR=/dm
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-dotnet-backend}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-media-converter:
+    build:
+      context: ../spect-backend
+      dockerfile: SpectMediaConverterGo/Dockerfile
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          memory: 500M
+    networks:
+      - spect-broker
+    volumes:
+      - /regor/spect-images:/dm
+    restart: unless-stopped
+    depends_on:
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - MEDIA_BASE_DIR=/dm
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_CONSUMER_GROUP_ID=${MEDIA_CONVERTER_GROUP_ID:-spect-media-converter}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    init: true
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-user-worker:
+    deploy:
+        replicas: 2
+    build: 
+      context: ../spect-user-worker
+      args: 
+        - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
+    ports: 
+      - 6525-6527:6525
+    networks:
+      - spect-ui
+      - spect-db
+      - spect-broker
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+      - KAFKA_BROKERS=spect-redpanda:9092
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-user-worker}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6525/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-comment-broker:
+    container_name: spect-comment-broker
+    ports:
+      - 6700:6700
+    build:
+      context: ../spect-comment-broker
+      args:
+        - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
+    networks:
+      - spect-ui
+      - spect-db
+      - spect-broker
+    restart: unless-stopped
+    environment: 
+      - USER_WORKER_URL=http://spect-user-worker:6525
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+      - KAFKA_BROKERS=spect-redpanda:9092
+      - LIVE_STREAM_MAX_THREADS=500
+      - DISQUS_LIVE_USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
+      - OUTDATED_USERS_CRON=30 11,23 * * *
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6700/health/ready"]
+      interval: 30s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+    init: true
+    stop_grace_period: 30s
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-comment-stream:
+    container_name: spect-comment-stream
+    build: 
+      context: ../spect-comment-stream
+    networks:
+      - spect-ui
+      - spect-broker
+    restart: unless-stopped
+    environment: 
+      - KAFKA_BROKERS=spect-redpanda:9092
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-comment-stream}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5011/health/ready"]
+      interval: 30s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+    init: true
+    stop_grace_period: 30s
+    depends_on:
+      spect-redpanda:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-ui:
+      build: 
+        context: ../spect-ui
+      networks:
+         - spect-ui
+      container_name: spect-ui
+      restart: unless-stopped
+      healthcheck:
+        test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5003/healthz"]
+        interval: 15s
+        timeout: 3s
+        retries: 3
+        start_period: 10s
+      ports:
+        - "5003:5003/tcp"
+        - "5003:5003/udp"
+      volumes:
+         - /regor/spect-images:/spect-media:ro
+  spect-mongo:
+    container_name: spect-mongo
+    image: mongo:4.4.6
+    command: mongod --wiredTigerCacheSizeGB 0.5
+    deploy:
+      resources:
+        limits:
+          memory: 1200M
+    ports: 
+     - 27019:27017
+    networks: 
+     - spect-db
+    volumes: 
+     - /regor/mongodb-storage/spect.prod:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-redpanda:
+    container_name: spect-redpanda
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    networks:
+      - spect-broker
+    volumes:
+      - /regor/redpanda/spect/data:/var/lib/redpanda/data
+    mem_limit: 300m
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --memory
+      - 300M
+      - --reserve-memory
+      - 0M
+      - --overprovisioned
+      - --node-id
+      - "0"
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:9094
+      - --advertise-kafka-addr
+      - internal://spect-redpanda:9092,external://${KAFKA_EXTERNAL_HOST:-localhost}:9094
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "info", "--brokers=localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+    init: true
+    stop_grace_period: 1m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-redpanda-console:
+    container_name: spect-redpanda-console
+    image: docker.redpanda.com/redpandadata/console:latest
+    ports:
+      - 5020:8080
+    networks:
+      - spect-broker
+    restart: unless-stopped
+    depends_on:
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKERS: spect-redpanda:9092
+      REDPANDA_ADMINAPI_ENABLED: "true"
+      REDPANDA_ADMINAPI_URLS: http://spect-redpanda:9644
+    init: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-redis:
+    container_name: spect-redis
+    image: redis:8.10.3-alpine3.23
+    stop_grace_period: 120s
+    command: ["redis-server", "--appendonly", "yes"]
+    networks:
+      - spect-db
+    volumes:
+      - /regor/redis/spect:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG && redis-cli info persistence | grep -q loading:0"]
+      interval: 10s
+      timeout: 5s
+      retries: 15 
+      start_period: 200s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-docker-proxy:
+    container_name: spect-docker-proxy
+    image: tecnativa/docker-socket-proxy
+    networks:
+      - spect-docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+    environment:
+      CONTAINERS: 1
+      INFO: 1
+      POST: 0
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+
+  spect-container-monitor:
+    build:
+      context: ../spect-backend
+      dockerfile: SpectBackend.ContainerMonitor/Dockerfile
+    networks:
+      - spect-db
+      - spect-broker
+      - spect-docker
+    restart: unless-stopped
+    depends_on:
+      spect-docker-proxy:
+        condition: service_started
+      spect-mongo:
+        condition: service_healthy
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - DOCKER_PROXY_URL=http://spect-docker-proxy:2375
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_METRICS_TOPIC=${KAFKA_METRICS_TOPIC:-spect-container-metrics}
+      - COLLECTION_INTERVAL_SECONDS=${COLLECTION_INTERVAL_SECONDS:-30}
+      - COMPOSE_PROJECT=${COMPOSE_PROJECT_NAME:-spect}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    init: true
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+  # MCP server (Streamable HTTP): endpoint http://localhost:5030/mcp
+  spect-mcp:
+    build:
+        context: ../spect-backend
+        dockerfile: SpectBackend.Mcp/Dockerfile
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 150M
+    ports:
+        - 5030-5031:5030
+    networks:
+        - spect-ui
+        - spect-db
+        - spect-broker
+    restart: unless-stopped
+    depends_on:
+        spect-api:
+          condition: service_started
+        spect-user-worker:
+          condition: service_started
+        spect-comment-broker:
+          condition: service_started
+        spect-redpanda:
+          condition: service_healthy
+    environment:
+        - ASPNETCORE_URLS=http://+:5030
+        - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+        - MONGO_HOST=spect-mongo
+        - MONGO_PORT=27017
+        - USER_WORKER_URL=http://spect-user-worker:6525
+        - COMMENT_BROKER_URL=http://spect-comment-broker:6700
+        - MEDIA_BASE_DIR=/dm
+        # Geocoders in order of precedence: the next one is used when one fails or finds nothing.
+        - GEOCODERS=${GEOCODERS:-nominatim}
+        - PHOTON_URL=${PHOTON_URL:-https://photon.komoot.io}
+        - NOMINATIM_URL=${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+    healthcheck:
+        test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5030/health/ready"]
+        interval: 30s
+        timeout: 5s
+        start_period: 30s
+        retries: 3
+    init: true
+    stop_grace_period: 20s
+    volumes:
+        - /regor/spect-images:/dm:ro    
+    logging:
+        driver: "json-file"
+        options:
+          max-size: "5m"
+  spect-chat:
+    build:
+        context: ../spect-backend
+        dockerfile: SpectBackend.Chat/Dockerfile
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 150M
+    ports:
+        - 5040-5041:5040
+    networks:
+        - spect-ui
+        # Conversations are stored in MongoDB.
+        - spect-db
+    volumes:
+        # Edit the prompt and restart the container to apply it, no rebuild needed.
+        - ../spect-backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
+    restart: unless-stopped
+    depends_on:
+        spect-mcp:
+          condition: service_started
+        spect-api:
+          condition: service_started
+        spect-mongo:
+          condition: service_healthy
+    environment:
+        - ASPNETCORE_URLS=http://+:5040
+        - MONGO_HOST=spect-mongo
+        - MONGO_PORT=27017
+        - MCP_URL=http://spect-mcp:5030/mcp
+        - SPECT_API_URL=http://spect-api:5010
+        # Claude API directly, with the API key from the host environment (or .env).
+        - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-***REMOVED***}
+        - CHAT_MODEL=${CHAT_MODEL:-claude-haiku-5-5}
+        # Claude through the Bifrost gateway (Bedrock) instead: comment out the two lines above and uncomment these.
+        # The virtual key is sent as "Authorization: Bearer"; do not also set ANTHROPIC_API_KEY (not even empty):
+        # it takes priority over the auth token. Bifrost serves the Anthropic API under /anthropic; without that
+        # path requests fail with 405. Bifrost routes to Bedrock, so the model needs the Bedrock ID.
+        #- ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
+        #- ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
+        #- CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-haiku-4-5-20251001-v1:0}
+        # Output token limit per model call, thinking included.
+        - CHAT_MAX_TOKENS=${CHAT_MAX_TOKENS:-25000}
+        # low | medium | high | xhigh | max. Claude Haiku 5.5 at low tends to skip lookups in tool-heavy chats.
+        - CHAT_EFFORT=${CHAT_EFFORT:-medium}
+        - CHAT_SYSTEM_PROMPT_FILE=/app/system-prompt.md
+        # Server-side refusal fallback (beta); set to false if the gateway rejects it. Always off for Claude Haiku
+        # models, which have no server-side fallback.
+        - CHAT_SERVER_FALLBACK=${CHAT_SERVER_FALLBACK:-true}
+    healthcheck:
+        test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5040/health/ready"]
+        interval: 30s
+        timeout: 5s
+        start_period: 30s
+        retries: 3
+    init: true
+    stop_grace_period: 20s
+    logging:
+        driver: "json-file"
+        options:
+          max-size: "5m"
+
+networks:
+    spect-db:
+        name: spect-db
+        driver: bridge
+    spect-ui:
+        name: spect-ui
+        driver: bridge
+    spect-broker:
+      name: spect-broker
+      driver: bridge
+    spect-docker:
+      name: spect-docker
+      driver: bridge

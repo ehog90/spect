@@ -1,0 +1,12 @@
+using SpectBackend.Entities.Mongo;
+
+namespace SpectBackend.Constants
+{
+    public class BuiltInUsers
+    {
+        public static readonly DisqusCredential REGOR = new DisqusCredential(
+            "uR8bt5wR28qwBVXZ2zRtGAHxpwyxeb3z7Me8L52C1lTBDQ7v79o6dYmKVSqvPO7R",
+            "6a053018bd3a48c197ffc8d3d4596267",
+            "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk");
+    }
+}
