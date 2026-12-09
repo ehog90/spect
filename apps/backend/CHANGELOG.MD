@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09-4
+
+### Fixed
+- deployment.sh: `--progress=plain` is a global compose flag, now `docker compose --progress=plain build` (it failed after `build`).
+
 ## 2026-12-09-3
 
 ### Changed

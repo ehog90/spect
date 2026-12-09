@@ -157,7 +157,7 @@ if [ ${#CHANGED_SERVICES[@]} -eq 0 ]; then
 fi
 
 echo "🏗️ Érintett service-ek új image-einek buildelése..."
-docker compose build --progress=plain "${CHANGED_SERVICES[@]}" > "$BUILD_LOG" 2>&1 &
+docker compose --progress=plain build "${CHANGED_SERVICES[@]}" > "$BUILD_LOG" 2>&1 &
 BUILD_PID=$!
 
 tput civis 2>/dev/null
