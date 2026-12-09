@@ -1,0 +1,18 @@
+# Toolchain of the whole monorepo: `mise install` installs everything, `mise run <task>` runs the tasks below.
+[tools]
+node = "26.13"
+pnpm = "12.28.0"
+dotnet = "11.0.100"
+go = "1.27"
+
+[tasks.setup]
+description = "Install the toolchain and all dependencies"
+run = ["pnpm install", "dotnet restore apps/backend/SpectBackend.sln", "go -C apps/media-converter mod download"]
+
+[tasks.affected]
+description = "Lint, test and build what changed compared to main"
+run = "pnpm nx affected -t lint test build"
+
+[tasks.up]
+description = "Build and start the whole stack with Docker Compose"
+run = "docker compose up -d --build"

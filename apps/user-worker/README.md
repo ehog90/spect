@@ -15,20 +15,20 @@ User worker microservice for SPECT. It's for maintaining the user data and for e
 ## Installation
 
 ```bash
-$ npm install
+$ pnpm install   # in the repo root: installs the whole workspace
 ```
 
 ## Running the app
 
 ```bash
 # development
-$ npm run start
+$ pnpm start
 
 # watch mode
-$ npm run start:dev
+$ pnpm start:dev
 
 # production mode
-$ npm run start:prod
+$ pnpm start:prod
 ```
 
 ## API
@@ -129,8 +129,8 @@ A flagbot marks a user so the reactor (`SpectBackend.Reactor`) reports every new
 
 ```bash
 # unit tests
-$ npm run test
+$ pnpm test
 
 # test coverage
-$ npm run test:cov
+$ pnpm test:cov
 ```

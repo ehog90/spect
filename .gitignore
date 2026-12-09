@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.nx/cache
+.nx/workspace-data
+*.tsbuildinfo
+*.log
+.DS_Store
+.idea
+.env
+.env.*
+!.env.example

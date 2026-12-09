@@ -1,0 +1,31 @@
+glob_matcher: doublestar
+
+# Every command runs inside its own app (root), with that app's oxlint/prettier version.
+pre-commit:
+  parallel: true
+  commands:
+    user-worker:
+      root: "apps/user-worker/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    comment-broker:
+      root: "apps/comment-broker/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    comment-stream:
+      root: "apps/comment-stream/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files}
+      stage_fixed: true
+    ui:
+      root: "apps/ui/"
+      glob: "src/**/*.{js,ts,html}"
+      run: pnpm exec oxlint --fix {staged_files}
+      stage_fixed: true
+    media-converter:
+      root: "apps/media-converter/"
+      glob: "**/*.go"
+      run: gofmt -w {staged_files}
+      stage_fixed: true

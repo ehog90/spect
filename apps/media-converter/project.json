@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "media-converter",
+  "projectType": "application",
+  "tags": ["lang:go"],
+  "targets": {
+    "build": {
+      "command": "go build -o dist/spectmediaconverter .",
+      "options": { "cwd": "{projectRoot}" },
+      "inputs": ["{projectRoot}/**/*.go", "{projectRoot}/go.mod", "{projectRoot}/go.sum"],
+      "outputs": ["{projectRoot}/dist"],
+      "cache": true
+    },
+    "test": {
+      "command": "go test ./...",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true
+    },
+    "lint": {
+      "command": "go vet ./...",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true
+    }
+  }
+}

@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Monorepo deployment: pull, build every image, restart only the services whose image changed.
+# BuildKit cache makes the build of unchanged services instant and keeps their image ID, so which
+# services change follows from the Dockerfiles' COPY steps (e.g. packages/entities → user-worker, comment-broker).
+#
+#   scripts/deploy.sh            # deploy what changed
+#   scripts/deploy.sh --force    # restart every built service
+#
+# Secrets (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ANTHROPIC_API_KEY, ...) come from .env next to compose.yaml.
+set -uo pipefail
+
+# Webhook kompatibilitás (ha nincs terminál, ne dobjon hibát az animáció)
+export TERM=${TERM:-xterm}
+
+REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+cd "$REPO_ROOT" || exit 1
+
+if [ -f .env ]; then
+    set -a
+    # shellcheck disable=SC1091
+    . ./.env
+    set +a
+fi
+# Same default as the top-level `name` in compose.yaml: images are called <project>-<service>.
+PROJECT="${COMPOSE_PROJECT_NAME:-spect-backend}"
+
+FORCE_MODE=0
+for arg in "$@"; do
+    [[ "$arg" == "--force" || "$arg" == "-f" ]] && FORCE_MODE=1
+done
+
+# --- TELEGRAM ÉRTESÍTŐ FÜGGVÉNYEK ---
+send_telegram() {
+    [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && return 0
+    curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+        -d chat_id="${TELEGRAM_CHAT_ID}" \
+        --data-urlencode text="$1" > /dev/null
+}
+
+send_telegram_file() {
+    [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && return 0
+    curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+        --form-string chat_id="${TELEGRAM_CHAT_ID}" \
+        -F document=@"$1" \
+        --form-string caption="$2" > /dev/null
+}
+
+BUILD_LOG=$(mktemp --suffix=.log)
+cleanup() { tput cnorm 2>/dev/null; rm -f "$BUILD_LOG"; }
+trap 'cleanup; printf "\n❌ Folyamat megszakítva!\n"; exit 1' INT TERM
+trap cleanup EXIT
+
+SPINNER=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+COLS=$(tput cols 2>/dev/null || echo 80)
+MAX_TEXT_LEN=$((COLS - 35))
+[ $MAX_TEXT_LEN -lt 20 ] && MAX_TEXT_LEN=20
+
+# Spinner a log utolsó sorával, amíg a folyamat fut; a folyamat kilépési kódjával tér vissza.
+spin() {
+    local PID=$1 LABEL=$2 LOG=$3 IDX=0 LAST_LINE
+    tput civis 2>/dev/null
+    while kill -0 "$PID" 2>/dev/null; do
+        LAST_LINE=$(tail -n 1 "$LOG" 2>/dev/null | tr '\r' '\n' | tail -n 1)
+        printf "\r\033[K%s [%s] %s" "${SPINNER[$IDX]}" "$LABEL" "${LAST_LINE:0:$MAX_TEXT_LEN}"
+        IDX=$(( (IDX + 1) % 10 ))
+        sleep 0.1
+    done
+    tput cnorm 2>/dev/null
+    wait "$PID"
+}
+
+declare -A APP_EMOJIS=(
+    ["user-worker"]="👷" ["comment-broker"]="📨" ["comment-stream"]="🌊" ["ui"]="🎨"
+    ["backend"]="⚙️" ["media-converter"]="🖼️" ["entities"]="🧩"
+)
+
+# --- GIT ---
+# Webhookból nincs terminál: a git/ssh ne kérjen jelszót vagy megerősítést, hanem hibázzon.
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new}"
+
+OLD_HEAD=$(git rev-parse HEAD)
+echo "📦 Forráskód frissítése..."
+if ! git pull --ff-only --progress >> "$BUILD_LOG" 2>&1; then
+    printf "❌ A git pull sikertelen!\n"
+    send_telegram_file "$BUILD_LOG" "❌ SPECT Deployment: a git pull sikertelen. Napló csatolva:"
+    exit 1
+fi
+NEW_HEAD=$(git rev-parse HEAD)
+
+if [ "$OLD_HEAD" == "$NEW_HEAD" ] && [ $FORCE_MODE -eq 0 ]; then
+    echo "✅ Nincs új kód, a deployment befejeződött."
+    send_telegram "💤 SPECT Deployment: Nincs új commit. Minden naprakész."
+    exit 0
+fi
+
+# Utolsó commit azokban a projektekben, amelyek változtak
+CHANGES=""
+if [ "$OLD_HEAD" != "$NEW_HEAD" ]; then
+    for DIR in apps/* packages/*; do
+        git diff --quiet "$OLD_HEAD" "$NEW_HEAD" -- "$DIR" && continue
+        NAME=$(basename "$DIR")
+        INFO=$(git log -1 --format='%h - %s%n👤 %an, %ar' -- "$DIR")
+        CHANGES+="${APP_EMOJIS[$NAME]:-📦} ${NAME}"$'\n'"${INFO}"$'\n\n'
+    done
+fi
+send_telegram "⏳ SPECT Deployment elindult a szerveren...
+
+📝 ${OLD_HEAD:0:7} → ${NEW_HEAD:0:7}
+${CHANGES:-$(git log -1 --format='%h - %s%n👤 %an, %ar')}"
+[ $FORCE_MODE -eq 1 ] && echo "⚠️  FORCE mód aktív."
+
+# --- BUILD ---
+echo "🏗️ Image-ek buildelése (a változatlanok a cache-ből jönnek)..."
+docker compose --progress=plain build >> "$BUILD_LOG" 2>&1 &
+if ! spin $! "Docker Build" "$BUILD_LOG"; then
+    printf "\n\033[K❌ Hiba a build folyamat során!\n"
+    send_telegram_file "$BUILD_LOG" "❌ SPECT Build HIBA! A futó rendszer érintetlen maradt. Részletes build napló csatolva:"
+    exit 1
+fi
+printf "\r\033[K✅ Build sikeresen befejeződött.\n"
+
+# --- MELYIK SERVICE VÁLTOZOTT ---
+# Egy buildelt service akkor változott, ha a friss image-e más, mint a futó konténereié.
+CHANGED_SERVICES=()
+for SERVICE in $(docker compose config --services); do
+    # Kész image-ből futó service-ek (mongo, redis, ...) nincsenek itt buildelve
+    IMAGE_ID=$(docker image inspect -f '{{.Id}}' "${PROJECT}-${SERVICE}" 2>/dev/null) || continue
+    RUNNING_IDS=$(docker compose ps -a -q "$SERVICE" 2>/dev/null | xargs -r docker inspect -f '{{.Image}}' 2>/dev/null | sort -u)
+    if [ $FORCE_MODE -eq 1 ] || [ "$RUNNING_IDS" != "$IMAGE_ID" ]; then
+        CHANGED_SERVICES+=("$SERVICE")
+    fi
+done
+
+if [ ${#CHANGED_SERVICES[@]} -eq 0 ]; then
+    docker compose up -d > /dev/null 2>&1
+    echo "✅ Egyik image sem változott, a deployment befejeződött."
+    send_telegram "💤 SPECT Deployment: új commit érkezett, de egyik service image-e sem változott."
+    exit 0
+fi
+
+echo "🛑 Érintett service-ek leállítása: ${CHANGED_SERVICES[*]}"
+for SERVICE in "${CHANGED_SERVICES[@]}"; do
+    until docker compose stop "$SERVICE" > /dev/null 2>&1; do sleep 3; done
+done
+
+echo "🟢 Docker szervizek elindítása..."
+docker compose up -d
+
+echo "✅ Deployment sikeresen befejeződött!"
+SERVICES_LIST=""
+for SERVICE in "${CHANGED_SERVICES[@]}"; do
+    SERVICES_LIST+="• ${SERVICE}"$'\n'
+done
+send_telegram "✅ SPECT Deployment SIKERES! 🚀
+
+Frissített és újraindított szolgáltatások:
+${SERVICES_LIST}"

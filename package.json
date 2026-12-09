@@ -1,0 +1,22 @@
+{
+  "name": "spect",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26.10"
+  },
+  "scripts": {
+    "build": "nx run-many -t build",
+    "lint": "nx run-many -t lint",
+    "test": "nx run-many -t test",
+    "affected": "nx affected -t lint test build",
+    "graph": "nx graph",
+    "up": "docker compose up -d --build",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@nx/dotnet": "24.1.1",
+    "lefthook": "^2.3.2",
+    "nx": "24.1.1"
+  }
+}

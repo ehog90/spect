@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/apps/*", "/packages/*"]
+    open-pull-requests-limit: 50
+    schedule:
+      interval: daily
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        exclude-patterns: ["@swc/core"]
+  - package-ecosystem: nuget
+    directory: /apps/backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /apps/media-converter
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories: ["/docker", "/apps/media-converter", "/apps/backend/*"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

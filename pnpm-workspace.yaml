@@ -1,0 +1,31 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Workspace packages are installed as copies resolved against the consumer's own peers, the same way
+# as from the registry. Without this, @ehog90/spect-entities would load its own @nestjs/mongoose next to the app's.
+# `pnpm deploy` in the Dockerfiles needs it too.
+injectWorkspacePackages: true
+# After `build` of a workspace package, its injected copies in the consumers are refreshed.
+syncInjectedDepsAfterScripts:
+  - build
+
+# Versions that must be the same everywhere: the entities package and the apps share the mongoose models.
+catalog:
+  mongoose: 9.11.4
+  "@nestjs/mongoose": ^12.0.0
+allowBuilds:
+  "@firebase/util": false
+  "@parcel/watcher": true
+  "@scarf/scarf": false
+  "@swc/core": true
+  bufferutil: false
+  core-js: false
+  es5-ext: false
+  esbuild: true
+  lefthook: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+  protobufjs: false
+  utf-8-validate: false

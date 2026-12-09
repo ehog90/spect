@@ -1,8 +1,0 @@
-glob_matcher: doublestar
-
-pre-commit:
-  commands:
-    lint:
-      glob: "src/**/*.{js,ts,html}"
-      run: npx oxlint --fix {staged_files}
-      stage_fixed: true

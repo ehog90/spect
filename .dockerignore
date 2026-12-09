@@ -1,0 +1,16 @@
+# Build context of the Node images is the repo root: keep it small.
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.angular
+**/.nx
+**/.vscode
+**/.idea
+**/*.tsbuildinfo
+**/.DS_Store
+**/.env
+**/.env.*
+apps/backend
+apps/media-converter
+docs
