@@ -460,13 +460,16 @@ services:
   # MCP server (Streamable HTTP): endpoint http://localhost:5030/mcp
   spect-mcp:
     build:
-        context: apps/backend
-        dockerfile: SpectBackend.Mcp/Dockerfile
+        context: .
+        dockerfile: docker/nest.Dockerfile
+        args:
+          APP: mcp
     deploy:
       replicas: 2
       resources:
         limits:
-          memory: 150M
+          # Node needs more than the .NET service did (~125-180 MB resident at idle).
+          memory: 256M
     ports:
         - 5030-5031:5030
     networks:
@@ -484,7 +487,7 @@ services:
         spect-redpanda:
           condition: service_healthy
     environment:
-        - ASPNETCORE_URLS=http://+:5030
+        - PORT=5030
         - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
         - MONGO_HOST=spect-mongo
         - MONGO_PORT=27017
@@ -511,13 +514,16 @@ services:
           max-size: "5m"
   spect-chat:
     build:
-        context: apps/backend
-        dockerfile: SpectBackend.Chat/Dockerfile
+        context: .
+        dockerfile: docker/nest.Dockerfile
+        args:
+          APP: chat
     deploy:
       replicas: 2
       resources:
         limits:
-          memory: 150M
+          # Node needs more than the .NET service did (~125-180 MB resident at idle).
+          memory: 256M
     ports:
         - 5040-5041:5040
     networks:
@@ -526,7 +532,7 @@ services:
         - spect-db
     volumes:
         # Edit the prompt and restart the container to apply it, no rebuild needed.
-        - ./apps/backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
+        - ./apps/chat/system-prompt.md:/app/system-prompt.md:ro
     restart: unless-stopped
     depends_on:
         spect-mcp:
@@ -536,7 +542,7 @@ services:
         spect-mongo:
           condition: service_healthy
     environment:
-        - ASPNETCORE_URLS=http://+:5040
+        - PORT=5040
         - MONGO_HOST=spect-mongo
         - MONGO_PORT=27017
         - MCP_URL=http://spect-mcp:5030/mcp

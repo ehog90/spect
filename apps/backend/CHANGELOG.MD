@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09-6
+
+### Removed
+- `SpectBackend.Mcp` and `SpectBackend.Chat`: they moved to NestJS as [`apps/mcp`](../mcp) and [`apps/chat`](../chat), with the same endpoints, MCP tools, prompts, resources and stored conversations. `spect-mcp` and `spect-chat` in `compose.yaml` build from `docker/nest.Dockerfile`. The chat docs are in [`apps/chat/docs`](../chat/docs).
+- The NuGet packages only these projects used: `Anthropic`, `ModelContextProtocol`, `ModelContextProtocol.AspNetCore`, `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Http`.
+
 ## 2026-12-09-5
 
 ### Fixed
