@@ -1,22 +1,23 @@
 import { randomUUID } from 'node:crypto';
-import type { Kafka, KafkaMessage } from 'kafkajs';
+import { parseJsonMessage, type KafkaClientService } from '@ehog90/spect-kafka';
 
 const SEED_TIMEOUT_MS = 30_000;
 
 // Reads a compacted topic up to its high watermarks and returns the newest snapshot, or null when it is empty.
+// A short-lived consumer: the caller retries on failure.
 export async function readLatestSnapshot<T extends { updatedAt: string }>(
-  kafka: Kafka,
+  kafkaClient: KafkaClientService,
   topic: string,
   groupSuffix: string,
 ): Promise<T | null> {
-  const targets = await fetchLastOffsets(kafka, topic);
+  const targets = await kafkaClient.fetchLastOffsets(topic);
   if (targets.size === 0) return null;
 
-  const consumer = kafka.consumer({
-    groupId: `${process.env.KAFKA_CONSUMER_GROUP_ID || 'spect-comment-stream'}-${groupSuffix}-seed-${randomUUID()}`,
+  const consumer = kafkaClient.kafka.consumer({
+    groupId: kafkaClient.groupId(`${groupSuffix}-seed-${randomUUID()}`),
   });
-  await consumer.connect();
   try {
+    await consumer.connect();
     await consumer.subscribe({ topic, fromBeginning: true });
     let latest: T | null = null;
     await new Promise<void>((resolve, reject) => {
@@ -24,10 +25,14 @@ export async function readLatestSnapshot<T extends { updatedAt: string }>(
         () => reject(new Error(`timed out reading ${topic}`)),
         SEED_TIMEOUT_MS,
       );
+      consumer.on(consumer.events.CRASH, ({ payload }) => {
+        clearTimeout(timer);
+        reject(payload.error);
+      });
       consumer
         .run({
           eachMessage: async ({ partition, message }) => {
-            const snapshot = parseSnapshot<T>(message);
+            const snapshot = parseJsonMessage<T>(message);
             if (
               snapshot &&
               (!latest ||
@@ -52,34 +57,6 @@ export async function readLatestSnapshot<T extends { updatedAt: string }>(
     });
     return latest;
   } finally {
-    await consumer.disconnect();
-  }
-}
-
-async function fetchLastOffsets(
-  kafka: Kafka,
-  topic: string,
-): Promise<Map<number, bigint>> {
-  const admin = kafka.admin();
-  await admin.connect();
-  try {
-    const offsets = await admin.fetchTopicOffsets(topic);
-    const targets = new Map<number, bigint>();
-    for (const { partition, low, high } of offsets) {
-      if (BigInt(high) > BigInt(low)) {
-        targets.set(partition, BigInt(high) - 1n);
-      }
-    }
-    return targets;
-  } finally {
-    await admin.disconnect();
-  }
-}
-
-function parseSnapshot<T>(message: KafkaMessage): T | null {
-  try {
-    return JSON.parse(message.value?.toString() ?? '') as T;
-  } catch {
-    return null;
+    await consumer.disconnect().catch(() => undefined);
   }
 }

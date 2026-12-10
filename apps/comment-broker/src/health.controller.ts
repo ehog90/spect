@@ -8,6 +8,8 @@ import {
 } from '@nestjs/swagger';
 import { Connection } from 'mongoose';
 
+import { KafkaProducerService } from './modules/kafka/services/kafka-producer/kafka-producer.service';
+
 import { HealthResponseDto, LiveResponseDto } from './health-response.dto';
 import { RedisCacheService } from './modules/redis-cache/services/redis-cache/redis-cache.service';
 
@@ -17,6 +19,7 @@ export class HealthController {
   constructor(
     @InjectConnection() private readonly mongoConnection: Connection,
     private readonly redisCache: RedisCacheService,
+    private readonly kafkaProducer: KafkaProducerService,
   ) {}
 
   @Get('live')
@@ -27,18 +30,26 @@ export class HealthController {
   }
 
   @Get('ready')
-  @ApiOperation({ summary: 'Readiness probe — checks Redis and MongoDB connectivity' })
+  @ApiOperation({
+    summary: 'Readiness probe — checks Redis, MongoDB and Kafka connectivity',
+  })
   @ApiOkResponse({ type: HealthResponseDto })
-  @ApiServiceUnavailableResponse({ type: HealthResponseDto, description: 'One or more dependencies are down' })
+  @ApiServiceUnavailableResponse({
+    type: HealthResponseDto,
+    description: 'One or more dependencies are down',
+  })
   public ready(): HealthResponseDto {
     const redisReady = this.redisCache.isReady();
     const mongoReady = this.mongoConnection.readyState === 1;
-    const status = redisReady && mongoReady ? 'ok' : 'unavailable';
+    const kafkaReady = this.kafkaProducer.isConnected();
+    const status =
+      redisReady && mongoReady && kafkaReady ? 'ok' : 'unavailable';
     const response = {
       status,
       dependencies: {
         redis: redisReady ? 'up' : 'down',
         mongo: mongoReady ? 'up' : 'down',
+        kafka: kafkaReady ? 'up' : 'down',
       },
     } as HealthResponseDto;
 

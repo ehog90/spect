@@ -5,12 +5,12 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import {
-  Kafka,
-  logLevel,
-  type Consumer,
-  type KafkaMessage,
-  type Producer,
-} from 'kafkajs';
+  KafkaClientService,
+  parseJsonMessage,
+  type ResilientConsumer,
+  type ResilientProducer,
+} from '@ehog90/spect-kafka';
+import type { KafkaMessage } from 'kafkajs';
 import { readLatestSnapshot } from '../../kafka/read-latest-snapshot.js';
 import type {
   Comment,
@@ -24,17 +24,14 @@ const COMMENTS_TOPIC = 'comments';
 const DEBOUNCE_MS = 1000;
 const SWEEP_INTERVAL_MS = 60_000;
 const RETRY_DELAY_MS = 2000;
-const DEFAULT_BROKERS = ['localhost:9094'];
-const DEFAULT_CONSUMER_GROUP_ID = 'spect-comment-stream';
 
 type CommitOffset = { topic: string; partition: number; offset: string };
 
 @Injectable()
 export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RecentActiveUsersService.name);
-  private readonly kafka: Kafka;
-  private readonly producer: Producer;
-  private readonly consumer: Consumer;
+  private readonly producer: ResilientProducer;
+  private readonly consumer: ResilientConsumer;
 
   // Next offset to commit per partition. Commits happen only after a publish, so a restart replays what was never published.
   private readonly processedOffsets = new Map<number, bigint>();
@@ -46,15 +43,19 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
   private sweepTimer: ReturnType<typeof setInterval> | null = null;
   private publishQueue: Promise<void> = Promise.resolve();
 
-  constructor(private readonly store: ActiveUsersStore) {
-    this.kafka = new Kafka({
-      clientId: 'spect-comment-stream',
-      brokers: this.getBrokers(),
-      logLevel: logLevel.NOTHING,
-    });
-    this.producer = this.kafka.producer();
-    this.consumer = this.kafka.consumer({
-      groupId: `${process.env.KAFKA_CONSUMER_GROUP_ID || DEFAULT_CONSUMER_GROUP_ID}-active-users`,
+  // The producer and the consumer reconnect and restart on their own.
+  constructor(
+    private readonly store: ActiveUsersStore,
+    private readonly kafkaClient: KafkaClientService,
+  ) {
+    this.producer = kafkaClient.createProducer({ name: 'recent-active-users' });
+    this.consumer = kafkaClient.createConsumer({
+      groupId: kafkaClient.groupId('active-users'),
+      topics: [COMMENTS_TOPIC],
+      fromBeginning: false,
+      autoCommit: false,
+      eachMessage: ({ partition, message }) =>
+        this.handleCommentMessage(partition, message),
     });
   }
 
@@ -66,28 +67,16 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
     this.shuttingDown = true;
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.sweepTimer) clearInterval(this.sweepTimer);
-    await Promise.allSettled([
-      this.producer.disconnect(),
-      this.consumer.disconnect(),
-    ]);
-  }
-
-  private getBrokers(): string[] {
-    const configuredBrokers = process.env.KAFKA_BROKERS?.split(',')
-      .map((broker) => broker.trim())
-      .filter(Boolean);
-    return configuredBrokers?.length ? configuredBrokers : DEFAULT_BROKERS;
+    await this.consumer.stop();
+    await this.producer.disconnect();
   }
 
   private async start(): Promise<void> {
-    const connected = await this.retry('connect producer', () =>
-      this.producer.connect(),
-    );
-    if (!connected) return;
-    const consumerConnected = await this.retry('connect consumer', () =>
-      this.consumer.connect(),
-    );
-    if (!consumerConnected) return;
+    try {
+      await this.producer.connect();
+    } catch {
+      return; // stopped before Kafka was reachable
+    }
 
     // Publishing waits for the seed, so a restart never overwrites the last state with a partial one.
     const seeded = await this.retry('seed state', () => this.seedFromTopic());
@@ -95,7 +84,7 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
     this.seeded = true;
 
     this.sweepTimer = setInterval(() => this.sweep(), SWEEP_INTERVAL_MS);
-    await this.retry('subscribe to comments', () => this.subscribe());
+    await this.consumer.start();
   }
 
   private async retry(
@@ -118,7 +107,7 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
 
   private async seedFromTopic(): Promise<void> {
     const snapshot = await readLatestSnapshot<RecentActiveUsersMessage>(
-      this.kafka,
+      this.kafkaClient,
       TOPIC,
       'recent-active-users',
     );
@@ -128,19 +117,6 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(
       `📥 Seeded recent active users: ${snapshot ? `last state from ${snapshot.updatedAt}` : 'no previous state'}`,
     );
-  }
-
-  private async subscribe(): Promise<void> {
-    await this.consumer.subscribe({
-      topic: COMMENTS_TOPIC,
-      fromBeginning: false,
-    });
-    await this.consumer.run({
-      autoCommit: false,
-      eachMessage: async ({ partition, message }) => {
-        this.handleCommentMessage(partition, message);
-      },
-    });
   }
 
   private handleCommentMessage(partition: number, message: KafkaMessage): void {
@@ -195,10 +171,7 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
     const message = this.store.buildMessage();
     const offsets = this.snapshotOffsets();
     try {
-      await this.producer.send({
-        topic: TOPIC,
-        messages: [{ key: MESSAGE_KEY, value: JSON.stringify(message) }],
-      });
+      await this.producer.sendJson(TOPIC, message, MESSAGE_KEY);
     } catch (error) {
       this.pending = true;
       this.logger.warn(
@@ -239,11 +212,7 @@ export class RecentActiveUsersService implements OnModuleInit, OnModuleDestroy {
 }
 
 function parseComment(message: KafkaMessage): Comment | null {
-  try {
-    return JSON.parse(message.value?.toString() ?? '') as Comment;
-  } catch {
-    return null;
-  }
+  return parseJsonMessage<Comment>(message);
 }
 
 function errorMessage(error: unknown): string {

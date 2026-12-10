@@ -1,33 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createFakeKafkaClient, lastOffsets } from '../../test/fake-kafka-client.js';
 import type { LiveEventsGateway } from '../gateway/live-events.gateway.js';
 import type { BackfillProgressMessage } from '../types/live-events.types.js';
 import { BackfillProgressConsumerService } from './backfill-progress-consumer.service.js';
-
-const kafkaMock = vi.hoisted(() => ({
-  run: vi.fn(),
-  fetchTopicOffsets: vi.fn(),
-}));
-
-vi.mock('kafkajs', () => ({
-  logLevel: { NOTHING: 0 },
-  Kafka: class {
-    consumer() {
-      return {
-        connect: vi.fn(async () => {}),
-        disconnect: vi.fn(async () => {}),
-        subscribe: vi.fn(async () => {}),
-        run: kafkaMock.run,
-      };
-    }
-    admin() {
-      return {
-        connect: vi.fn(async () => {}),
-        disconnect: vi.fn(async () => {}),
-        fetchTopicOffsets: kafkaMock.fetchTopicOffsets,
-      };
-    }
-  },
-}));
 
 function progress(
   status: BackfillProgressMessage['status'],
@@ -57,6 +32,7 @@ function kafkaMessage(offset: number, value: BackfillProgressMessage | string) {
 }
 
 describe('BackfillProgressConsumerService', () => {
+  let kafka: ReturnType<typeof createFakeKafkaClient>;
   let emitBackfillProgress: ReturnType<typeof vi.fn>;
   let eachMessage: (payload: {
     partition: number;
@@ -66,22 +42,20 @@ describe('BackfillProgressConsumerService', () => {
   async function startService(
     offsets: Array<{ partition: number; low: string; high: string }>,
   ) {
-    kafkaMock.fetchTopicOffsets.mockResolvedValue(
-      offsets.map((o) => ({ ...o, offset: o.high })),
-    );
+    kafka.fetchLastOffsets.mockResolvedValue(lastOffsets(offsets));
     const service = new BackfillProgressConsumerService({
       emitBackfillProgress,
-    } as unknown as LiveEventsGateway);
+    } as unknown as LiveEventsGateway, kafka.client);
     service.onModuleInit();
-    await vi.waitFor(() => expect(kafkaMock.run).toHaveBeenCalled());
-    eachMessage = kafkaMock.run.mock.calls[0][0].eachMessage;
+    await vi.waitFor(() => expect(kafka.consumers[0]?.started).toBe(true));
+    eachMessage = kafka.consumers[0].options.eachMessage as never;
     return service;
   }
 
   beforeEach(() => {
     vi.clearAllMocks();
     emitBackfillProgress = vi.fn();
-    kafkaMock.run.mockResolvedValue(undefined);
+    kafka = createFakeKafkaClient();
   });
 
   it('holds messages back until the partition reaches its high watermark', async () => {

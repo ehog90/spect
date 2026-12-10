@@ -6,6 +6,9 @@ export class HealthDependenciesDto {
 
   @ApiProperty({ enum: ['up', 'down'] })
   mongo: 'up' | 'down';
+
+  @ApiProperty({ enum: ['up', 'down'] })
+  kafka: 'up' | 'down';
 }
 
 export class HealthResponseDto {

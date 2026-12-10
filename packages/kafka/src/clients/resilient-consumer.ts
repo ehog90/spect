@@ -153,8 +153,11 @@ export class ResilientConsumer {
         }
       }
 
-      if (this.consumer === consumer) this.consumer = null;
-      await consumer.disconnect().catch(() => undefined);
+      // stop() disconnects the consumer it finds; only disconnect one it did not take over.
+      if (this.consumer === consumer) {
+        this.consumer = null;
+        await consumer.disconnect().catch(() => undefined);
+      }
       if (this.stopped) break;
 
       this.currentStatus = 'restarting';
@@ -167,7 +170,11 @@ export class ResilientConsumer {
   // Each step bails out once stopped, so a stop during startup does not subscribe or run.
   private async startConsumer(consumer: Consumer): Promise<void> {
     await consumer.connect();
-    if (this.stopped) return;
+    if (this.stopped) {
+      // stop() may have disconnected it while connect was still in flight.
+      await consumer.disconnect().catch(() => undefined);
+      return;
+    }
     await this.options.beforeRun?.();
     if (this.stopped) return;
     await consumer.subscribe({

@@ -1,26 +1,34 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { KafkaClientService, parseJsonMessage } from '@ehog90/spect-kafka';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
-import { KafkaService } from '../../../kafka/services/kafka/kafka.service';
 import { DisqusComment } from '../../entities/shared/comment';
 import { CommentEvent } from '../../events/comment.event';
 
 const COMMENTS_RAW_TOPIC = 'comments_raw';
 
 @Injectable()
-export class CommentSubscriberService implements OnModuleInit {
+export class CommentSubscriberService implements OnApplicationBootstrap {
   private readonly logger = new Logger(CommentSubscriberService.name);
 
   constructor(
     private readonly eventBus: EventBus,
-    private readonly kafka: KafkaService,
+    private readonly kafkaClient: KafkaClientService,
   ) {}
 
-  public async onModuleInit(): Promise<void> {
-    await this.kafka.startConsumer<DisqusComment>({
-      topic: COMMENTS_RAW_TOPIC,
-      onMessage: (comment) => this.onCommentReceived(comment),
-    });
+  // On bootstrap, not on init: the CQRS event handlers are registered only then.
+  // Not awaited: the consumer connects in the background and retries until Kafka is reachable.
+  public onApplicationBootstrap(): void {
+    void this.kafkaClient
+      .createConsumer({
+        groupId: this.kafkaClient.groupId(),
+        topics: [COMMENTS_RAW_TOPIC],
+        eachMessage: ({ message }) => {
+          const comment = parseJsonMessage<DisqusComment>(message);
+          if (comment) this.onCommentReceived(comment);
+        },
+      })
+      .start();
   }
 
   private onCommentReceived(comment: DisqusComment) {
