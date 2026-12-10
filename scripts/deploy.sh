@@ -15,6 +15,14 @@ export TERM=${TERM:-xterm}
 REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 cd "$REPO_ROOT" || exit 1
 
+# Egyszerre csak egy deployment fusson (pl. két gyors push két webhookot küld): ha már fut egy, ez kilép.
+# A zárat a kernel engedi el, amikor a folyamat (és a háttérben futó build) kilép, így nem marad beragadt zár.
+exec 9> "$(git rev-parse --git-common-dir)/spect-deploy.lock"
+if ! flock -n 9; then
+    echo "⏭️  Már fut egy deployment, ez kimarad."
+    exit 0
+fi
+
 if [ -f .env ]; then
     set -a
     # shellcheck disable=SC1091
