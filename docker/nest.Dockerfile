@@ -16,9 +16,9 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch
 COPY packages/ packages/
 COPY apps/${APP}/ apps/${APP}/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --offline --frozen-lockfile --filter "./apps/${APP}..."
+    pnpm install --offline --frozen-lockfile --filter "{./apps/${APP}}..."
 # Topological order: the workspace packages (entities) are built before the app.
-RUN pnpm --filter "./apps/${APP}..." run build
+RUN pnpm --filter "{./apps/${APP}}..." run build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm --filter "./apps/${APP}" deploy --prod --offline /out
 
