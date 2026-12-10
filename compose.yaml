@@ -339,6 +339,10 @@ services:
       - --reserve-memory
       - 0M
       - --overprovisioned
+      - --set
+      - redpanda.core_balancing_continuous=false
+      - --set
+      - redpanda.partition_autobalancing_mode=off
       - --node-id
       - "0"
       - --kafka-addr
