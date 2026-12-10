@@ -37,7 +37,8 @@ shows the UI's commits, and `git blame` works across the move.
 ├── packages/
 │   ├── entities/           @ehog90/spect-entities: shared Mongoose models and types
 │   ├── common/             @ehog90/spect-common: shared logic without a database (text queries, word clouds)
-│   └── db/                 @ehog90/spect-db: shared MongoDB repositories (SpectDbModule)
+│   ├── db/                 @ehog90/spect-db: shared MongoDB repositories (SpectDbModule)
+│   └── kafka/              @ehog90/spect-kafka: shared Kafka client that reconnects (SpectKafkaModule)
 ├── docker/
 │   ├── nest.Dockerfile     shared image of the NestJS services (build arg APP)
 │   └── ui.Dockerfile       UI build + Caddy
@@ -66,6 +67,7 @@ shows the UI's commits, and `git blame` works across the move.
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
 | `packages/common` | `@ehog90/spect-common` | (library) | – |
 | `packages/db` | `@ehog90/spect-db` | (library) | – |
+| `packages/kafka` | `@ehog90/spect-kafka` | (library) | – |
 
 Infrastructure from ready images: `spect-mongo` (MongoDB 4.4, host port 27019), `spect-redis`,
 `spect-redpanda` (Kafka API), `spect-redpanda-console` (5020), `spect-docker-proxy`.
@@ -238,5 +240,15 @@ The server only needs git and Docker; Node, .NET and Go are only used inside the
   `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
   services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
   dependencies are peers, so the app's copies are used.
+- `packages/kafka` (`@ehog90/spect-kafka`) is the Kafka client of every NestJS service. The root module imports
+  `SpectKafkaModule.forRoot({ clientId })`; services create producers and consumers through `KafkaClientService`.
+  Producers connect with exponential backoff and reconnect after a disconnect, and `send` waits for the
+  connection (`connectTimeoutMs`, 30s by default). Consumers retry their start with backoff, are restarted after
+  any crash (kafkajs itself gives up after a non-retriable one), and skip a message whose handler fails three
+  times instead of blocking the partition. Requests are retried for about 40s, enough for a Redpanda restart.
+  On shutdown the consumers are stopped before the producers are disconnected. Brokers come from
+  `KAFKA_BROKERS` or `KAFKA_BOOTSTRAP_SERVERS`, the base consumer group from `KAFKA_CONSUMER_GROUP_ID`, and
+  `KAFKA_LOG_LEVEL` (`nothing`, `error`, `warn`, `info`, `debug`; `warn` by default) sets what kafkajs logs
+  through the Nest logger. Nest and kafkajs are peers.
 - The entity package can still be published to GitHub Packages (`pnpm --filter @ehog90/spect-entities publish`)
   for consumers outside this repo.

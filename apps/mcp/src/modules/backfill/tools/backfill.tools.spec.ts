@@ -1,44 +1,32 @@
+import type { KafkaClientService } from '@ehog90/spect-kafka';
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { BackfillTools, CHECK_OUTDATED_USERS_TOPIC } from './backfill.tools';
 import type { CommentBrokerClient } from '../services/comment-broker-client.service';
 import { KafkaMessagingService } from '../services/kafka-messaging.service';
 
-const producer = {
-  connect: vi.fn(async () => undefined),
-  send: vi.fn(async () => []),
-  disconnect: vi.fn(async () => undefined),
-};
-
-vi.mock('kafkajs', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('kafkajs')>();
-  return {
-    ...actual,
-    Kafka: vi.fn(function Kafka() {
-      return { producer: () => producer };
-    }),
-  };
-});
+const producer = { sendJson: vi.fn(async () => []) };
+const kafkaClient = {
+  createProducer: vi.fn(() => producer),
+} as unknown as KafkaClientService;
 
 describe('KafkaMessagingService', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('publishes JSON without a key, connecting once on the first message', async () => {
-    const kafka = new KafkaMessagingService();
+  it('publishes JSON without a key on a producer that fails fast', async () => {
+    const kafka = new KafkaMessagingService(kafkaClient);
     expect(await kafka.publish('topic', { hours: 24 })).toBe(true);
-    expect(await kafka.publish('topic', { hours: 48 })).toBe(true);
-    expect(producer.connect).toHaveBeenCalledOnce();
-    expect(producer.send).toHaveBeenNthCalledWith(1, {
-      topic: 'topic',
-      messages: [{ value: '{"hours":24}' }],
+    expect(kafkaClient.createProducer).toHaveBeenCalledWith({
+      name: 'mcp',
+      connectTimeoutMs: 5_000,
     });
+    expect(producer.sendJson).toHaveBeenCalledWith('topic', { hours: 24 });
   });
 
-  it('returns false when the message is not delivered, and reconnects the next time', async () => {
-    const kafka = new KafkaMessagingService();
-    producer.send.mockRejectedValueOnce(new Error('no broker'));
+  it('returns false when the message is not delivered', async () => {
+    const kafka = new KafkaMessagingService(kafkaClient);
+    producer.sendJson.mockRejectedValueOnce(new Error('no broker'));
     expect(await kafka.publish('topic', {})).toBe(false);
     expect(await kafka.publish('topic', {})).toBe(true);
-    expect(producer.connect).toHaveBeenCalledTimes(2);
   });
 });
 

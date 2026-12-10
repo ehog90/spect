@@ -1,40 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RecentActiveUsersMessage } from '../../types/live-events.types.js';
+import {
+  createFakeKafkaClient,
+  type FakeConsumer,
+  type FakeProducer,
+} from '../../../test/fake-kafka-client.js';
 import { ActiveUsersStore } from './active-users.store.js';
 import { RecentActiveUsersService } from './recent-active-users.service.js';
 
 const kafkaMock = vi.hoisted(() => ({
-  producerConnect: vi.fn(async () => undefined),
-  producerDisconnect: vi.fn(async () => undefined),
-  send: vi.fn(async () => undefined),
-  consumerConnect: vi.fn(async () => undefined),
-  consumerDisconnect: vi.fn(async () => undefined),
-  subscribe: vi.fn(async () => undefined),
-  run: vi.fn(async () => undefined),
-  commitOffsets: vi.fn(async () => undefined),
-  readLatestSnapshot: vi.fn(async () => null),
-}));
-
-vi.mock('kafkajs', () => ({
-  logLevel: { NOTHING: 0 },
-  Kafka: class {
-    producer() {
-      return {
-        connect: kafkaMock.producerConnect,
-        disconnect: kafkaMock.producerDisconnect,
-        send: kafkaMock.send,
-      };
-    }
-    consumer() {
-      return {
-        connect: kafkaMock.consumerConnect,
-        disconnect: kafkaMock.consumerDisconnect,
-        subscribe: kafkaMock.subscribe,
-        run: kafkaMock.run,
-        commitOffsets: kafkaMock.commitOffsets,
-      };
-    }
-  },
+  readLatestSnapshot: vi.fn(
+    async (): Promise<RecentActiveUsersMessage | null> => null,
+  ),
 }));
 
 vi.mock('../../kafka/read-latest-snapshot.js', () => ({
@@ -63,18 +40,21 @@ function commentMessage(offset: number, forumId: string, userId: string) {
   };
 }
 
+let kafka: ReturnType<typeof createFakeKafkaClient>;
+let producer: FakeProducer;
+let consumer: FakeConsumer;
+
 function sentMessages(): RecentActiveUsersMessage[] {
-  return kafkaMock.send.mock.calls.map(
-    ([payload]) =>
-      JSON.parse(
-        (payload as { messages: Array<{ value: string }> }).messages[0].value,
-      ) as RecentActiveUsersMessage,
+  return producer.sendJson.mock.calls.map(
+    ([, message]) => message as RecentActiveUsersMessage,
   );
 }
 
 function createService() {
   const store = new ActiveUsersStore(15);
-  const service = new RecentActiveUsersService(store);
+  const service = new RecentActiveUsersService(store, kafka.client);
+  producer = kafka.producers[0];
+  consumer = kafka.consumers[0];
   return { service, store };
 }
 
@@ -84,7 +64,7 @@ async function startService(service: RecentActiveUsersService) {
 }
 
 function commentRunner(): CommentRunner {
-  return kafkaMock.run.mock.calls[0][0].eachMessage as CommentRunner;
+  return consumer.options.eachMessage as unknown as CommentRunner;
 }
 
 describe('RecentActiveUsersService', () => {
@@ -92,6 +72,7 @@ describe('RecentActiveUsersService', () => {
     vi.useFakeTimers({ now: NOW });
     vi.resetAllMocks();
     kafkaMock.readLatestSnapshot.mockResolvedValue(null);
+    kafka = createFakeKafkaClient();
   });
 
   afterEach(() => {
@@ -102,15 +83,16 @@ describe('RecentActiveUsersService', () => {
     const { service } = createService();
     await startService(service);
 
-    expect(kafkaMock.send).not.toHaveBeenCalled();
+    expect(producer.sendJson).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
-    expect(kafkaMock.send.mock.calls[0][0]).toMatchObject({
-      topic: 'recent_active_users',
-      messages: [{ key: 'recent_active_users' }],
-    });
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).toHaveBeenCalledWith(
+      'recent_active_users',
+      expect.anything(),
+      'recent_active_users',
+    );
     expect(sentMessages()[0].forums).toEqual([]);
   });
 
@@ -118,11 +100,13 @@ describe('RecentActiveUsersService', () => {
     const { service } = createService();
     await startService(service);
 
-    expect(kafkaMock.subscribe).toHaveBeenCalledWith({
-      topic: 'comments',
+    expect(consumer.start).toHaveBeenCalledTimes(1);
+    expect(consumer.options).toMatchObject({
+      groupId: 'spect-comment-stream-active-users',
+      topics: ['comments'],
       fromBeginning: false,
+      autoCommit: false,
     });
-    expect(kafkaMock.run.mock.calls[0][0].autoCommit).toBe(false);
   });
 
   it('seeds the published state from the last snapshot after a restart', async () => {
@@ -165,29 +149,29 @@ describe('RecentActiveUsersService', () => {
     const { service } = createService();
     await startService(service);
 
-    expect(kafkaMock.run).not.toHaveBeenCalled();
+    expect(consumer.start).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(kafkaMock.readLatestSnapshot).toHaveBeenCalledTimes(2);
-    expect(kafkaMock.run).toHaveBeenCalledTimes(1);
+    expect(consumer.start).toHaveBeenCalledTimes(1);
   });
 
   it('publishes a burst of comments once after the debounce', async () => {
     const { service } = createService();
     await startService(service);
     await vi.advanceTimersByTimeAsync(MINUTE);
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
 
     const eachMessage = commentRunner();
     await eachMessage({ partition: 0, message: commentMessage(0, 'f1', 'u1') });
     await eachMessage({ partition: 0, message: commentMessage(1, 'f1', 'u2') });
     await eachMessage({ partition: 0, message: commentMessage(2, 'f2', 'u3') });
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(kafkaMock.send).toHaveBeenCalledTimes(2);
+    expect(producer.sendJson).toHaveBeenCalledTimes(2);
     const latest = sentMessages()[1];
     expect(latest.forums.map((forum) => forum.forumId)).toEqual(['f1', 'f2']);
     expect(latest.forums[0].users.map((user) => user.userId)).toEqual([
@@ -199,7 +183,7 @@ describe('RecentActiveUsersService', () => {
   it('commits comment offsets only after a successful publish', async () => {
     const { service } = createService();
     await startService(service);
-    kafkaMock.send.mockRejectedValueOnce(new Error('send failed'));
+    producer.sendJson.mockRejectedValueOnce(new Error('send failed'));
 
     await commentRunner()({
       partition: 0,
@@ -207,13 +191,13 @@ describe('RecentActiveUsersService', () => {
     });
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
-    expect(kafkaMock.commitOffsets).not.toHaveBeenCalled();
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
+    expect(consumer.commitOffsets).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    expect(kafkaMock.send).toHaveBeenCalledTimes(2);
-    expect(kafkaMock.commitOffsets).toHaveBeenCalledWith([
+    expect(producer.sendJson).toHaveBeenCalledTimes(2);
+    expect(consumer.commitOffsets).toHaveBeenCalledWith([
       { topic: 'comments', partition: 0, offset: '6' },
     ]);
   });
@@ -237,7 +221,7 @@ describe('RecentActiveUsersService', () => {
     const { service } = createService();
     await startService(service);
     await vi.advanceTimersByTimeAsync(MINUTE);
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
 
     const eachMessage = commentRunner();
     const time = new Date(Date.now()).toISOString();
@@ -263,7 +247,7 @@ describe('RecentActiveUsersService', () => {
     });
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(kafkaMock.send).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).toHaveBeenCalledTimes(1);
   });
 
   it('stops sweeping and disconnects on shutdown', async () => {
@@ -273,8 +257,8 @@ describe('RecentActiveUsersService', () => {
     await service.onModuleDestroy();
     await vi.advanceTimersByTimeAsync(5 * MINUTE);
 
-    expect(kafkaMock.producerDisconnect).toHaveBeenCalledTimes(1);
-    expect(kafkaMock.consumerDisconnect).toHaveBeenCalledTimes(1);
-    expect(kafkaMock.send).not.toHaveBeenCalled();
+    expect(producer.disconnect).toHaveBeenCalledTimes(1);
+    expect(consumer.stop).toHaveBeenCalledTimes(1);
+    expect(producer.sendJson).not.toHaveBeenCalled();
   });
 });

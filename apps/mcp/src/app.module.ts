@@ -1,3 +1,4 @@
+import { SpectKafkaModule } from '@ehog90/spect-kafka';
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { McpModule } from '@nestjs/mcp';
@@ -21,6 +22,7 @@ import { UsersModule } from './modules/users/users.module';
       version: '1.0.0',
       instructions: SERVER_INSTRUCTIONS,
     }),
+    SpectKafkaModule.forRoot({ clientId: 'spect-mcp' }),
     MongoModule,
     ForumsModule,
     CommentsModule,
