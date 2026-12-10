@@ -2,7 +2,7 @@
 # Shared image of the NestJS services. Build context: the repo root.
 #   docker build -f docker/nest.Dockerfile --build-arg APP=user-worker .
 # Only the app and the workspace packages are copied in, so a change in another app keeps the cache.
-ARG NODE_IMAGE=node:26.13-alpine3.24
+ARG NODE_IMAGE=node:26.15-alpine3.25
 
 FROM ${NODE_IMAGE} AS pnpm
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true

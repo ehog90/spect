@@ -97,7 +97,7 @@ proxies to), `spect-docker` (Docker socket proxy for the container monitor).
 
 | Tool | What it does here |
 | --- | --- |
-| [mise](https://mise.jdx.dev) | Pins Node 26, pnpm 12, .NET 11 and Go 1.27 (`mise.toml`). Also reads `.tool-versions`, so it can replace asdf. |
+| [mise](https://mise.jdx.dev) | Pins Node 26, pnpm 12, .NET 11, Go 1.27 and regctl (`mise.toml`). Also reads `.tool-versions`, so it can replace asdf. |
 | [pnpm](https://pnpm.io) workspaces | One lockfile for every TypeScript project. The apps use `packages/entities` directly (`workspace:*`), so no GitHub Packages token is needed. |
 | [Nx](https://nx.dev) | Runs tasks in dependency order, caches results and knows what a change affects, across TypeScript (package.json scripts), .NET (`@nx/dotnet`, from the `.csproj` files) and Go (`apps/media-converter/project.json`). |
 | [lefthook](https://lefthook.dev) | Pre-commit: oxlint and prettier with each app's own version, gofmt for Go. Installed by `pnpm install`. |
@@ -134,6 +134,7 @@ pnpm nx run SpectBackend.Api:build        # .NET project
 pnpm nx run media-converter:test          # Go tests
 pnpm nx graph                             # dependency graph in the browser
 pnpm nx show projects                     # all project names
+mise run outdated-images                  # newer tags of the Docker images (compose.yaml, Dockerfiles)
 
 # Dev servers
 pnpm --filter spect-ui start              # Angular dev server with proxy.conf.json

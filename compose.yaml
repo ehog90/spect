@@ -320,7 +320,7 @@ services:
 
   spect-redpanda:
     container_name: spect-redpanda
-    image: docker.redpanda.com/redpandadata/redpanda:latest
+    image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
     networks:
       - spect-broker
     volumes:
@@ -360,7 +360,7 @@ services:
 
   spect-redpanda-console:
     container_name: spect-redpanda-console
-    image: docker.redpanda.com/redpandadata/console:latest
+    image: docker.redpanda.com/redpandadata/console:v3.15.0
     ports:
       - 5020:8080
     networks:
@@ -381,7 +381,7 @@ services:
 
   spect-redis:
     container_name: spect-redis
-    image: redis:8.10.3-alpine3.23
+    image: redis:8.12.2-alpine3.23
     stop_grace_period: 120s
     command: ["redis-server", "--appendonly", "yes"]
     networks:
@@ -401,7 +401,7 @@ services:
         max-size: "15m"
   spect-docker-proxy:
     container_name: spect-docker-proxy
-    image: tecnativa/docker-socket-proxy
+    image: tecnativa/docker-socket-proxy:v0.5.0
     networks:
       - spect-docker
     volumes:
