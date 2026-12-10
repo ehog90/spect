@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09-6
+
+### Removed
+- `SpectBackend.Mcp` and `SpectBackend.Chat`: they moved to NestJS as [`apps/mcp`](../mcp) and [`apps/chat`](../chat), with the same endpoints, MCP tools, prompts, resources and stored conversations. `spect-mcp` and `spect-chat` in `compose.yaml` build from `docker/nest.Dockerfile`. The chat docs are in [`apps/chat/docs`](../chat/docs).
+- The NuGet packages only these projects used: `Anthropic`, `ModelContextProtocol`, `ModelContextProtocol.AspNetCore`, `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Http`.
+
 ## 2026-12-09-5
 
 ### Fixed
@@ -45,12 +51,12 @@
 ## 2026-12-03-7
 
 ### Added
-- Chat: a sent message can be edited, as in Gemini. `POST /api/chat` takes `editTurnIndex` (with `conversationId`): the turn with that `index` and every later turn are dropped, and the edited `message` is answered from the history before it. The old turns are replaced in MongoDB only when the new answer is done, so a failed edit (`error` event) changes nothing. Editing turn `0` writes the conversation `summary` again. A turn that does not exist gives `400` (JSON) or an `error` event (SSE). The UI flow is in [`chat.md`](docs/api/chat.md#editing-a-sent-message).
+- Chat: a sent message can be edited, as in Gemini. `POST /api/chat` takes `editTurnIndex` (with `conversationId`): the turn with that `index` and every later turn are dropped, and the edited `message` is answered from the history before it. The old turns are replaced in MongoDB only when the new answer is done, so a failed edit (`error` event) changes nothing. Editing turn `0` writes the conversation `summary` again. A turn that does not exist gives `400` (JSON) or an `error` event (SSE). The UI flow is in [`chat.md`](../chat/docs/chat.md#editing-a-sent-message).
 
 ## 2026-12-03-6
 
 ### Added
-- Chat: the answer has a `mapComments` block (`{ commentIds }`, at most one) with the IDs of the comments that name the places of the `maps` block, in marker order, each once. The UI downloads them with `POST /api/comments/by-ids`. Older turns have no `mapComments` (read it with `?? []`). See [`chat-map.md`](docs/api/chat-map.md).
+- Chat: the answer has a `mapComments` block (`{ commentIds }`, at most one) with the IDs of the comments that name the places of the `maps` block, in marker order, each once. The UI downloads them with `POST /api/comments/by-ids`. Older turns have no `mapComments` (read it with `?? []`). See [`chat-map.md`](../chat/docs/chat-map.md).
 
 ### Changed
 - Chat: the comments of the map's markers are never attached to the answer (`comments`), even when Claude passes their IDs to `show_results`. The text no longer lists, names or summarises the places: one short sentence with the number of places found (and the ones not found), because the places are on the map.
@@ -60,7 +66,7 @@
 ### Changed
 - Chat: the places of comments are now called **háromszögelés** (triangulation) in the system prompt and in the descriptions of `locate_places`, `get_forum_comments` and `get_forum_last_thread_comments` (the `forGeolocation` parameter keeps its name). "Háromszögeld a Présház kommentjeit" starts `locate_places`, and so do "geolocation", "geolokáció", "geolocate", "helymeghatározás" and similar requests: the system prompt and the tool description name them as the same thing.
 - Chat: `locate_places` also takes monuments, sights, bridges, mountains, stations and other well-known places named on their own ("a Lánchídnál", "Hősök tere"), and adds their city or country from the model's knowledge ("Lánchíd, Budapest") for the geocoder.
-- Docs: [`chat-map.md`](docs/api/chat-map.md) describes the `locate_places` flow; [`chat-tool-events.md`](docs/api/chat-tool-events.md) lists the `locate_places` tool event and notes that `geocode_places` no longer appears.
+- Docs: [`chat-map.md`](../chat/docs/chat-map.md) describes the `locate_places` flow; [`chat-tool-events.md`](../chat/docs/chat-tool-events.md) lists the `locate_places` tool event and notes that `geocode_places` no longer appears.
 
 ## 2026-12-03-4
 
@@ -88,7 +94,7 @@
 
 ### Added
 - API: `POST /api/comments/by-ids` with `{ "commentIds": [...] }` returns up to 1000 comments by Disqus ID, in the order of the IDs (unknown IDs skipped, `400` for none or more than 1000). A POST, because of the many IDs. See [`docs/api/comments-by-ids.md`](docs/api/comments-by-ids.md).
-- Chat: the comments that name the places are no longer attached to the answer (`comments` / `users`) for a map: the UI takes the `commentId` of each marker and loads the comments with `POST /api/comments/by-ids`. `marker.userId` is still filled by the chat. Older turns have the comments in `comments` / `users`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+- Chat: the comments that name the places are no longer attached to the answer (`comments` / `users`) for a map: the UI takes the `commentId` of each marker and loads the comments with `POST /api/comments/by-ids`. `marker.userId` is still filled by the chat. Older turns have the comments in `comments` / `users`. See [`docs/api/chat-map.md`](../chat/docs/chat-map.md).
 
 ## 2026-12-02-10
 
@@ -122,12 +128,12 @@
 ## 2026-12-02-5
 
 ### Fixed
-- Chat: a map marker with a `commentId` now always carries the comment's author as `userId`, and the comment and the author are always in `comments` and `users` of the answer. Before, Claude often gave only the comment ID. The chat now takes the author from the loaded comment and loads the user itself. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+- Chat: a map marker with a `commentId` now always carries the comment's author as `userId`, and the comment and the author are always in `comments` and `users` of the answer. Before, Claude often gave only the comment ID. The chat now takes the author from the loaded comment and loads the user itself. See [`docs/api/chat-map.md`](../chat/docs/chat-map.md).
 
 ## 2026-12-02-4
 
 ### Added
-- Chat: `MapMarker` has a new `approximate` boolean: true when the marker only approximates a vague area or direction ("Szaharától délre", shown by the nearest named region). Stored turns lack it: read `approximate ?? false`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+- Chat: `MapMarker` has a new `approximate` boolean: true when the marker only approximates a vague area or direction ("Szaharától délre", shown by the nearest named region). Stored turns lack it: read `approximate ?? false`. See [`docs/api/chat-map.md`](../chat/docs/chat-map.md).
 
 ### Changed
 - `geocode_place` and the chat prompt: when a name is not found (Hungarian exonyms such as "Dolomitok"), Claude retries with the local or English name ("Dolomiti"), at most twice; when nothing is found it says so and adds no marker.
@@ -135,20 +141,20 @@
 ## 2026-12-02-3
 
 ### Added
-- MCP: `get_forum_comments` (comments of one forum from the last `lastHours` hours, 1 by default, at most 744; `limit` 1-200, 50 by default; `Truncated` says when more were posted) and `get_forum_last_thread_comments` (the forum's newest created thread and its latest `limit` comments, replies included). Both return the comments to Claude; the chat uses them only when the user asks to read or analyse comments, otherwise it shows them with `build_comment_search`. No change to the chat response; the `tool` events are described in [`docs/api/chat-tool-events.md`](docs/api/chat-tool-events.md).
+- MCP: `get_forum_comments` (comments of one forum from the last `lastHours` hours, 1 by default, at most 744; `limit` 1-200, 50 by default; `Truncated` says when more were posted) and `get_forum_last_thread_comments` (the forum's newest created thread and its latest `limit` comments, replies included). Both return the comments to Claude; the chat uses them only when the user asks to read or analyse comments, otherwise it shows them with `build_comment_search`. No change to the chat response; the `tool` events are described in [`docs/api/chat-tool-events.md`](../chat/docs/chat-tool-events.md).
 
 ## 2026-12-02-2
 
 Incremental to 2026-12-02-1.
 
 ### Added
-- Chat: `MapMarker` has a new `userId` (Disqus ID of the author of the comment that mentions the place; `null` with `commentId` for a direct question). The marker's comment and author are also added to `comments` and `users` of the answer. Stored turns from before this release lack `userId`: read it with `?? null`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+- Chat: `MapMarker` has a new `userId` (Disqus ID of the author of the comment that mentions the place; `null` with `commentId` for a direct question). The marker's comment and author are also added to `comments` and `users` of the answer. Stored turns from before this release lack `userId`: read it with `?? null`. See [`docs/api/chat-map.md`](../chat/docs/chat-map.md).
 
 ## 2026-12-02-1
 
 ### Added
 - MCP: tool `geocode_place` (forward geocoding with the free OpenStreetMap Nominatim; `NOMINATIM_URL` overrides the public instance). Serialised to one request per second, cached for 12 hours, identifying User-Agent. Returns `displayName`, `lat`, `lon`, `category`, `type`, `importance`, `boundingBox` (`[south, north, west, east]`).
-- Chat: `ChatResponse` has a new array, `maps` (empty otherwise, never null; read stored turns with `?? []`). At most one `MapBlock { markers: { label, lat, lon, address, commentId, zoom }[] }`. It is sent for "Hol van Sal Rei?" style questions, and when the comments the user asked to analyse mention a place. Coordinates come only from `geocode_place`. See [`docs/api/chat-map.md`](docs/api/chat-map.md).
+- Chat: `ChatResponse` has a new array, `maps` (empty otherwise, never null; read stored turns with `?? []`). At most one `MapBlock { markers: { label, lat, lon, address, commentId, zoom }[] }`. It is sent for "Hol van Sal Rei?" style questions, and when the comments the user asked to analyse mention a place. Coordinates come only from `geocode_place`. See [`docs/api/chat-map.md`](../chat/docs/chat-map.md).
 
 ## 2026-12-01-5
 
@@ -160,7 +166,7 @@ Incremental to 2026-12-01-4.
 - Chat: `GET /api/chat/mentions/forums?q=&limit=` gives the active forums for the `@` menu of `/forum`, as `spect://forums/{forumId}` resources (through `search_forums`). An empty `q` returns all active forums.
 - Chat: `ChatResponse` has a new array, `forumActions` (empty otherwise, never null).
 
-See [`docs/api/chat-forum-command.md`](docs/api/chat-forum-command.md) and the UI guide [`docs/api/chat-commands-ui-guide.md`](docs/api/chat-commands-ui-guide.md).
+See [`docs/api/chat-forum-command.md`](../chat/docs/chat-forum-command.md) and the UI guide [`docs/api/chat-commands-ui-guide.md`](../chat/docs/chat-commands-ui-guide.md).
 
 ## 2026-12-01-4
 
@@ -173,7 +179,7 @@ Incremental to 2026-12-01-3.
 ### Added
 - API: `GET /api/users/recent-user-activity` takes optional `forumId` and `limit` (users per forum, 1-200). Without them it works as before.
 
-See [`docs/api/chat-activity-commands.md`](docs/api/chat-activity-commands.md).
+See [`docs/api/chat-activity-commands.md`](../chat/docs/chat-activity-commands.md).
 
 ## 2026-12-01-3
 
@@ -185,7 +191,7 @@ Incremental to 2026-12-01-2.
 - Chat: `GET /api/chat/prompts` lists the slash commands for the `/` menu. `GET /api/chat/mentions/users?q=&limit=` gives the users for the `@` menu, as `spect://users/{userId}` resources (through `search_users`).
 - Chat: a `command` whose prompt is unknown fails the turn with "The command could not be run: …".
 
-See [`docs/api/chat-user-command.md`](docs/api/chat-user-command.md).
+See [`docs/api/chat-user-command.md`](../chat/docs/chat-user-command.md).
 
 ## 2026-12-01-2
 
@@ -195,7 +201,7 @@ Incremental to 2026-12-01-1.
 - Chat: a bare "regor" in a request ("Mutasd meg regor 1 napos szófelhőjét") now means the user called regor, not regorings. Only regorozás / regorozott / regoring mean regorings. The system prompt, the `build_regoring_search` description and the MCP server instructions all say this.
 
 ### Added
-- Chat: a new `userChoices` field in `ChatResponse`. When a name in the question matches several users and Claude cannot tell which one is meant, it no longer asks back in plain text. It sends a `UserChoiceBlock` (`query` plus `options`) and does nothing else with that name in the turn. The block is **hydrated**: every option has the full `User` from `GET /api/users/{userId}`, plus `displayName`, `username` and `reply`. The UI sends the chosen option's `reply` (`displayName / username`) as the next message, and Claude answers the original question for that user. See [`docs/api/chat-user-choice.md`](docs/api/chat-user-choice.md).
+- Chat: a new `userChoices` field in `ChatResponse`. When a name in the question matches several users and Claude cannot tell which one is meant, it no longer asks back in plain text. It sends a `UserChoiceBlock` (`query` plus `options`) and does nothing else with that name in the turn. The block is **hydrated**: every option has the full `User` from `GET /api/users/{userId}`, plus `displayName`, `username` and `reply`. The UI sends the chosen option's `reply` (`displayName / username`) as the next message, and Claude answers the original question for that user. See [`docs/api/chat-user-choice.md`](../chat/docs/chat-user-choice.md).
 
 ## 2026-12-01-1
 
@@ -205,7 +211,7 @@ Incremental to 2026-11-30-6.
 - `GET /api/votes/user-votes-received?userId=&vote=&from=&to=` (or `lastHours=`), `limit=`: the upvotes and/or downvotes a user's comments posted in the window received: totals, the top voters, forums, threads, a timeline, and the newest voted comments as full `Comment` objects with their counts.
 - `GET /api/votes/user-vote-balance?userId=&vote=&from=&to=` (or `lastHours=`): the votes a user gave and received in the window, side by side, with the top vote partners (given to / received from) and a timeline of both directions.
 - MCP tools `get_user_votes_received` and `get_user_vote_balance`. They use the same cursor-and-reduce approach as `get_user_votes`, and have the same `process` flag.
-- Chat: two new `ChatResponse` block lists, `userVotesReceived` and `userVoteBalances`. They hold only the parameters, like `userVotes`. "Hány upvote-ot kapott Jinks?" / "Kitől kapott dánvótot?" goes to the received tool. "Adott és kapott szavazatai", "szavazatmérlege" goes to the balance tool. "Mit upvote-olt?" stays `get_user_votes`. See [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+- Chat: two new `ChatResponse` block lists, `userVotesReceived` and `userVoteBalances`. They hold only the parameters, like `userVotes`. "Hány upvote-ot kapott Jinks?" / "Kitől kapott dánvótot?" goes to the received tool. "Adott és kapott szavazatai", "szavazatmérlege" goes to the balance tool. "Mit upvote-olt?" stays `get_user_votes`. See [`docs/api/chat-user-votes.md`](../chat/docs/chat-user-votes.md).
 
 ## 2026-11-30-6
 
@@ -221,7 +227,7 @@ Incremental to 2026-11-30-5.
 Incremental to 2026-11-30-4.
 
 ### Added
-- `GET /api/votes/user-votes?userId=&vote=all|up|down&from=&to=` (or `lastHours=` instead of `from`/`to`), plus `limit=` (0-200, default 50). It returns what a user upvoted and/or downvoted on comments posted in the window, at most 31 days: totals, top authors, forums, threads, a timeline, and the newest voted comments as full `Comment` objects with their `vote`. See [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+- `GET /api/votes/user-votes?userId=&vote=all|up|down&from=&to=` (or `lastHours=` instead of `from`/`to`), plus `limit=` (0-200, default 50). It returns what a user upvoted and/or downvoted on comments posted in the window, at most 31 days: totals, top authors, forums, threads, a timeline, and the newest voted comments as full `Comment` objects with their `vote`. See [`docs/api/chat-user-votes.md`](../chat/docs/chat-user-votes.md).
 
 ### Changed
 - **Breaking:** Chat: the `userVotes` block now holds only the parameters: `userId`, `vote`, `from`, `to`, `lastHours`, `limit`. The UI loads the data from `GET /api/votes/user-votes` with the block's `from`/`to`. The chat no longer loads votes or comments for it. Without `process`, `get_user_votes` does not reach the MCP server or the database.
@@ -247,7 +253,7 @@ Incremental to 2026-11-30-1.
 
 ### Added
 - MCP `get_user_votes`: what a user upvoted and/or downvoted (`vote`: `all`, `up`, `down`) on comments posted in a window (`lastHours` or `from`/`to`, at most 31 days). It returns totals, the top authors, forums and threads, a timeline (hourly up to 48 hours, daily above that), and the voted comment IDs (`limit`, default 50, at most 200). It runs one aggregation over `comments-all` on the `comment.time` index with a minimal projection, read with a cursor and reduced into the counters.
-- Chat: a `userVotes` array in the answer (and the `done` event), for "Mit upvote-olt Jinks az elmúlt 5 órában?". It holds the statistics and the voted comments as full `Comment` objects, each with its `vote` (`up` / `down`), so the UI loads nothing. Claude sees only the statistics. Type and suggested UI: [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+- Chat: a `userVotes` array in the answer (and the `done` event), for "Mit upvote-olt Jinks az elmúlt 5 órában?". It holds the statistics and the voted comments as full `Comment` objects, each with its `vote` (`up` / `down`), so the UI loads nothing. Claude sees only the statistics. Type and suggested UI: [`docs/api/chat-user-votes.md`](../chat/docs/chat-user-votes.md).
 
 ## 2026-11-30-1
 
@@ -359,7 +365,7 @@ Incremental to 2026-11-28-6.
 ## 2026-11-28-2
 
 ### Added
-- Chat `commentSearches` blocks (`{ contains, texts, userIds, forumIds, limit }`) are returned when the user wants to see comments: a user's last comments, a forum's last comments, a user's comments in a forum, or comments containing keywords with an `AND`/`OR` operator. The chat does not load the comments: the UI runs `GET /api/comments/search-v2-sse/{contains}` with these parameters and shows the stream. `texts` are plain keywords; the UI escapes them, because the endpoint matches regular expressions. `ChatResponse.commentSearches` is an empty array when no comments were asked for. See [`docs/api/chat.md`](docs/api/chat.md#chatresponse).
+- Chat `commentSearches` blocks (`{ contains, texts, userIds, forumIds, limit }`) are returned when the user wants to see comments: a user's last comments, a forum's last comments, a user's comments in a forum, or comments containing keywords with an `AND`/`OR` operator. The chat does not load the comments: the UI runs `GET /api/comments/search-v2-sse/{contains}` with these parameters and shows the stream. `texts` are plain keywords; the UI escapes them, because the endpoint matches regular expressions. `ChatResponse.commentSearches` is an empty array when no comments were asked for. See [`docs/api/chat.md`](../chat/docs/chat.md#chatresponse).
 - MCP tool `build_comment_search`: validates and normalises a comment search (keywords, AND/OR, authors, forums, limit) and returns only the query, never comments. The chat turns its result into a `commentSearches` block.
 - `GET /api/comments/search-v2-sse/{contains}` accepts `forumIds` alone, and then streams the newest comments of those forums. Before, `userIds` or `texts` was required and a forum-only search failed. The existing `comment.time` index serves it. The MCP `search_comments` tool accepts `forumIds` alone too.
 
@@ -385,7 +391,7 @@ Incremental to 2026-11-28-6.
 ## 2026-11-27-2
 
 ### Added
-- Chat `heatmaps` blocks (`{ userId, label }`, exactly one of the two set) are returned when the user asks for an activity heatmap (hőtérkép) of a user or of every user with a label. The chat does not load the data: the UI loads `GET /api/heatmap/user/{userId}` or `GET /api/heatmap/label/{label}` with the viewer's `ianaTimeZoneId` and renders it with the existing heatmap component. `ChatResponse.heatmaps` is an empty array when no heatmap was asked for. See [`docs/api/chat.md`](docs/api/chat.md#chatresponse).
+- Chat `heatmaps` blocks (`{ userId, label }`, exactly one of the two set) are returned when the user asks for an activity heatmap (hőtérkép) of a user or of every user with a label. The chat does not load the data: the UI loads `GET /api/heatmap/user/{userId}` or `GET /api/heatmap/label/{label}` with the viewer's `ianaTimeZoneId` and renders it with the existing heatmap component. `ChatResponse.heatmaps` is an empty array when no heatmap was asked for. See [`docs/api/chat.md`](../chat/docs/chat.md#chatresponse).
 - Chat `userImages` blocks (`{ userId, limit, imageKind, forumId }`) are returned when the user asks for someone's pictures, for example "Mutasd Jinks utolsó 5 GIF-jét". The chat does not load the pictures: the UI calls `GET /api/media/by-user/{userId}` with these query parameters (`MediaDataService.getSavedMediaByUserId`) and shows the returned `Media[]` as the media gallery does. `limit` is 12 when the user named no number, `imageKind` is `ALL`, `STATIC` or `ANIMATED`, and `forumId` is `null` for all forums.
 
 ### Changed
@@ -399,7 +405,7 @@ Incremental to 2026-11-28-6.
 ## 2026-11-27-1
 
 ### Added
-- `SpectBackend.Chat` service (`spect-chat` in `docker-compose.yaml`, port `5040`). `POST /api/chat` answers a question about SPECT data with Claude, which looks the data up with the SPECT MCP tools. The answer streams as Server-Sent Events (`conversation`, `text`, `tool`, then `done` or `error`) with `Accept: text/event-stream`, or comes back as one JSON `ChatResponse`. `DELETE /api/chat/{conversationId}` forgets a conversation. See [`docs/api/chat.md`](docs/api/chat.md).
+- `SpectBackend.Chat` service (`spect-chat` in `docker-compose.yaml`, port `5040`). `POST /api/chat` answers a question about SPECT data with Claude, which looks the data up with the SPECT MCP tools. The answer streams as Server-Sent Events (`conversation`, `text`, `tool`, then `done` or `error`) with `Accept: text/event-stream`, or comes back as one JSON `ChatResponse`. `DELETE /api/chat/{conversationId}` forgets a conversation. See [`docs/api/chat.md`](../chat/docs/chat.md).
 - `ChatResponse` returns the Markdown `text` and these blocks, in the shapes the UI already uses: `users` (`User`, as `GET /api/users/{userId}`), `comments` (`Comment`, as `GET /api/comments/{commentId}`), `threads` (`Thread`), `media` (`Media`, as `GET /api/media/by-user/{userId}`), `cadreSheets` (`{ userId }`) and `wordClouds` (`{ userId, days, hungarianStem }`). Every list is an array, empty when there is nothing to show.
 - `media` blocks carry picture details only, never image data: the UI loads the pictures by `name`, `path` and `version` as the media gallery does.
 - `cadreSheets` blocks are returned when the user asks for someone's cadre sheet (káderlap); the UI shows the cadre sheet of each `userId`, as `/cadre-sheet/{userId}`.
@@ -411,7 +417,7 @@ Incremental to 2026-11-28-6.
 
 ### Deployment
 - `docker-compose.yaml`: new `spect-chat` service. It reaches Claude through the Bifrost gateway (`ANTHROPIC_BASE_URL`, which must end in `/anthropic`, and `ANTHROPIC_AUTH_TOKEN`), and is configured with `CHAT_MODEL`, `CHAT_MAX_TOKENS`, `CHAT_EFFORT`, `CHAT_SERVER_FALLBACK` and the mounted `system-prompt.md`.
-- `spect-ui` must route `/api/chat` to `spect-chat:5040` before its general `/api/*` route, with `flush_interval -1` so answers stream. See the Routing section of [`docs/api/chat.md`](docs/api/chat.md#routing).
+- `spect-ui` must route `/api/chat` to `spect-chat:5040` before its general `/api/*` route, with `flush_interval -1` so answers stream. See the Routing section of [`docs/api/chat.md`](../chat/docs/chat.md#routing).
 
 ## 2026-11-26-1
 

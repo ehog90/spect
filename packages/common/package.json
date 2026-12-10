@@ -1,0 +1,43 @@
+{
+  "name": "@ehog90/spect-common",
+  "version": "1.0.0",
+  "description": "Shared logic of the SPECT NestJS services without a database: comment text queries, word clouds, cursors.",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json && copyfiles -u 1 \"src/**/*.txt\" dist",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "oxlint --fix src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.30",
+    "@types/node": "^26.6.11",
+    "copyfiles": "^2.4.1",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "rimraf": "^5.0.10",
+    "typescript": "^6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

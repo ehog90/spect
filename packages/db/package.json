@@ -1,0 +1,57 @@
+{
+  "name": "@ehog90/spect-db",
+  "version": "1.0.0",
+  "description": "Shared MongoDB queries of the SPECT NestJS services: repositories over the comment archive.",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "oxlint --fix src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "@ehog90/spect-entities": "workspace:*",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/mongoose": "catalog:",
+    "mongoose": "catalog:"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "@ehog90/spect-common": "workspace:*"
+  },
+  "devDependencies": {
+    "@ehog90/spect-entities": "workspace:*",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/mongoose": "catalog:",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^26.6.11",
+    "mongoose": "catalog:",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "reflect-metadata": "^0.2.2",
+    "rimraf": "^5.0.10",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

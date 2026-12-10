@@ -41,6 +41,23 @@ export class UserNames {
   u: string;
 }
 
+/** Activity of a user on one forum under one name: `abf[forumId][nameKey]`. */
+export type UserForumNameActivity = {
+  /** Display name. */
+  d: string;
+  /** User name. */
+  u: string;
+  /** Comment count. */
+  c: number;
+  /** Last activity. */
+  la: Date;
+};
+
+export type UserActivityByForum = Record<string, Record<string, UserForumNameActivity>>;
+
+/** Comment counts per hour bucket (Unix time key) and forum. */
+export type UserHourlyStatistics = Record<string, Record<string, number>>;
+
 @Schema({ collection: 'users' })
 export class User {
   @Prop()
@@ -96,10 +113,10 @@ export class User {
   otherNames?: string[];
 
   @Prop({ type: 'object' })
-  abf: unknown;
+  abf: UserActivityByForum;
 
   @Prop({ type: 'object' })
-  hs: unknown;
+  hs: UserHourlyStatistics;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

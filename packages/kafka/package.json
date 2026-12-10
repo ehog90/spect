@@ -1,0 +1,50 @@
+{
+  "name": "@ehog90/spect-kafka",
+  "version": "1.0.0",
+  "description": "Shared Kafka client of the SPECT NestJS services: producers and consumers that reconnect and restart on their own.",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "oxlint --fix src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^12.0.1",
+    "kafkajs": "^2.2.4"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^26.6.11",
+    "kafkajs": "^2.2.4",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "reflect-metadata": "^0.2.2",
+    "rimraf": "^5.0.10",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

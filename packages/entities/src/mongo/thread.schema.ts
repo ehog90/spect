@@ -42,8 +42,13 @@ export class Thread {
   @Prop()
   cc: number;
 
+  /** Activity per 10-minute UTC window, keyed like `2026-11-01T14:10Z`. */
   @Prop({ type: Object })
   st: Record<string, ThreadStat>;
+
+  /** Distinct trigrams of the lowercased title and slug, the search prefilter. */
+  @Prop({ type: [String] })
+  sk?: string[];
 }
 
 @Schema({ collection: 'threads-ttl' })
@@ -53,7 +58,6 @@ export const ThreadSchema = SchemaFactory.createForClass(Thread);
 export const ThreadTtlSchema = SchemaFactory.createForClass(ThreadTtl);
 
 // Synced from the live disqus-finder-dotnet `threads` collection.
-// NOTE: `sk` is indexed on the live collection but is not a declared field.
 ThreadSchema.index({ tId: 1 }, { unique: true });
 ThreadSchema.index({ f: 1 });
 ThreadSchema.index({ t: 1 });

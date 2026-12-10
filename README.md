@@ -1,8 +1,8 @@
 # SPECT
 
-Monorepo of every SPECT service: the .NET backend, the NestJS workers, the Go media converter, the Angular UI
-and the shared entity package. The layout follows [`compose.yaml`](compose.yaml): one folder per deployable
-service, shared code under `packages/`.
+Monorepo of every SPECT service: the .NET backend, the NestJS services (workers, MCP server, chat), the Go media
+converter, the Angular UI and the shared entity package. The layout follows [`compose.yaml`](compose.yaml): one
+folder per deployable service, shared code under `packages/`.
 
 The repo was put together from the former `spect-backend`, `spect-user-worker`, `spect-comment-broker`,
 `spect-comment-stream`, `spect-ui` and `spect-entities` repos. Their full history is kept: `git log -- apps/ui`
@@ -26,16 +26,20 @@ shows the UI's commits, and `git blame` works across the move.
 ```
 .
 ├── apps/
-│   ├── backend/            .NET 11 solution (SpectBackend.sln): API, processor, reactor, MCP, chat, container monitor
+│   ├── backend/            .NET 11 solution (SpectBackend.sln): API, processor, reactor, container monitor
 │   ├── media-converter/    Go + libvips image converter
 │   ├── user-worker/        NestJS: Disqus user data and fast user search
 │   ├── comment-broker/     NestJS: Disqus API and live WebSocket streams → Kafka
 │   ├── comment-stream/     NestJS: Kafka → Socket.IO for the UI
+│   ├── mcp/                NestJS (@nestjs/mcp): MCP server over the comment archive
+│   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
-│   └── entities/           @ehog90/spect-entities: shared Mongoose models and types
+│   ├── entities/           @ehog90/spect-entities: shared Mongoose models and types
+│   ├── common/             @ehog90/spect-common: shared logic without a database (text queries, word clouds)
+│   └── db/                 @ehog90/spect-db: shared MongoDB repositories (SpectDbModule)
 ├── docker/
-│   ├── nest.Dockerfile     shared image of the three NestJS services (build arg APP)
+│   ├── nest.Dockerfile     shared image of the NestJS services (build arg APP)
 │   └── ui.Dockerfile       UI build + Caddy
 ├── scripts/deploy.sh       server deployment
 ├── compose.yaml            the whole stack
@@ -51,15 +55,17 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/backend/SpectBackend.Processor` | `SpectBackend.Processor` | `spect-comment-processor` (×2) | – |
 | `apps/backend/SpectBackend.Reactor` | `SpectBackend.Reactor` | `spect-comment-reactor` (×2) | – |
 | `apps/backend/SpectBackend.ContainerMonitor` | `SpectBackend.ContainerMonitor` | `spect-container-monitor` | – |
-| `apps/backend/SpectBackend.Mcp` | `SpectBackend.Mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
-| `apps/backend/SpectBackend.Chat` | `SpectBackend.Chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/backend/SpectBackend.Core` | `SpectBackend.Core` | (library) | – |
 | `apps/media-converter` | `media-converter` | `spect-media-converter` (×3) | – |
 | `apps/user-worker` | `spect-user-worker` | `spect-user-worker` (×2) | 6525–6527 |
 | `apps/comment-broker` | `spect-comment-broker` | `spect-comment-broker` | 6700 |
 | `apps/comment-stream` | `spect-comment-stream` | `spect-comment-stream` | – |
+| `apps/mcp` | `spect-mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
+| `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
+| `packages/common` | `@ehog90/spect-common` | (library) | – |
+| `packages/db` | `@ehog90/spect-db` | (library) | – |
 
 Infrastructure from ready images: `spect-mongo` (MongoDB 4.4, host port 27019), `spect-redis`,
 `spect-redpanda` (Kafka API), `spect-redpanda-console` (5020), `spect-docker-proxy`.
@@ -91,7 +97,7 @@ proxies to), `spect-docker` (Docker socket proxy for the container monitor).
 
 | Tool | What it does here |
 | --- | --- |
-| [mise](https://mise.jdx.dev) | Pins Node 26, pnpm 12, .NET 11 and Go 1.27 (`mise.toml`). Also reads `.tool-versions`, so it can replace asdf. |
+| [mise](https://mise.jdx.dev) | Pins Node 26, pnpm 12, .NET 11, Go 1.27 and regctl (`mise.toml`). Also reads `.tool-versions`, so it can replace asdf. |
 | [pnpm](https://pnpm.io) workspaces | One lockfile for every TypeScript project. The apps use `packages/entities` directly (`workspace:*`), so no GitHub Packages token is needed. |
 | [Nx](https://nx.dev) | Runs tasks in dependency order, caches results and knows what a change affects, across TypeScript (package.json scripts), .NET (`@nx/dotnet`, from the `.csproj` files) and Go (`apps/media-converter/project.json`). |
 | [lefthook](https://lefthook.dev) | Pre-commit: oxlint and prettier with each app's own version, gofmt for Go. Installed by `pnpm install`. |
@@ -128,6 +134,7 @@ pnpm nx run SpectBackend.Api:build        # .NET project
 pnpm nx run media-converter:test          # Go tests
 pnpm nx graph                             # dependency graph in the browser
 pnpm nx show projects                     # all project names
+mise run outdated-images                  # newer tags of the Docker images (compose.yaml, Dockerfiles)
 
 # Dev servers
 pnpm --filter spect-ui start              # Angular dev server with proxy.conf.json
@@ -222,8 +229,14 @@ The server only needs git and Docker; Node, .NET and Go are only used inside the
   apps) are in the `catalog` of `pnpm-workspace.yaml`; packages refer to them as `"catalog:"`.
 - Dependencies allowed to run install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`. A new
   native dependency fails the install until it is approved there (`pnpm approve-builds <package>`).
-- `packages/entities` is injected into the apps as a copy (`injectWorkspacePackages`), resolved with the app's
-  own peers; after `build` it is synced into the apps automatically. Building an app through Nx builds the
-  package first.
+- The workspace packages are injected into the apps as copies (`injectWorkspacePackages`), resolved with the
+  app's own peers; after `build` they are synced into the apps automatically. Building an app through Nx builds
+  the packages first.
+- `packages/common` (`@ehog90/spect-common`) has no runtime dependencies: the comment text query rules
+  (validation, normalisation, description), the search criteria, the word cloud with its Hungarian word lists,
+  the chronology cursor and the .NET date formats. `packages/db` (`@ehog90/spect-db`) holds the MongoDB side:
+  `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
+  services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
+  dependencies are peers, so the app's copies are used.
 - The entity package can still be published to GitHub Packages (`pnpm --filter @ehog90/spect-entities publish`)
   for consumers outside this repo.
