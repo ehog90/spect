@@ -19,8 +19,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile --filter "{./apps/${APP}}..."
 # Topological order: the workspace packages (entities) are built before the app.
 RUN pnpm --filter "{./apps/${APP}}..." run build
+# deploy writes a new lockfile for the app and runs the supply-chain check on it, which needs registry
+# metadata that is not cached offline. Its entries are a subset of the root lockfile, which install checked.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm --filter "./apps/${APP}" deploy --prod --offline /out
+    pnpm --filter "./apps/${APP}" deploy --prod --offline --trust-lockfile /out
 
 FROM ${NODE_IMAGE} AS runtime
 RUN apk add --no-cache tzdata \
