@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build context: the repo root.
-FROM node:26.13-alpine3.24 AS build
+FROM node:26.14-alpine3.24 AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN npm install -g pnpm@12.28.0
 WORKDIR /repo
