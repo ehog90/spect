@@ -12,7 +12,7 @@ syncInjectedDepsAfterScripts:
 
 # Versions that must be the same everywhere: the entities package and the apps share the mongoose models.
 catalog:
-  mongoose: 9.11.4
+  mongoose: 9.13.2
   "@nestjs/mongoose": ^12.0.0
 allowBuilds:
   "@firebase/util": false
