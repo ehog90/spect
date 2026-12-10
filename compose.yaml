@@ -339,6 +339,8 @@ services:
       - --reserve-memory
       - 0M
       - --overprovisioned
+      - --set
+      - redpanda.upgrade_override_checks=true
       - --node-id
       - "0"
       - --kafka-addr
