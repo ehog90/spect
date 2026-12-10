@@ -12,7 +12,7 @@
     "affected": "nx affected -t lint test build",
     "graph": "nx graph",
     "up": "docker compose up -d --build",
-    "prepare": "lefthook install"
+    "prepare": "test -d .git || exit 0; lefthook install"
   },
   "devDependencies": {
     "@nx/dotnet": "24.1.1",
