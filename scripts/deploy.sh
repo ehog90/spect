@@ -103,6 +103,14 @@ if [ "$(cat "$PID_FILE" 2>/dev/null)" != "$$" ]; then
     exit 0
 fi
 
+# --- TAKARÍTÁS ---
+# A lecserélt image-ek névtelenül (dangling) maradnak, a build cache pedig minden builddel nő. A futó konténerek
+# image-ét a prune nem törli; a 7 napja nem használt cache bejegyzések (régi lockfile-ok rétegei) mennek.
+prune_docker() {
+    docker image prune -f > /dev/null 2>&1
+    docker builder prune -f --filter until=168h > /dev/null 2>&1
+}
+
 SPINNER=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 COLS=$(tput cols 2>/dev/null || echo 80)
 MAX_TEXT_LEN=$((COLS - 35))
@@ -189,6 +197,7 @@ done
 
 if [ ${#CHANGED_SERVICES[@]} -eq 0 ]; then
     docker compose up -d > /dev/null 2>&1
+    prune_docker
     echo "✅ Egyik image sem változott, a deployment befejeződött."
     send_telegram "💤 SPECT Deployment: új commit érkezett, de egyik service image-e sem változott."
     exit 0
@@ -202,6 +211,7 @@ done
 
 echo "🟢 Docker szervizek elindítása..."
 docker compose up -d
+prune_docker
 
 echo "✅ Deployment sikeresen befejeződött!"
 SERVICES_LIST=""

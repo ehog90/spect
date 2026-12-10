@@ -1,14 +1,15 @@
 # syntax=docker/dockerfile:1
 # Build context: the repo root.
-FROM node:26.13-alpine3.24 AS build
+# Same Node image as docker/nest.Dockerfile, so the server keeps one copy of it.
+FROM node:26.15-alpine3.25 AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
-RUN npm install -g pnpm@12.28.0
+RUN --mount=type=cache,id=npm,target=/root/.npm npm install -g pnpm@12.28.0
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch
 COPY --exclude=Caddyfile apps/ui/ apps/ui/
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --offline --frozen-lockfile --filter ./apps/ui
+# Only the UI's dependencies (no `pnpm fetch` of the whole monorepo); store and registry metadata are cache mounts.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
+    pnpm install --frozen-lockfile --filter ./apps/ui
 RUN pnpm --filter ./apps/ui run build
 
 FROM caddy:2

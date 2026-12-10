@@ -6,22 +6,32 @@ ARG NODE_IMAGE=node:26.15-alpine3.25
 
 FROM ${NODE_IMAGE} AS pnpm
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
-RUN npm install -g pnpm@12.28.0
+RUN --mount=type=cache,id=npm,target=/root/.npm npm install -g pnpm@12.28.0
 WORKDIR /repo
 
-FROM pnpm AS build
-ARG APP
+# The workspace packages are installed and built before the app is copied in, so a change in the app alone
+# keeps these layers: only the app's install and build run again.
+FROM pnpm AS packages
+# No `pnpm fetch`: it put the dependencies of the whole monorepo (Angular, Nx, ...) into a layer of every image.
+# The installs below take only what their filter needs; the store and pnpm's registry metadata (~1 GB) are cache
+# mounts, so they are shared between the images and are not part of any layer.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch
 COPY packages/ packages/
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
+    pnpm install --frozen-lockfile --filter "./packages/*"
+# Topological order: entities and common before db.
+RUN pnpm --filter "./packages/*" run build
+
+FROM packages AS build
+ARG APP
 COPY apps/${APP}/ apps/${APP}/
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --offline --frozen-lockfile --filter "{./apps/${APP}}..."
-# Topological order: the workspace packages (entities) are built before the app.
-RUN pnpm --filter "{./apps/${APP}}..." run build
+# The packages already have their dist, so the injected copies in the app get it at install time.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
+    pnpm install --frozen-lockfile --filter "{./apps/${APP}}..."
+RUN pnpm --filter "./apps/${APP}" run build
 # deploy writes a new lockfile for the app and runs the supply-chain check on it, which needs registry
 # metadata that is not cached offline. Its entries are a subset of the root lockfile, which install checked.
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
     pnpm --filter "./apps/${APP}" deploy --prod --offline --trust-lockfile /out
 
 FROM ${NODE_IMAGE} AS runtime
