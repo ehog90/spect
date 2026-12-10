@@ -34,6 +34,11 @@ pre-commit:
       glob: "src/**/*.ts"
       run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
       stage_fixed: true
+    kafka:
+      root: "packages/kafka/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
+      stage_fixed: true
     comment-stream:
       root: "apps/comment-stream/"
       glob: "src/**/*.ts"
