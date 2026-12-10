@@ -15,14 +15,6 @@ export TERM=${TERM:-xterm}
 REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 cd "$REPO_ROOT" || exit 1
 
-# Egyszerre csak egy deployment fusson (pl. két gyors push két webhookot küld): ha már fut egy, ez kilép.
-# A zárat a kernel engedi el, amikor a folyamat (és a háttérben futó build) kilép, így nem marad beragadt zár.
-exec 9> "$(git rev-parse --git-common-dir)/spect-deploy.lock"
-if ! flock -n 9; then
-    echo "⏭️  Már fut egy deployment, ez kimarad."
-    exit 0
-fi
-
 if [ -f .env ]; then
     set -a
     # shellcheck disable=SC1091
@@ -54,9 +46,56 @@ send_telegram_file() {
 }
 
 BUILD_LOG=$(mktemp --suffix=.log)
-cleanup() { tput cnorm 2>/dev/null; rm -f "$BUILD_LOG"; }
-trap 'cleanup; printf "\n❌ Folyamat megszakítva!\n"; exit 1' INT TERM
+LOCK_DIR=$(git rev-parse --git-common-dir)
+PID_FILE="$LOCK_DIR/spect-deploy.pid"
+CHILD=""        # háttérfolyamat (build, zárra várás), amit megszakításkor le kell állítani
+RESTARTING=0    # a service-ek újraindítása közben nem állunk le, különben leállítva maradnának
+
+cleanup() {
+    tput cnorm 2>/dev/null
+    rm -f "$BUILD_LOG"
+    [ "$(cat "$PID_FILE" 2>/dev/null)" == "$$" ] && rm -f "$PID_FILE"
+}
+abort() {
+    if [ -n "$CHILD" ]; then
+        kill "$CHILD" 2>/dev/null
+        wait "$CHILD" 2>/dev/null
+    fi
+    cleanup
+    printf "\n\033[K%s\n" "$1"
+    exit 1
+}
+trap 'abort "❌ Folyamat megszakítva!"' INT
+# TERM: egy újabb deployment kérte a leállást
+on_term() {
+    [ $RESTARTING -eq 1 ] && return
+    send_telegram "⏭️ SPECT Deployment: újabb deployment indult, ez leállt."
+    abort "⏭️  Újabb deployment indult, ez leáll."
+}
+trap on_term TERM
 trap cleanup EXIT
+
+# --- EGYSZERRE EGY DEPLOYMENT ---
+# Ha már fut egy (pl. két gyors push két webhookot küld), az újabb leállítja és átveszi a helyét: a legfrissebb
+# commit kerül ki. Az újraindítási fázisban lévőt nem állítja le, hanem megvárja.
+# A zárat a kernel engedi el, amikor a folyamat (és a gyerekei) kilépnek, így nem marad beragadt zár.
+exec 9> "$LOCK_DIR/spect-deploy.lock"
+PREVIOUS_PID=$(cat "$PID_FILE" 2>/dev/null)
+echo $$ > "$PID_FILE"
+if ! flock -n 9; then
+    echo "⏳ Fut egy korábbi deployment, leállítom és megvárom..."
+    [ -n "$PREVIOUS_PID" ] && kill -TERM "$PREVIOUS_PID" 2>/dev/null
+    # Háttérben + wait: így egy még újabb deployment TERM jele várakozás közben is azonnal hat.
+    flock 9 &
+    CHILD=$!
+    wait "$CHILD"
+    CHILD=""
+fi
+# Ha várakozás közben egy még újabb deployment érkezett, az veszi át: ez kimarad.
+if [ "$(cat "$PID_FILE" 2>/dev/null)" != "$$" ]; then
+    echo "⏭️  Újabb deployment vár, ez kimarad."
+    exit 0
+fi
 
 SPINNER=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 COLS=$(tput cols 2>/dev/null || echo 80)
@@ -121,11 +160,13 @@ ${CHANGES:-$(git log -1 --format='%h - %s%n👤 %an, %ar')}"
 # --- BUILD ---
 echo "🏗️ Image-ek buildelése (a változatlanok a cache-ből jönnek)..."
 docker compose --progress=plain build >> "$BUILD_LOG" 2>&1 &
-if ! spin $! "Docker Build" "$BUILD_LOG"; then
+CHILD=$!
+if ! spin $CHILD "Docker Build" "$BUILD_LOG"; then
     printf "\n\033[K❌ Hiba a build folyamat során!\n"
     send_telegram_file "$BUILD_LOG" "❌ SPECT Build HIBA! A futó rendszer érintetlen maradt. Részletes build napló csatolva:"
     exit 1
 fi
+CHILD=""
 printf "\r\033[K✅ Build sikeresen befejeződött.\n"
 
 # --- MELYIK SERVICE VÁLTOZOTT ---
@@ -147,6 +188,7 @@ if [ ${#CHANGED_SERVICES[@]} -eq 0 ]; then
     exit 0
 fi
 
+RESTARTING=1
 echo "🛑 Érintett service-ek leállítása: ${CHANGED_SERVICES[*]}"
 for SERVICE in "${CHANGED_SERVICES[@]}"; do
     until docker compose stop "$SERVICE" > /dev/null 2>&1; do sleep 3; done
