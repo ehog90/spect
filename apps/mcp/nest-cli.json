@@ -4,7 +4,6 @@
   "compilerOptions": {
     "builder": "swc",
     "typeCheck": true,
-    "deleteOutDir": true,
-    "assets": [{ "include": "modules/comments/assets/word-lists/*.txt", "outDir": "dist" }]
+    "deleteOutDir": true
   }
 }

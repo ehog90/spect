@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
+    "@ehog90/spect-common": "workspace:*",
     "@ehog90/spect-entities": "workspace:*",
     "@modelcontextprotocol/client": "^2.5.0",
     "@nestjs/axios": "^12.0.2",

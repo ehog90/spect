@@ -1,3 +1,4 @@
+import { CommentRepositoryService } from '@ehog90/spect-db';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
@@ -5,7 +6,6 @@ import * as z from 'zod';
 
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { readOnly } from '../../../common/utils/mcp-schema';
-import { CommentRepositoryService } from '../services/comment-repository.service';
 import { MediaThumbnailStore } from '../services/media-thumbnail-store.service';
 
 const MAX_IMAGES = 10;

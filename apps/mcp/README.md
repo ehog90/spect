@@ -36,17 +36,18 @@ In Compose it is `spect-mcp` (two replicas, host ports 5030–5031), built from 
 ## Layout
 
 Each feature is a module under `src/modules/`, with its files in purpose folders next to the module file:
-`tools/`, `prompts/`, `resources/` (the MCP primitives), `services/` (repository services for MongoDB, HTTP and
-Kafka clients), `dto/` (zod output schemas and mappers), `types/`, `utils/`.
+`tools/`, `prompts/`, `resources/` (the MCP primitives), `services/` (HTTP and Kafka clients), `dto/` (zod output
+schemas and mappers), `utils/`. The MongoDB repositories are in `@ehog90/spect-db` (`SpectDbModule`, imported by
+the feature modules that query); the text query rules, word clouds and cursors are in `@ehog90/spect-common`.
 
 ```
 src/
 ├── app.module.ts         McpModule (name, version, instructions) and the feature modules
 ├── config/               server instructions every client gets at initialisation
 ├── controllers/          GET /health/ready
-├── common/               error mapping (errors/), result helpers, time windows, chronology cursor (utils/)
+├── common/               error mapping (errors/), result helpers, time windows (utils/)
 └── modules/
-    ├── mongo/            Mongoose connection and models (from @ehog90/spect-entities)
+    ├── mongo/            Mongoose connection (the models are registered by SpectDbModule)
     ├── comments/         comment, search, regoring, image and word cloud tools, recent activity
     ├── threads/          thread, forum comment and vote tools, activity prompts
     ├── forums/           forum tools, the forum prompt and spect://forums/{forumId}

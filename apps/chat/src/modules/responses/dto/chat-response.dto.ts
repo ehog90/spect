@@ -1,5 +1,6 @@
+import type { CommentTextQueryNode } from '@ehog90/spect-common';
+
 import { jsonDateTimeOffset, RawJson } from '../../../common/utils/dotnet-json';
-import type { CommentTextQueryNode } from '../../../common/utils/comment-text-query';
 import type { SavedThread } from '../types/saved-thread';
 
 /**

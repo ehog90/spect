@@ -20,6 +20,9 @@ export type CommentRecord = {
   images?: unknown[] | null;
 };
 
+/** A root comment with its replies, as the thread chronology aggregation returns it. */
+export type ChronologyRow = CommentRecord & { replies?: CommentRecord[] };
+
 /** The documents of `threads` (lean, every field optional). */
 export type ThreadRecord = {
   tId?: string | null;

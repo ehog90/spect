@@ -1,9 +1,9 @@
+import { ForumRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Prompt, ResourceTemplate } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { McpError } from '../../../common/errors/mcp-errors';
-import { ForumRepositoryService } from '../services/forum-repository.service';
 import { toWatchedForumDto } from '../dto/watched-forum.dto';
 
 export const FORUM_URI_PREFIX = 'spect://forums/';

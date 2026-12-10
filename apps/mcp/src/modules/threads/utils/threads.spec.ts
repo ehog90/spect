@@ -1,10 +1,14 @@
-import { ChronologyCursor } from '../../../common/utils/chronology-cursor';
+import {
+  ChronologyCursor,
+  utcDateTime,
+  utcDateTimeOffset,
+} from '@ehog90/spect-common';
+
 import {
   cleanCommentText,
   htmlDecode,
   MAX_CLEAN_LENGTH,
 } from './comment-text-cleaner';
-import { utcDateTime, utcDateTimeOffset } from './dotnet-json';
 import {
   buildChronologyPage,
   threadStatPoints,

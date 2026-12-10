@@ -1,17 +1,3 @@
-import {
-  Comment,
-  CommentSchema,
-  Regoring,
-  RegoringSchema,
-  Thread,
-  ThreadSchema,
-  TimestampedVote,
-  TimestampedVoteSchema,
-  User,
-  UserSchema,
-  WatchedForum,
-  WatchedForumSchema,
-} from '@ehog90/spect-entities';
 import { Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
@@ -23,7 +9,10 @@ const readInt = (name: string, fallback: number, min: number): number => {
 const host = process.env.MONGO_HOST ?? 'localhost';
 const port = process.env.MONGO_PORT ?? '27017';
 
-/** The same MongoDB as the other services (MONGO_HOST / MONGO_PORT / MONGO_*_POOL_*), read only. */
+/**
+ * The same MongoDB as the other services (MONGO_HOST / MONGO_PORT / MONGO_*_POOL_*), read only. The models and their
+ * queries are in SpectDbModule (@ehog90/spect-db).
+ */
 @Global()
 @Module({
   imports: [
@@ -37,14 +26,6 @@ const port = process.env.MONGO_PORT ?? '27017';
       maxIdleTimeMS: readInt('MONGO_MAX_IDLE_SECONDS', 60, 1) * 1000,
       serverSelectionTimeoutMS: 5000,
     }),
-    MongooseModule.forFeature([
-      { name: Comment.name, schema: CommentSchema },
-      { name: Regoring.name, schema: RegoringSchema },
-      { name: Thread.name, schema: ThreadSchema },
-      { name: TimestampedVote.name, schema: TimestampedVoteSchema },
-      { name: User.name, schema: UserSchema },
-      { name: WatchedForum.name, schema: WatchedForumSchema },
-    ]),
   ],
   exports: [MongooseModule],
 })

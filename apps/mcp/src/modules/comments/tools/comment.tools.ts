@@ -1,3 +1,13 @@
+import {
+  buildSlidingWordCloud,
+  ChronologyCursor,
+  type CommentTextQueryNode,
+  countInto,
+  countPerDay,
+  topWords,
+  type WordCounts,
+} from '@ehog90/spect-common';
+import { CommentRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
@@ -5,8 +15,6 @@ import * as z from 'zod';
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { listOf, listResult, readOnly } from '../../../common/utils/mcp-schema';
 import { resolveTimeRange } from '../../../common/utils/time-range';
-import { ChronologyCursor } from '../../../common/utils/chronology-cursor';
-import { CommentRepositoryService } from '../services/comment-repository.service';
 import {
   CommentCount,
   CommentDto,
@@ -21,14 +29,6 @@ import {
   resolveCriteria,
   stringListParam,
 } from '../utils/comment-search';
-import type { CommentTextQueryNode } from '../utils/comment-text-query';
-import {
-  buildSlidingWordCloud,
-  countInto,
-  countPerDay,
-  topWords,
-  type WordCounts,
-} from '../utils/word-cloud';
 
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;

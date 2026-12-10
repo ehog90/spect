@@ -31,6 +31,8 @@
     }
   },
   "dependencies": {
+    "@ehog90/spect-common": "workspace:*",
+    "@ehog90/spect-db": "workspace:*",
     "@ehog90/spect-entities": "workspace:*",
     "@modelcontextprotocol/client": "^2.5.0",
     "@modelcontextprotocol/server": "^2.5.0",

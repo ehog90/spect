@@ -1,5 +1,4 @@
-import { CommentRecord, ThreadRecord } from '../types/records';
-
+import { CommentRecord, ThreadRecord } from '@ehog90/spect-db';
 type Node = { comment: CommentRecord; children: Node[] };
 
 const timeOf = (comment: CommentRecord): number =>

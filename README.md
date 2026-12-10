@@ -35,7 +35,9 @@ shows the UI's commits, and `git blame` works across the move.
 │   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
-│   └── entities/           @ehog90/spect-entities: shared Mongoose models and types
+│   ├── entities/           @ehog90/spect-entities: shared Mongoose models and types
+│   ├── common/             @ehog90/spect-common: shared logic without a database (text queries, word clouds)
+│   └── db/                 @ehog90/spect-db: shared MongoDB repositories (SpectDbModule)
 ├── docker/
 │   ├── nest.Dockerfile     shared image of the NestJS services (build arg APP)
 │   └── ui.Dockerfile       UI build + Caddy
@@ -62,6 +64,8 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
+| `packages/common` | `@ehog90/spect-common` | (library) | – |
+| `packages/db` | `@ehog90/spect-db` | (library) | – |
 
 Infrastructure from ready images: `spect-mongo` (MongoDB 4.4, host port 27019), `spect-redis`,
 `spect-redpanda` (Kafka API), `spect-redpanda-console` (5020), `spect-docker-proxy`.
@@ -224,8 +228,14 @@ The server only needs git and Docker; Node, .NET and Go are only used inside the
   apps) are in the `catalog` of `pnpm-workspace.yaml`; packages refer to them as `"catalog:"`.
 - Dependencies allowed to run install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`. A new
   native dependency fails the install until it is approved there (`pnpm approve-builds <package>`).
-- `packages/entities` is injected into the apps as a copy (`injectWorkspacePackages`), resolved with the app's
-  own peers; after `build` it is synced into the apps automatically. Building an app through Nx builds the
-  package first.
+- The workspace packages are injected into the apps as copies (`injectWorkspacePackages`), resolved with the
+  app's own peers; after `build` they are synced into the apps automatically. Building an app through Nx builds
+  the packages first.
+- `packages/common` (`@ehog90/spect-common`) has no runtime dependencies: the comment text query rules
+  (validation, normalisation, description), the search criteria, the word cloud with its Hungarian word lists,
+  the chronology cursor and the .NET date formats. `packages/db` (`@ehog90/spect-db`) holds the MongoDB side:
+  `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
+  services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
+  dependencies are peers, so the app's copies are used.
 - The entity package can still be published to GitHub Packages (`pnpm --filter @ehog90/spect-entities publish`)
   for consumers outside this repo.

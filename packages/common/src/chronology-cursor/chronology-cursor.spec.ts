@@ -1,4 +1,3 @@
-
 import { ChronologyCursor } from './chronology-cursor';
 
 describe('ChronologyCursor', () => {

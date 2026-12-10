@@ -1,10 +1,11 @@
+import { ChronologyCursor } from '@ehog90/spect-common';
+import { ThreadRecord, ThreadRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { listResult, readOnly } from '../../../common/utils/mcp-schema';
-import { ChronologyCursor } from '../../../common/utils/chronology-cursor';
 import * as schemas from '../dto/thread.schemas';
 import {
   buildChronologyPage,
@@ -13,8 +14,6 @@ import {
   toThreadDto,
 } from '../dto/thread.dto';
 import { buildThreadText } from '../utils/thread-text';
-import { ThreadRepositoryService } from '../services/thread-repository.service';
-import { ThreadRecord } from '../types/records';
 
 const HOUR_MS = 3_600_000;
 

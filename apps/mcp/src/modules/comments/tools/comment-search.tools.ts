@@ -1,12 +1,10 @@
+import type { CommentTextQueryNode } from '@ehog90/spect-common';
+import { CommentRepositoryService, type CommentSearch } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { readOnly } from '../../../common/utils/mcp-schema';
-import {
-  CommentRepositoryService,
-  type CommentSearch,
-} from '../services/comment-repository.service';
 import {
   type CommentDto,
   CommentSearchQuery,
@@ -19,7 +17,6 @@ import {
   resolveCriteria,
   stringListParam,
 } from '../utils/comment-search';
-import type { CommentTextQueryNode } from '../utils/comment-text-query';
 import type { Comment } from '@ehog90/spect-entities';
 
 type BuildArgs = {

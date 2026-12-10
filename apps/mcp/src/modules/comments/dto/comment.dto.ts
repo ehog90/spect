@@ -1,7 +1,7 @@
 import type { Comment } from '@ehog90/spect-entities';
 import * as z from 'zod';
 
-import { CommentTextQueryNodeSchema } from '../utils/comment-text-query';
+import { CommentTextQueryNodeSchema } from './comment-text-query.schema';
 
 export const CommentDto = z
   .object({

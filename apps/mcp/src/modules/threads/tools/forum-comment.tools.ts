@@ -1,10 +1,11 @@
+import { utcDateTime } from '@ehog90/spect-common';
+import { CommentRecord, ThreadRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { readOnly } from '../../../common/utils/mcp-schema';
-import { utcDateTime } from '../utils/dotnet-json';
 import * as schemas from '../dto/thread.schemas';
 import {
   CompactComment,
@@ -13,8 +14,6 @@ import {
   toCompactComment,
   toThreadDto,
 } from '../dto/thread.dto';
-import { ThreadRepositoryService } from '../services/thread-repository.service';
-import { CommentRecord } from '../types/records';
 
 const MAX_HOURS = 31 * 24;
 

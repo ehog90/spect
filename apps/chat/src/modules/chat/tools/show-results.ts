@@ -1,4 +1,13 @@
 import {
+  cleanIds,
+  CommentTextQuery,
+  type CommentTextQueryNode,
+  QueryJsonError,
+  readQueryNode,
+  tryResolveQuery,
+} from '@ehog90/spect-common';
+
+import {
   clamp,
   isObject,
   propertyText,
@@ -21,14 +30,6 @@ import {
   type WordCloudBlock,
 } from '../../responses/dto/chat-response.dto';
 import type { UserChoiceRequest } from '../../responses/utils/entity-selection';
-import {
-  cleanIds,
-  CommentTextQuery,
-  type CommentTextQueryNode,
-  QueryJsonError,
-  readQueryNode,
-  resolveQuery,
-} from '../../../common/utils/comment-text-query';
 
 /** The readers of the `show_results` arguments and of the search tools Claude calls. */
 
@@ -307,15 +308,15 @@ export const readSearchCriteria = (
       };
     }
     // The same rules as the API and the MCP server; an empty query ({} or an empty and / or) is no condition.
-    const resolved = resolveQuery(
+    const resolved = tryResolveQuery(
       node,
       false,
       userIds.length > 0 || forumIds.length > 0,
     );
-    if (resolved.error !== undefined) {
+    if (resolved.error !== null) {
       return { error: resolved.error };
     }
-    textQuery = resolved.query;
+    textQuery = resolved.textQuery ?? undefined;
   }
   // Without any criterion the client lists the newest comments of all forums.
   const limit = tryInt32(input.limit);

@@ -1,5 +1,3 @@
-import { mongo } from 'mongoose';
-
 import {
   CommentTextQuery,
   type CommentTextQueryNode,
@@ -156,31 +154,5 @@ describe('CommentTextQuery', () => {
         CommentTextQuery.tryFromTexts(['adó'], true).query?.normalized,
       ),
     ).toBe('{"contains":"adó"}');
-  });
-
-  it('matches anywhere, not only the whole text', () => {
-    const filter = create(T('Autis')).toFilter();
-    const regex = filter['comment.message.raw'] as InstanceType<
-      typeof mongo.BSONRegExp
-    >;
-    // No ^/$ anchors: the text may appear anywhere, also inside a longer word ("autista").
-    expect(regex.pattern).toBe('autis');
-    expect(regex.options).toContain('i');
-    expect(new RegExp(regex.pattern, 'i').test('Szerintem ő AUTISTA.')).toBe(
-      true,
-    );
-  });
-
-  it('matches terms literally', () => {
-    const filter = create(And(T('a.b'), Not(T('c+')))).toFilter() as {
-      $and: Record<
-        string,
-        { $not?: InstanceType<typeof mongo.BSONRegExp> } & InstanceType<
-          typeof mongo.BSONRegExp
-        >
-      >[];
-    };
-    expect(filter.$and[0]['comment.message.raw'].pattern).toBe('a\\.b');
-    expect(filter.$and[1]['comment.message.raw'].$not?.pattern).toBe('c\\+');
   });
 });

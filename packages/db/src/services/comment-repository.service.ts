@@ -1,10 +1,10 @@
+import type { ChronologyCursor, CommentTextQuery } from '@ehog90/spect-common';
 import { Comment, Regoring } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { QueryFilter, Model, QueryOptions } from 'mongoose';
 
-import type { ChronologyCursor } from '../../../common/utils/chronology-cursor';
-import type { CommentTextQuery } from '../utils/comment-text-query';
+import { commentTextFilter } from '../utils/comment-text-filter';
 
 /** Matches the per-user compound index `{ comment.author.userId: 1, comment.time: -1, comment.disqusId: -1 }`. */
 const USER_TIME_DISQUS_INDEX_HINT = {
@@ -291,7 +291,7 @@ export class CommentRepositoryService {
     const { userIds, forumIds, textQuery, limit, before } = search;
     const userFilter = { 'comment.author.userId': { $in: userIds } };
     // The query is validated and normalised by CommentTextQuery.tryCreate before it gets here.
-    const textFilter = textQuery?.toFilter() ?? null;
+    const textFilter = textQuery ? commentTextFilter(textQuery) : null;
     let filter: QueryFilter<Comment>;
     if (textFilter === null && userIds.length > 0) {
       filter = userFilter;

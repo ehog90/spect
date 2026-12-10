@@ -1,6 +1,3 @@
-import { mongo } from 'mongoose';
-import * as z from 'zod';
-
 /**
  * One node of a boolean comment text query. Exactly one property is set: `{ contains: 'adó' }` matches comments
  * whose text contains it anywhere (not an exact match), `{ not: node }` negates a node, `{ and: [nodes] }`
@@ -13,38 +10,43 @@ export type CommentTextQueryNode = {
   or?: (CommentTextQueryNode | null)[] | null;
 };
 
-const CONTAINS_DESCRIPTION =
-  'Plain text the comment must contain: it matches when the text appears anywhere in the comment, case-insensitively, also inside a longer word (so a word stem matches its inflected forms). It is not an exact match and not a regular expression.';
-const NOT_DESCRIPTION =
-  'A node the comment must not match, for example { "contains": "nyugdíj" } for comments that do not contain that text.';
-const NODE_DESCRIPTION =
-  'A boolean comment text query node. Set exactly one of contains, not, and, or. A single { "contains": "..." } is a complete query.';
+/** Thrown by {@link readQueryNode} when the JSON is not a query object (the .NET deserializer's JsonException). */
+export class QueryJsonError extends Error {}
 
-/** The JSON schema of a query node, for the tool parameters and results. */
-export const CommentTextQueryNodeSchema: z.ZodType<CommentTextQueryNode> = z
-  .object({
-    contains: z.string().nullable().optional().describe(CONTAINS_DESCRIPTION),
-    get not() {
-      return CommentTextQueryNodeSchema.nullable()
-        .optional()
-        .describe(NOT_DESCRIPTION);
-    },
-    get and() {
-      return z
-        .array(CommentTextQueryNodeSchema)
-        .nullable()
-        .optional()
-        .describe('Nodes the comment must all match.');
-    },
-    get or() {
-      return z
-        .array(CommentTextQueryNodeSchema)
-        .nullable()
-        .optional()
-        .describe('Nodes of which the comment must match at least one.');
-    },
-  })
-  .describe(NODE_DESCRIPTION);
+/**
+ * Reads a query object from parsed JSON the way System.Text.Json deserialises `CommentTextQueryNode` (case-sensitive
+ * property names, unknown properties ignored, null for an absent value). A value of the wrong type throws
+ * {@link QueryJsonError}.
+ */
+export const readQueryNode = (value: unknown): CommentTextQueryNode | null => {
+  if (value === null) {
+    return null;
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new QueryJsonError('not an object');
+  }
+  const source = value as Record<string, unknown>;
+  const node: CommentTextQueryNode = {};
+  if ('contains' in source && source.contains !== null) {
+    if (typeof source.contains !== 'string') {
+      throw new QueryJsonError('contains is not a string');
+    }
+    node.contains = source.contains;
+  }
+  if ('not' in source && source.not !== null) {
+    node.not = readQueryNode(source.not);
+  }
+  for (const name of ['and', 'or'] as const) {
+    if (name in source && source[name] !== null) {
+      const items = source[name];
+      if (!Array.isArray(items)) {
+        throw new QueryJsonError(`${name} is not an array`);
+      }
+      node[name] = items.map((item) => readQueryNode(item));
+    }
+  }
+  return node;
+};
 
 export const forContains = (text: string): CommentTextQueryNode => ({
   contains: text,
@@ -59,7 +61,19 @@ export const forOr = (
   nodes: (CommentTextQueryNode | null)[],
 ): CommentTextQueryNode => ({ or: nodes });
 
-type Term = { kind: 'term'; text: string; negated: boolean };
+/** A term of a normalised query: a text the comment must (or, negated, must not) contain. */
+export type CommentTextTerm = { kind: 'term'; text: string; negated: boolean };
+type Term = CommentTextTerm;
+/** A group of a normalised query. */
+export type CommentTextGroup = {
+  kind: 'and' | 'or';
+  operands: CommentTextQueryTree[];
+};
+/**
+ * A normalised query: NOT only on the terms, groups flattened. Consumers that translate the query (the MongoDB
+ * filter of spect-db) switch on `kind`.
+ */
+export type CommentTextQueryTree = CommentTextTerm | CommentTextGroup;
 type And = { kind: 'and'; operands: Node[] };
 type Or = { kind: 'or'; operands: Node[] };
 /** Only in the raw tree; normalisation removes it. */
@@ -89,9 +103,6 @@ const equals = (a: Node, b: Node): boolean => {
   );
 };
 
-const escapeRegex = (text: string): string =>
-  text.replace(/[\\^$.|?*+()[\]{}\-#\s]/g, (c) => `\\${c}`);
-
 /**
  * A validated, normalised boolean text query over comment messages, built from a {@link CommentTextQueryNode}.
  *
@@ -115,6 +126,11 @@ export class CommentTextQuery {
 
   private constructor(private readonly root: Node) {
     this.description = describe(root, null);
+  }
+
+  /** The normalised tree, for translating the query (for example into a database filter). */
+  get tree(): CommentTextQueryTree {
+    return this.root as CommentTextQueryTree;
   }
 
   /** The normalised query as an object, in the {@link CommentTextQueryNode} shape. */
@@ -232,33 +248,7 @@ export class CommentTextQuery {
       terms.length === 1 ? terms[0] : matchAll ? forAnd(terms) : forOr(terms);
     return CommentTextQuery.tryCreate(node);
   }
-
-  /** The MongoDB filter on `comment.message.raw` for this query. */
-  toFilter(): Record<string, unknown> {
-    return toFilter(this.root);
-  }
 }
-
-const RAW = 'comment.message.raw';
-
-// Containment, not equality: no ^ or $ anchors, so it matches anywhere in the message. The text is matched
-// literally: every regular expression character is escaped.
-const toRegex = (text: string) => new mongo.BSONRegExp(escapeRegex(text), 'is');
-
-const toFilter = (node: Node): Record<string, unknown> => {
-  switch (node.kind) {
-    case 'term':
-      return node.negated
-        ? { [RAW]: { $not: toRegex(node.text) } }
-        : { [RAW]: toRegex(node.text) };
-    case 'and':
-      return { $and: node.operands.map(toFilter) };
-    case 'or':
-      return { $or: node.operands.map(toFilter) };
-    default:
-      throw new Error('The query is not normalised.');
-  }
-};
 
 const fromDto = (
   node: CommentTextQueryNode | null | undefined,

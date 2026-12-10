@@ -1,14 +1,12 @@
+import {
+  type CommentTextQueryNode,
+  type ResolvedSearch,
+  tryResolveSearch,
+} from '@ehog90/spect-common';
 import * as z from 'zod';
 
 import { ArgumentError } from '../../../common/errors/mcp-errors';
-import {
-  tryResolveSearch,
-  type ResolvedSearch,
-} from './comment-search-criteria';
-import {
-  type CommentTextQueryNode,
-  CommentTextQueryNodeSchema,
-} from './comment-text-query';
+import { CommentTextQueryNodeSchema } from '../dto/comment-text-query.schema';
 
 /** How the text query object works; shared by the comment search tools. */
 export const QUERY_SYNTAX =

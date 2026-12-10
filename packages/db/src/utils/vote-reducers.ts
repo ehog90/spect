@@ -1,4 +1,4 @@
-import { ordinal, utcDateTime, utcDateTimeOffset } from './dotnet-json';
+import { ordinal, utcDateTime, utcDateTimeOffset } from '@ehog90/spect-common';
 
 const HOUR_MS = 3_600_000;
 

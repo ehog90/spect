@@ -1,3 +1,4 @@
+import { parseVoteFilter, VoteRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
@@ -6,8 +7,6 @@ import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { readOnly } from '../../../common/utils/mcp-schema';
 import { resolveTimeRange } from '../../../common/utils/time-range';
 import * as schemas from '../dto/thread.schemas';
-import { parseVoteFilter } from '../utils/vote-reducers';
-import { VoteRepositoryService } from '../services/vote-repository.service';
 
 const MAX_COMMENT_LIMIT = 200;
 

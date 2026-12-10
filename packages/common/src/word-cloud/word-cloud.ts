@@ -77,7 +77,7 @@ const HUNGARIAN_SUFFIXES = [
 
 /** The trimmed non-empty lines of a word list, without # comments. */
 const readEntryLines = (name: string): string[] =>
-  readFileSync(join(__dirname, '..', 'assets', 'word-lists', name), 'utf8')
+  readFileSync(join(__dirname, 'word-lists', name), 'utf8')
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0 && !line.startsWith('#'));

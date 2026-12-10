@@ -1,11 +1,14 @@
+import { ChronologyCursor } from '@ehog90/spect-common';
 import { Comment, Thread } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, QueryFilter } from 'mongoose';
 
-import { ChronologyCursor } from '../../../common/utils/chronology-cursor';
-import { ChronologyRow } from '../dto/thread.dto';
-import { CommentRecord, ThreadRecord } from '../types/records';
+import type {
+  ChronologyRow,
+  CommentRecord,
+  ThreadRecord,
+} from '../types/records';
 
 /** The lists and searches never need the per-bucket stats or the search keys. */
 const THREAD_LIST_PROJECTION = { st: 0, sk: 0 };

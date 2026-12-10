@@ -1,8 +1,8 @@
+import { ForumRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
-import { ForumRepositoryService } from '../services/forum-repository.service';
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { listOf, listResult, readOnly } from '../../../common/utils/mcp-schema';
 import { toWatchedForumDto, WatchedForumDto } from '../dto/watched-forum.dto';

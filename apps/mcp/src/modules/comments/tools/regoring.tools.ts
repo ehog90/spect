@@ -1,10 +1,10 @@
+import { CommentRepositoryService } from '@ehog90/spect-db';
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { listOf, listResult, readOnly } from '../../../common/utils/mcp-schema';
 import { type SearchArgs, searchPage } from './comment.tools';
-import { CommentRepositoryService } from '../services/comment-repository.service';
 import {
   CommentDto,
   CommentSearchPage,

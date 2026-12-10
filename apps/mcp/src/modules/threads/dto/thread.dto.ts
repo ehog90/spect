@@ -1,7 +1,11 @@
-import { ChronologyCursor } from '../../../common/utils/chronology-cursor';
+import { ChronologyCursor, ordinal, utcDateTime } from '@ehog90/spect-common';
+import {
+  type ChronologyRow,
+  CommentRecord,
+  ThreadRecord,
+} from '@ehog90/spect-db';
+
 import { cleanCommentText } from '../utils/comment-text-cleaner';
-import { ordinal, utcDateTime } from '../utils/dotnet-json';
-import { CommentRecord, ThreadRecord } from '../types/records';
 
 export type ThreadDto = {
   threadId: string | null;
@@ -90,8 +94,6 @@ export const compactAuthors = (
 };
 
 /** A top-level comment with every reply below it ($graphLookup), one row of a thread page. */
-export type ChronologyRow = CommentRecord & { replies?: CommentRecord[] };
-
 export type ChronologyNode = {
   comment: CommentRecord;
   children: ChronologyNode[];
