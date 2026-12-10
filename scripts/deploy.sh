@@ -65,7 +65,13 @@ abort() {
     printf "\n\033[K%s\n" "$1"
     exit 1
 }
-trap 'abort "❌ Folyamat megszakítva!"' INT
+on_int() {
+    local NOTE=""
+    [ $RESTARTING -eq 1 ] && NOTE=$'\n⚠️ Az újraindítás közben történt: lehet, hogy egyes service-ek leállítva maradtak.'
+    send_telegram "❌ SPECT Deployment kézzel megszakítva (Ctrl+C).${NOTE}"
+    abort "❌ Folyamat megszakítva!"
+}
+trap on_int INT
 # TERM: egy újabb deployment kérte a leállást
 on_term() {
     [ $RESTARTING -eq 1 ] && return
