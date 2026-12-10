@@ -168,8 +168,8 @@ Build contexts:
 - NestJS services and the UI: the repo root, so the workspace packages can be copied in. `docker/nest.Dockerfile`
   copies only the app and `packages/`, builds the workspace packages first (so an app-only change keeps them
   cached), then installs and builds the app, and `pnpm deploy --prod` produces a production-only `node_modules`.
-  Each install takes only its filter's dependencies; the pnpm store and registry metadata are BuildKit cache
-  mounts, not image layers. The images run as the `node` user.
+  Each install takes only its filter's dependencies, with `--trust-lockfile` (the lockfile is verified locally
+  and in CI); the pnpm store is a BuildKit cache mount, not an image layer. The images run as the `node` user.
 - `scripts/deploy.sh` removes the replaced (dangling) images and build cache unused for 7 days after each deploy.
 
 The top-level `name` keeps the Compose project called `spect-backend`, as it was when the compose file lived in
