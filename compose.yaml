@@ -320,7 +320,7 @@ services:
 
   spect-redpanda:
     container_name: spect-redpanda
-    image: docker.redpanda.com/redpandadata/redpanda:v25.1.5
+    image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
     networks:
       - spect-broker
     volumes:
