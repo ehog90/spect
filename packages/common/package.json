@@ -35,8 +35,8 @@
     "copyfiles": "^2.4.1",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.2",
-    "rimraf": "^5.0.10",
-    "typescript": "^6.0.3",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2",
     "unplugin-swc": "^2.0.0",
     "vitest": "^5.1.2"
   }
