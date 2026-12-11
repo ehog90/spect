@@ -50,13 +50,13 @@
     "@swc/cli": "^0.8.2",
     "@swc/core": "1.15.18",
     "@types/cron": "^2.4.3",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.91.0",
-    "prettier": "^3.8.1",
-    "typescript": "^6.0.3",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
     "unplugin-swc": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "nx": {
     "targets": {

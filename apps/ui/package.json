@@ -95,7 +95,7 @@
     "replace": "^1.2.2",
     "storybook": "^11.0.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "webpack-bundle-analyzer": "^5.4.3"
   },
   "browser": {
