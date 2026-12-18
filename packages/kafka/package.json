@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@nestjs/common": "^12.6.3",
-    "@swc/core": "^1.16.30",
+    "@swc/core": "^1.16.31",
     "@types/node": "^26.6.11",
     "kafkajs": "^2.2.4",
     "oxlint": "^1.97.0",
