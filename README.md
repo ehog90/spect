@@ -119,6 +119,12 @@ cp .env.example .env  # then fill in the secrets you need
 
 Without mise, install the versions in `mise.toml` yourself (`npm i -g pnpm@12.28.0` for pnpm).
 
+On Windows, run everything inside WSL (Ubuntu) and install the .NET runtime's ICU dependency first, otherwise `mise run setup` fails with "Couldn't find a valid ICU package installed on the system":
+
+```sh
+sudo apt-get update && sudo apt-get install -y libicu-dev
+```
+
 The Go converter needs libvips locally (`brew install vips` on macOS, `libvips-dev` on Debian/Ubuntu); the
 Docker image installs it itself.
 
