@@ -7,6 +7,18 @@ import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
 import { map, Observable } from 'rxjs';
 
+/** The user-worker's moderation endpoints answer with the stored field names (`names`, `cn`), not as a `User`. */
+type UserWorkerUser = Omit<User, 'lastKnownNames' | 'customName'> & {
+   names?: { d?: string; u?: string };
+   cn?: string;
+};
+
+const fromUserWorker = ({ names, cn, ...user }: UserWorkerUser): User => ({
+   ...user,
+   lastKnownNames: { displayName: names?.d ?? '', userName: names?.u ?? '' },
+   customName: cn ?? null,
+});
+
 @Injectable({
    providedIn: 'root',
 })
@@ -25,34 +37,36 @@ export class UserDataService {
 
    public addCustomNameToUser(userId: string, customName: string): Observable<User> {
       return this.http
-         .put<User>(`/api/user-data/users/${userId}/custom-name`, {}, { params: { customName } })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .put<UserWorkerUser>(`/api/user-data/users/${userId}/custom-name`, {}, { params: { customName } })
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public addOtherNameToUser(userId: string, name: string): Observable<User> {
       return this.http
-         .put<User>(`/api/user-data/users/${userId}/other-names`, { name })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .put<UserWorkerUser>(`/api/user-data/users/${userId}/other-names`, { name })
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public removeOtherNameFromUser(userId: string, name: string): Observable<User> {
       return this.http
-         .delete<User>(`/api/user-data/users/${userId}/other-names`, { params: { name } })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .delete<UserWorkerUser>(`/api/user-data/users/${userId}/other-names`, { params: { name } })
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public addLabelToUser(userId: string, label: string): Observable<User> {
       return this.http
-         .put<User>(`/api/user-data/users/${userId}/label`, {}, { params: { label } })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .put<UserWorkerUser>(`/api/user-data/users/${userId}/label`, {}, { params: { label } })
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public blockUser(userId: string): Observable<User> {
-      return this.http.put<User>(`/api/user-data/users/${userId}/block`, {});
+      return this.http.put<UserWorkerUser>(`/api/user-data/users/${userId}/block`, {}).pipe(map(fromUserWorker));
    }
 
    public setDisqusBlock(userId: string, type: DisqusBlockType): Observable<User> {
-      return this.http.put<User>(`/api/user-data/users/${userId}/disqus-block`, {}, { params: { type } });
+      return this.http
+         .put<UserWorkerUser>(`/api/user-data/users/${userId}/disqus-block`, {}, { params: { type } })
+         .pipe(map(fromUserWorker));
    }
 
    public getUserData(
@@ -80,7 +94,7 @@ export class UserDataService {
       includeBenchmarkHistory = false,
    ): Observable<User[]> {
       return this.http
-         .get<User[]>(`/api/user-data/users/labels/${label}`, {
+         .get<UserWorkerUser[]>(`/api/user-data/users/labels/${label}`, {
             params: {
                excludedUserId,
                includeHourlyStat,
@@ -88,19 +102,22 @@ export class UserDataService {
                includeBenchmarkHistory,
             } as any,
          })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .pipe(
+            map((users) => users.map(fromUserWorker)),
+            defaultHttpErrorHandlingToastr(this.toastr),
+         );
    }
 
    public removeCustomNameFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<User>(`/api/user-data/users/${userId}/custom-name`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .delete<UserWorkerUser>(`/api/user-data/users/${userId}/custom-name`)
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public removeLabelFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<User>(`/api/user-data/users/${userId}/label`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+         .delete<UserWorkerUser>(`/api/user-data/users/${userId}/label`)
+         .pipe(map(fromUserWorker), defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public searchUser(keyword: string, limit = 100): Observable<User[]> {
@@ -144,11 +161,13 @@ export class UserDataService {
    }
 
    public unblockUser(userId: string): Observable<User> {
-      return this.http.delete<User>(`/api/user-data/users/${userId}/unblock`, {});
+      return this.http.delete<UserWorkerUser>(`/api/user-data/users/${userId}/unblock`).pipe(map(fromUserWorker));
    }
 
    public removeDisqusBlock(userId: string): Observable<User> {
-      return this.http.delete<User>(`/api/user-data/users/${userId}/disqus-block`);
+      return this.http
+         .delete<UserWorkerUser>(`/api/user-data/users/${userId}/disqus-block`)
+         .pipe(map(fromUserWorker));
    }
 
    public unwatchUser(userId: string): Observable<User> {
@@ -159,12 +178,13 @@ export class UserDataService {
       return this.http.put<User>(`/api/users/${userId}/watch`, {});
    }
 
+   // The API forwards these two to the user-worker and passes its answer through.
    public flagbotUser(userId: string): Observable<User> {
-      return this.http.put<User>(`/api/users/${userId}/flagbot`, {});
+      return this.http.put<UserWorkerUser>(`/api/users/${userId}/flagbot`, {}).pipe(map(fromUserWorker));
    }
 
    public unflagbotUser(userId: string): Observable<User> {
-      return this.http.delete<User>(`/api/users/${userId}/unflagbot`, {});
+      return this.http.delete<UserWorkerUser>(`/api/users/${userId}/unflagbot`).pipe(map(fromUserWorker));
    }
 
    // #endregion Public Methods (16)

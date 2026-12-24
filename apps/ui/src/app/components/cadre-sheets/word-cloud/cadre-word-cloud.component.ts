@@ -26,7 +26,7 @@ const sliderToDays = (position: number) =>
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
-/** Loaded lazily by the cadre sheet (`@defer (on viewport)`), so it only fetches once it is scrolled into view. */
+/** Loaded lazily by the cadre sheet (`@defer (on interaction)`), so it only fetches once it is asked for. */
 @Component({
    selector: 'regor-cadre-word-cloud',
    templateUrl: './cadre-word-cloud.component.html',

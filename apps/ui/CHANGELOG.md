@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24-1
+
+### Changed
+
+- Cadre sheet: the word cloud is no longer loaded on scrolling to it; the **Szófelhő betöltése** button loads it.
+
+### Fixed
+
+- Cadre sheet: it refreshes after a Spect block, Disqus block or flagbot change. The user-worker answers these with `names` / `cn`, which `UserDataService` now maps to `lastKnownNames` / `customName`; before, the success toast failed on the answer and the refresh never ran. The other profiles under a label get their names from the same mapping.
+
 ## 2026-12-02-1
 
 ### Changed

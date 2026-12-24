@@ -352,12 +352,19 @@
       }
    </section>
 
-   @defer (on viewport) {
+   @defer (on interaction(loadWordCloud)) {
       <regor-cadre-word-cloud [userId]="user.userId" />
-   } @placeholder {
+   } @loading {
       <section class="uf-section uf-sk-section" aria-hidden="true">
          <div class="uf-sk-section-head"></div>
          <div class="uf-sk-wordcloud"></div>
+      </section>
+   } @placeholder {
+      <section class="uf-section">
+         <h5 class="uf-section-title"><fa-icon icon="cloud" />Szófelhő</h5>
+         <div class="uf-actions">
+            <regor-ui-button #loadWordCloud [icon]="['fas', 'cloud']">Szófelhő betöltése</regor-ui-button>
+         </div>
       </section>
    }
 }
