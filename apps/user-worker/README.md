@@ -18,6 +18,10 @@ User worker microservice for SPECT. It's for maintaining the user data and for e
 $ pnpm install   # in the repo root: installs the whole workspace
 ```
 
+## Configuration
+
+Blocking and unblocking users on Disqus needs `REGOR_DISQUS_API_KEY`, `REGOR_DISQUS_API_SECRET` and `REGOR_DISQUS_ACCESS_TOKEN`. Docker Compose passes them in from `.env` next to `compose.yaml`; when running the worker outside Compose, set them in the shell. Without them, these calls fail.
+
 ## Running the app
 
 ```bash

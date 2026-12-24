@@ -193,6 +193,7 @@ Docker Compose and `scripts/deploy.sh` both read it.
 | --- | --- |
 | `ANTHROPIC_API_KEY` | `spect-chat` |
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | `spect-chat` through the Bifrost gateway (see the comments in `compose.yaml`) |
+| `REGOR_DISQUS_API_KEY`, `REGOR_DISQUS_API_SECRET`, `REGOR_DISQUS_ACCESS_TOKEN` | `spect-user-worker`: blocking and unblocking users on Disqus |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | deployment notifications |
 | `COMPOSE_PROJECT_NAME` | Compose project name (default `spect-backend`) |
 

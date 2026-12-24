@@ -1,7 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { lastValueFrom } from 'rxjs';
 
 type DisqusCredential = {
@@ -12,13 +10,30 @@ type DisqusCredential = {
 
 type DisqusActionResponse = { code: number; response: unknown };
 
+const missingCredentialMessage =
+  'Incomplete Disqus credential: set REGOR_DISQUS_API_KEY, REGOR_DISQUS_API_SECRET and REGOR_DISQUS_ACCESS_TOKEN';
+
 @Injectable()
-export class UserBlockerService {
+export class UserBlockerService implements OnModuleInit {
   private readonly logger = new Logger(UserBlockerService.name);
   private readonly disqusBaseUrl = 'http://disqus.com/api/3.0';
   private readonly requestTimeoutMs = 30_000;
+  private credential?: DisqusCredential;
 
   constructor(private readonly httpService: HttpService) {}
+
+  public onModuleInit(): void {
+    const {
+      REGOR_DISQUS_API_KEY: apiKey,
+      REGOR_DISQUS_ACCESS_TOKEN: accessToken,
+      REGOR_DISQUS_API_SECRET: secret,
+    } = process.env;
+    if (apiKey && accessToken && secret) {
+      this.credential = { apiKey, accessToken, secret };
+    } else {
+      this.logger.warn(missingCredentialMessage);
+    }
+  }
 
   /** Blocks the user on Disqus. Throws when Disqus doesn't confirm it. */
   public async blockUser(userId: string): Promise<void> {
@@ -33,7 +48,10 @@ export class UserBlockerService {
   }
 
   private async post(path: string, userId: string): Promise<void> {
-    const credential = this.loadCredential();
+    const { credential } = this;
+    if (!credential) {
+      throw new Error(missingCredentialMessage);
+    }
     const body = new URLSearchParams({
       api_key: credential.apiKey,
       api_secret: credential.secret,
@@ -55,19 +73,5 @@ export class UserBlockerService {
         `Disqus ${path} failed for ${userId}: ${JSON.stringify(response.data?.response)}`,
       );
     }
-  }
-
-  private loadCredential(): DisqusCredential {
-    const credential = JSON.parse(
-      readFileSync(
-        join(process.cwd(), 'src/config/disqus-credential.json'),
-        'utf8',
-      ),
-    ) as Partial<DisqusCredential>;
-    const { apiKey, accessToken, secret } = credential;
-    if (!apiKey || !accessToken || !secret) {
-      throw new Error('Incomplete Disqus credential in disqus-credential.json');
-    }
-    return { apiKey, accessToken, secret };
   }
 }

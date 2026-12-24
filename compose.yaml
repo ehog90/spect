@@ -188,6 +188,10 @@ services:
       - MONGO_HOST=spect-mongo
       - KAFKA_BROKERS=spect-redpanda:9092
       - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-user-worker}
+      # Disqus account that blocks and unblocks users (see .env.example).
+      - REGOR_DISQUS_API_KEY=${REGOR_DISQUS_API_KEY}
+      - REGOR_DISQUS_API_SECRET=${REGOR_DISQUS_API_SECRET}
+      - REGOR_DISQUS_ACCESS_TOKEN=${REGOR_DISQUS_ACCESS_TOKEN}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6525/health/ready"]
       interval: 10s
