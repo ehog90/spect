@@ -45,5 +45,6 @@
         "restore": true
       }
     }
-  ]
+  ],
+  "analytics": false
 }
