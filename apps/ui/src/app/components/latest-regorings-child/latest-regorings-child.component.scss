@@ -1,7 +1,21 @@
+:host {
+   display: block;
+}
+
 .lrc-toolbar {
    display: flex;
    justify-content: flex-end;
    margin: 0.75rem 0 0.9rem;
+}
+
+.lrc-loading ::ng-deep fa-icon svg {
+   animation: lrc-spin 0.8s linear infinite;
+}
+
+@keyframes lrc-spin {
+   to {
+      transform: rotate(360deg);
+   }
 }
 
 regor-ui-button {
@@ -14,16 +28,59 @@ regor-ui-button {
    }
 }
 
+// Phones: a floating action button within thumb reach instead of the toolbar.
 @media (max-width: 575.98px) {
-   .lrc-toolbar {
-      position: sticky;
-      top: 0.4rem;
-      z-index: 10;
-      margin-top: 0.4rem;
+   // Room to scroll the last item out from under the button.
+   :host {
+      padding-bottom: 4.5rem;
    }
 
+   .lrc-toolbar {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      z-index: 10;
+      margin: 0;
+
+      ::ng-deep .ui-btn,
+      ::ng-deep .ui-btn:hover:not(:disabled) {
+         justify-content: center;
+         width: 3.4rem;
+         height: 3.4rem;
+         padding: 0;
+         border: 0;
+         background: var(--bs-primary);
+         color: var(--bs-dark);
+         font-size: 1.25rem;
+         box-shadow:
+            0 0.7rem 1.5rem -0.5rem rgba(0, 0, 0, 0.6),
+            0 0.2rem 0.9rem -0.2rem rgba(var(--bs-primary-rgb), 0.45);
+      }
+
+      ::ng-deep .ui-btn:active:not(:disabled) {
+         transform: scale(0.9);
+      }
+
+      // Loading is shown by the spinning icon, so the button stays solid.
+      ::ng-deep .ui-btn:disabled {
+         opacity: 1;
+         cursor: progress;
+      }
+   }
+
+   // Visually hidden only: it remains the button's accessible name.
    .lrc-refresh-label {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lrc-loading ::ng-deep fa-icon svg {
+      animation: none;
    }
 }
 

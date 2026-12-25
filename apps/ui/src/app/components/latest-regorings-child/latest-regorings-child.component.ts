@@ -14,7 +14,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
 @Component({
    selector: 'regor-latest-regorings-child',
    template: `
-      <div class="lrc-toolbar">
+      <div class="lrc-toolbar" [class.lrc-loading]="streamMonitor().isActive">
          <regor-ui-button
             [icon]="['fas', 'arrows-rotate']"
             [disabled]="streamMonitor().isActive"
