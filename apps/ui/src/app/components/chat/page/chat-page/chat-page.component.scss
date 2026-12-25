@@ -373,7 +373,7 @@ $phone: 575.98px;
 // costs only what is in view. They keep the height they last had (`auto`), so the scrollbar does not jump; the newest
 // two always render, as they stream and get scrolled to.
 .msg:not(:nth-last-child(-n + 2)) {
-   content-visibility: auto;
+   @include skip-offscreen-rendering;
    contain-intrinsic-size: auto 18rem;
 }
 

@@ -100,6 +100,14 @@
    }
 }
 
+/// Skips layout and paint of off-screen elements, except in Safari: WebKit can leave them blank after a modal closes
+/// (the scroller's `overflow` flips back) until the next scroll. `-apple-system-body` only parses in WebKit.
+@mixin skip-offscreen-rendering {
+   @supports not (font: -apple-system-body) {
+      content-visibility: auto;
+   }
+}
+
 /// Small-screen breakpoint (replaces Bootstrap `media-breakpoint-down(sm)`).
 @mixin media-down-sm {
    @media (max-width: 575.98px) {

@@ -1,9 +1,10 @@
 @use '../../../styling/_variables/variables.nontheme' as *;
+@use '../../../styling/mixins';
 
 :host {
    display: block;
    margin-bottom: 0.6rem;
-   content-visibility: auto;
+   @include mixins.skip-offscreen-rendering;
    contain-intrinsic-size: auto 14rem;
 
    @media (max-width: 575.98px) {
