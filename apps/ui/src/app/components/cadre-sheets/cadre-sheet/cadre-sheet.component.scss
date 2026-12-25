@@ -6,9 +6,16 @@
    --uf-heatmap-height: 36rem;
    // Height of the last-comments link card, shared with its loading placeholder.
    --uf-comments-height: 3.6rem;
+   // Loading heights of the poster panel and the vote balance (its controls and its body), as they load.
+   --uf-poster-height: 8rem;
+   --uf-balance-controls: 9rem;
+   --uf-balance-height: 35rem;
 
    @media (max-width: 575.98px) {
       --uf-heatmap-height: 43rem;
+      --uf-poster-height: 16.5rem;
+      --uf-balance-controls: 13.5rem;
+      --uf-balance-height: 54rem;
    }
 }
 
@@ -489,17 +496,35 @@
    opacity: 0.7;
 }
 
-.uf-image-grid {
-   display: grid;
-   grid-template-columns: repeat(auto-fill, minmax(2.8rem, 1fr));
-   grid-template-rows: repeat(2, 2.8rem);
-   grid-auto-rows: 0;
-   gap: 0.25rem;
-   overflow: hidden;
-   border-radius: 0.5rem;
+// Deferred sections hold their loaded height until they scroll into view.
+.uf-benchmark-placeholder {
+   height: var(--benchmark-chart-height);
+}
 
-   regor-media-item {
-      cursor: pointer;
+.uf-balance-placeholder {
+   height: calc(var(--uf-balance-controls) + var(--uf-balance-height));
+}
+
+// Two rows of 2.8rem thumbnails and their gap.
+.uf-images-placeholder {
+   height: 5.85rem;
+}
+
+.uf-profile-placeholder {
+   height: 4.75rem;
+   margin-bottom: 0.4rem;
+}
+
+// Fingers need larger targets than the mouse.
+@media (pointer: coarse) {
+   .uf-icon-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+   }
+
+   .uf-chip-remove {
+      width: 2rem;
+      height: 2rem;
    }
 }
 
@@ -510,11 +535,11 @@
 .uf-sk-avatar,
 .uf-sk-line,
 .uf-sk-section-head,
+.uf-sk-poster,
 .uf-sk-comments,
 .uf-sk-heatmap,
 .uf-sk-benchmark,
-.uf-sk-wordcloud,
-.uf-sk-tile {
+.uf-sk-wordcloud {
    position: relative;
    overflow: hidden;
    isolation: isolate;
@@ -533,8 +558,13 @@
       );
       transform: translateX(-100%);
       animation: uf-shimmer 1.6s ease-in-out infinite;
-      will-change: transform;
    }
+}
+
+.uf-sk-poster {
+   height: var(--uf-poster-height);
+   border-radius: 0.9rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
 }
 
 .uf-sk-search {
@@ -627,11 +657,6 @@
    background: rgba(var(--bs-primary-rgb), 0.06);
 }
 
-.uf-sk-tile {
-   border-radius: 0.4rem;
-   background: rgba(var(--bs-primary-rgb), 0.14);
-}
-
 @keyframes uf-shimmer {
    to {
       transform: translateX(100%);
@@ -643,10 +668,11 @@
    .uf-sk-avatar,
    .uf-sk-line,
    .uf-sk-section-head,
+   .uf-sk-poster,
    .uf-sk-comments,
    .uf-sk-heatmap,
    .uf-sk-benchmark,
-   .uf-sk-tile {
+   .uf-sk-wordcloud {
       &::after {
          animation: none;
          display: none;

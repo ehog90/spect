@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-25-1
+
+### Added
+
+- Cadre sheet: **Szavazatmérleg**, the votes the user gave and received (the chat's vote balance, now the shared `regor-vote-balance-view`). It covers the last week by default; the period can be set from 6 hours to 31 days with a slider or a quick choice, and filtered to upvotes or downvotes.
+
+### Changed
+
+- Vote balance (cadre sheet and chat): upvotes are a lighter and downvotes a darker tone of the theme or avatar colour. Downvotes are striped in the vote timelines and in the balance bars.
+- Cadre sheet: the user and the heatmap's statistics come in one request; the benchmark chart, vote balance, images and label profiles load when scrolled to, and the closed data section renders when first opened.
+
+### Fixed
+
+- Cadre sheet: the images section and the loading skeleton keep their height, so the content below does not jump. Touch targets of the small buttons are larger.
+
 ## 2026-12-24-1
 
 ### Changed

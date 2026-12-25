@@ -1,0 +1,38 @@
+// Two rows of thumbnails; the loading and empty states take the same height.
+:host {
+   --cri-row: 2.8rem;
+   --cri-gap: 0.25rem;
+   --cri-height: calc(2 * var(--cri-row) + var(--cri-gap));
+
+   display: block;
+}
+
+.cri-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(var(--cri-row), 1fr));
+   grid-template-rows: repeat(2, var(--cri-row));
+   grid-auto-rows: 0;
+   gap: var(--cri-gap);
+   height: var(--cri-height);
+   overflow: hidden;
+   border-radius: 0.5rem;
+
+   regor-media-item {
+      cursor: pointer;
+   }
+}
+
+.cri-loading {
+   height: var(--cri-height);
+   border-radius: 0.5rem;
+}
+
+.cri-empty {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   height: var(--cri-height);
+   margin: 0;
+   font-weight: 600;
+   opacity: 0.7;
+}

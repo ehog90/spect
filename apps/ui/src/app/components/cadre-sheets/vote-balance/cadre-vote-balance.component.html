@@ -1,0 +1,72 @@
+<div class="cvb-head">
+   <span class="cvb-period">
+      Elmúlt <strong>{{ shownLabel() }}</strong>
+      <!-- Long windows can take the server many seconds. -->
+      @if (state().loading && state().data) {
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" role="status" aria-label="Betöltés" />
+      }
+   </span>
+   <regor-ui-segmented
+      class="cvb-filter"
+      ariaLabel="Szavazat iránya"
+      [options]="filterOptions"
+      [selected]="filter()"
+      (selectedChange)="filter.set($event)"
+   />
+</div>
+
+<regor-range-selector
+   class="cvb-slider"
+   ariaLabel="Időszak hossza"
+   [ariaValueText]="shownLabel()"
+   [value]="step()"
+   [min]="0"
+   [max]="lastStep"
+   [commitOnRelease]="true"
+   (rangeChangedDirty)="slide($event)"
+   (valueChange)="setStep($event)"
+/>
+
+<div class="cvb-presets" role="group" aria-label="Gyors időszakok">
+   @for (preset of presets; track preset.hours) {
+      <button
+         type="button"
+         class="cvb-chip"
+         [class.is-active]="shownHours() === preset.hours"
+         [attr.aria-pressed]="shownHours() === preset.hours"
+         (click)="setHours(preset.hours)"
+      >
+         {{ preset.label }}
+      </button>
+   }
+</div>
+
+<p class="cuv-hint cvb-hint">
+   <fa-icon [icon]="['fas', 'circle-info']" />A kommentek írási ideje alapján
+</p>
+
+@let current = state();
+<div class="cvb-body" [class.is-stale]="current.loading && current.data" [attr.aria-busy]="current.loading">
+   @if (current.data; as data) {
+      @if (empty()) {
+         <p class="cuv-empty cvb-message">
+            <fa-icon [icon]="['fas', 'box-open']" />Nincs szavazat ebben az időszakban
+         </p>
+      } @else {
+         <regor-vote-balance-view
+            [data]="data"
+            [vote]="data.vote"
+            [accent]="accent()"
+            [partnerLimit]="partnerLimit"
+            (openUser)="openUser.emit($event)"
+         />
+      }
+   } @else if (current.failed) {
+      <p class="cuv-empty cuv-error cvb-message">
+         <fa-icon [icon]="['fas', 'triangle-exclamation']" />Nem sikerült betölteni a szavazatokat.
+         <button type="button" class="cuv-btn" (click)="retry()">Újra</button>
+      </p>
+   } @else {
+      <div class="shimmer cvb-skeleton" role="status" aria-label="Szavazatmérleg betöltése"></div>
+   }
+</div>

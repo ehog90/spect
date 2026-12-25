@@ -12,6 +12,10 @@
       </div>
       <div class="uf-section uf-sk-section">
          <div class="uf-sk-section-head"></div>
+         <div class="uf-sk-poster"></div>
+      </div>
+      <div class="uf-section uf-sk-section">
+         <div class="uf-sk-section-head"></div>
          <div class="uf-sk-comments"></div>
       </div>
       <div class="uf-section uf-sk-section">
@@ -21,14 +25,6 @@
       <div class="uf-section uf-sk-section uf-benchmark">
          <div class="uf-sk-section-head"></div>
          <div class="uf-sk-benchmark"></div>
-      </div>
-      <div class="uf-section uf-sk-section">
-         <div class="uf-sk-section-head"></div>
-         <div class="uf-image-grid">
-            @for (_ of skeletonTiles; track $index) {
-               <div class="uf-sk-tile"></div>
-            }
-         </div>
       </div>
    </div>
 }
@@ -62,7 +58,7 @@
       <div class="uf-heatmap">
          <regor-heatmap
             [userId]="user.userId"
-            [activity]="heatmapTab() === 'label' ? labelActivity() : null"
+            [activity]="heatmapTab() === 'label' ? labelActivity() : userActivity()"
             [animations]="false"
             [scopes]="heatmapScopes()"
             [scope]="heatmapTab()"
@@ -86,85 +82,98 @@
          }
       </h5>
       @if ((user.benchmarkHistory?.length ?? 0) > 1) {
-         <regor-benchmark-chart
-            [benchmarkHistory]="user.benchmarkHistory"
-            [accent]="sheetPalette()?.light ?? null"
-         />
+         @defer (on viewport) {
+            <regor-benchmark-chart
+               [benchmarkHistory]="user.benchmarkHistory"
+               [accent]="sheetPalette()?.light ?? null"
+            />
+         } @placeholder {
+            <div class="uf-benchmark-placeholder" aria-hidden="true"></div>
+         }
       } @else {
          <p class="uf-benchmark-empty">Még nincs elég adat az elfogadottság alakulásának megjelenítéséhez.</p>
       }
    </section>
 
-   @if (recentImages().length > 0) {
-      <section class="uf-section">
-         <h5 class="uf-section-title"><fa-icon icon="images" />Legutolsó képek</h5>
-         <div class="uf-image-grid">
-            @for (image of recentImages(); track image.name) {
-               <regor-media-item
-                  [savedMedia]="image"
-                  [hideDetails]="true"
-                  (displayAction)="openImage($event)"
-               />
-            }
-         </div>
-      </section>
-   }
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="scale-balanced" />Szavazatmérleg</h5>
+      @defer (on viewport) {
+         <regor-cadre-vote-balance
+            [userId]="user.userId"
+            [accent]="sheetPalette()?.light ?? null"
+            (openUser)="openUserSheet($event)"
+         />
+      } @placeholder {
+         <div class="uf-balance-placeholder" aria-hidden="true"></div>
+      }
+   </section>
+
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="images" />Legutolsó képek</h5>
+      @defer (on viewport) {
+         <regor-cadre-recent-images [userId]="user.userId" />
+      } @placeholder {
+         <div class="uf-images-placeholder" aria-hidden="true"></div>
+      }
+   </section>
 
    <details class="uf-section uf-details">
-      <summary class="uf-section-title">
+      <summary class="uf-section-title" (click)="detailsRequested.set(true)">
          <fa-icon icon="id-card" />
          <span>Adatok, ismert nicknevek</span>
          <span class="uf-chevron" aria-hidden="true"></span>
       </summary>
-      <div class="uf-data">
-         <div class="uf-row">
-            <span class="uf-label">Disqus azonosító</span>
-            <span class="uf-value">
-               <regor-ui-button
-                  size="sm"
-                  [icon]="['fas', idVisible() ? 'eye-slash' : 'eye']"
-                  (click)="idVisible.set(!idVisible())"
-               >
-                  {{ idVisible() ? 'Elrejtés' : 'Mutatás' }}
-               </regor-ui-button>
-               @if (idVisible()) {
-                  <span>{{ user.userId }}</span>
-               }
-            </span>
-         </div>
-         <div class="uf-row">
-            <span class="uf-label">Regisztrált</span>
-            <span class="uf-value">{{ user.joinDate | date: 'yyyy-MM-dd HH:mm' }}</span>
-         </div>
-         <div class="uf-row">
-            <span class="uf-label">Utolsó észlelt tevékenység</span>
-            <span class="uf-value">{{ user.lastSeen | date: 'yyyy-MM-dd HH:mm' }}</span>
-         </div>
+      @if (detailsRequested()) {
+         <div class="uf-data">
+            <div class="uf-row">
+               <span class="uf-label">Disqus azonosító</span>
+               <span class="uf-value">
+                  <regor-ui-button
+                     size="sm"
+                     [icon]="['fas', idVisible() ? 'eye-slash' : 'eye']"
+                     (click)="idVisible.set(!idVisible())"
+                  >
+                     {{ idVisible() ? 'Elrejtés' : 'Mutatás' }}
+                  </regor-ui-button>
+                  @if (idVisible()) {
+                     <span>{{ user.userId }}</span>
+                  }
+               </span>
+            </div>
+            <div class="uf-row">
+               <span class="uf-label">Regisztrált</span>
+               <span class="uf-value">{{ user.joinDate | date: 'yyyy-MM-dd HH:mm' }}</span>
+            </div>
+            <div class="uf-row">
+               <span class="uf-label">Utolsó észlelt tevékenység</span>
+               <span class="uf-value">{{ user.lastSeen | date: 'yyyy-MM-dd HH:mm' }}</span>
+            </div>
 
-         <h6 class="uf-subtitle">Kommentszekciónkénti tevékenység</h6>
-         <div class="uf-forum-activity">
-            @for (byForum of user.activityByForum | keyvalue; track byForum.key) {
-               @let forum = forumData()[byForum.key];
-               <div
-                  class="uf-forum-block"
-                  [style.--uf-tint]="forum?.visualData?.backgroundColor"
-                  [style.--uf-fg]="forum?.visualData?.foregroundColor"
-               >
-                  <div class="uf-forum-label">
-                     <regor-forum-glyph [forumId]="byForum.key" [showFallback]="true" />
-                     <span>{{ forum?.name ?? byForum.key }}</span>
+            <h6 class="uf-subtitle">Kommentszekciónkénti tevékenység</h6>
+            <div class="uf-forum-activity">
+               @for (byForum of user.activityByForum | keyvalue; track byForum.key) {
+                  @let forum = forumData()[byForum.key];
+                  <div
+                     class="uf-forum-block"
+                     [style.--uf-tint]="forum?.visualData?.backgroundColor"
+                     [style.--uf-fg]="forum?.visualData?.foregroundColor"
+                  >
+                     <div class="uf-forum-label">
+                        <regor-forum-glyph [forumId]="byForum.key" [showFallback]="true" />
+                        <span>{{ forum?.name ?? byForum.key }}</span>
+                     </div>
+                     <div class="uf-forum-entries">
+                        @for (entry of byForum.value; track $index) {
+                           <span class="uf-entry-display">{{ entry.displayName }}</span>
+                           <span class="uf-entry-count">{{ entry.count }}&times;</span>
+                           <span class="uf-entry-date">{{ entry.lastActivity | date: 'MM-dd HH:mm' }}</span>
+                        }
+                     </div>
                   </div>
-                  <div class="uf-forum-entries">
-                     @for (entry of byForum.value; track $index) {
-                        <span class="uf-entry-display">{{ entry.displayName }}</span>
-                        <span class="uf-entry-count">{{ entry.count }}&times;</span>
-                        <span class="uf-entry-date">{{ entry.lastActivity | date: 'MM-dd HH:mm' }}</span>
-                     }
-                  </div>
-               </div>
-            }
+               }
+            </div>
          </div>
-      </div>
+      }
    </details>
 
    <section class="uf-section">
@@ -337,17 +346,21 @@
       @if (labelStreamMonitor().isActive) {
          <div class="shimmer" aria-hidden="true"></div>
       } @else {
-         @let profiles = profilesUnderLabel();
+         @let profiles = labelProfiles();
          @if (user.label && profiles?.length === 0) {
             <p class="uf-empty">Nincs másik társított profil a címke mögött.</p>
          }
          @for (profile of profiles; track profile.userId) {
-            <regor-user-result
-               [hideProps]="true"
-               [user]="mapUser(profile)"
-               [extraContent]="false"
-               [showStatsButton]="true"
-            />
+            @defer (on viewport) {
+               <regor-user-result
+                  [hideProps]="true"
+                  [user]="profile"
+                  [extraContent]="false"
+                  [showStatsButton]="true"
+               />
+            } @placeholder {
+               <div class="uf-profile-placeholder" aria-hidden="true"></div>
+            }
          }
       }
    </section>

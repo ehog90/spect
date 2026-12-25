@@ -1,0 +1,105 @@
+@use '../../chat/shared/chat-block' as *;
+
+// The sheet section around the shared vote balance view: it provides the tokens and the `cuv` container.
+:host {
+   @include block-tokens;
+   container: cuv / inline-size;
+   display: block;
+}
+
+.cvb-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+}
+
+.cvb-period {
+   font-size: 0.9rem;
+   font-weight: 600;
+
+   strong {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+   }
+}
+
+.cvb-slider {
+   --rs-thumb-size: 1.4rem;
+
+   margin-top: 0.5rem;
+}
+
+.cvb-presets {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.35rem;
+   margin-top: 0.4rem;
+}
+
+.cvb-chip {
+   @include pill-btn;
+
+   justify-content: center;
+   font-variant-numeric: tabular-nums;
+
+   &.is-active {
+      border-color: var(--bs-primary);
+      background: var(--bs-primary);
+      color: var(--bs-dark);
+   }
+}
+
+.cvb-hint {
+   margin: 0.55rem 0 0.7rem;
+}
+
+.cvb-body {
+   min-width: 0;
+   transition: opacity 0.2s ease;
+
+   // The previous window while the next one loads.
+   &.is-stale {
+      opacity: 0.45;
+      pointer-events: none;
+   }
+}
+
+// `--uf-balance-height` is the sheet's placeholder height, so loading does not move the content below.
+.cvb-skeleton {
+   height: var(--uf-balance-height, 30rem);
+   border-radius: 0.95rem;
+}
+
+.cvb-message {
+   justify-content: center;
+   min-height: 10rem;
+}
+
+// Phones: the presets fill even rows and the direction filter the full width.
+@media (max-width: 575.98px) {
+   .cvb-presets {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+   }
+
+   .cvb-chip {
+      padding: 0 0.2rem;
+   }
+
+   .cvb-filter {
+      display: flex;
+      width: 100%;
+
+      ::ng-deep .ui-segmented {
+         width: 100%;
+      }
+
+      ::ng-deep .ui-segmented-btn {
+         flex: 1 1 0;
+         justify-content: center;
+         min-height: 2.2rem;
+      }
+   }
+}

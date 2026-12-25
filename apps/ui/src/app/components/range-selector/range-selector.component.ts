@@ -45,6 +45,7 @@ let nextRangeSelectorId = 0;
             [value]="dirtyValue()"
             [style.--rs-fill]="fillRatio()"
             [attr.aria-label]="ariaLabel() || null"
+            [attr.aria-valuetext]="ariaValueText() || null"
             [attr.aria-labelledby]="
                !ariaLabel() && (textTemplateStable() || textTemplateDirty()) ? labelId : null
             "
@@ -81,6 +82,8 @@ export class RangeSelectorComponent {
    readonly throttling = input(500);
    readonly commitOnRelease = input(false);
    readonly ariaLabel = input<string>();
+   /** Spoken instead of the raw number, when the steps stand for something else. */
+   readonly ariaValueText = input<string>();
    readonly textTemplateStable = input<TemplateRef<RangeSelectorStableContext>>();
    readonly textTemplateDirty = input<TemplateRef<RangeSelectorDirtyContext>>();
 

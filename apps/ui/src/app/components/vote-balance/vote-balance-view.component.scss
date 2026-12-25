@@ -1,6 +1,13 @@
-@use '../chat-vote' as *;
+@use '../chat/blocks/votes/chat-vote' as *;
 
-// The balance card's own parts; the frame, tiles and timeline come from chat-vote-card.scss.
+// The balance view's own parts; the tiles and timeline come from chat-vote-card.scss.
+
+:host {
+   display: flex;
+   flex-direction: column;
+   gap: 0.9rem;
+   min-width: 0;
+}
 
 // #region Sides
 
@@ -212,8 +219,10 @@
    background: var(--cuv-up);
 }
 
-.cub-fill-down {
-   background: var(--cuv-down);
+// Downvotes are striped, as in the timeline.
+.cub-fill-down,
+.cuv-ratio .cuv-ratio-down {
+   background: repeating-linear-gradient(135deg, var(--cuv-down) 0 3px, transparent 3px 5px);
 }
 
 .cub-more {

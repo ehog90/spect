@@ -219,6 +219,36 @@ export type VotePartner = {
    receivedDownvotes: number;
 };
 
+/** A vote balance being loaded; `data` is the last loaded one. */
+export type VoteBalanceState = {
+   data: UserVoteBalance | null;
+   loading: boolean;
+   failed: boolean;
+};
+
+/** The tones a vote balance draws up- and downvotes with; the soft ones are for received votes. */
+export type VoteShades = {
+   up: string;
+   down: string;
+   upSoft: string;
+   downSoft: string;
+};
+
+/** A quick choice of a look-back window. */
+export type VoteWindowPreset = {
+   hours: number;
+   label: string;
+};
+
+/** One of the two columns of a vote balance view. */
+export type VoteBalanceSideView = {
+   key: 'given' | 'received';
+   label: string;
+   icon: 'paper-plane' | 'inbox';
+   data: VoteBalanceSide;
+   people: string;
+};
+
 export type VoteBalanceBucket = {
    start: string;
    givenUpvotes: number;
@@ -255,6 +285,8 @@ export type VoteTimelineSeries = {
    name: string;
    color: string;
    below: boolean;
+   /** Drawn with diagonal stripes (downvotes). */
+   striped?: boolean;
    values: number[];
 };
 

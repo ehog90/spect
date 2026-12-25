@@ -1,8 +1,11 @@
+// Registers pattern fills on the Highcharts instance angular-highcharts uses (see interaction-chart).
+import 'highcharts/esm/modules/pattern-fill.src.js';
+
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { baseAreaChartOptions, renderTooltipCard } from '@app/helpers/area-chart.helper';
 import type { AngularChartOptions } from '@app/types/chart.type';
-import type { VoteBalanceBucket, VoteBucket, VoteTimelineSeries } from '@app/types/vote.type';
+import type { VoteBalanceBucket, VoteBucket, VoteShades, VoteTimelineSeries } from '@app/types/vote.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
@@ -11,9 +14,6 @@ const PRIMARY_COLOR_FALLBACK = '#ff9d00';
 /** Green and red mid-tones that read on both themes; direction is also told by position and ▲ / ▼. */
 export const VOTE_UP_COLOR = '#2fb67c';
 export const VOTE_DOWN_COLOR = '#e5484d';
-/** Received votes of a balance: the same hues, lighter, so they pair with the given ones. */
-const VOTE_UP_SOFT_COLOR = 'rgba(47, 182, 124, 0.5)';
-const VOTE_DOWN_SOFT_COLOR = 'rgba(229, 72, 77, 0.5)';
 const HOUR_MS = 60 * 60 * 1000;
 
 const hourFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
@@ -26,6 +26,18 @@ const hourTitleFormat = new Intl.DateTimeFormat('hu-HU', {
 });
 const dayTitleFormat = new Intl.DateTimeFormat('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
 const countFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
+
+/** Diagonal stripes in the series colour: downvotes differ from upvotes by more than their shade. */
+function stripes(color: string): Highcharts.PatternObject {
+   return {
+      pattern: {
+         path: { d: 'M 0 6 L 6 0 M -1.5 1.5 L 1.5 -1.5 M 4.5 7.5 L 7.5 4.5', strokeWidth: 3 },
+         width: 6,
+         height: 6,
+         color,
+      },
+   };
+}
 
 /** Series of a `userVotes` / `userVotesReceived` timeline: upvotes above the axis, downvotes below it. */
 export function bucketSeries(
@@ -49,6 +61,7 @@ export function bucketSeries(
               name: '▼ Downvote',
               color: VOTE_DOWN_COLOR,
               below: true,
+              striped: true,
               values: timeline.map((b) => b.downvotes),
            }
          : null,
@@ -60,13 +73,14 @@ export function balanceSeries(
    timeline: VoteBalanceBucket[],
    showUp: boolean,
    showDown: boolean,
+   shades: VoteShades,
 ): VoteTimelineSeries[] {
    const series: VoteTimelineSeries[] = [];
    if (showUp) {
       series.push({
          id: 'given-up',
          name: 'Adott ▲',
-         color: VOTE_UP_COLOR,
+         color: shades.up,
          below: false,
          values: timeline.map((b) => b.givenUpvotes),
       });
@@ -75,8 +89,9 @@ export function balanceSeries(
       series.push({
          id: 'given-down',
          name: 'Adott ▼',
-         color: VOTE_DOWN_COLOR,
+         color: shades.down,
          below: false,
+         striped: true,
          values: timeline.map((b) => b.givenDownvotes),
       });
    }
@@ -84,7 +99,7 @@ export function balanceSeries(
       series.push({
          id: 'received-up',
          name: 'Kapott ▲',
-         color: VOTE_UP_SOFT_COLOR,
+         color: shades.upSoft,
          below: true,
          values: timeline.map((b) => b.receivedUpvotes),
       });
@@ -93,8 +108,9 @@ export function balanceSeries(
       series.push({
          id: 'received-down',
          name: 'Kapott ▼',
-         color: VOTE_DOWN_SOFT_COLOR,
+         color: shades.downSoft,
          below: true,
+         striped: true,
          values: timeline.map((b) => b.receivedDownvotes),
       });
    }
@@ -131,6 +147,8 @@ export class ChatVoteTimelineComponent {
    /** One value per bucket in each series. */
    public readonly series = input.required<VoteTimelineSeries[]>();
    public readonly bucketHours = input.required<1 | 24>();
+   /** Colour of the labels; the theme primary without it. */
+   public readonly accent = input<string | null>(null);
 
    // Colours are read from CSS variables, so a theme change rebuilds the chart.
    private readonly themeTick = signal(0);
@@ -145,7 +163,7 @@ export class ChatVoteTimelineComponent {
 
    public readonly chart = computed(() => {
       this.themeTick();
-      return this.createChart(this.starts(), this.series(), this.bucketHours());
+      return this.createChart(this.starts(), this.series(), this.bucketHours(), this.accent());
    });
 
    constructor() {
@@ -154,10 +172,15 @@ export class ChatVoteTimelineComponent {
          .subscribe(() => this.themeTick.update((tick) => tick + 1));
    }
 
-   private createChart(starts: string[], lines: VoteTimelineSeries[], bucketHours: 1 | 24): Chart {
+   private createChart(
+      starts: string[],
+      lines: VoteTimelineSeries[],
+      bucketHours: 1 | 24,
+      accent: string | null,
+   ): Chart {
       const colors = this.themeService.colors;
       const primary = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
-      const mainColor = primary || PRIMARY_COLOR_FALLBACK;
+      const mainColor = accent || primary || PRIMARY_COLOR_FALLBACK;
       const labelStyle = { color: mainColor, fontSize: '10px', opacity: 0.75 };
       const base = baseAreaChartOptions(mainColor, colors.backgroundColor);
       const range = bucketHours * HOUR_MS;
@@ -171,7 +194,7 @@ export class ChatVoteTimelineComponent {
          type: 'column',
          id: line.id,
          name: line.name,
-         color: line.color,
+         color: line.striped ? stripes(line.color) : line.color,
          borderRadius: { radius: 3, where: 'end' },
          data: xs.map((x, index) => {
             const value = line.values[index] ?? 0;

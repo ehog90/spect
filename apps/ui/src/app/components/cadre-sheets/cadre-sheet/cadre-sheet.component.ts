@@ -2,8 +2,6 @@ import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
 import {
    Component,
    DestroyRef,
-   ElementRef,
-   afterNextRender,
    computed,
    effect,
    inject,
@@ -15,7 +13,6 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WatchedForum } from '@app/types/forum.type';
-import { Media } from '@app/types/media.type';
 import { DisqusBlockType, User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { RegorModalRef } from '@app/overlays/modal-ref';
@@ -27,18 +24,17 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { MediaDataService } from '@services/data/media-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastService } from '@services/toast.service';
 import { EMPTY, Observable, Subscription, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
-import { MediaItemComponent } from '../../media/media-item/media-item.component';
-import { MediaModalViewComponent } from '../../media/media-modal-view/media-modal-view.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
+import { CadreRecentImagesComponent } from '../recent-images/cadre-recent-images.component';
+import { CadreVoteBalanceComponent } from '../vote-balance/cadre-vote-balance.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
 import { UserHeaderComponent } from '../user-header/user-header.component';
 import { CadrePosterPanelComponent } from '../poster-panel/cadre-poster-panel.component';
@@ -64,7 +60,8 @@ import { CadreWordCloudComponent } from '../word-cloud/cadre-word-cloud.componen
       HeatmapComponent,
       BenchmarkChartComponent,
       ReputationPipe,
-      MediaItemComponent,
+      CadreRecentImagesComponent,
+      CadreVoteBalanceComponent,
       ForumGlyphComponent,
       RouterLink,
       FormsModule,
@@ -79,7 +76,6 @@ import { CadreWordCloudComponent } from '../word-cloud/cadre-word-cloud.componen
 export class CadreSheetComponent {
    private readonly userManagementService = inject(UserManagementService);
    private readonly backendService = inject(BackendService);
-   private readonly mediaDataService = inject(MediaDataService);
    private readonly userDataService = inject(UserDataService);
    private readonly essentialDataService = inject(EssentialDataService);
    private readonly modalWindowService = inject(ModalWindowService);
@@ -87,7 +83,6 @@ export class CadreSheetComponent {
    private readonly toastrService = inject(ToastService);
    private readonly store = inject(Store);
    private readonly destroyRef = inject(DestroyRef);
-   private readonly elementRef = inject(ElementRef);
 
    private readonly routeUserId = toSignal(
       inject(ActivatedRoute).params.pipe(map((params) => (params['userId'] as string | undefined) ?? null)),
@@ -133,6 +128,19 @@ export class CadreSheetComponent {
    public readonly forumData = signal<Record<string, WatchedForum>>({});
    public readonly labelActivity = signal<UserActivity | null>(null);
    public readonly profilesUnderLabel = signal<User[] | null>(null);
+   /** Mapped once per load: a new object on every change detection would reload each profile card. */
+   protected readonly labelProfiles = computed<UserNameWithId[] | null>(
+      () =>
+         this.profilesUnderLabel()?.map((user) => ({
+            userId: user.userId,
+            ...user.lastKnownNames,
+            customName: user.customName,
+         })) ?? null,
+   );
+   /** Set only by a full load, so the heatmap keeps its forum filter when an action updates the user. */
+   protected readonly userActivity = signal<UserActivity | null>(null);
+   /** The closed details section is not rendered until first opened. */
+   protected readonly detailsRequested = signal(false);
    public readonly heatmapTab = signal<'user' | 'label'>('user');
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
@@ -147,9 +155,6 @@ export class CadreSheetComponent {
       const draft = this.labelDraft()?.trim() ?? '';
       return draft.length > 0 && draft !== (this.userStatus()?.label ?? '');
    });
-   public readonly recentImages = signal<Media[]>([]);
-   protected readonly skeletonTiles = Array.from<void>({ length: 40 });
-   private readonly imageCount = signal(0);
    private labelSubscription: Subscription | null = null;
 
    constructor() {
@@ -172,56 +177,6 @@ export class CadreSheetComponent {
             takeUntilDestroyed(),
          )
          .subscribe();
-
-      let lastUserId: string | null = null;
-      toObservable(computed(() => ({ userId: this.currentUserId(), count: this.imageCount() })))
-         .pipe(
-            filter(({ userId, count }) => !!userId && count > 0),
-            distinctUntilChanged((a, b) => a.userId === b.userId && a.count === b.count),
-            tap(({ userId, count }) => {
-               if (userId !== lastUserId) {
-                  this.recentImages.set([]);
-                  lastUserId = userId;
-               } else {
-                  const current = this.recentImages();
-                  if (current.length > count) {
-                     this.recentImages.set(current.slice(0, count));
-                  }
-               }
-            }),
-            filter(({ count }) => this.recentImages().length < count),
-            switchMap(({ userId, count }) =>
-               this.mediaDataService.getSavedMediaByUserIdStream(userId!, 'ALL', 'ALL', count).pipe(
-                  scan((acc: Media[], item: Media) => [...acc, item], []),
-                  tap((images) => this.recentImages.set(images)),
-                  catchError(() => EMPTY),
-               ),
-            ),
-            takeUntilDestroyed(),
-         )
-         .subscribe();
-
-      afterNextRender(() => {
-         const el = this.elementRef.nativeElement as HTMLElement;
-         const minColPx = 2.8 * 16;
-         const gapPx = 0.25 * 16;
-         let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-         const measure = () => {
-            if (debounceTimer) clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-               const cols = Math.max(1, Math.floor((el.clientWidth + gapPx) / (minColPx + gapPx)));
-               this.imageCount.set(cols * 2);
-               debounceTimer = null;
-            }, 200);
-         };
-         measure();
-         const observer = new ResizeObserver(measure);
-         observer.observe(el);
-         this.destroyRef.onDestroy(() => {
-            if (debounceTimer) clearTimeout(debounceTimer);
-            observer.disconnect();
-         });
-      });
    }
 
    public blockUser() {
@@ -248,14 +203,13 @@ export class CadreSheetComponent {
       this.runAction((id) => this.userManagementService.unFlagbotUser(id));
    }
 
-   public openImage(media: Media): void {
-      const modal = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
-         MediaModalViewComponent,
-         {},
-         'xl',
-         'Kép',
+   public openUserSheet(userId: string): void {
+      this.modalWindowService.showModalWindow(
+         CadreSheetComponent,
+         { displayedInDialog: true, userId },
+         'side',
+         'Káderlap',
       );
-      modal.setMedia(media, this.recentImages());
    }
 
    public async openLastComments() {
@@ -278,10 +232,6 @@ export class CadreSheetComponent {
       if (user) {
          this.backendService.downloadFiles(user.userId);
       }
-   }
-
-   public mapUser(user: User): UserNameWithId {
-      return { userId: user.userId, ...user.lastKnownNames, customName: user.customName };
    }
 
    public removeCustomName() {
@@ -398,7 +348,8 @@ export class CadreSheetComponent {
    private load(userId: string): Observable<unknown> {
       return forkJoin([
          this.essentialDataService.getWatchedForums(),
-         this.userDataService.getUserData(userId, false, true, true),
+         // With the hourly statistics, so the heatmap does not request the whole user a second time.
+         this.userDataService.getUserData(userId, true, true, true),
       ]).pipe(
          monitorSignal(this.mainStreamMonitor),
          tap(([watchedForums, user]) => this.apply(watchedForums, user)),
@@ -433,6 +384,8 @@ export class CadreSheetComponent {
 
    private apply(watchedForums: WatchedForum[], user: User) {
       this.userStatus.set(user);
+      this.userActivity.set(user.hourlyStatistics ?? null);
+      this.detailsRequested.set(false);
       this.customNameDraft.set(user.customName);
       this.otherNameDraft.set('');
       this.labelDraft.set(user.label);
