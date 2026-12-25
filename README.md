@@ -215,7 +215,9 @@ What it does:
 3. `docker compose build` of every image. Unchanged services are cache hits and keep their image ID; a change
    rebuilds exactly the images whose Dockerfile copies the changed files (a change in `packages/entities`
    rebuilds `spect-user-worker` and `spect-comment-broker`, a change in `SpectBackend.Core` every .NET service
-   using it). On failure the build log goes to Telegram and the running stack is left alone.
+   using it). Progress is shown per service: a live table in a terminal (current step and its last output
+   line), only the changes without one (webhook), and one Telegram message that is edited in place. On failure
+   the build log goes to Telegram and the running stack is left alone.
 4. The services whose new image differs from the image of their running containers are stopped, then
    `docker compose up -d` starts them on the new image.
 5. Telegram message with the restarted services.

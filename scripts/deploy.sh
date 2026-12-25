@@ -45,6 +45,24 @@ send_telegram_file() {
         --form-string caption="$2" > /dev/null
 }
 
+# Egyetlen, helyben frissülő (értesítés nélküli) üzenet: az első hívás elküldi, a többi átírja.
+TG_PROGRESS_SENT=0
+TG_PROGRESS_ID=""
+telegram_progress() {
+    [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && return 0
+    local API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+    if [ $TG_PROGRESS_SENT -eq 0 ]; then
+        TG_PROGRESS_SENT=1
+        TG_PROGRESS_ID=$(curl -s --max-time 10 -X POST "$API/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" -d disable_notification=true \
+            --data-urlencode text="$1" | grep -o '"message_id":[0-9]*' | head -n 1 | cut -d: -f2)
+    elif [ -n "$TG_PROGRESS_ID" ]; then
+        curl -s --max-time 10 -X POST "$API/editMessageText" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" -d message_id="$TG_PROGRESS_ID" \
+            --data-urlencode text="$1" > /dev/null
+    fi
+}
+
 BUILD_LOG=$(mktemp --suffix=.log)
 LOCK_DIR=$(git rev-parse --git-common-dir)
 PID_FILE="$LOCK_DIR/spect-deploy.pid"
@@ -57,6 +75,7 @@ cleanup() {
     [ "$(cat "$PID_FILE" 2>/dev/null)" == "$$" ] && rm -f "$PID_FILE"
 }
 abort() {
+    [ -n "$TG_PROGRESS_ID" ] && telegram_progress "⏹️ Build megszakítva."
     if [ -n "$CHILD" ]; then
         kill "$CHILD" 2>/dev/null
         wait "$CHILD" 2>/dev/null
@@ -111,23 +130,164 @@ prune_docker() {
     docker builder prune -f --filter until=168h > /dev/null 2>&1
 }
 
+# --- BUILD ÁLLAPOT ---
+# A párhuzamos build naplója összefésült, ezért service-enként kell szétválogatni: terminálban élő tábla,
+# terminál nélkül (webhook) csak a változások, Telegramon egy frissülő üzenet.
 SPINNER=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 COLS=$(tput cols 2>/dev/null || echo 80)
-MAX_TEXT_LEN=$((COLS - 35))
-[ $MAX_TEXT_LEN -lt 20 ] && MAX_TEXT_LEN=20
+BUILD_SERVICES=()
+declare -A STATE=() STEP=() OUTPUT=() TOOK=()
 
-# Spinner a log utolsó sorával, amíg a folyamat fut; a folyamat kilépési kódjával tér vissza.
-spin() {
-    local PID=$1 LABEL=$2 LOG=$3 IDX=0 LAST_LINE
-    tput civis 2>/dev/null
-    while kill -0 "$PID" 2>/dev/null; do
-        LAST_LINE=$(tail -n 1 "$LOG" 2>/dev/null | tr '\r' '\n' | tail -n 1)
-        printf "\r\033[K%s [%s] %s" "${SPINNER[$IDX]}" "$LABEL" "${LAST_LINE:0:$MAX_TEXT_LEN}"
-        IDX=$(( (IDX + 1) % 10 ))
-        sleep 0.1
+buildable_services() {
+    docker compose config 2>/dev/null | awk '
+        /^[^ ]/ { in_services = ($1 == "services:") }
+        in_services && /^  [^ ]/ { service = $1; sub(/:$/, "", service) }
+        in_services && /^    build:/ { print service }'
+}
+
+# A --progress=plain naplóból service-enként: név, állapot, futó lépés, annak utolsó kimeneti sora.
+parse_build_log() {
+    awk -v services="${BUILD_SERVICES[*]}" '
+        /^#[0-9]+ / {
+            id = $1
+            rest = substr($0, length(id) + 2)
+            gsub(/\033\[[0-9;?]*[A-Za-z]/, "", rest)
+            gsub(/[\001-\037]/, " ", rest)
+            if (rest ~ /^\[/) {
+                # "[service stage 2/5] parancs"
+                close_at = index(rest, "]")
+                label = substr(rest, 2, close_at - 2)
+                command = substr(rest, close_at + 2)
+                gsub(/ --mount=[^ ]+/, "", command)
+                split(label, word, " ")
+                owner[id] = word[1]
+                stage = substr(label, length(word[1]) + 2)
+                text = (stage == "" ? "" : "[" stage "] ") command
+                if (step[id] != text) output[id] = ""
+                step[id] = text
+                is_export[id] = (command == "exporting to image")
+                finished[id] = 0
+                seen[id] = NR
+            } else if (rest ~ /^(DONE|CACHED|CANCELED)/) {
+                finished[id] = 1
+                if (is_export[id] && rest ~ /^DONE/) built[owner[id]] = 1
+            } else if (rest ~ /^ERROR/) {
+                finished[id] = 1
+                failed[owner[id]] = step[id]
+            } else if (rest != "...") {
+                sub(/^[0-9]+\.[0-9]+ /, "", rest)
+                output[id] = rest
+                seen[id] = NR
+            }
+        }
+        END {
+            count = split(services, list, " ")
+            for (i = 1; i <= count; i++) {
+                service = list[i]
+                current = ""
+                for (id in owner)
+                    if (owner[id] == service && !finished[id] && (current == "" || seen[id] > seen[current])) current = id
+                state = (service in failed) ? "fail" : (service in built) ? "done" : (current != "") ? "run" : "wait"
+                text = (state == "fail") ? failed[service] : step[current]
+                printf "%s\037%s\037%s\037%s\n", service, state, text, output[current]
+            }
+        }
+    ' "$BUILD_LOG"
+}
+
+fmt_time() { printf '%d:%02d' $(($1 / 60)) $(($1 % 60)); }
+
+status_line() {
+    local SERVICE=$1 MAX_STEP=$2
+    case ${STATE[$SERVICE]:-wait} in
+        done) echo "✅ ${SERVICE} (${TOOK[$SERVICE]})" ;;
+        fail) echo "❌ ${SERVICE} (${TOOK[$SERVICE]}) ${STEP[$SERVICE]:0:$MAX_STEP}" ;;
+        run) echo "🔨 ${SERVICE}: ${STEP[$SERVICE]:0:$MAX_STEP}" ;;
+        cancel) echo "⏹️ ${SERVICE}" ;;
+        *) echo "⏳ ${SERVICE}" ;;
+    esac
+}
+
+# $1: a build kilépési kódja, ha már véget ért.
+update_status() {
+    local RC=${1:-} SERVICE NEW_STATE NEW_STEP NEW_OUTPUT CHANGED
+    while IFS=$'\037' read -r SERVICE NEW_STATE NEW_STEP NEW_OUTPUT; do
+        if [ "$RC" == 0 ]; then
+            NEW_STATE=done
+        elif [ -n "$RC" ] && [ "$NEW_STATE" != fail ] && [ "$NEW_STATE" != done ]; then
+            NEW_STATE=cancel
+        fi
+        [[ "$NEW_STATE" == done || "$NEW_STATE" == fail ]] && : "${TOOK[$SERVICE]:=$(fmt_time $((SECONDS - BUILD_START)))}"
+        CHANGED="${STATE[$SERVICE]:-wait}|${STEP[$SERVICE]:-}"
+        STATE[$SERVICE]=$NEW_STATE
+        STEP[$SERVICE]=$NEW_STEP
+        OUTPUT[$SERVICE]=$NEW_OUTPUT
+        if [ ! -t 1 ] && [ "$NEW_STATE" != wait ] && [ "$CHANGED" != "${NEW_STATE}|${NEW_STEP}" ]; then
+            status_line "$SERVICE" 120
+        fi
+    done < <(parse_build_log)
+}
+
+build_title() {
+    local DONE=0 SERVICE
+    for SERVICE in "${BUILD_SERVICES[@]}"; do
+        [ "${STATE[$SERVICE]:-}" == done ] && DONE=$((DONE + 1))
     done
-    tput cnorm 2>/dev/null
+    echo "$1 $(fmt_time $((SECONDS - BUILD_START))) · ${DONE}/${#BUILD_SERVICES[@]} kész"
+}
+
+telegram_status() {
+    local TEXT SERVICE
+    TEXT="$(build_title "$1")"$'\n'
+    for SERVICE in "${BUILD_SERVICES[@]}"; do
+        TEXT+=$'\n'"$(status_line "$SERVICE" 60)"
+    done
+    telegram_progress "$TEXT"
+}
+
+DRAWN=0
+draw_status() {
+    [ -t 1 ] || return 0
+    local SERVICE LINE
+    # A kurzor vissza a tábla tetejére; a sorok nem törhetnek, különben elcsúszik.
+    [ $DRAWN -gt 0 ] && printf '\033[%dA' "$DRAWN"
+    LINE=$(build_title "$1")
+    printf '\r\033[K%s\n' "${LINE:0:COLS-2}"
+    for SERVICE in "${BUILD_SERVICES[@]}"; do
+        LINE=$(status_line "$SERVICE" 60)
+        [ "${STATE[$SERVICE]:-}" == run ] && LINE+="  │ ${OUTPUT[$SERVICE]}"
+        printf '\033[K%s\n' "${LINE:0:COLS-2}"
+    done
+    DRAWN=$((${#BUILD_SERVICES[@]} + 1))
+}
+
+# Az állapot követése, amíg a build fut; a build kilépési kódjával tér vissza.
+watch_build() {
+    local PID=$1 IDX=0 RC TITLE LAST_SENT=-5
+    BUILD_START=$SECONDS
+    mapfile -t BUILD_SERVICES < <(buildable_services)
+    [ -t 1 ] && tput civis 2>/dev/null
+    while kill -0 "$PID" 2>/dev/null; do
+        update_status
+        draw_status "${SPINNER[$IDX]} Docker build"
+        # A Telegram korlátozza az üzenetek szerkesztésének gyakoriságát.
+        if [ $((SECONDS - LAST_SENT)) -ge 5 ]; then
+            telegram_status "🏗️ SPECT build"
+            LAST_SENT=$SECONDS
+        fi
+        IDX=$(( (IDX + 1) % 10 ))
+        sleep 0.5
+    done
     wait "$PID"
+    RC=$?
+    TITLE="✅ SPECT build kész"
+    [ $RC -ne 0 ] && TITLE="❌ SPECT build hiba"
+    update_status $RC
+    draw_status "$TITLE"
+    telegram_status "$TITLE"
+    TG_PROGRESS_ID=""
+    [ -t 1 ] && tput cnorm 2>/dev/null
+    return $RC
 }
 
 declare -A APP_EMOJIS=(
@@ -175,13 +335,14 @@ ${CHANGES:-$(git log -1 --format='%h - %s%n👤 %an, %ar')}"
 echo "🏗️ Image-ek buildelése (a változatlanok a cache-ből jönnek)..."
 docker compose --progress=plain build >> "$BUILD_LOG" 2>&1 &
 CHILD=$!
-if ! spin $CHILD "Docker Build" "$BUILD_LOG"; then
-    printf "\n\033[K❌ Hiba a build folyamat során!\n"
+if ! watch_build $CHILD; then
+    printf "\n❌ Hiba a build folyamat során! A napló vége:\n\n"
+    tail -n 40 "$BUILD_LOG"
     send_telegram_file "$BUILD_LOG" "❌ SPECT Build HIBA! A futó rendszer érintetlen maradt. Részletes build napló csatolva:"
     exit 1
 fi
 CHILD=""
-printf "\r\033[K✅ Build sikeresen befejeződött.\n"
+echo "✅ Build sikeresen befejeződött."
 
 # --- MELYIK SERVICE VÁLTOZOTT ---
 # Egy buildelt service akkor változott, ha a friss image-e más, mint a futó konténereié.
