@@ -9,10 +9,8 @@ describe('BackfillService', () => {
   let releaseFetch: () => void;
   let fetchGate: Promise<void>;
 
-  const dao = {
-    getActiveWatchedForums: vi.fn(),
-    getLatestComments: vi.fn(),
-  };
+  const commentData = { getLatestComments: vi.fn() };
+  const watchedForumData = { getActiveWatchedForums: vi.fn() };
   const fetcher = { getLatestCommentFromForum: vi.fn() };
   const commentManager = { bulkAddComments: vi.fn() };
   const redisCache = {
@@ -31,11 +29,11 @@ describe('BackfillService', () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     published = [];
     fetchGate = new Promise((resolve) => (releaseFetch = resolve));
-    dao.getActiveWatchedForums.mockResolvedValue([
+    watchedForumData.getActiveWatchedForums.mockResolvedValue([
       { disqusId: 'a', name: 'A' },
       { disqusId: 'b', name: 'B' },
     ]);
-    dao.getLatestComments.mockReturnValue({ cursor: () => ({}) });
+    commentData.getLatestComments.mockReturnValue({ cursor: () => ({}) });
     redisCache.cacheCommentKeysFrom.mockResolvedValue(0);
     fetcher.getLatestCommentFromForum.mockImplementation(
       async (forumId: string) => {
@@ -50,7 +48,8 @@ describe('BackfillService', () => {
       },
     );
     service = new BackfillService(
-      dao as never,
+      commentData as never,
+      watchedForumData as never,
       fetcher as never,
       commentManager as never,
       redisCache as never,

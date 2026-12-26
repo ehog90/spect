@@ -9,13 +9,15 @@ import {
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { DaoService } from './services/dao/dao.service';
+import { CommentDataService } from './services/comment-data.service';
+import { ThreadDataService } from './services/thread-data.service';
+import { WatchedForumDataService } from './services/watched-forum-data.service';
 
 const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 @Module({
   imports: [
     MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`, {
-      // This service only reads from Mongo; never build/ensure indexes on boot.
+      // This service only writes `threads.streamingTimeWindows`; never build/ensure indexes on boot.
       autoIndex: false,
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,
@@ -26,7 +28,12 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
       { name: Thread.name, schema: ThreadSchema },
     ]),
   ],
-  providers: [DaoService],
-  exports: [DaoService, MongooseModule],
+  providers: [CommentDataService, ThreadDataService, WatchedForumDataService],
+  exports: [
+    CommentDataService,
+    ThreadDataService,
+    WatchedForumDataService,
+    MongooseModule,
+  ],
 })
 export class MongoModule {}

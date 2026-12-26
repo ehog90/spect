@@ -3,7 +3,8 @@ import type { Mock } from 'vitest';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { ThreadDataService } from '../../../mongo/services/thread-data.service';
+import { WatchedForumDataService } from '../../../mongo/services/watched-forum-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';
@@ -23,7 +24,8 @@ describe('LiveStreamService', () => {
       providers: [
         LiveStreamService,
         { provide: RedisCacheService, useValue: {} },
-        { provide: DaoService, useValue: {} },
+        { provide: ThreadDataService, useValue: {} },
+        { provide: WatchedForumDataService, useValue: {} },
         { provide: DisqusFetcherService, useValue: {} },
         { provide: CommentManagerService, useValue: {} },
         { provide: InternetTestService, useValue: {} },
@@ -43,6 +45,7 @@ describe('LiveStreamService stream limit', () => {
   const originalMaxThreads = process.env.LIVE_STREAM_MAX_THREADS;
   let services: LiveStreamService[];
   let distribute: Mock;
+  let saveStreamingTimeWindows: Mock;
 
   const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -56,11 +59,14 @@ describe('LiveStreamService stream limit', () => {
         getActiveThreads: vi.fn().mockResolvedValue([]),
       } as unknown as RedisCacheService,
       {
+        getThreadStats: vi.fn().mockResolvedValue(threadStats),
+        saveStreamingTimeWindows,
+      } as unknown as ThreadDataService,
+      {
         getActiveWatchedForums: vi
           .fn()
           .mockResolvedValue([{ disqusId: 'forum' }]),
-        getThreadStats: vi.fn().mockResolvedValue(threadStats),
-      } as unknown as DaoService,
+      } as unknown as WatchedForumDataService,
       {
         getLatestThreadsForForums: vi.fn().mockResolvedValue(latestThreads),
       } as unknown as DisqusFetcherService,
@@ -75,6 +81,7 @@ describe('LiveStreamService stream limit', () => {
   beforeEach(() => {
     services = [];
     distribute = vi.fn().mockResolvedValue(undefined);
+    saveStreamingTimeWindows = vi.fn().mockResolvedValue(undefined);
     vi.spyOn(LiveStream.prototype, 'start').mockResolvedValue(undefined);
   });
 
@@ -116,6 +123,36 @@ describe('LiveStreamService stream limit', () => {
 
     service.streamStore.removeStream('a');
     expect(await service.ensureLiveStream('b', 'forum')).toBeDefined();
+  });
+
+  it('records the time windows of removed and running streams', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.mocked(LiveStream.prototype.start).mockImplementation(async function (
+        this: LiveStream,
+      ) {
+        this.connectedAt = new Date();
+        this.working = true;
+      });
+      const service = createService();
+      await flushPromises();
+      const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute));
+
+      vi.setSystemTime(at(0));
+      await service.ensureLiveStream('a', 'forum');
+      await service.ensureLiveStream('b', 'forum');
+      vi.setSystemTime(at(5));
+      service.streamStore.removeStream('a');
+      vi.setSystemTime(at(9));
+      await service.onModuleDestroy();
+
+      expect(saveStreamingTimeWindows).toHaveBeenLastCalledWith([
+        { threadId: 'a', from: at(0), to: at(5) },
+        { threadId: 'b', from: at(0), to: at(9) },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('falls back to 100 when the env var is not a positive integer', async () => {

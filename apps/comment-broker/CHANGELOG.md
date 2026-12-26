@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26.1
+
+### Added
+
+- Live stream audit: the comment broker records when it streamed each thread in the new `streamingTimeWindows` field of the `threads` documents, as `[{ "from": Date, "to": Date }]` (UTC). A window starts when the stream connects and ends when it disconnects or is stopped; a reconnect starts a new window.
+- While a stream is open, `to` advances about once a minute, so it stays accurate to about a minute after a crash. A thread without a saved document is skipped until the processor saves it, so a stream that ends before that is not recorded.
+- The comment broker now needs write access to `threads`.
+
 ## 2026-11-15.1
 
 ### Changed

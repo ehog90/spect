@@ -9,7 +9,8 @@ import { Interval } from '@nestjs/schedule';
 import { minutes } from '../../../../utils/time';
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { CommentDataService } from '../../../mongo/services/comment-data.service';
+import { WatchedForumDataService } from '../../../mongo/services/watched-forum-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 const COMMENT_CHECK_INTERVAL_MS = minutes(1, 'MS');
@@ -22,7 +23,8 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
   private shuttingDown = false;
 
   constructor(
-    private readonly daoService: DaoService,
+    private readonly commentData: CommentDataService,
+    private readonly watchedForumData: WatchedForumDataService,
     private readonly disqusFetcherService: DisqusFetcherService,
     private readonly commentManager: CommentManagerService,
     private readonly redisCacheService: RedisCacheService,
@@ -54,7 +56,7 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async checkComments() {
-    const watchedForums = await this.daoService.getActiveWatchedForums();
+    const watchedForums = await this.watchedForumData.getActiveWatchedForums();
     this.logger.log(
       `Scheduler ticked, watched forums: ${watchedForums
         .map((f) => f.name)
@@ -83,7 +85,7 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
   private async backfillCommentCache() {
     this.logger.log(`🔄 Start backfilling of comments from database...`);
     const processed = await this.redisCacheService.cacheCommentKeysFrom(
-      this.daoService
+      this.commentData
         .getLatestComments(this.redisCacheService.commentCacheWindowStart())
         .cursor(),
     );

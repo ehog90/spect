@@ -19,6 +19,8 @@ export class LiveStream {
   public connection: connection;
   public lastMessage: Date = new Date();
   public working = false;
+  public connectedAt?: Date;
+  public disconnectedAt?: Date;
   private readonly logger = new Logger(`${LiveStream.name} ${this.threadId}`);
   private get threadLabel() {
     return `thread ${this.threadId} (slug: ${this.slug ?? 'unknown'})`;
@@ -70,6 +72,7 @@ export class LiveStream {
         clearTimeout(timeout);
         this.working = true;
         this.lastMessage = new Date();
+        this.connectedAt = new Date();
         this.logger.log(`✅ Connected to live stream for ${this.threadLabel}`);
         connection.on('error', (error) => this.connectionError(error));
         connection.on('close', () => this.connectionClosed());
@@ -92,6 +95,7 @@ export class LiveStream {
   public stop() {
     this.connection?.removeAllListeners();
     this.connection?.close();
+    if (this.working) this.disconnectedAt = new Date();
     this.working = false;
   }
 

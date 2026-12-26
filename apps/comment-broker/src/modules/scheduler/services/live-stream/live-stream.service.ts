@@ -12,7 +12,8 @@ import { minutes, seconds } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { ThreadDataService } from '../../../mongo/services/thread-data.service';
+import { WatchedForumDataService } from '../../../mongo/services/watched-forum-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveMessage } from '../../entities/live-message';
 import { LiveStream } from '../../live-stream';
@@ -75,7 +76,8 @@ export class LiveStreamService implements OnModuleDestroy {
 
   constructor(
     private readonly redisCacheService: RedisCacheService,
-    private readonly dao: DaoService,
+    private readonly threadData: ThreadDataService,
+    private readonly watchedForumData: WatchedForumDataService,
     private readonly disqusFetcherService: DisqusFetcherService,
     private readonly commentManager: CommentManagerService,
     private readonly internetTester: InternetTestService,
@@ -97,9 +99,12 @@ export class LiveStreamService implements OnModuleDestroy {
     this.liveThreadsSubscription?.unsubscribe();
     this.messages.complete();
     this.streamStore.cleanStore();
-    // Best effort: tell consumers nothing is streamed anymore.
+    // Best effort: close the time windows and tell consumers nothing is streamed anymore.
     await Promise.race([
-      this.liveThreadsDistributor.distribute([]),
+      Promise.all([
+        this.recordStreamingTimeWindows(),
+        this.liveThreadsDistributor.distribute([]),
+      ]),
       wait(this.shutdownWaitMs),
     ]);
   }
@@ -169,6 +174,24 @@ export class LiveStreamService implements OnModuleDestroy {
     return this.liveThreadsDistributor.distribute(this.streamStore.liveThreads);
   }
 
+  // Saves the windows of the running streams and of the ones removed since the previous call.
+  private async recordStreamingTimeWindows() {
+    const now = new Date();
+    const windows = [
+      ...this.streamStore.takeRemovedStreams(),
+      ...this.streamStore.getStreams(),
+    ].flatMap(({ threadId, connectedAt, disconnectedAt }) =>
+      connectedAt
+        ? [{ threadId, from: connectedAt, to: disconnectedAt ?? now }]
+        : [],
+    );
+    try {
+      await this.threadData.saveStreamingTimeWindows(windows);
+    } catch (error) {
+      this.logger.warn(`⚠️ Failed to save streaming time windows: ${error}`);
+    }
+  }
+
   private hasFreeStreamSlot(): boolean {
     return this.occupiedStreamSlots() < this.maxStreams;
   }
@@ -222,7 +245,7 @@ export class LiveStreamService implements OnModuleDestroy {
   // Fresh activity buckets for ranking; on failure the previous stats (or recency alone) are used.
   private async refreshThreadStats(threadIds: string[]) {
     try {
-      this.threadStats = await this.dao.getThreadStats(threadIds);
+      this.threadStats = await this.threadData.getThreadStats(threadIds);
     } catch (error) {
       this.logger.warn(`⚠️ Failed to load thread activity stats: ${error}`);
     }
@@ -341,6 +364,7 @@ export class LiveStreamService implements OnModuleDestroy {
       activeThreadIdsInCache,
     );
     const nonWorkingThreads = this.streamStore.removeNonWorkingThreads();
+    await this.recordStreamingTimeWindows();
     // Retries the Kafka notification if an earlier publish failed.
     await this.distributeLiveThreads();
 
@@ -378,7 +402,7 @@ export class LiveStreamService implements OnModuleDestroy {
       this.onMessageReceived(message),
     );
     this.logger.log(`📡 Getting threads from Disqus...`);
-    const watchedForums = await this.dao.getActiveWatchedForums();
+    const watchedForums = await this.watchedForumData.getActiveWatchedForums();
     if (this.shuttingDown) return;
     const latestThreads =
       await this.disqusFetcherService.getLatestThreadsForForums(

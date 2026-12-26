@@ -14,7 +14,8 @@ import {
   KafkaProducerService,
 } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { CommentDataService } from '../../../mongo/services/comment-data.service';
+import { WatchedForumDataService } from '../../../mongo/services/watched-forum-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import {
   BackfillCurrentStatus,
@@ -30,7 +31,8 @@ export class BackfillService {
   private publishQueue: Promise<void> = Promise.resolve();
 
   constructor(
-    private readonly dao: DaoService,
+    private readonly commentData: CommentDataService,
+    private readonly watchedForumData: WatchedForumDataService,
     private readonly fetcherService: DisqusFetcherService,
     private readonly commentManagerService: CommentManagerService,
     private readonly redisCacheService: RedisCacheService,
@@ -101,7 +103,8 @@ export class BackfillService {
     this.report(progress, 'started');
 
     try {
-      const watchedForums = await this.dao.getActiveWatchedForums();
+      const watchedForums =
+        await this.watchedForumData.getActiveWatchedForums();
       progress.forums = watchedForums.map((forum) => ({
         forumId: forum.disqusId,
         count: 0,
@@ -111,7 +114,7 @@ export class BackfillService {
       this.report(progress, 'in_progress');
 
       await this.redisCacheService.cacheCommentKeysFrom(
-        this.dao
+        this.commentData
           .getLatestComments(this.redisCacheService.commentCacheWindowStart())
           .cursor(),
       );

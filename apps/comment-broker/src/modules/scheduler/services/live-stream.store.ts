@@ -5,6 +5,7 @@ import { LiveStream } from '../live-stream';
 
 export class LiveStreamStore {
   private readonly store: { [key: string]: LiveStream };
+  private readonly removed: LiveStream[] = [];
   // Emits whenever the set of streamed threads changes.
   public readonly changes = new Subject<void>();
 
@@ -45,9 +46,15 @@ export class LiveStreamStore {
   public removeStream(threadId: string) {
     if (this.isStreamInStore(threadId)) {
       this.store[threadId].stop();
+      this.removed.push(this.store[threadId]);
       delete this.store[threadId];
       this.changes.next();
     }
+  }
+
+  // Returns the streams removed since the previous call.
+  public takeRemovedStreams(): LiveStream[] {
+    return this.removed.splice(0);
   }
 
   public upsertStream(stream: LiveStream) {

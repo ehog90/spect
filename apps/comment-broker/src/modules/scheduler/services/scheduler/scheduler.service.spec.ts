@@ -2,16 +2,19 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { CommentDataService } from '../../../mongo/services/comment-data.service';
+import { WatchedForumDataService } from '../../../mongo/services/watched-forum-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { SchedulerService } from './scheduler.service';
 
 describe('SchedulerService', () => {
   let service: SchedulerService;
-  const daoService = {
+  const watchedForumData = {
     getActiveWatchedForums: vi
       .fn()
       .mockResolvedValue([{ name: 'forum', disqusId: 'forum-id' }]),
+  };
+  const commentData = {
     getLatestComments: vi.fn().mockReturnValue({
       cursor: () => ({
         async *[Symbol.asyncIterator]() {
@@ -46,7 +49,8 @@ describe('SchedulerService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SchedulerService,
-        { provide: DaoService, useValue: daoService },
+        { provide: CommentDataService, useValue: commentData },
+        { provide: WatchedForumDataService, useValue: watchedForumData },
         { provide: DisqusFetcherService, useValue: disqusFetcherService },
         { provide: CommentManagerService, useValue: commentManager },
         { provide: RedisCacheService, useValue: redisCacheService },
@@ -59,7 +63,7 @@ describe('SchedulerService', () => {
   it('warms the cache before immediately polling active forums', async () => {
     await service.onModuleInit();
 
-    expect(daoService.getLatestComments).toHaveBeenCalledWith(
+    expect(commentData.getLatestComments).toHaveBeenCalledWith(
       redisCacheService.commentCacheWindowStart.mock.results[0].value,
     );
     expect(redisCacheService.cacheCommentKeysFrom).toHaveBeenCalledTimes(1);
