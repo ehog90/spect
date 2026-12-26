@@ -44,19 +44,19 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@nestjs/cli": "^12.0.11",
-    "@nestjs/schematics": "^12.0.12",
-    "@nestjs/testing": "^12.3.3",
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/schematics": "^12.1.0",
+    "@nestjs/testing": "^12.7.6",
     "@swc/cli": "^0.8.2",
     "@swc/core": "1.15.18",
     "@types/cron": "^2.4.3",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "oxlint": "^1.91.0",
-    "prettier": "^3.8.1",
-    "typescript": "^6.0.3",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
     "unplugin-swc": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "nx": {
     "targets": {
