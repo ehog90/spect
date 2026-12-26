@@ -46,7 +46,7 @@
     "@fortawesome/angular-fontawesome": "^5.1.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@frsource/base64": "^1.1.5",
+    "@frsource/base64": "^1.1.8",
     "@ngneat/until-destroy": "^10.0.0",
     "@ngxs/storage-plugin": "^22.0.0",
     "@ngxs/store": "^22.0.0",
