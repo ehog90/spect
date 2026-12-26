@@ -32,7 +32,7 @@
     "@nestjs/platform-express": "^12.3.3",
     "@nestjs/schedule": "^12.0.2",
     "@nestjs/swagger": "^12.1.0",
-    "@scalar/nestjs-api-reference": "^1.2.42",
+    "@scalar/nestjs-api-reference": "^1.2.49",
     "axios": "^1.21.0",
     "kafkajs": "^2.2.4",
     "lodash": "^4.17.23",
