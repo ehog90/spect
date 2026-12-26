@@ -42,7 +42,7 @@
     "@ehog90/spect-entities": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/mongoose": "catalog:",
-    "@swc/core": "^1.16.30",
+    "@swc/core": "^1.16.31",
     "@types/node": "^26.6.11",
     "mongoose": "catalog:",
     "oxlint": "^1.97.0",
