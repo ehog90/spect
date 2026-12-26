@@ -11,6 +11,10 @@
     "start:real": "ng serve --proxy-config proxy.real.conf.json",
     "prestart:real-poll": "npm run build:sw",
     "start:real-poll": "ng serve --proxy-config proxy.real.conf.json --poll 2000",
+    "prestart:mock": "npm run build:sw",
+    "start:mock": "ng serve --proxy-config proxy.mock.conf.json",
+    "prestart:mock-poll": "npm run build:sw",
+    "start:mock-poll": "ng serve --proxy-config proxy.mock.conf.json --poll 2000",
     "prebuild": "npm run build:sw",
     "build": "ng build --configuration=production",
     "prebuild:deploy": "rm -rf dist Z:/ui/spect/* && npm run build:sw",
@@ -105,6 +109,28 @@
   },
   "nx": {
     "targets": {
+      "start:mock": {
+        "continuous": true,
+        "dependsOn": [
+          {
+            "projects": [
+              "spect-mock-server"
+            ],
+            "target": "start"
+          }
+        ]
+      },
+      "start:mock-poll": {
+        "continuous": true,
+        "dependsOn": [
+          {
+            "projects": [
+              "spect-mock-server"
+            ],
+            "target": "start"
+          }
+        ]
+      },
       "build": {
         "inputs": [
           "production",

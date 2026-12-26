@@ -82,7 +82,7 @@
    min-width: 0;
    /* Three lanes (14–30px each) plus the gaps; taller on large screens. */
    --tah-plot-full: clamp(3.2rem, 1.9rem + 2.2vw, 6.2rem);
-   height: var(--tah-plot-full);
+   height: var(--tah-plot-height, var(--tah-plot-full));
 
    /* Phones: 11px lanes (MIN_LANE_HEIGHT) instead of 14px. */
    @media (max-width: 575.98px) {
@@ -92,7 +92,7 @@
 
 /* One lane fewer: the same lane size, so two thirds of the full height minus the missing gap. */
 .tah-compact .tah-plot {
-   height: calc((2 * var(--tah-plot-full) - 4px) / 3);
+   height: calc((2 * var(--tah-plot-height, var(--tah-plot-full)) - 4px) / 3);
 }
 
 .tah-svg {
@@ -116,6 +116,16 @@
 .tah-hover-col {
    fill: currentColor;
    opacity: 0.14;
+}
+
+.tah-stream {
+   fill: currentColor;
+   opacity: 0.1;
+}
+
+.tah-stream-line {
+   fill: currentColor;
+   opacity: 0.8;
 }
 
 .tah-start {

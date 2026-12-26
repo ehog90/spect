@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26-1
+
+### Added
+- `GET /api/threads/{threadId}` returns one thread object.
+- `GET /api/threads/{threadId}/user-activity` returns what each user did in a thread: comments and votes cast per 10-minute bucket, reactions received and whom they replied to or voted on. See [`docs/api/threads.md`](docs/api/threads.md#get-apithreadsthreadiduser-activity). The API creates a `{ t: 1 }` index on `votesWithTime` at startup.
+- Thread objects (`GET /api/threads`, `/today`, `/search`, `/search/stream`, `/by-forum/{forumId}` and the chronology response) have an optional `streamingTimeWindows` array: the UTC intervals in which comment-broker streamed the thread live. See [`docs/api/threads.md`](docs/api/threads.md#thread-object).
+
 ## 2026-12-09-6
 
 ### Removed

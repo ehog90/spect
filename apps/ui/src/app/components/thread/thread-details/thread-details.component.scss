@@ -1,0 +1,321 @@
+@use '../../../../styling/action-menu';
+
+:host {
+   display: flex;
+   flex-direction: column;
+   gap: 1rem;
+   max-width: 80rem;
+   margin: 0 auto;
+   padding: 1rem 1rem 3rem;
+   // The app colours page text with the theme's primary; Bootstrap's body colour is dark in both themes.
+   color: var(--bs-primary);
+
+   @media (max-width: 575.98px) {
+      gap: 0.75rem;
+      padding: 0.6rem 0.5rem 2rem;
+   }
+}
+
+.td-hero {
+   --td-tint: rgb(var(--bs-primary-rgb));
+
+   display: flex;
+   flex-direction: column;
+   gap: 0.75rem;
+   padding: 1.1rem 1.2rem;
+   border-radius: 1.4rem;
+   border: 1px solid color-mix(in srgb, var(--td-tint) 55%, white 45%);
+   background-color: color-mix(in srgb, var(--td-tint) 86%, transparent);
+   background-image: radial-gradient(
+      110% 100% at 0% 0%,
+      color-mix(in srgb, var(--td-tint) 40%, white 60%),
+      transparent 55%
+   );
+
+   @media (max-width: 575.98px) {
+      gap: 0.6rem;
+      padding: 0.75rem 0.7rem;
+      border-radius: 1rem;
+   }
+
+   regor-thread-activity-histogram {
+      --tah-plot-height: clamp(5rem, 12vw, 7.5rem);
+   }
+}
+
+.td-hero__head {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.7rem;
+}
+
+.td-glyph {
+   flex: none;
+   margin-top: 0.25rem;
+}
+
+.td-hero__text {
+   min-width: 0;
+}
+
+.td-title {
+   margin: 0;
+   font-size: clamp(1.1rem, 2.4vw, 1.75rem);
+   font-weight: 750;
+   line-height: 1.25;
+   overflow-wrap: anywhere;
+}
+
+.td-message {
+   margin: 0.35rem 0 0;
+   font-size: 0.9rem;
+   opacity: 0.75;
+}
+
+.td-pills,
+.td-actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem;
+}
+
+.td-pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   padding: 0.2rem 0.65rem;
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.12);
+   font-size: 0.78rem;
+   font-weight: 600;
+}
+
+.td-pill--live {
+   background: var(--bs-danger);
+   color: #fff;
+   text-transform: uppercase;
+   border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+.td-live-dot {
+   width: 0.45rem;
+   height: 0.45rem;
+   border-radius: 50%;
+   background: #fff;
+}
+
+.td-action {
+   @include action-menu.pill;
+
+   justify-content: center;
+
+   @media (max-width: 575.98px) {
+      flex: 1 1 0;
+      padding: 0 0.4rem;
+   }
+}
+
+.td-summary {
+   display: grid;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+   gap: 0.6rem;
+   margin: 0;
+
+   @media (max-width: 575.98px) {
+      gap: 0.35rem;
+   }
+
+   > div {
+      padding: 0.6rem 0.75rem;
+      border-radius: 1rem;
+      border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
+      background: color-mix(in srgb, var(--bs-body-bg) 92%, var(--bs-primary));
+      text-align: center;
+
+      @media (max-width: 575.98px) {
+         padding: 0.4rem 0.2rem;
+         border-radius: 0.7rem;
+      }
+   }
+
+   dt {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.7;
+      white-space: nowrap;
+   }
+
+   dd {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+
+      @media (max-width: 575.98px) {
+         font-size: 1.15rem;
+      }
+   }
+}
+
+.td-up {
+   color: #3fbf7f;
+}
+
+.td-down {
+   color: #ff6b6b;
+}
+
+h2 {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 750;
+}
+
+.td-streams {
+   ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      max-height: 6.5rem;
+      margin: 0.5rem 0 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+   }
+
+   li {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+
+      span {
+         margin-left: 0.3rem;
+         opacity: 0.65;
+      }
+   }
+}
+
+.td-users {
+   --tur-who-width: 19rem;
+}
+
+.td-users__head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+}
+
+.td-sorts {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.25rem;
+
+   button {
+      padding: 0.25rem 0.7rem;
+      border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+   }
+
+   button.td-sort--on {
+      background: var(--bs-primary);
+      color: var(--bs-dark);
+   }
+}
+
+.td-legend {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.2rem 0.85rem;
+   margin: 0.5rem 0;
+   font-size: 0.72rem;
+   opacity: 0.75;
+}
+
+.td-key {
+   display: inline-block;
+   width: 0.6rem;
+   height: 0.6rem;
+   border-radius: 2px;
+}
+
+.td-key--comment {
+   background: var(--bs-primary);
+}
+
+.td-key--up {
+   background: #3fbf7f;
+}
+
+.td-key--down {
+   background: #ff6b6b;
+}
+
+.td-key--stream {
+   background: color-mix(in srgb, var(--bs-primary) 25%, transparent);
+}
+
+/* Mirrors the row's columns, padding and border, so the labels line up with the timelines. */
+.td-axis {
+   display: grid;
+   grid-template-columns: var(--tur-who-width) minmax(0, 1fr);
+   column-gap: 1rem;
+   margin-bottom: 0.25rem;
+   padding: 0 calc(0.75rem + 1px);
+   font-size: 0.7rem;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.65;
+
+   @media (max-width: 767.98px) {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 calc(0.6rem + 1px);
+
+      > span {
+         display: none;
+      }
+   }
+}
+
+.td-axis__track {
+   display: flex;
+   justify-content: space-between;
+   min-height: 1em;
+}
+
+.td-rows {
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+}
+
+.td-more {
+   display: block;
+   margin: 0.75rem auto 0;
+   padding: 0.4rem 1.1rem;
+   border: 1px solid var(--bs-primary);
+   border-radius: 999px;
+   background: transparent;
+   color: var(--bs-primary);
+   font-weight: 700;
+}
+
+.td-state {
+   padding: 1.5rem 0;
+   text-align: center;
+   opacity: 0.8;
+}
+
+.td-skeleton {
+   height: 4.5rem;
+}
+
+.td-skeleton--hero {
+   height: 14rem;
+}

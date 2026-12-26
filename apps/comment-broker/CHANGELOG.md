@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26.2
+
+### Changed
+
+- The live stream audit is stored with short names, like the rest of `threads`: `streamingTimeWindows: [{ from, to }]` is now `sw: [{ f, t }]`. Documents written by 2026-12-26.1 need a one-off migration. The Thread API still returns `streamingTimeWindows` with `from` and `to`.
+
 ## 2026-12-26.1
 
 ### Added

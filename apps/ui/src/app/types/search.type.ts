@@ -1,4 +1,4 @@
-import { WatchedForum } from '@app/types/forum.type';
+import type { WatchedForum } from '@app/types/forum.type';
 
 export type CommentSearchQuery = {
    userIds: string[];

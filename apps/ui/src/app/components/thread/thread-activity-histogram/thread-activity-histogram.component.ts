@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivityRange } from '@app/types/chart.type';
 import { VisualData } from '@app/types/forum.type';
-import { ThreadStatPoint } from '@app/types/thread.type';
+import { ThreadStatPoint, StreamingTimeWindow } from '@app/types/thread.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -46,6 +46,9 @@ const MAX_SLOT = 9;
 const MIN_SLOT = 4;
 const BAR_RATIO = 0.64;
 const MIN_BAR_WIDTH = 2;
+const MIN_STREAM_WIDTH = 3;
+/** A saved window this close to now is still open: the broker saves once a minute. */
+const STREAM_GAP_MS = 2 * 60_000;
 
 type HistogramLane = {
    key: 'comments' | 'votes' | 'downvotes';
@@ -71,6 +74,14 @@ type HistogramBar = {
    beforeStart: boolean;
    /** One value per lane, in `LANES` order. */
    values: number[];
+   /** The thread was streamed live during part of the bar's span. */
+   streamed: boolean;
+};
+
+/** A live streaming interval in ms. */
+type TimeSpan = {
+   from: number;
+   to: number;
 };
 
 type HistogramModel = {
@@ -86,6 +97,8 @@ type HistogramModel = {
    totals: number[];
    /** X of the thread's creation time; `null` when it is outside the axis. */
    startX: number | null;
+   /** Horizontal extents of the live streaming intervals on the axis. */
+   streams: { x: number; width: number }[];
 };
 
 type HistogramHover = {
@@ -119,6 +132,7 @@ const TIP_POSITIONS: ConnectedPosition[] = [
  *   first/last bucket is used.
  * - Width follows the container; when the buckets would get thinner than `MIN_SLOT` px they are merged
  *   into coarser bars, and when there is more room than `MAX_SLOT` px per bucket the chart stops growing.
+ * - Intervals in which the thread was streamed live are shaded and underlined.
  * - Stats are fetched lazily when the host scrolls near the viewport, and live tick events bump the
  *   current bucket in place.
  */
@@ -173,6 +187,24 @@ const TIP_POSITIONS: ConnectedPosition[] = [
                         </linearGradient>
                      }
                   </defs>
+                  @for (stream of m.streams; track $index) {
+                     <rect
+                        class="tah-stream"
+                        [attr.x]="stream.x"
+                        y="0"
+                        [attr.width]="stream.width"
+                        [attr.height]="m.height"
+                        rx="2"
+                     />
+                     <rect
+                        class="tah-stream-line"
+                        [attr.x]="stream.x"
+                        [attr.y]="m.height + 2"
+                        [attr.width]="stream.width"
+                        height="2"
+                        rx="1"
+                     />
+                  }
                   @if (m.startX !== null) {
                      <line
                         class="tah-start"
@@ -245,6 +277,12 @@ const TIP_POSITIONS: ConnectedPosition[] = [
                            <span>{{ entry.lane.label }}</span>
                         </div>
                      }
+                     @if (m.bars[h.index].streamed) {
+                        <div class="tah-tip-row">
+                           <fa-icon icon="tower-broadcast" />
+                           <span>élő közvetítés</span>
+                        </div>
+                     }
                   </div>
                }
             }
@@ -286,6 +324,12 @@ export class ThreadActivityHistogramComponent {
    public readonly created = input<Date | string | null>(null);
    /** Forum colours for the tooltip; the tooltip stays unstyled until these arrive. */
    public readonly visualData = input<VisualData | undefined>(undefined);
+   /** Widest a bucket may get, px; raise it to let a short span fill a wide card. */
+   public readonly maxSlot = input(MAX_SLOT);
+   /** Saved live streaming intervals of the thread. */
+   public readonly streamingWindows = input<StreamingTimeWindow[] | undefined>(undefined);
+   /** The thread is being streamed right now. */
+   public readonly live = input(false);
 
    /** Bucket start (ms) → counts per lane. `null` until the first response arrives. */
    public readonly counts = signal<Map<number, LaneCounts> | null>(null);
@@ -293,6 +337,16 @@ export class ThreadActivityHistogramComponent {
    public readonly lanes = LANES;
    public readonly positions = TIP_POSITIONS;
    public readonly Math = Math;
+
+   /** Intervals seen live by this client; the saved windows are only a snapshot taken with the thread. */
+   private readonly liveSpans = signal<TimeSpan[]>([]);
+   private wasLive = false;
+
+   private readonly savedSpans = computed<TimeSpan[]>(() =>
+      (this.streamingWindows() ?? []).map((w) => ({ from: Date.parse(w.from), to: Date.parse(w.to) })),
+   );
+
+   private readonly streamSpans = computed(() => [...this.savedSpans(), ...this.liveSpans()]);
 
    // #endregion Properties (7)
 
@@ -360,6 +414,12 @@ export class ThreadActivityHistogramComponent {
          .subscribe(() => this.now.set(Date.now()));
 
       effect(() => {
+         const live = this.live();
+         this.now();
+         untracked(() => this.trackLive(live));
+      });
+
+      effect(() => {
          const counts = this.counts();
          this.scale?.report(this.reportId, counts);
       });
@@ -416,6 +476,7 @@ export class ThreadActivityHistogramComponent {
       const createdTime = createdValue ? new Date(createdValue).getTime() : NaN;
       const createdMs = Number.isNaN(createdTime) ? null : createdTime;
       const createdBucket = createdMs === null ? null : floorBucket(createdMs);
+      const spans = this.streamSpans();
 
       let start: number;
       let end: number;
@@ -427,15 +488,15 @@ export class ThreadActivityHistogramComponent {
             return null;
          }
          const keys = [...counts.keys()];
-         const first = Math.min(...keys);
+         const first = Math.min(...keys, ...spans.map((s) => floorBucket(s.from)));
          start = createdBucket !== null && createdBucket < first ? createdBucket : first;
-         end = Math.max(...keys) + BUCKET_MS;
+         end = Math.max(...keys, ...spans.map((s) => floorBucket(s.to))) + BUCKET_MS;
       }
 
       const rawCount = Math.max(1, Math.round((end - start) / BUCKET_MS));
       const merge = Math.max(1, Math.ceil((rawCount * MIN_SLOT) / width));
       const barCount = Math.ceil(rawCount / merge);
-      const slot = Math.min(MAX_SLOT, width / barCount);
+      const slot = Math.min(this.maxSlot(), width / barCount);
       const barWidth = Math.max(MIN_BAR_WIDTH, slot * BAR_RATIO);
       const step = merge * BUCKET_MS;
       const laneCount = LANES.length;
@@ -451,6 +512,7 @@ export class ThreadActivityHistogramComponent {
             end: barEnd,
             beforeStart: createdBucket !== null && barEnd <= createdBucket,
             values: new Array<number>(laneCount).fill(0),
+            streamed: spans.some((s) => s.from < barEnd && s.to >= barStart),
          };
       });
 
@@ -471,6 +533,17 @@ export class ThreadActivityHistogramComponent {
          startX = bars[index].x + barWidth / 2;
       }
 
+      // Same reversed axis as the bars: later times are further left.
+      const axisEnd = start + barCount * step;
+      const toX = (time: number) => ((axisEnd - time) / step) * slot;
+      const streams = spans
+         .filter((s) => s.to >= start && s.from < axisEnd)
+         .map((s) => {
+            const left = toX(Math.min(s.to, axisEnd));
+            const width = Math.max(MIN_STREAM_WIDTH, toX(Math.max(s.from, start)) - left);
+            return { x: Math.min(left, barCount * slot - width), width };
+         });
+
       const localMaxima = LANES.map((_, li) => Math.max(0, ...bars.map((b) => b.values[li])));
       const shared = this.scale && range ? this.scale.maxima(start, end, step, laneCount) : null;
       const maxima = localMaxima.map((value, li) => Math.max(value, shared?.[li] ?? 0));
@@ -487,6 +560,7 @@ export class ThreadActivityHistogramComponent {
          maxima,
          totals,
          startX,
+         streams,
       };
    });
 
@@ -503,6 +577,7 @@ export class ThreadActivityHistogramComponent {
       }
       return this.activeLanes()
          .map(({ lane, index }) => `${m.totals[index]} ${lane.label}`)
+         .concat(m.streams.length ? ['volt élő közvetítés'] : [])
          .join(', ');
    });
 
@@ -572,6 +647,23 @@ export class ThreadActivityHistogramComponent {
 
    private laneTop(laneIndex: number): number {
       return laneIndex * (this.laneSize() + LANE_GAP);
+   }
+
+   private trackLive(live: boolean) {
+      if (!live && !this.wasLive) {
+         return;
+      }
+      const now = Date.now();
+      const spans = [...this.liveSpans()];
+      if (this.wasLive) {
+         spans[spans.length - 1] = { from: spans[spans.length - 1].from, to: now };
+      } else {
+         // Continue a saved window that is still open, so the marking has no hole at its end.
+         const savedTo = Math.max(0, ...this.savedSpans().map((s) => s.to));
+         spans.push({ from: now - savedTo <= STREAM_GAP_MS ? savedTo : now, to: now });
+      }
+      this.wasLive = live;
+      this.liveSpans.set(spans);
    }
 
    private observe() {

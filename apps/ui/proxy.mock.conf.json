@@ -1,0 +1,15 @@
+{
+   "/api/socket": {
+      "target": "http://localhost:4300",
+      "secure": false,
+      "ws": true
+   },
+   "/api": {
+      "target": "http://localhost:4300",
+      "secure": false
+   },
+   "/avatars": {
+      "target": "http://localhost:4300",
+      "secure": false
+   }
+}

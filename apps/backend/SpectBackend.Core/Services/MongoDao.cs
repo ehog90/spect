@@ -104,6 +104,10 @@ namespace SpectBackend.Services
                     .Ascending(v => v.ForumId)
                     .Ascending(v => v.Time)));
 
+            // Per-thread votes for the thread's user activity.
+            _votesWithTime.Indexes.CreateOne(new CreateIndexModel<TimestampedVote>(
+                Builders<TimestampedVote>.IndexKeys.Ascending(v => v.ThreadId)));
+
             // Thread search sorts by Created descending. This index lets MongoDB walk threads newest-first and
             // stop once `limit` matches are found, instead of sorting every match in memory. The regex filter
             // itself is unanchored and case-insensitive, so it can't use the index for bounds.
@@ -897,6 +901,25 @@ namespace SpectBackend.Services
         public async Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default)
         {
             return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<List<Comment>> GetThreadCommentActivityAsync(string threadId,
+            CancellationToken cancellationToken = default)
+        {
+            var projection = Builders<Comment>.Projection
+                .Include(x => x.ParentCommentId)
+                .Include(x => x.CommentBody.DisqusId)
+                .Include(x => x.CommentBody.Time)
+                .Include(x => x.CommentBody.Author);
+            return await _comments.Find(Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId))
+                .Project<Comment>(projection)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<TimestampedVote>> GetThreadVotesAsync(string threadId,
+            CancellationToken cancellationToken = default)
+        {
+            return await _votesWithTime.Find(v => v.ThreadId == threadId).ToListAsync(cancellationToken);
         }
 
         // Thread list/search responses never need the per-bucket stats map (it grows by up to 144 entries a

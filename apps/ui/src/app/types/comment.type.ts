@@ -1,6 +1,6 @@
-import { LegacyMedia, Media } from '@app/types/media.type';
-import { Thread } from '@app/types/thread.type';
-import { VoteData } from '@app/types/vote.type';
+import type { LegacyMedia, Media } from '@app/types/media.type';
+import type { Thread } from '@app/types/thread.type';
+import type { VoteData } from '@app/types/vote.type';
 
 export type Comment = {
    forumId: string;

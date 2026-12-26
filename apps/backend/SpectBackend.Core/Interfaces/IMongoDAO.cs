@@ -147,6 +147,15 @@ namespace SpectBackend.Interfaces
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
         Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes);
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
+
+        /// <summary>A thread's comments with only their author, time, ID and parent.</summary>
+        Task<List<Comment>> GetThreadCommentActivityAsync(string threadId,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>The current timed votes on a thread's comments.</summary>
+        Task<List<TimestampedVote>> GetThreadVotesAsync(string threadId,
+            CancellationToken cancellationToken = default);
+
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default);
         Task<IAsyncCursor<SavedThread>> SearchThreadCursorAsync(string searchString, int limit = 100,

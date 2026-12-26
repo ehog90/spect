@@ -1,5 +1,5 @@
-import { Comment } from '@app/types/comment.type';
-import { Vote } from '@app/types/vote.type';
+import type { Comment } from '@app/types/comment.type';
+import type { Vote } from '@app/types/vote.type';
 
 export type EventType = 'comment' | 'vote';
 

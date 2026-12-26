@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-26-1
+
+### Changed
+
+- Thread cards: the actions are the comment's pill buttons: **Részletek**, and a comment count with **⋯** that opens the same menu as under a comment (chronology, Disqus, original page, TXT). The **Élő** badge moved next to the date.
+- While the code of another page downloads, a thin bar shows at the top instead of a full-screen **Betöltés...** overlay. The thread details page opens at once, with the card's header, and shows placeholders until the data arrives.
+
+### Added
+
+- Thread details page (`/thread/:threadId`), opened from a thread card's title or **Részletek** button: the thread's header and activity histogram, live streaming intervals, totals, and a row per participant with their badge, comments and cast votes on a shared timeline, received reactions, and the users they replied to or voted on. Needs a backend with `GET /api/threads/{threadId}` and `/user-activity`.
+- Thread lists and search: the activity histogram shades and underlines the intervals in which the thread was streamed live, and the bar tooltip says **élő közvetítés**. While a thread is live, the marking follows the clock. Needs a backend that returns `streamingTimeWindows`.
+
 ## 2026-12-25-1
 
 ### Added

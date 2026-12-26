@@ -9,6 +9,48 @@ export type Thread = {
    title: string;
    commentCount: number;
    message: string;
+   /** When the thread was streamed live, oldest first; absent if it never was. */
+   streamingTimeWindows?: StreamingTimeWindow[];
+};
+
+/** ISO-8601 UTC bounds of one live streaming interval. */
+export type StreamingTimeWindow = {
+   from: string;
+   to: string;
+};
+
+/** Comments written and votes cast by a user in one 10-minute window. */
+export type ThreadUserBucket = {
+   bucket: string;
+   comments: number;
+   upvotes: number;
+   downvotes: number;
+};
+
+/** A user's replies to and votes on another user's comments. */
+export type ThreadUserPartner = {
+   userId: string;
+   replies: number;
+   upvotes: number;
+   downvotes: number;
+};
+
+export type ThreadUser = {
+   userId: string;
+   /** From the user's comments; null for users who only voted. */
+   displayName: string | null;
+   userName: string | null;
+   replies: number;
+   receivedReplies: number;
+   receivedUpvotes: number;
+   receivedDownvotes: number;
+   buckets: ThreadUserBucket[];
+   partners: ThreadUserPartner[];
+};
+
+/** `GET /api/threads/{id}/user-activity`, most active users first. */
+export type ThreadUserActivity = {
+   users: ThreadUser[];
 };
 
 /**

@@ -123,6 +123,37 @@ namespace SpectBackend.Controllers
             }
         }
 
+        /// <summary>Returns one thread.</summary>
+        /// <param name="threadId">Disqus thread ID.</param>
+        /// <returns>200 with the thread; 404 if it is not found.</returns>
+        [HttpGet("{threadId}")]
+        public async Task<ActionResult<SavedThread>> GetThread([FromRoute] string threadId,
+            CancellationToken cancellationToken)
+        {
+            var thread = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
+            return thread == null ? new NotFoundResult() : thread;
+        }
+
+        /// <summary>
+        /// Returns what each user did in a thread: comments and votes cast per 10-minute bucket, reactions
+        /// received and whom they reacted to.
+        /// </summary>
+        /// <param name="threadId">Disqus thread ID.</param>
+        /// <returns>200 with the users, most active first; 404 if the thread is not found.</returns>
+        [HttpGet("{threadId}/user-activity")]
+        public async Task<ActionResult<ThreadUserActivity>> GetThreadUserActivity([FromRoute] string threadId,
+            CancellationToken cancellationToken)
+        {
+            if (await _mongoDao.GetThreadAsync(threadId, cancellationToken) == null)
+            {
+                return new NotFoundResult();
+            }
+
+            var comments = _mongoDao.GetThreadCommentActivityAsync(threadId, cancellationToken);
+            var votes = _mongoDao.GetThreadVotesAsync(threadId, cancellationToken);
+            return ThreadUserActivityBuilder.Build(await comments, await votes);
+        }
+
         /// <summary>Returns time-series comment counts for a thread, suitable for charting activity over time.</summary>
         /// <param name="threadId">Disqus thread ID.</param>
         /// <param name="hours">When positive, restricts the series to the last N hours; 0 returns all data (default 0).</param>

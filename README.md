@@ -33,6 +33,7 @@ shows the UI's commits, and `git blame` works across the move.
 │   ├── comment-stream/     NestJS: Kafka → Socket.IO for the UI
 │   ├── mcp/                NestJS (@nestjs/mcp): MCP server over the comment archive
 │   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
+│   ├── mock-server/        in-memory API and live socket for UI development (not deployed)
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
 │   ├── entities/           @ehog90/spect-entities: shared Mongoose models and types
@@ -64,6 +65,7 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/mcp` | `spect-mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
 | `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
+| `apps/mock-server` | `spect-mock-server` | – | 4300 (development only) |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
 | `packages/common` | `@ehog90/spect-common` | (library) | – |
 | `packages/db` | `@ehog90/spect-db` | (library) | – |
@@ -146,6 +148,7 @@ mise run outdated-images                  # newer tags of the Docker images (com
 
 # Dev servers
 pnpm --filter spect-ui start              # Angular dev server with proxy.conf.json
+pnpm nx run spect-ui:start:mock           # UI with apps/mock-server, no backend needed (start:mock-poll on WSL)
 pnpm --filter spect-user-worker start:dev # NestJS in watch mode
 dotnet run --project apps/backend/SpectBackend.Api
 

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ChronologyView } from '@app/types/comment.type';
-import { Thread, ThreadStatPoint } from '@app/types/thread.type';
+import { Thread, ThreadStatPoint, ThreadUserActivity } from '@app/types/thread.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -61,6 +61,14 @@ export class ThreadDataService {
       return this.http
          .get<ThreadStatPoint[]>(`/api/threads/${threadId}/stats`, { params })
          .pipe(catchError(() => of([] as ThreadStatPoint[])));
+   }
+
+   public getThread(threadId: string): Observable<Thread> {
+      return this.http.get<Thread>(`/api/threads/${encodeURIComponent(threadId)}`);
+   }
+
+   public getThreadUserActivity(threadId: string): Observable<ThreadUserActivity> {
+      return this.http.get<ThreadUserActivity>(`/api/threads/${encodeURIComponent(threadId)}/user-activity`);
    }
 
    public getThreadsForToday(limit = 100, search: string | null = null): Observable<Thread[]> {

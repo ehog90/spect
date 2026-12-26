@@ -14,6 +14,7 @@ import { CommentSearchComponent } from '@components/search/comment-search/commen
 import { SavedSearchesComponent } from '@components/search/saved-searches/saved-searches.component';
 import { UserSearchComponent } from '@components/search/user-search/user-search.component';
 import { SettingsComponent } from '@components/settings/settings.component';
+import { ThreadDetailsComponent } from '@components/thread/thread-details/thread-details.component';
 import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
@@ -52,6 +53,8 @@ export const routes: Routes = [
          { path: 'media-view/:userId', component: MediaViewComponent },
          { path: 'threads', component: ThreadsComponent },
          { path: 'thread-view', component: ThreadViewComponent },
+         // Eager, so opening it from a thread card switches pages at once; the page shows its own loading state.
+         { path: 'thread/:threadId', component: ThreadDetailsComponent },
          { path: 'live-comment-flow', component: LiveCommentFlowComponent },
          { path: 'live-test', redirectTo: 'live-comment-flow' },
          { path: 'top-comments', component: TopCommentsComponent },

@@ -2,7 +2,6 @@ import {
   Thread,
   ThreadDocument,
   ThreadStat,
-  ThreadStreamingTimeWindow,
 } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -31,27 +30,24 @@ export class ThreadDataService {
     return result;
   }
 
-  // Adds or extends each window, identified by its `from`. Threads not saved yet are skipped: inserting
-  // them here would stop the processor from saving the full document.
+  // Adds or extends each window (stored in `sw`), identified by its start. Threads not saved yet are
+  // skipped: inserting them here would stop the processor from saving the full document.
   public async saveStreamingTimeWindows(
-    windows: (ThreadStreamingTimeWindow & { threadId: string })[],
+    windows: { threadId: string; from: Date; to: Date }[],
   ): Promise<void> {
     if (windows.length === 0) return;
     await this.threadModel.bulkWrite(
       windows.flatMap(({ threadId, from, to }) => [
         {
           updateOne: {
-            filter: { tId: threadId, 'streamingTimeWindows.from': from },
-            update: { $max: { 'streamingTimeWindows.$.to': to } },
+            filter: { tId: threadId, 'sw.f': from },
+            update: { $max: { 'sw.$.t': to } },
           },
         },
         {
           updateOne: {
-            filter: {
-              tId: threadId,
-              'streamingTimeWindows.from': { $ne: from },
-            },
-            update: { $push: { streamingTimeWindows: { from, to } } },
+            filter: { tId: threadId, 'sw.f': { $ne: from } },
+            update: { $push: { sw: { f: from, t: to } } },
           },
         },
       ]),

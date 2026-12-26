@@ -34,7 +34,10 @@ response. Property names are camelCase (System.Text.Json web defaults).
   "slug": "example_article_title",
   "forumId": "exampleforum",
   "lastPush": "2026-11-01T14:12:04Z",
-  "commentCount": 42
+  "commentCount": 42,
+  "streamingTimeWindows": [
+    { "from": "2026-11-01T12:40:11Z", "to": "2026-11-01T13:55:02Z" }
+  ]
 }
 ```
 
@@ -51,6 +54,7 @@ response. Property names are camelCase (System.Text.Json web defaults).
 | `forumId`      | string         | Forum the thread belongs to.                                       |
 | `lastPush`     | datetime (UTC) | Time of the most recent comment processed for this thread.         |
 | `commentCount` | int            | Running total of comments processed for this thread.               |
+| `streamingTimeWindows` | array, optional | When comment-broker streamed the thread live, as `{ "from", "to" }` (datetime, UTC), oldest first. Omitted if it was never streamed. While a stream is open, its `to` advances about once a minute. |
 
 > The `stats` buckets (`st` in Mongo) are intentionally **not** part of this object. List/search
 > queries exclude the field at the database level and it is marked `JsonIgnore`, so existing
@@ -123,6 +127,49 @@ cancellation token.
 ```bash
 curl -N "https://<host>/api/threads/search/stream?searchString=budapest&limit=20"
 ```
+
+---
+
+## `GET /api/threads/{threadId}`
+
+One [Thread object](#thread-object). `404 Not Found` (empty body) when the thread is not in `threads`.
+
+---
+
+## `GET /api/threads/{threadId}/user-activity`
+
+What each user did in a thread, most active (comments + votes cast) first. Users who commented or voted are listed.
+
+```json
+{
+  "users": [
+    {
+      "userId": "123",
+      "displayName": "Example User",
+      "userName": "example_user",
+      "replies": 1,
+      "receivedReplies": 2,
+      "receivedUpvotes": 5,
+      "receivedDownvotes": 1,
+      "buckets": [ { "bucket": "2026-11-01T14:00:00Z", "comments": 2, "upvotes": 1, "downvotes": 0 } ],
+      "partners": [ { "userId": "456", "replies": 1, "upvotes": 1, "downvotes": 0 } ]
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `displayName`, `userName` | From the user's comments in the thread; `null` for users who only voted. |
+| `replies` | The user's comments that answer another comment. |
+| `receivedReplies`, `receivedUpvotes`, `receivedDownvotes` | Reactions to the user's comments. |
+| `buckets` | 10-minute UTC windows with activity, oldest first. Comments by post time, votes cast by ingestion time. |
+| `partners` | Up to 8 users this one replied to or voted on the most. Reactions to oneself are not listed. |
+
+Votes come from `votesWithTime`: the current vote of each (comment, voter) pair, so retracted votes are absent and
+votes cast before that collection existed are not counted.
+
+`404 Not Found` (empty body) when the thread is not in `threads`.
 
 ---
 

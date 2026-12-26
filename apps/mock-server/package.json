@@ -1,0 +1,35 @@
+{
+  "name": "spect-mock-server",
+  "version": "0.0.1",
+  "description": "In-memory stand-in for the SPECT API and live socket, for UI development. Not deployed.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "lint": "oxlint src"
+  },
+  "nx": {
+    "targets": {
+      "start": {
+        "continuous": true
+      },
+      "build": {
+        "dependsOn": [],
+        "inputs": [
+          "default",
+          "{workspaceRoot}/apps/ui/src/app/types/**/*.ts"
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "typescript": "^6.0.3"
+  }
+}

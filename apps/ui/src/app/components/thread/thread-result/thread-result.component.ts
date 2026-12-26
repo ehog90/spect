@@ -1,4 +1,6 @@
 import { Component, OnInit, OnDestroy, computed, input, signal, inject } from '@angular/core';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ACTIONS_MENU_POSITIONS } from '@helpers/menu.helper';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { filter } from 'rxjs/operators';
 
@@ -18,7 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SvgGlyphComponent } from '../../svg-glyph/svg-glyph.component';
 import { DisqusIconComponent } from '../../icons/disqus-icon/disqus-icon.component';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
 import { ThreadTickFlowComponent } from '../thread-tick-flow/thread-tick-flow.component';
@@ -58,12 +60,25 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
          <header class="thread-head">
             <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
             <div class="thread-heading">
-               <div class="thread-title">{{ thread().cleanTitle }}</div>
+               <a
+                  class="thread-title"
+                  [routerLink]="['/thread', thread().threadId]"
+                  [state]="{ thread: thread() }"
+                  (click)="$event.stopPropagation()"
+               >
+                  {{ thread().cleanTitle }}
+               </a>
                @if (thread().message) {
                   <div class="thread-body">{{ thread().message }}</div>
                }
             </div>
             <div class="thread-date">
+               @if (isLive()) {
+                  <span class="thread-live" title="Élő közvetítés" aria-label="Élő közvetítés">
+                     <span class="thread-live-dot"></span>
+                     <span>Élő</span>
+                  </span>
+               }
                <span class="thread-date-rel">{{ thread().created | formatToNow }}</span>
                <span class="thread-date-abs">{{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}</span>
             </div>
@@ -74,79 +89,66 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
             [range]="activityRange()"
             [created]="thread().created"
             [visualData]="watchedForum()?.visualData"
+            [streamingWindows]="thread().streamingTimeWindows"
+            [live]="isLive()"
          />
 
          <footer class="thread-toolbar">
-            <div
-               class="thread-actions"
-               regorForumColoring
-               [fgColor]="watchedForum()?.visualData?.foregroundColor"
+            <a
+               class="thread-pill"
+               [routerLink]="['/thread', thread().threadId]"
+               [state]="{ thread: thread() }"
+               (click)="$event.stopPropagation()"
             >
-               <a
-                  class="thread-action"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [routerLink]="['/thread-view']"
-                  [queryParams]="{ threadId: thread().threadId }"
-                  (click)="$event.stopPropagation()"
-                  title="Hozzászólás-idővonal"
-                  aria-label="Hozzászólás-idővonal"
+               <fa-icon [icon]="['fas', 'chart-column']" />
+               <span>Részletek</span>
+            </a>
+            <button
+               type="button"
+               class="thread-pill thread-pill--menu"
+               [cdkMenuTriggerFor]="actionsMenu"
+               [cdkMenuPosition]="menuPositions"
+               (click)="$event.stopPropagation()"
+               [attr.aria-label]="'Műveletek, ' + commentCount() + ' komment'"
+            >
+               <fa-icon [icon]="['fas', 'comment']" />{{ commentCount() }}
+               <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
+            </button>
+            <ng-template #actionsMenu>
+               <div
+                  class="actions-menu"
+                  cdkMenu
+                  [style.--menu-bg]="watchedForum()?.visualData?.backgroundColor ?? '#1c1f27'"
+                  [style.--menu-fg]="watchedForum()?.visualData?.foregroundColor ?? '#ffffff'"
                >
-                  <fa-icon [icon]="['fas', 'timeline']" />
-                  <span class="thread-action-label">Idővonal</span>
-               </a>
-               <a
-                  class="thread-action"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="originalUrl()"
-                  (click)="$event.stopPropagation()"
-                  target="_blank"
-                  title="Eredeti oldal"
-                  aria-label="Eredeti oldal"
-               >
-                  <fa-icon icon="globe" />
-                  <span class="thread-action-label">Eredeti</span>
-               </a>
-               <a
-                  class="thread-action"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
-                  (click)="$event.stopPropagation()"
-                  download
-                  title="Letöltés TXT"
-                  aria-label="Letöltés TXT"
-               >
-                  <fa-icon [icon]="['fas', 'file-alt']" />
-                  <span class="thread-action-label">TXT</span>
-               </a>
-               <a
-                  class="thread-action thread-comments"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="discussionUrl()"
-                  (click)="$event.stopPropagation()"
-                  target="_blank"
-               >
-                  <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
-                  <span>{{ commentCount() }}</span>
-               </a>
-            </div>
-            <span class="thread-ticks">
-               @if (isLive()) {
-                  <span class="thread-live" title="Élő közvetítés" aria-label="Élő közvetítés">
-                     <span class="thread-live-dot"></span>
-                     <span>Élő</span>
-                  </span>
-               }
-            </span>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openChronology()">
+                     <fa-icon class="menu-icon" icon="comments" />
+                     <span class="menu-label">Szál kronológiája</span>
+                  </button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openDisqus()">
+                     <regor-svg-glyph class="menu-icon"><regor-disqus-icon /></regor-svg-glyph>
+                     <span class="menu-label">Megnyitás Disqus-on</span>
+                  </button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openArticle()">
+                     <fa-icon class="menu-icon" icon="globe" />
+                     <span class="menu-label">Eredeti oldal</span>
+                  </button>
+                  <div class="menu-separator" role="separator"></div>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="downloadText()">
+                     <fa-icon class="menu-icon" [icon]="['fas', 'file-alt']" />
+                     <span class="menu-label">Letöltés TXT</span>
+                  </button>
+               </div>
+            </ng-template>
             <regor-thread-tick-flow [threadId]="thread().threadId" />
          </footer>
       </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
    imports: [
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
       ForumColoringDirective,
       ForumGlyphComponent,
       FaIconComponent,
@@ -165,6 +167,8 @@ export class ThreadResultComponent implements OnInit, OnDestroy {
    readonly essentialDataService = inject(EssentialDataService);
    readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(Store);
+   private readonly router = inject(Router);
+   public readonly menuPositions = ACTIONS_MENU_POSITIONS;
 
    // #region Properties (8)
 
@@ -241,6 +245,17 @@ export class ThreadResultComponent implements OnInit, OnDestroy {
 
    public openArticle(): void {
       window.open(this.originalUrl(), '_blank');
+   }
+
+   public openChronology(): void {
+      this.router.navigate(['/thread-view'], { queryParams: { threadId: this.thread().threadId } });
+   }
+
+   public downloadText(): void {
+      const link = document.createElement('a');
+      link.href = `/api/threads/chronology/${this.thread().threadId}/txt`;
+      link.download = '';
+      link.click();
    }
 
    // #endregion Public Methods (1)

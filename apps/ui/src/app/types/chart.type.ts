@@ -19,6 +19,27 @@ export type ActivityRange = {
    end: Date;
 };
 
+/** Time axis shared by the per-user timelines: `count` bars of `step` ms from `start`, drawn newest first. */
+export type TimelineAxis = {
+   start: number;
+   step: number;
+   count: number;
+};
+
+/** A user's activity in one bar of a `TimelineAxis`; `index` 0 is the oldest bar. */
+export type TimelineBar = {
+   index: number;
+   comments: number;
+   upvotes: number;
+   downvotes: number;
+};
+
+/** A live streaming interval as a fractional bar range of a `TimelineAxis`. */
+export type TimelineSpan = {
+   from: number;
+   to: number;
+};
+
 /** Options accepted by `angular-highcharts`' `Chart`, whose bundled Highcharts typings differ slightly from `highcharts`. */
 export type AngularChartOptions = ConstructorParameters<typeof Chart>[0];
 

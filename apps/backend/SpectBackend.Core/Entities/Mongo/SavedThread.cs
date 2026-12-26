@@ -31,6 +31,16 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("cc")] public int CommentCount { get; set; }
 
         /// <summary>
+        /// When the thread was streamed live, written only by comment-broker. Never store it as null: the
+        /// broker's $push needs the field to be an array or missing.
+        /// </summary>
+        [BsonElement("sw")]
+        [BsonIgnoreIfNull]
+        [System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public List<StreamingTimeWindow> StreamingTimeWindows { get; set; }
+
+        /// <summary>
         /// Activity per 10-minute window, keyed by <see cref="ThreadStatBucket.KeyFor"/>. Written with $inc from
         /// the processor; excluded from list/search queries and exposed via the thread stats endpoint.
         /// </summary>

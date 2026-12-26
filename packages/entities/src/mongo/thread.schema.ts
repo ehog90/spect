@@ -7,9 +7,10 @@ export type ThreadStat = {
   c?: number;
 };
 
+/** A live streaming interval: `f` from, `t` to. */
 export type ThreadStreamingTimeWindow = {
-  from: Date;
-  to: Date;
+  f: Date;
+  t: Date;
 };
 
 @Schema({ collection: 'threads' })
@@ -55,9 +56,9 @@ export class Thread {
   @Prop({ type: [String] })
   sk?: string[];
 
-  /** When comment-broker streamed the thread live; `to` advances while the stream is open. */
-  @Prop({ type: [{ _id: false, from: Date, to: Date }], default: undefined })
-  streamingTimeWindows?: ThreadStreamingTimeWindow[];
+  /** When comment-broker streamed the thread live; `t` advances while the stream is open. */
+  @Prop({ type: [{ _id: false, f: Date, t: Date }], default: undefined })
+  sw?: ThreadStreamingTimeWindow[];
 }
 
 @Schema({ collection: 'threads-ttl' })

@@ -17,7 +17,7 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 @Module({
   imports: [
     MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`, {
-      // This service only writes `threads.streamingTimeWindows`; never build/ensure indexes on boot.
+      // This service only writes `threads.sw`; never build/ensure indexes on boot.
       autoIndex: false,
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,

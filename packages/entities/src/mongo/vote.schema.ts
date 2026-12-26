@@ -49,3 +49,5 @@ export const TimestampedVoteSchema = SchemaFactory.createForClass(TimestampedVot
 
 // Created by the .NET API: the timeline query is "forum == X (optional) AND ts >= cutoff".
 TimestampedVoteSchema.index({ f: 1, ts: 1 });
+// Per-thread votes for the thread's user activity.
+TimestampedVoteSchema.index({ t: 1 });
