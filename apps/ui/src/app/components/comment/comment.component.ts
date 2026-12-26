@@ -27,10 +27,7 @@ import { ForumColoringDirective } from '../../directives/forum-coloring.directiv
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommonModule } from '@angular/common';
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { ConnectedPosition } from '@angular/cdk/overlay';
 import { SvgGlyphComponent } from '../svg-glyph/svg-glyph.component';
-import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component';
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
@@ -45,18 +42,6 @@ import { SwipeOverlayComponent } from '../common/swipe-overlay/swipe-overlay.com
 function escapeRegExp(value: string): string {
    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-
-/** Same fallbacks as the comment card, for forums without their own colours. */
-const DEFAULT_MENU_BG = '#1c1f27';
-const DEFAULT_MENU_FG = '#ffffff';
-
-// The trigger sits at the badge's trailing edge, so the menu aligns to its end first.
-const MENU_POSITIONS: ConnectedPosition[] = [
-   { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 },
-   { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 },
-   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
-   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
-];
 
 @Component({
    selector: 'regor-comment',
@@ -106,16 +91,6 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    public hasUpvotes = computed(() => this.comment().votesData.upvotes.length > 0);
    public downvotes = computed(() => this.comment().votesData.downvotes.length);
    public hasDownvotes = computed(() => this.comment().votesData.downvotes.length > 0);
-   /** Blocked users only get the votes entry; with no votes either, there is nothing to show. */
-   public hasMenu = computed(() => !this.blocking() || this.hasUpvotes() || this.hasDownvotes());
-   public readonly menuPositions = MENU_POSITIONS;
-   public menuColors = computed(() => {
-      const { backgroundColor, foregroundColor } = this.visualData();
-      return {
-         bg: backgroundColor && backgroundColor !== 'initial' ? backgroundColor : DEFAULT_MENU_BG,
-         fg: foregroundColor && foregroundColor !== 'initial' ? foregroundColor : DEFAULT_MENU_FG,
-      };
-   });
 
    public expanded = model(true);
    public votesVisible = signal(false);

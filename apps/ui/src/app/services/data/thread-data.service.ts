@@ -52,12 +52,14 @@ export class ThreadDataService {
    }
 
    /**
-    * Per-thread activity in 10-minute buckets, oldest first. `hours > 0` restricts to buckets starting within
+    * Per-thread activity in `bucketMinutes` wide buckets (10, or 1, 2 or 5), oldest first. `hours > 0` restricts to buckets starting within
     * the last `hours`. Errors (incl. 404 for threads without a stats document) resolve to an empty list: this
     * feeds decorative histograms rendered for every list item, so a toast per failed card would be noise.
     */
-   public getThreadStats(threadId: string, hours = 0): Observable<ThreadStatPoint[]> {
-      const params = hours > 0 ? { hours: hours.toString() } : {};
+   public getThreadStats(threadId: string, hours = 0, bucketMinutes = 10): Observable<ThreadStatPoint[]> {
+      const params: Record<string, number> = {};
+      if (hours > 0) params['hours'] = hours;
+      if (bucketMinutes !== 10) params['bucketMinutes'] = bucketMinutes;
       return this.http
          .get<ThreadStatPoint[]>(`/api/threads/${threadId}/stats`, { params })
          .pipe(catchError(() => of([] as ThreadStatPoint[])));
@@ -67,8 +69,11 @@ export class ThreadDataService {
       return this.http.get<Thread>(`/api/threads/${encodeURIComponent(threadId)}`);
    }
 
-   public getThreadUserActivity(threadId: string): Observable<ThreadUserActivity> {
-      return this.http.get<ThreadUserActivity>(`/api/threads/${encodeURIComponent(threadId)}/user-activity`);
+   public getThreadUserActivity(threadId: string, bucketMinutes = 10): Observable<ThreadUserActivity> {
+      const params: Record<string, number> = bucketMinutes === 10 ? {} : { bucketMinutes };
+      return this.http.get<ThreadUserActivity>(`/api/threads/${encodeURIComponent(threadId)}/user-activity`, {
+         params,
+      });
    }
 
    public getThreadsForToday(limit = 100, search: string | null = null): Observable<Thread[]> {

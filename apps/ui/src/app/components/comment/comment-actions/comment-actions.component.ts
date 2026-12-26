@@ -1,39 +1,25 @@
 import { Component, input, output, computed, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
+import { ActionMenuItem, ActionMenuSection } from '@app/types/menu.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { ACTIONS_MENU_POSITIONS } from '@helpers/menu.helper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { SvgGlyphComponent } from '@components/svg-glyph/svg-glyph.component';
-import { SpeechIconComponent } from '@components/icons/speech-icon/speech-icon.component';
-import { DisqusIconComponent } from '@components/icons/disqus-icon/disqus-icon.component';
+import { ActionMenuComponent } from '@components/common/action-menu/action-menu.component';
 import { CommentUserBadgeComponent } from '@components/comment/comment-user-badge/comment-user-badge.component';
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
-
-const DEFAULT_MENU_BG = '#1c1f27';
-const DEFAULT_MENU_FG = '#ffffff';
 
 @Component({
    selector: 'regor-comment-actions',
    templateUrl: './comment-actions.component.html',
    styleUrls: ['./comment-actions.component.scss'],
-   imports: [
-      CdkMenu,
-      CdkMenuItem,
-      CdkMenuTrigger,
-      CommonModule,
-      FaIconComponent,
-      SvgGlyphComponent,
-      SpeechIconComponent,
-      DisqusIconComponent,
-      CommentUserBadgeComponent,
-   ],
+   imports: [ActionMenuComponent, CommonModule, FaIconComponent, CommentUserBadgeComponent],
    host: { '[class.compact]': 'compact()' },
 })
 export class CommentActionsComponent extends WithUserStatus {
+   private readonly router = inject(Router);
    private readonly store = inject(Store);
    private readonly badge = viewChild(CommentUserBadgeComponent);
 
@@ -66,16 +52,34 @@ export class CommentActionsComponent extends WithUserStatus {
    public hasDownvotes = computed(() => this.downvotes() > 0);
    public hasMenu = computed(() => !this.blocking());
 
-   public readonly menuPositions = ACTIONS_MENU_POSITIONS;
-
-   public menuColors = computed(() => {
-      const vd = this.visualData();
-      if (!vd) return { bg: DEFAULT_MENU_BG, fg: DEFAULT_MENU_FG };
-      const { backgroundColor, foregroundColor } = vd;
-      return {
-         bg: backgroundColor && backgroundColor !== 'initial' ? backgroundColor : DEFAULT_MENU_BG,
-         fg: foregroundColor && foregroundColor !== 'initial' ? foregroundColor : DEFAULT_MENU_FG,
-      };
+   public readonly menuSections = computed<ActionMenuSection[]>(() => {
+      const comment: ActionMenuItem[] = [
+         { label: 'Felolvasás', glyph: 'speech', run: () => this.speechRequested.emit() },
+         { label: 'Disqus', glyph: 'disqus', run: () => this.disqusNavigate.emit() },
+         { label: 'Eredeti', icon: 'globe', run: () => this.pageNavigate.emit() },
+      ];
+      const user: ActionMenuItem[] = [];
+      const thread: ActionMenuItem[] = [{ label: 'Részletek', icon: 'chart-column', run: () => this.openThread() }];
+      if (this.showActions()) {
+         user.push(
+            { label: 'Káderlap', icon: 'id-card', run: () => this.cadreSheetDialogRequested.emit() },
+            { label: 'Képek', icon: 'images', run: () => this.imagesRequested.emit() },
+         );
+         if (this.userStatus()) {
+            user.push({ label: 'Hőtérkép', icon: 'chess-board', run: () => this.heatmapRequested.emit() });
+         }
+         if (this.showBtnHistory()) {
+            user.push({ label: 'Kommentjei', icon: 'clock-rotate-left', run: () => this.historyRequested.emit() });
+         }
+         if (this.showBtnChronology()) {
+            thread.push({ label: 'Idővonal', icon: 'comments', run: () => this.chronologyRequested.emit() });
+         }
+      }
+      return [
+         { title: 'Komment', items: comment },
+         { title: 'Felhasználó', items: user },
+         { title: 'Thread', items: thread },
+      ].filter((section) => section.items.length > 0);
    });
 
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
@@ -83,5 +87,9 @@ export class CommentActionsComponent extends WithUserStatus {
    public override ngOnInit(): void {
       this.userId.set(this.comment().commentBody.author.userId);
       super.ngOnInit();
+   }
+
+   private openThread(): void {
+      this.router.navigate(['/thread', this.comment().threadBody.threadId]);
    }
 }

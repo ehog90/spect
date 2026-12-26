@@ -1,15 +1,16 @@
 {
+   // IP addresses, not `localhost`: its DNS lookup queues behind the file polling of `--poll` for 10+ seconds.
    "/api/socket": {
-      "target": "http://localhost:4300",
+      "target": "http://127.0.0.1:4300",
       "secure": false,
       "ws": true
    },
    "/api": {
-      "target": "http://localhost:4300",
+      "target": "http://127.0.0.1:4300",
       "secure": false
    },
    "/avatars": {
-      "target": "http://localhost:4300",
+      "target": "http://127.0.0.1:4300",
       "secure": false
    }
 }

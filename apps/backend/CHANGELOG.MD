@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26-2
+
+### Added
+- `GET /api/threads/{threadId}/stats` and `/user-activity` accept `bucketMinutes` (`1`, `2`, `5` or the default `10`). Finer stats are counted from the comments and `votesWithTime`. See [`docs/api/threads.md`](docs/api/threads.md#get-apithreadsthreadidstats).
+
+### Changed
+- `GET /api/threads/{threadId}/user-activity` returns up to 50 `partners` per user instead of 8, for the thread's interaction mesh.
+
 ## 2026-12-26-1
 
 ### Added

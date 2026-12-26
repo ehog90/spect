@@ -34,7 +34,8 @@
          [visualData]="forum()?.visualData"
          [streamingWindows]="t.streamingTimeWindows"
          [live]="isLive()"
-         [maxSlot]="28"
+         [maxSlot]="12"
+         [detailed]="true"
       />
 
       <nav class="td-actions" aria-label="Thread műveletek">
@@ -57,106 +58,134 @@
       </nav>
    </header>
 
-   <dl class="td-summary">
-      <div>
-         <dt>Kommentelő</dt>
-         <dd>{{ users() ? totals().commenters : '–' }}</dd>
-      </div>
-      <div>
-         <dt>Komment</dt>
-         <dd>{{ users() ? totals().comments : '–' }}</dd>
-      </div>
-      <div>
-         <dt>Upvote</dt>
-         <dd class="td-up">{{ users() ? totals().upvotes : '–' }}</dd>
-      </div>
-      <div>
-         <dt>Downvote</dt>
-         <dd class="td-down">{{ users() ? totals().downvotes : '–' }}</dd>
-      </div>
-   </dl>
-
-   @if (windows().length) {
-      <section class="td-streams" aria-labelledby="td-streams-title">
-         <h2 id="td-streams-title"><fa-icon [icon]="['fas', 'tower-broadcast']" /> Élő közvetítések</h2>
-         <ul>
-            @for (w of windows(); track w.from) {
-               <li>
-                  {{ w.from | date: 'MM.dd. HH:mm' }} – {{ w.to | date: 'HH:mm' }}
-                  <span>{{ w.duration }}</span>
-               </li>
-            }
-         </ul>
-      </section>
-   }
-
-   <section class="td-users" aria-labelledby="td-users-title">
-      <div class="td-users__head">
-         <h2 id="td-users-title">Résztvevők</h2>
-         <div class="td-sorts" role="group" aria-label="Rendezés">
-            @for (option of sorts; track option.key) {
-               <button
-                  type="button"
-                  [class.td-sort--on]="sort() === option.key"
-                  [attr.aria-pressed]="sort() === option.key"
-                  (click)="sort.set(option.key)"
-               >
-                  {{ option.label }}
-               </button>
-            }
-         </div>
-      </div>
-      <p class="td-legend">
-         <span><i class="td-key td-key--comment"></i> komment (felül)</span>
-         <span><i class="td-key td-key--up"></i> upvote</span>
-         <span><i class="td-key td-key--down"></i> downvote (alul)</span>
-         <span><i class="td-key td-key--stream"></i> élő közvetítés</span>
-         <span>Balra a legújabb.</span>
-      </p>
-
-      <div class="td-axis" aria-hidden="true">
-         <span></span>
-         <div class="td-axis__track" #axisTrack>
-            @for (label of axisLabels(); track $index) {
-               <span>{{ label }}</span>
-            }
-         </div>
-      </div>
-
-      @if (activityFailed()) {
-         <p class="td-state">
-            <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem sikerült betölteni a résztvevőket.
-         </p>
-      } @else if (users() === null) {
-         <div class="td-rows" role="status" aria-label="Résztvevők betöltése">
-            @for (row of [1, 2, 3, 4]; track row) {
-               <div class="shimmer td-skeleton"></div>
-            }
-         </div>
-      } @else if (users()!.length === 0) {
-         <p class="td-state">Ebben a thread-ben még nincs aktivitás.</p>
-      } @else {
-         @if (axis(); as a) {
-            <div class="td-rows">
-               @for (user of visibleUsers(); track user.userId) {
-                  <regor-thread-user-row
-                     [userId]="user.userId"
-                     [user]="user"
-                     [axis]="a"
-                     [streams]="streams()"
-                     [maxComments]="maxima().comments"
-                     [maxVotes]="maxima().votes"
-                  />
-               }
+   <div class="td-layout">
+      <aside class="td-side">
+         <dl class="td-summary">
+            <div>
+               <dt>Kommentelő</dt>
+               <dd>{{ users() ? totals().commenters : '–' }}</dd>
             </div>
+            <div>
+               <dt>Komment</dt>
+               <dd>{{ users() ? totals().comments : '–' }}</dd>
+            </div>
+            <div>
+               <dt>Upvote</dt>
+               <dd class="td-up">{{ users() ? totals().upvotes : '–' }}</dd>
+            </div>
+            <div>
+               <dt>Downvote</dt>
+               <dd class="td-down">{{ users() ? totals().downvotes : '–' }}</dd>
+            </div>
+         </dl>
+
+         @if (windows().length) {
+            <section class="td-streams" aria-labelledby="td-streams-title">
+               <h2 id="td-streams-title"><fa-icon [icon]="['fas', 'tower-broadcast']" /> Élő közvetítések</h2>
+               <ul>
+                  @for (w of windows(); track w.from) {
+                     <li>
+                        {{ w.from | date: 'MM.dd. HH:mm' }} – {{ w.to | date: 'HH:mm' }}
+                        <span>{{ w.duration }}</span>
+                     </li>
+                  }
+               </ul>
+            </section>
          }
-         @if (sortedUsers().length > shown()) {
-            <button type="button" class="td-more" (click)="showMore()">
-               További résztvevők ({{ sortedUsers().length - shown() }})
-            </button>
+      </aside>
+
+      <div class="td-main">
+         @if (hasRelations()) {
+            <section class="td-mesh" aria-labelledby="td-mesh-title">
+               <h2 id="td-mesh-title"><fa-icon [icon]="['fas', 'circle-nodes']" /> Kapcsolati háló</h2>
+               <p class="td-legend">
+                  <span><i class="td-key td-key--up"></i> upvote</span>
+                  <span><i class="td-key td-key--down"></i> downvote</span>
+                  <span><i class="td-key td-key--reply"></i> válasz</span>
+                  <span>A nyíl attól mutat, aki reagált.</span>
+               </p>
+               @defer (on viewport) {
+                  <regor-forum-interaction-mesh-3d
+                     [minimal]="true"
+                     [relations]="relations()"
+                     emptyText="Nincs megjeleníthető kapcsolat."
+                  />
+               } @placeholder {
+                  <div class="td-mesh__placeholder" aria-hidden="true"></div>
+               }
+            </section>
          }
-      }
-   </section>
+
+         <section class="td-users" aria-labelledby="td-users-title">
+            <div class="td-users__head">
+               <h2 id="td-users-title">Résztvevők</h2>
+               <div class="td-sorts" role="group" aria-label="Rendezés">
+                  @for (option of sorts; track option.key) {
+                     <button
+                        type="button"
+                        [class.td-sort--on]="sort() === option.key"
+                        [attr.aria-pressed]="sort() === option.key"
+                        (click)="sort.set(option.key)"
+                     >
+                        {{ option.label }}
+                     </button>
+                  }
+               </div>
+            </div>
+            <p class="td-legend">
+               <span><i class="td-key td-key--comment"></i> komment (felül)</span>
+               <span><i class="td-key td-key--up"></i> upvote</span>
+               <span><i class="td-key td-key--down"></i> downvote (alul)</span>
+               <span><i class="td-key td-key--stream"></i> élő közvetítés</span>
+               <span>Balra a legújabb.</span>
+            </p>
+
+            <div class="td-axis" aria-hidden="true">
+               <span></span>
+               <div class="td-axis__track" #axisTrack>
+                  @for (label of axisLabels(); track $index) {
+                     <span>{{ label }}</span>
+                  }
+               </div>
+            </div>
+
+            @if (activityFailed()) {
+               <p class="td-state">
+                  <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem sikerült betölteni a résztvevőket.
+               </p>
+            } @else if (users() === null) {
+               <div class="td-rows" role="status" aria-label="Résztvevők betöltése">
+                  @for (row of [1, 2, 3, 4]; track row) {
+                     <div class="shimmer td-skeleton"></div>
+                  }
+               </div>
+            } @else if (users()!.length === 0) {
+               <p class="td-state">Ebben a thread-ben még nincs aktivitás.</p>
+            } @else {
+               @if (axis(); as a) {
+                  <div class="td-rows">
+                     @for (user of visibleUsers(); track user.userId) {
+                        <regor-thread-user-row
+                           [userId]="user.userId"
+                           [user]="user"
+                           [axis]="a"
+                           [streams]="streams()"
+                           [maxComments]="maxima().comments"
+                           [maxVotes]="maxima().votes"
+                           [barWidth]="barWidth()"
+                        />
+                     }
+                  </div>
+               }
+               @if (sortedUsers().length > shown()) {
+                  <button type="button" class="td-more" (click)="showMore()">
+                     További résztvevők ({{ sortedUsers().length - shown() }})
+                  </button>
+               }
+            }
+         </section>
+      </div>
+   </div>
 } @else if (failed()) {
    <p class="td-state">
       <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem található a thread: {{ threadId() }}

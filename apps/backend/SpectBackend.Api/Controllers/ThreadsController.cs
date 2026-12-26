@@ -17,6 +17,10 @@ namespace SpectBackend.Controllers
     [Route("/api/threads")]
     public class ThreadsController : Controller
     {
+        private const string BucketWidthError = "bucketMinutes must be 1, 2, 5 or 10.";
+
+        private static bool IsBucketWidth(int minutes) => minutes is 1 or 2 or 5 or ThreadStatBucket.BucketMinutes;
+
         private readonly IMongoDao _mongoDao;
 
         public ThreadsController(IMongoDao mongoDao)
@@ -135,15 +139,21 @@ namespace SpectBackend.Controllers
         }
 
         /// <summary>
-        /// Returns what each user did in a thread: comments and votes cast per 10-minute bucket, reactions
-        /// received and whom they reacted to.
+        /// Returns what each user did in a thread: comments and votes cast per time bucket, reactions received and
+        /// whom they reacted to.
         /// </summary>
         /// <param name="threadId">Disqus thread ID.</param>
-        /// <returns>200 with the users, most active first; 404 if the thread is not found.</returns>
+        /// <param name="bucketMinutes">Width of a bucket: 1, 2, 5 or 10 (default).</param>
+        /// <returns>200 with the users, most active first; 400 for another width; 404 if the thread is not found.</returns>
         [HttpGet("{threadId}/user-activity")]
         public async Task<ActionResult<ThreadUserActivity>> GetThreadUserActivity([FromRoute] string threadId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, [FromQuery] int bucketMinutes = ThreadStatBucket.BucketMinutes)
         {
+            if (!IsBucketWidth(bucketMinutes))
+            {
+                return new BadRequestObjectResult(BucketWidthError);
+            }
+
             if (await _mongoDao.GetThreadAsync(threadId, cancellationToken) == null)
             {
                 return new NotFoundResult();
@@ -151,17 +161,25 @@ namespace SpectBackend.Controllers
 
             var comments = _mongoDao.GetThreadCommentActivityAsync(threadId, cancellationToken);
             var votes = _mongoDao.GetThreadVotesAsync(threadId, cancellationToken);
-            return ThreadUserActivityBuilder.Build(await comments, await votes);
+            return ThreadUserActivityBuilder.Build(await comments, await votes, bucketMinutes);
         }
 
         /// <summary>Returns time-series comment counts for a thread, suitable for charting activity over time.</summary>
         /// <param name="threadId">Disqus thread ID.</param>
         /// <param name="hours">When positive, restricts the series to the last N hours; 0 returns all data (default 0).</param>
-        /// <returns>200 with stat points; 404 if the thread is not found.</returns>
+        /// <param name="bucketMinutes">Width of a point: 10 (default, the stored counters), or 1, 2 or 5 counted
+        /// from the comments and votes.</param>
+        /// <returns>200 with stat points; 400 for another width; 404 if the thread is not found.</returns>
         [HttpGet("{threadId}/stats")]
         public async Task<ActionResult<IEnumerable<ThreadStatPoint>>> GetThreadStats([FromRoute] string threadId,
-            CancellationToken cancellationToken, [FromQuery] int hours = 0)
+            CancellationToken cancellationToken, [FromQuery] int hours = 0,
+            [FromQuery] int bucketMinutes = ThreadStatBucket.BucketMinutes)
         {
+            if (!IsBucketWidth(bucketMinutes))
+            {
+                return new BadRequestObjectResult(BucketWidthError);
+            }
+
             var thread = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
             if (thread == null)
             {
@@ -169,7 +187,14 @@ namespace SpectBackend.Controllers
             }
 
             DateTime? from = hours > 0 ? DateTime.UtcNow.AddHours(-hours) : null;
-            return new OkObjectResult(thread.GetStatPoints(from));
+            if (bucketMinutes == ThreadStatBucket.BucketMinutes)
+            {
+                return new OkObjectResult(thread.GetStatPoints(from));
+            }
+
+            var comments = _mongoDao.GetThreadCommentActivityAsync(threadId, cancellationToken);
+            var votes = _mongoDao.GetThreadVotesAsync(threadId, cancellationToken);
+            return new OkObjectResult(ThreadStatPoint.From(await comments, await votes, bucketMinutes, from));
         }
 
         /// <summary>

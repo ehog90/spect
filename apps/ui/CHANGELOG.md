@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26-2
+
+### Added
+
+- Comment menu (cards, thread view, chat): **Részletek** opens the comment's thread page.
+- Thread details page: **Kapcsolati háló**, the 3D mesh of who upvoted, downvoted and replied to whom in the thread, with the chat card's vote / reply, cluster and fullscreen controls. It loads when scrolled into view.
+
+### Changed
+
+- The `⋯` menus of comments and thread cards are one shared component: a small grid of icon tiles grouped into **Komment**, **Felhasználó** and **Thread** instead of a tall list.
+- Thread details page: uses the full width like the other pages. On wide screens the actions sit next to the title, and the totals and streaming intervals form a sticky side panel next to the participants.
+- Thread details page: on wide screens the histogram and the participants' timelines use 1-minute buckets instead of 10-minute ones, with slimmer bars. Needs a backend with `bucketMinutes`.
+- Mock server: the dev proxy targets `127.0.0.1`, so API calls no longer wait 10–20 seconds behind the file polling of `start:mock-poll`.
+
 ## 2026-12-26-1
 
 ### Changed

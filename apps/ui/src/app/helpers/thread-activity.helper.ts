@@ -1,21 +1,39 @@
 import { TimelineAxis, TimelineBar, TimelineSpan } from '@app/types/chart.type';
 import { StreamingTimeWindow, ThreadUser } from '@app/types/thread.type';
+import { RelationMaps } from '@app/types/vote.type';
 
-/** Resolution of the backend's activity buckets. */
-const BUCKET_MS = 10 * 60 * 1000;
+/** The users' partners as the relation maps of the interaction charts. */
+export function toThreadRelations(users: ThreadUser[]): RelationMaps {
+   const maps: RelationMaps = { upvotesByVoter: {}, downvotesByVoter: {}, repliesByReplier: {} };
+   for (const { userId, partners } of users) {
+      for (const partner of partners) {
+         const add = (map: Record<string, Record<string, number>>, count: number) => {
+            if (count > 0) {
+               (map[userId] ??= {})[partner.userId] = count;
+            }
+         };
+         add(maps.upvotesByVoter, partner.upvotes);
+         add(maps.downvotesByVoter, partner.downvotes);
+         add(maps.repliesByReplier, partner.replies);
+      }
+   }
+   return maps;
+}
 
-const floorBucket = (time: number) => Math.floor(time / BUCKET_MS) * BUCKET_MS;
+const floorTo = (time: number, size: number) => Math.floor(time / size) * size;
 
 /**
- * The axis covering every user's activity, the thread's creation and its streaming intervals, merging buckets
- * until at most `maxBars` bars are left. `null` when nobody did anything.
+ * The axis covering every user's activity, the thread's creation and its streaming intervals, merging buckets of
+ * `bucketMinutes` until at most `maxBars` bars are left. `null` when nobody did anything.
  */
 export function buildTimelineAxis(
    users: ThreadUser[],
    created: Date | string | undefined,
    windows: StreamingTimeWindow[],
    maxBars: number,
+   bucketMinutes: number,
 ): TimelineAxis | null {
+   const bucketMs = bucketMinutes * 60_000;
    const times = users.flatMap((user) => user.buckets.map((b) => Date.parse(b.bucket)));
    if (times.length === 0) {
       return null;
@@ -27,11 +45,18 @@ export function buildTimelineAxis(
    for (const window of windows) {
       times.push(Date.parse(window.from), Date.parse(window.to));
    }
-   const start = floorBucket(times.reduce((a, b) => Math.min(a, b)));
-   const end = floorBucket(times.reduce((a, b) => Math.max(a, b))) + BUCKET_MS;
-   const buckets = Math.round((end - start) / BUCKET_MS);
+   const start = floorTo(
+      times.reduce((a, b) => Math.min(a, b)),
+      bucketMs,
+   );
+   const end =
+      floorTo(
+         times.reduce((a, b) => Math.max(a, b)),
+         bucketMs,
+      ) + bucketMs;
+   const buckets = Math.round((end - start) / bucketMs);
    const merge = Math.max(1, Math.ceil(buckets / Math.max(1, maxBars)));
-   return { start, step: merge * BUCKET_MS, count: Math.ceil(buckets / merge) };
+   return { start, step: merge * bucketMs, count: Math.ceil(buckets / merge) };
 }
 
 /** The user's buckets summed into the bars of the axis, empty bars omitted. */
@@ -49,7 +74,8 @@ export function toTimelineBars(user: ThreadUser, axis: TimelineAxis): TimelineBa
 }
 
 export function toTimelineSpans(windows: StreamingTimeWindow[], axis: TimelineAxis): TimelineSpan[] {
-   const position = (time: string) => Math.min(axis.count, Math.max(0, (Date.parse(time) - axis.start) / axis.step));
+   const position = (time: string) =>
+      Math.min(axis.count, Math.max(0, (Date.parse(time) - axis.start) / axis.step));
    return windows.map((w) => ({ from: position(w.from), to: position(w.to) })).filter((s) => s.to > s.from);
 }
 

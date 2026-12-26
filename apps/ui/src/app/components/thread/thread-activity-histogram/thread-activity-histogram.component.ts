@@ -28,8 +28,11 @@ import { ForumColoringDirective } from '../../../directives/forum-coloring.direc
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { ActivityLaneCounts, ActivityScaleService } from './activity-scale.service';
 
-/** Backend bucket resolution. */
-const BUCKET_MS = 10 * 60 * 1000;
+/** Resolution of the stored stats; a `detailed` histogram wide enough asks for finer ones. */
+const BUCKET_MINUTES = 10;
+const FINE_BUCKET_MINUTES = 1;
+/** Plot width, px, from which a `detailed` histogram uses the fine buckets. */
+const FINE_MIN_WIDTH = 700;
 /** Quiet time after the last live tick before the stats are reloaded from the backend. */
 const LIVE_RELOAD_DEBOUNCE_MS = 2_000;
 /** How often the axis end follows the clock. */
@@ -90,7 +93,7 @@ type HistogramModel = {
    slot: number;
    width: number;
    height: number;
-   /** Time span of one bar in ms (a multiple of `BUCKET_MS`). */
+   /** Time span of one bar in ms (a multiple of the bucket size). */
    step: number;
    spansDays: boolean;
    maxima: number[];
@@ -115,7 +118,7 @@ const LANES: HistogramLane[] = [
    { key: 'downvotes', icon: 'thumbs-down', label: 'negatív', color: '#ff6b6b', opacity: [0.95, 0.5] },
 ];
 
-const floorBucket = (t: number) => Math.floor(t / BUCKET_MS) * BUCKET_MS;
+const floorBucket = (t: number, size: number) => Math.floor(t / size) * size;
 
 /** Tooltip sits above the plot; it flips below when there is no room. */
 const TIP_POSITIONS: ConnectedPosition[] = [
@@ -125,7 +128,7 @@ const TIP_POSITIONS: ConnectedPosition[] = [
 
 /**
  * Compact activity histogram of a thread: one swim lane per metric (comments, votes) over a shared time axis,
- * built from the backend's 10-minute buckets. Bars are vertically centred in their lane so the shape reads like
+ * built from the backend's buckets (10 minutes, or 1 minute for a wide `detailed` histogram). Bars are vertically centred in their lane so the shape reads like
  * a waveform; empty buckets are drawn as faint dots so gaps stay visible.
  *
  * - `range` fixes the axis (used on the main screen so every card lines up); without it the thread's own
@@ -326,6 +329,8 @@ export class ThreadActivityHistogramComponent {
    public readonly visualData = input<VisualData | undefined>(undefined);
    /** Widest a bucket may get, px; raise it to let a short span fill a wide card. */
    public readonly maxSlot = input(MAX_SLOT);
+   /** Show 1-minute instead of 10-minute buckets when the plot is wide enough. */
+   public readonly detailed = input(false);
    /** Saved live streaming intervals of the thread. */
    public readonly streamingWindows = input<StreamingTimeWindow[] | undefined>(undefined);
    /** The thread is being streamed right now. */
@@ -348,6 +353,13 @@ export class ThreadActivityHistogramComponent {
 
    private readonly streamSpans = computed(() => [...this.savedSpans(), ...this.liveSpans()]);
 
+   private readonly bucketMinutes = computed(() =>
+      this.detailed() && this.width() >= FINE_MIN_WIDTH ? FINE_BUCKET_MINUTES : BUCKET_MINUTES,
+   );
+   private readonly bucketMs = computed(() => this.bucketMinutes() * 60_000);
+   /** The width decides the resolution, so a detailed histogram waits for it. */
+   private readonly sized = computed(() => !this.detailed() || this.width() > 0);
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
@@ -362,8 +374,14 @@ export class ThreadActivityHistogramComponent {
       });
 
       effect(() => {
-         const request = { visible: this.visible(), threadId: this.threadId(), hours: this.hours() };
-         if (request.visible) {
+         const request = {
+            visible: this.visible(),
+            sized: this.sized(),
+            threadId: this.threadId(),
+            hours: this.hours(),
+            bucketMinutes: this.bucketMinutes(),
+         };
+         if (request.visible && request.sized) {
             untracked(() => this.loads.next(true));
          }
       });
@@ -374,7 +392,7 @@ export class ThreadActivityHistogramComponent {
                if (reset) {
                   this.counts.set(null);
                }
-               return this.threadDataService.getThreadStats(this.threadId(), this.hours());
+               return this.threadDataService.getThreadStats(this.threadId(), this.hours(), this.bucketMinutes());
             }),
             takeUntilDestroyed(),
          )
@@ -441,7 +459,7 @@ export class ThreadActivityHistogramComponent {
    public readonly activeLanes = computed<ActiveLane[]>(() => {
       const counts = this.counts();
       const range = this.range();
-      const from = range ? floorBucket(range.start.getTime()) : -Infinity;
+      const from = range ? floorBucket(range.start.getTime(), this.bucketMs()) : -Infinity;
       const downvotesIndex = LANES.findIndex((lane) => lane.key === 'downvotes');
       let hasDownvotes = false;
       for (const [bucket, laneCounts] of counts ?? []) {
@@ -475,30 +493,32 @@ export class ThreadActivityHistogramComponent {
       const createdValue = this.created();
       const createdTime = createdValue ? new Date(createdValue).getTime() : NaN;
       const createdMs = Number.isNaN(createdTime) ? null : createdTime;
-      const createdBucket = createdMs === null ? null : floorBucket(createdMs);
+      const bucketMs = this.bucketMs();
+      const floor = (t: number) => floorBucket(t, bucketMs);
+      const createdBucket = createdMs === null ? null : floor(createdMs);
       const spans = this.streamSpans();
 
       let start: number;
       let end: number;
       if (range) {
-         start = floorBucket(range.start.getTime());
-         end = Math.max(floorBucket(range.end.getTime()), floorBucket(this.now())) + BUCKET_MS;
+         start = floor(range.start.getTime());
+         end = Math.max(floor(range.end.getTime()), floor(this.now())) + bucketMs;
       } else {
          if (counts.size === 0) {
             return null;
          }
          const keys = [...counts.keys()];
-         const first = Math.min(...keys, ...spans.map((s) => floorBucket(s.from)));
+         const first = Math.min(...keys, ...spans.map((s) => floor(s.from)));
          start = createdBucket !== null && createdBucket < first ? createdBucket : first;
-         end = Math.max(...keys, ...spans.map((s) => floorBucket(s.to))) + BUCKET_MS;
+         end = Math.max(...keys, ...spans.map((s) => floor(s.to))) + bucketMs;
       }
 
-      const rawCount = Math.max(1, Math.round((end - start) / BUCKET_MS));
+      const rawCount = Math.max(1, Math.round((end - start) / bucketMs));
       const merge = Math.max(1, Math.ceil((rawCount * MIN_SLOT) / width));
       const barCount = Math.ceil(rawCount / merge);
       const slot = Math.min(this.maxSlot(), width / barCount);
       const barWidth = Math.max(MIN_BAR_WIDTH, slot * BAR_RATIO);
-      const step = merge * BUCKET_MS;
+      const step = merge * bucketMs;
       const laneCount = LANES.length;
       const activeCount = this.activeLanes().length;
 
@@ -632,7 +652,7 @@ export class ThreadActivityHistogramComponent {
       if (!counts) {
          return;
       }
-      const bucket = floorBucket(Date.now());
+      const bucket = floorBucket(Date.now(), this.bucketMs());
       const next = new Map(counts);
       const laneCounts = [...(next.get(bucket) ?? LANES.map(() => 0))];
       laneCounts[laneIndex] = (laneCounts[laneIndex] ?? 0) + 1;
@@ -694,7 +714,7 @@ export class ThreadActivityHistogramComponent {
    private toCounts(points: ThreadStatPoint[]): Map<number, LaneCounts> {
       const map = new Map<number, LaneCounts>();
       for (const p of points) {
-         const bucket = floorBucket(new Date(p.bucket).getTime());
+         const bucket = floorBucket(new Date(p.bucket).getTime(), this.bucketMs());
          if (Number.isNaN(bucket)) {
             continue;
          }

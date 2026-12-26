@@ -1,18 +1,40 @@
-@use '../../../../styling/action-menu';
+@use '../../../../styling/pill';
+
+// The app sidebar shows from 1200px; below this the content is too narrow for a side panel next to the timelines.
+$two-column: 1400px;
 
 :host {
    display: flex;
    flex-direction: column;
    gap: 1rem;
-   max-width: 80rem;
-   margin: 0 auto;
-   padding: 1rem 1rem 3rem;
+   padding: 0.45rem 0 3rem;
    // The app colours page text with the theme's primary; Bootstrap's body colour is dark in both themes.
    color: var(--bs-primary);
 
    @media (max-width: 575.98px) {
       gap: 0.75rem;
-      padding: 0.6rem 0.5rem 2rem;
+   }
+}
+
+.td-layout {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 1rem;
+   align-items: start;
+
+   @media (min-width: $two-column) {
+      grid-template-columns: 18rem minmax(0, 1fr);
+   }
+}
+
+.td-side {
+   display: flex;
+   flex-direction: column;
+   gap: 1rem;
+
+   @media (min-width: $two-column) {
+      position: sticky;
+      top: 0.45rem;
    }
 }
 
@@ -40,6 +62,35 @@
 
    regor-thread-activity-histogram {
       --tah-plot-height: clamp(5rem, 12vw, 7.5rem);
+   }
+
+   // Wide screens: the actions sit next to the title, the histogram spans the card below.
+   @media (min-width: 1200px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+         'head actions'
+         'pills actions'
+         'chart chart';
+      column-gap: 1.5rem;
+
+      .td-hero__head {
+         grid-area: head;
+      }
+
+      .td-pills {
+         grid-area: pills;
+      }
+
+      regor-thread-activity-histogram {
+         grid-area: chart;
+      }
+
+      .td-actions {
+         grid-area: actions;
+         align-self: start;
+         justify-content: flex-end;
+      }
    }
 }
 
@@ -105,7 +156,7 @@
 }
 
 .td-action {
-   @include action-menu.pill;
+   @include pill.pill;
 
    justify-content: center;
 
@@ -123,6 +174,10 @@
 
    @media (max-width: 575.98px) {
       gap: 0.35rem;
+   }
+
+   @media (min-width: $two-column) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
    }
 
    > div {
@@ -181,6 +236,10 @@ h2 {
       padding: 0;
       overflow-y: auto;
       list-style: none;
+
+      @media (min-width: $two-column) {
+         max-height: 40vh;
+      }
    }
 
    li {
@@ -197,8 +256,36 @@ h2 {
    }
 }
 
+.td-main {
+   display: flex;
+   flex-direction: column;
+   gap: 1rem;
+   min-width: 0;
+}
+
+.td-mesh {
+   .td-legend {
+      margin: 0.35rem 0 0.5rem;
+   }
+
+   regor-forum-interaction-mesh-3d {
+      border-radius: 0.9rem;
+      border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
+   }
+}
+
+// As tall as the minimal mesh, so the page does not jump.
+.td-mesh__placeholder {
+   height: clamp(20rem, 55vh, 34rem);
+}
+
 .td-users {
    --tur-who-width: 19rem;
+   min-width: 0;
+
+   @media (min-width: $two-column) {
+      --tur-who-width: 17rem;
+   }
 }
 
 .td-users__head {
@@ -256,6 +343,10 @@ h2 {
 
 .td-key--down {
    background: #ff6b6b;
+}
+
+.td-key--reply {
+   background: var(--bs-info, #0dcaf0);
 }
 
 .td-key--stream {

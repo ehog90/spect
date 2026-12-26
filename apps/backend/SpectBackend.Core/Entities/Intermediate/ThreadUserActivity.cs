@@ -23,14 +23,14 @@ namespace SpectBackend.Entities.Intermediate
         public int ReceivedUpvotes { get; set; }
         public int ReceivedDownvotes { get; set; }
 
-        /// <summary>10-minute buckets with activity, oldest first.</summary>
+        /// <summary>10-minute (or the requested width) buckets with activity, oldest first.</summary>
         public List<ThreadUserBucket> Buckets { get; set; }
 
         /// <summary>The users this one replied to or voted on the most.</summary>
         public List<ThreadUserPartner> Partners { get; set; }
     }
 
-    /// <summary>Comments written and votes cast by a user in one 10-minute window.</summary>
+    /// <summary>Comments written and votes cast by a user in one time window.</summary>
     public record ThreadUserBucket(DateTime Bucket, int Comments, int Upvotes, int Downvotes);
 
     /// <summary>A user's replies to and votes on another user's comments.</summary>

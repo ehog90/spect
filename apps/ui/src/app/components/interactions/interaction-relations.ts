@@ -1,5 +1,5 @@
 import { NameLookup, User } from '@app/types/user.type';
-import { ForumVoteRelations } from '@app/types/vote.type';
+import { RelationMaps } from '@app/types/vote.type';
 
 /** A directed actor → recipient relation with up/down vote and reply counts. */
 export type VoteRelationEdge = {
@@ -53,7 +53,7 @@ const ALL_FILTER: VoteFilter = { up: true, down: true, reply: true };
  * of the strongest relations survive (and so, indirectly, the profile count).
  */
 export function buildForumRelationGraph(
-   relations: ForumVoteRelations | null,
+   relations: RelationMaps | null,
    filter: VoteFilter = ALL_FILTER,
    maxEdges: number = DEFAULT_MAX_EDGES,
 ): VoteRelationGraph {

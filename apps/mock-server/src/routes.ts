@@ -101,9 +101,19 @@ const ROUTES: Route[] = [
   [
     'GET',
     /^\/api\/threads\/(\d+)\/stats$/,
-    withThread((thread, { url }) => threadStats(thread, Number(url.searchParams.get('hours')) || 0)),
+    withThread((thread, { url }) =>
+      threadStats(
+        thread,
+        Number(url.searchParams.get('hours')) || 0,
+        Number(url.searchParams.get('bucketMinutes')) || 10,
+      ),
+    ),
   ],
-  ['GET', /^\/api\/threads\/(\d+)\/user-activity$/, withThread((thread) => userActivity(thread))],
+  [
+    'GET',
+    /^\/api\/threads\/(\d+)\/user-activity$/,
+    withThread((thread, { url }) => userActivity(thread, Number(url.searchParams.get('bucketMinutes')) || 10)),
+  ],
   [
     'GET',
     /^\/api\/threads\/chronology\/(\d+)$/,

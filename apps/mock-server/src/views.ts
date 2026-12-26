@@ -11,13 +11,13 @@ import type {
 } from './types.ts';
 
 const BUCKET_MS = 10 * 60_000;
-const bucketOf = (time: Date) => new Date(Math.floor(time.getTime() / BUCKET_MS) * BUCKET_MS).toISOString();
+const bucketOf = (time: Date, size = BUCKET_MS) => new Date(Math.floor(time.getTime() / size) * size).toISOString();
 
-export function threadStats(thread: MockThread, hours: number): ThreadStatPoint[] {
+export function threadStats(thread: MockThread, hours: number, bucketMinutes: number): ThreadStatPoint[] {
   const from = hours > 0 ? Date.now() - hours * 3_600_000 : 0;
   const points = new Map<string, Required<ThreadStatPoint>>();
   const at = (time: Date) => {
-    const bucket = bucketOf(time);
+    const bucket = bucketOf(time, bucketMinutes * 60_000);
     const point = points.get(bucket) ?? { bucket, comments: 0, votes: 0, downvotes: 0 };
     points.set(bucket, point);
     return point;
@@ -36,7 +36,7 @@ export function threadStats(thread: MockThread, hours: number): ThreadStatPoint[
 }
 
 /** The same aggregation as `ThreadUserActivityBuilder` of the .NET API. */
-export function userActivity(thread: MockThread): ThreadUserActivity {
+export function userActivity(thread: MockThread, bucketMinutes: number): ThreadUserActivity {
   type Tally = Omit<ThreadUser, 'buckets' | 'partners'> & {
     buckets: Map<string, ThreadUserBucket>;
     partners: Map<string, ThreadUserPartner>;
@@ -61,7 +61,7 @@ export function userActivity(thread: MockThread): ThreadUserActivity {
     return tally;
   };
   const bucket = (tally: Tally, time: Date) => {
-    const key = bucketOf(time);
+    const key = bucketOf(time, bucketMinutes * 60_000);
     const value = tally.buckets.get(key) ?? { bucket: key, comments: 0, upvotes: 0, downvotes: 0 };
     tally.buckets.set(key, value);
     return value;
@@ -107,7 +107,7 @@ export function userActivity(thread: MockThread): ThreadUserActivity {
         buckets: [...t.buckets.values()].sort((a, b) => a.bucket.localeCompare(b.bucket)),
         partners: [...t.partners.values()]
           .sort((a, b) => b.replies + b.upvotes + b.downvotes - (a.replies + a.upvotes + a.downvotes))
-          .slice(0, 8),
+          .slice(0, 50),
       }))
       .sort((a, b) => activity(b) - activity(a) || a.userId.localeCompare(b.userId)),
   };

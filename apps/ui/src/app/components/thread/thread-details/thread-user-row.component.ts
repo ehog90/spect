@@ -30,10 +30,19 @@ type Readout = {
    selector: 'regor-thread-user-row',
    template: `
       <div class="tur-who">
-         <a class="tur-avatar" [routerLink]="['/cadre-sheet', userId()]" [attr.aria-label]="name() + ' káderlapja'">
+         <a
+            class="tur-avatar"
+            [routerLink]="['/cadre-sheet', userId()]"
+            [attr.aria-label]="name() + ' káderlapja'"
+         >
             <span class="tur-avatar__initial" aria-hidden="true">{{ initial() }}</span>
             @if (!isUserDeleted() && userName()) {
-               <img #avatar="regorAvatar" [regorAvatar]="userName()" [class.tur-avatar__loaded]="avatar.loaded()" alt="" />
+               <img
+                  #avatar="regorAvatar"
+                  [regorAvatar]="userName()"
+                  [class.tur-avatar__loaded]="avatar.loaded()"
+                  alt=""
+               />
             }
          </a>
          <div class="tur-identity">
@@ -105,20 +114,33 @@ type Readout = {
             }
             <line class="tur-mid" x1="0" [attr.x2]="axis().count" y1="50" y2="50" />
             @for (bar of bars(); track bar.index) {
-               @let x = axis().count - 1 - bar.index + 0.15;
+               @let width = barWidth();
+               @let x = axis().count - 1 - bar.index + (1 - width) / 2;
                @if (bar.comments) {
                   @let h = height(bar.comments, maxComments());
-                  <rect class="tur-bar--comment" [attr.x]="x" [attr.y]="50 - h" width="0.7" [attr.height]="h" />
+                  <rect
+                     class="tur-bar--comment"
+                     [attr.x]="x"
+                     [attr.y]="50 - h"
+                     [attr.width]="width"
+                     [attr.height]="h"
+                  />
                }
                @if (bar.upvotes + bar.downvotes) {
                   @let votes = height(bar.upvotes + bar.downvotes, maxVotes());
                   @let upHeight = (votes * bar.upvotes) / (bar.upvotes + bar.downvotes);
-                  <rect class="tur-bar--up" [attr.x]="x" y="50" width="0.7" [attr.height]="upHeight" />
+                  <rect
+                     class="tur-bar--up"
+                     [attr.x]="x"
+                     y="50"
+                     [attr.width]="width"
+                     [attr.height]="upHeight"
+                  />
                   <rect
                      class="tur-bar--down"
                      [attr.x]="x"
                      [attr.y]="50 + upHeight"
-                     width="0.7"
+                     [attr.width]="width"
                      [attr.height]="votes - upHeight"
                   />
                }
@@ -126,12 +148,18 @@ type Readout = {
          </svg>
          @if (readout(); as r) {
             <span class="tur-cursor" [style.left.%]="r.left"></span>
-            <span class="tur-readout" [style.left.%]="r.left" [style.transform]="'translateX(-' + r.left + '%)'">
+            <span
+               class="tur-readout"
+               [style.left.%]="r.left"
+               [style.transform]="'translateX(-' + r.left + '%)'"
+            >
                <b>{{ r.time }}</b>
                @if (r.bar; as bar) {
                   <span><fa-icon [icon]="['fas', 'comment']" /> {{ bar.comments }}</span>
                   <span class="tur-up"><fa-icon [icon]="['fas', 'thumbs-up']" /> {{ bar.upvotes }}</span>
-                  <span class="tur-down"><fa-icon [icon]="['fas', 'thumbs-down']" /> {{ bar.downvotes }}</span>
+                  <span class="tur-down"
+                     ><fa-icon [icon]="['fas', 'thumbs-down']" /> {{ bar.downvotes }}</span
+                  >
                }
             </span>
          }
@@ -139,14 +167,16 @@ type Readout = {
 
       @if (expanded()) {
          <ul class="tur-partners">
-            @for (partner of user().partners; track partner.userId) {
+            @for (partner of user().partners.slice(0, shownPartners); track partner.userId) {
                <li>
                   <a [routerLink]="['/cadre-sheet', partner.userId]">
                      <regor-user-badge [userId]="partner.userId" [removeEnabled]="false" />
                   </a>
                   <span class="tur-partner-counts">
                      @if (partner.replies) {
-                        <span title="Válasz"><fa-icon [icon]="['fas', 'reply']" /> {{ partner.replies }}</span>
+                        <span title="Válasz"
+                           ><fa-icon [icon]="['fas', 'reply']" /> {{ partner.replies }}</span
+                        >
                      }
                      @if (partner.upvotes) {
                         <span class="tur-up" title="Upvote">
@@ -175,13 +205,19 @@ export class ThreadUserRowComponent extends WithUserStatus {
    /** Largest bar of any user, so the rows are comparable. */
    public readonly maxComments = input.required<number>();
    public readonly maxVotes = input.required<number>();
+   /** Width of a bar in viewBox units, at most 1 (one slot of the axis). */
+   public readonly barWidth = input(0.7);
 
+   /** Partners listed when a row is expanded, strongest first. */
+   public readonly shownPartners = 8;
    public readonly expanded = signal(false);
    public readonly readout = signal<Readout | null>(null);
 
    public readonly bars = computed(() => toTimelineBars(this.user(), this.axis()));
    public readonly totals = computed(() => sumUser(this.user()));
-   public readonly userName = computed(() => this.userStatus()?.lastKnownNames?.userName ?? this.user().userName);
+   public readonly userName = computed(
+      () => this.userStatus()?.lastKnownNames?.userName ?? this.user().userName,
+   );
    public readonly name = computed(
       () =>
          this.userStatus()?.customName ||
@@ -198,7 +234,10 @@ export class ThreadUserRowComponent extends WithUserStatus {
    public onPointer(event: PointerEvent) {
       const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
       const { start, step, count } = this.axis();
-      const slot = Math.min(count - 1, Math.max(0, Math.floor(((event.clientX - rect.left) / rect.width) * count)));
+      const slot = Math.min(
+         count - 1,
+         Math.max(0, Math.floor(((event.clientX - rect.left) / rect.width) * count)),
+      );
       const index = count - 1 - slot;
       const from = start + index * step;
       const pattern = step * count > 24 * 3_600_000 ? 'MM.dd. HH:mm' : 'HH:mm';

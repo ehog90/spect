@@ -139,6 +139,7 @@ One [Thread object](#thread-object). `404 Not Found` (empty body) when the threa
 ## `GET /api/threads/{threadId}/user-activity`
 
 What each user did in a thread, most active (comments + votes cast) first. Users who commented or voted are listed.
+`?bucketMinutes=1|2|5|10` (default `10`) sets the width of the buckets; anything else is `400`.
 
 ```json
 {
@@ -163,8 +164,8 @@ What each user did in a thread, most active (comments + votes cast) first. Users
 | `displayName`, `userName` | From the user's comments in the thread; `null` for users who only voted. |
 | `replies` | The user's comments that answer another comment. |
 | `receivedReplies`, `receivedUpvotes`, `receivedDownvotes` | Reactions to the user's comments. |
-| `buckets` | 10-minute UTC windows with activity, oldest first. Comments by post time, votes cast by ingestion time. |
-| `partners` | Up to 8 users this one replied to or voted on the most. Reactions to oneself are not listed. |
+| `buckets` | UTC windows with activity, oldest first. Comments by post time, votes cast by ingestion time. |
+| `partners` | Up to 50 users this one replied to or voted on the most. Reactions to oneself are not listed. |
 
 Votes come from `votesWithTime`: the current vote of each (comment, voter) pair, so retracted votes are absent and
 votes cast before that collection existed are not counted.
@@ -175,10 +176,10 @@ votes cast before that collection existed are not counted.
 
 ## `GET /api/threads/{threadId}/stats`
 
-Returns the thread's activity counters in 10-minute buckets, oldest first.
+Returns the thread's activity counters in time buckets, oldest first.
 
 ```
-GET /api/threads/{threadId}/stats?hours={n}
+GET /api/threads/{threadId}/stats?hours={n}&bucketMinutes={m}
 ```
 
 ### Route & query parameters
@@ -187,6 +188,7 @@ GET /api/threads/{threadId}/stats?hours={n}
 |------------|-------|--------|----------|---------|-------------------------------------------------------------------------|
 | `threadId` | route | string | yes      | —       | Disqus thread id.                                                       |
 | `hours`    | query | int    | no       | `0`     | When `> 0`, only buckets whose **start** is within the last `n` hours (UTC, relative to request time) are returned. `0` or omitted returns every bucket stored for the thread. |
+| `bucketMinutes` | query | int | no     | `10`    | Width of a bucket: `10` reads the stored counters; `1`, `2` or `5` count the thread's comments (post time) and `votesWithTime` (ingestion time), so `votes` are the current votes, not every vote cast. Anything else is `400`. |
 
 ### Response `200 OK`
 

@@ -64,6 +64,17 @@ namespace SpectBackendTests
         }
 
         [Fact]
+        public void StatPoints_AreCountedAtTheRequestedWidth()
+        {
+            var points = ThreadStatPoint.From(
+                new[] { Comment("1", "a", 0), Comment("2", "a", 1), Comment("3", "a", 7) },
+                new[] { Vote("b", "a", -1, 1) }, 1);
+
+            Assert.Equal(new[] { Noon, Noon.AddMinutes(1), Noon.AddMinutes(7) }, points.Select(p => p.Bucket));
+            Assert.Equal((1, 1), (points[1].Comments, points[1].Votes));
+        }
+
+        [Fact]
         public void Build_RecipientWithoutOwnActivity_IsNotListed()
         {
             var result = ThreadUserActivityBuilder.Build(Array.Empty<Comment>(), new[] { Vote("b", "gone", 1, 0) });

@@ -8,20 +8,20 @@ namespace SpectBackend.Utils
 {
     public static class ThreadUserActivityBuilder
     {
-        private const int MaxPartners = 8;
+        private const int MaxPartners = 50;
 
         /// <summary>
         /// Aggregates a thread's comments and timed votes per user, most active first. Comments are bucketed by
         /// post time, votes by ingestion time. Reactions to oneself are counted but don't make a partner.
         /// </summary>
         public static ThreadUserActivity Build(IReadOnlyCollection<Comment> comments,
-            IEnumerable<TimestampedVote> votes)
+            IEnumerable<TimestampedVote> votes, int bucketMinutes = ThreadStatBucket.BucketMinutes)
         {
             var users = new Dictionary<string, Tally>();
 
             Tally Of(string userId)
             {
-                if (!users.TryGetValue(userId, out var tally)) users[userId] = tally = new Tally(userId);
+                if (!users.TryGetValue(userId, out var tally)) users[userId] = tally = new Tally(userId, bucketMinutes);
                 return tally;
             }
 
@@ -94,9 +94,14 @@ namespace SpectBackend.Utils
         private class Tally
         {
             private readonly string _userId;
+            private readonly int _bucketMinutes;
             private readonly Dictionary<string, Counts> _partners = new();
 
-            public Tally(string userId) => _userId = userId;
+            public Tally(string userId, int bucketMinutes)
+            {
+                _userId = userId;
+                _bucketMinutes = bucketMinutes;
+            }
 
             public string UserId => _userId;
             public string DisplayName;
@@ -111,7 +116,7 @@ namespace SpectBackend.Utils
 
             public Counts Bucket(DateTime time)
             {
-                var key = ThreadStatBucket.BucketStart(time);
+                var key = ThreadStatBucket.BucketStart(time, _bucketMinutes);
                 if (!Buckets.TryGetValue(key, out var counts)) Buckets[key] = counts = new Counts();
                 return counts;
             }

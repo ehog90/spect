@@ -144,6 +144,10 @@
    cursor: crosshair;
    touch-action: pan-y;
 
+   @media (min-width: 1400px) {
+      height: 3.75rem;
+   }
+
    svg {
       display: block;
       width: 100%;

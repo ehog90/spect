@@ -16,7 +16,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { Subscription } from 'rxjs';
+import { Subscription, catchError, of } from 'rxjs';
 import {
    AdditiveBlending,
    BufferGeometry,
@@ -71,7 +71,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { NameLookup } from '@app/types/user.type';
-import { ForumVoteRelations } from '@app/types/vote.type';
+import { RelationMaps } from '@app/types/vote.type';
 import { LeidenResult } from '@app/types/chart.type';
 
 type MeshNode = {
@@ -147,7 +147,7 @@ type Edge = {
          @if (!hasData() && !isLoading()) {
             <div class="g3-empty">
                <fa-icon [icon]="['fas', 'inbox']" />
-               <span>Nincs megjeleníthető szavazati kapcsolat ebben az időszakban.</span>
+               <span>{{ emptyText() }}</span>
             </div>
          }
          @if (isLoading()) {
@@ -302,7 +302,7 @@ type Edge = {
          @if (minimal()) {
             <div class="g3-top-right">
                <div class="g3-controls">
-                  @if (forumId()) {
+                  @if (selfManaged()) {
                      <button
                         type="button"
                         class="g3-ctrl-btn g3-vt g3-vt-votes"
@@ -510,9 +510,16 @@ export class ForumInteractionMesh3dComponent {
     * ignoring `graph`, `nameLookup` and `loading`. Used where no page owns the data, such as the chat cards.
     */
    public readonly forumId = input<string | null>(null);
+   /**
+    * Relations the page already has, such as a thread's. Like with `forumId`, the chart filters them itself (votes /
+    * replies toggles) and resolves the user names, ignoring `graph`, `nameLookup` and `loading`.
+    */
+   public readonly relations = input<RelationMaps | null>(null);
+   public readonly emptyText = input('Nincs megjeleníthető szavazati kapcsolat ebben az időszakban.');
+   protected readonly selfManaged = computed(() => this.forumId() !== null || this.relations() !== null);
 
-   private readonly ownRelations = signal<ForumVoteRelations | null>(null);
-   /** Self-loading mode's own filters: all votes (up and down) and replies, toggled on the chart. */
+   private readonly ownRelations = signal<RelationMaps | null>(null);
+   /** Self-managed mode's own filters: all votes (up and down) and replies, toggled on the chart. */
    protected readonly ownShowVotes = signal(true);
    protected readonly ownShowReplies = signal(true);
    private readonly ownGraph = computed(() => {
@@ -528,10 +535,10 @@ export class ForumInteractionMesh3dComponent {
    private readonly ownNames = signal<NameLookup>({});
    private readonly ownMonitor = createMonitorSignal();
    private ownSubscription?: Subscription;
-   private readonly activeGraph = computed(() => (this.forumId() ? this.ownGraph() : this.graph()));
-   private readonly activeNames = computed(() => (this.forumId() ? this.ownNames() : this.nameLookup()));
+   private readonly activeGraph = computed(() => (this.selfManaged() ? this.ownGraph() : this.graph()));
+   private readonly activeNames = computed(() => (this.selfManaged() ? this.ownNames() : this.nameLookup()));
    protected readonly isLoading = computed(() =>
-      this.forumId() ? this.ownMonitor().isActive : this.loading(),
+      this.selfManaged() ? this.ownMonitor().isActive : this.loading(),
    );
    /** Compact embedding: only the search box stays; toolbar, range sliders, legend and hint are hidden. */
    public readonly minimal = input(false);
@@ -728,7 +735,8 @@ export class ForumInteractionMesh3dComponent {
       effect(() => {
          const forumId = this.forumId();
          const days = this.daysBack();
-         untracked(() => this.loadOwn(forumId, days));
+         const relations = this.relations();
+         untracked(() => (relations ? this.showOwn(relations) : this.loadOwn(forumId, days)));
       });
 
       effect(() => {
@@ -738,7 +746,8 @@ export class ForumInteractionMesh3dComponent {
             // New data always needs a fresh layout; settings are tracked by their own effects.
             untracked(() => {
                this.cachedLayout = null;
-               this.rebuild();
+               // Live updates of the page's relations keep the user's camera.
+               this.rebuild(this.relations() !== null && this.hasData());
             });
          }
       });
@@ -805,7 +814,23 @@ export class ForumInteractionMesh3dComponent {
          });
    }
 
-   /** Toggles votes or replies in self-loading mode; the last shown kind cannot be switched off. */
+   /** `relations` mode: shows the new relations once the names of everyone in them arrived. */
+   private showOwn(relations: RelationMaps): void {
+      this.ownSubscription?.unsubscribe();
+      const ids = buildForumRelationGraph(relations, undefined, this.connectionLimit()).nodeIds;
+      const names = (ids.length ? this.userDataService.getBulkUserInfo(ids) : of([])).pipe(
+         catchError(() => of([])),
+      );
+      // Only the first load shows the loading state; updates keep the current graph meanwhile.
+      this.ownSubscription = (this.ownRelations() ? names : names.pipe(monitorSignal(this.ownMonitor)))
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((users) => {
+            this.ownNames.set(buildNameLookup(users));
+            this.ownRelations.set(relations);
+         });
+   }
+
+   /** Toggles votes or replies in self-managed mode; the last shown kind cannot be switched off. */
    public toggleOwnFilter(kind: 'votes' | 'replies'): void {
       const votes = this.ownShowVotes();
       const replies = this.ownShowReplies();
@@ -894,10 +919,11 @@ export class ForumInteractionMesh3dComponent {
 
       const group = new Group();
 
-      // Nodes.
+      // Nodes. A single thread's graph is small, so its badges are drawn bigger and framed closer.
+      const nodeScale = this.relations() ? 1.8 : 1;
       for (const node of nodes) {
          const pos = positions.get(node.id)!;
-         const scale = 1.5 + 2.1 * Math.sqrt(node.total / maxTotal);
+         const scale = nodeScale * (1.5 + 2.1 * Math.sqrt(node.total / maxTotal));
          const ring = clustering
             ? this.clusterColor(clustering.byId.get(node.id) ?? -1, clustering)
             : node.outWeight >= node.inWeight
@@ -981,7 +1007,8 @@ export class ForumInteractionMesh3dComponent {
       const bound = new Vector3();
       positions.forEach((p) => bound.max(new Vector3(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))));
       const extent = Math.max(bound.length(), 10);
-      const distance = extent * 2.2 + 8;
+      // A portrait canvas (phones) needs more distance to fit the cloud's width.
+      const distance = extent * (this.relations() ? 1.7 / Math.min(1, camera.aspect) : 2.2) + 8;
       camera.far = distance * 8;
       camera.updateProjectionMatrix();
       if (!preserveCamera) {

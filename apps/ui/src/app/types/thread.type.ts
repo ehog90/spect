@@ -19,7 +19,7 @@ export type StreamingTimeWindow = {
    to: string;
 };
 
-/** Comments written and votes cast by a user in one 10-minute window. */
+/** Comments written and votes cast by a user in one time window. */
 export type ThreadUserBucket = {
    bucket: string;
    comments: number;

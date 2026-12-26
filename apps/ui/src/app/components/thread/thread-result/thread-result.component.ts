@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, computed, input, signal, inject } from '@angular/core';
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { ACTIONS_MENU_POSITIONS } from '@helpers/menu.helper';
+import { ActionMenuSection } from '@app/types/menu.type';
+import { ActionMenuComponent } from '@components/common/action-menu/action-menu.component';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { filter } from 'rxjs/operators';
 
@@ -103,52 +103,21 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
                <fa-icon [icon]="['fas', 'chart-column']" />
                <span>Részletek</span>
             </a>
-            <button
-               type="button"
-               class="thread-pill thread-pill--menu"
-               [cdkMenuTriggerFor]="actionsMenu"
-               [cdkMenuPosition]="menuPositions"
+            <regor-action-menu
+               [sections]="menuSections"
+               [visualData]="watchedForum()?.visualData"
+               [label]="'Műveletek, ' + commentCount() + ' komment'"
                (click)="$event.stopPropagation()"
-               [attr.aria-label]="'Műveletek, ' + commentCount() + ' komment'"
             >
                <fa-icon [icon]="['fas', 'comment']" />{{ commentCount() }}
-               <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
-            </button>
-            <ng-template #actionsMenu>
-               <div
-                  class="actions-menu"
-                  cdkMenu
-                  [style.--menu-bg]="watchedForum()?.visualData?.backgroundColor ?? '#1c1f27'"
-                  [style.--menu-fg]="watchedForum()?.visualData?.foregroundColor ?? '#ffffff'"
-               >
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openChronology()">
-                     <fa-icon class="menu-icon" icon="comments" />
-                     <span class="menu-label">Szál kronológiája</span>
-                  </button>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openDisqus()">
-                     <regor-svg-glyph class="menu-icon"><regor-disqus-icon /></regor-svg-glyph>
-                     <span class="menu-label">Megnyitás Disqus-on</span>
-                  </button>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="openArticle()">
-                     <fa-icon class="menu-icon" icon="globe" />
-                     <span class="menu-label">Eredeti oldal</span>
-                  </button>
-                  <div class="menu-separator" role="separator"></div>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="downloadText()">
-                     <fa-icon class="menu-icon" [icon]="['fas', 'file-alt']" />
-                     <span class="menu-label">Letöltés TXT</span>
-                  </button>
-               </div>
-            </ng-template>
+            </regor-action-menu>
             <regor-thread-tick-flow [threadId]="thread().threadId" />
          </footer>
       </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
    imports: [
-      CdkMenu,
-      CdkMenuItem,
-      CdkMenuTrigger,
+      ActionMenuComponent,
       ForumColoringDirective,
       ForumGlyphComponent,
       FaIconComponent,
@@ -168,7 +137,16 @@ export class ThreadResultComponent implements OnInit, OnDestroy {
    readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(Store);
    private readonly router = inject(Router);
-   public readonly menuPositions = ACTIONS_MENU_POSITIONS;
+   public readonly menuSections: ActionMenuSection[] = [
+      {
+         items: [
+            { label: 'Idővonal', icon: 'comments', run: () => this.openChronology() },
+            { label: 'Disqus', glyph: 'disqus', run: () => this.openDisqus() },
+            { label: 'Eredeti', icon: 'globe', run: () => this.openArticle() },
+            { label: 'TXT', icon: 'file-lines', run: () => this.downloadText() },
+         ],
+      },
+   ];
 
    // #region Properties (8)
 

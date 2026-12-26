@@ -40,6 +40,9 @@ export type UserVoteSummary = {
    givenDownvotesByUser: Record<string, number>;
 };
 
+/** Who upvoted, downvoted and replied to whom. */
+export type RelationMaps = Pick<ForumVoteRelations, 'upvotesByVoter' | 'downvotesByVoter' | 'repliesByReplier'>;
+
 export type ForumVoteRelations = {
    forumId: string;
    daysBack: number;

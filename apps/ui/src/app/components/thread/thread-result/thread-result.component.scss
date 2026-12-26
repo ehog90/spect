@@ -1,5 +1,5 @@
 @use '../../../../styling/mixins';
-@use '../../../../styling/action-menu';
+@use '../../../../styling/pill';
 
 :host {
    display: block;
@@ -180,22 +180,10 @@ regor-thread-activity-histogram {
    gap: 0.6rem;
 }
 
-// The same pills and menu as under a comment.
+// The same pill as under a comment; the menu next to it is `regor-action-menu`.
 .thread-pill {
-   @include action-menu.pill;
-
-   font-variant-numeric: tabular-nums;
+   @include pill.pill;
 }
-
-.thread-pill--menu .trigger-icon {
-   font-size: 1.1rem;
-
-   @media (max-width: 575.98px) {
-      font-size: 1rem;
-   }
-}
-
-@include action-menu.menu;
 
 .thread-live {
    display: inline-flex;
