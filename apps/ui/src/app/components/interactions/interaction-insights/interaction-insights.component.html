@@ -201,8 +201,8 @@
                <div>
                   <h3>Nem beszélnek egymással</h3>
                   <p class="ii-note">
-                     Kommentelők: {{ group.commenters }}, ebből a legaktívabb harmad: {{ group.size }} fő.
-                     Kivel nem váltottak egy választ sem.
+                     Kommentelők: {{ group.commenters }}, ebből a legaktívabb fél: {{ group.size }} fő. Kivel
+                     nem váltottak egy választ sem.
                   </p>
                </div>
             </header>
@@ -229,7 +229,7 @@
                      </p>
                   </li>
                } @empty {
-                  <li class="ii-empty">A felső harmadban mindenki váltott már választ mindenkivel.</li>
+                  <li class="ii-empty">A legaktívabb felében mindenki váltott már választ mindenkivel.</li>
                }
             </ul>
             @if (group.members.length > silentListed().length) {

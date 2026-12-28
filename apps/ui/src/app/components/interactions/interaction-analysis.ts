@@ -156,14 +156,14 @@ export function findRoles(data: InteractionData): InteractionRoles {
 }
 
 /**
- * Who of the most active third of the commenters never exchanged a reply with whom within that third. Null when
- * the third is too small to compare.
+ * Who of the most active half of the commenters never exchanged a reply with whom within that half. Null when
+ * the half is too small to compare.
  */
 export function findSilent(data: InteractionData): SilentGroup | null {
    const ranked = Object.entries(data.commentsByUser ?? {}).sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
    );
-   const group = ranked.slice(0, Math.ceil(ranked.length / 3));
+   const group = ranked.slice(0, Math.ceil(ranked.length / 2));
    if (group.length < 2) {
       return null;
    }

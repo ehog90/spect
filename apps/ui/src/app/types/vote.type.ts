@@ -94,7 +94,7 @@ export type SilentCommenter = {
 
 export type SilentGroup = {
    commenters: number;
-   /** Size of the compared group: the most active third of the commenters. */
+   /** Size of the compared group: the most active half of the commenters. */
    size: number;
    /** Members of the group with at least one silent partner, the most active first. */
    members: SilentCommenter[];
