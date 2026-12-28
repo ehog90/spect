@@ -83,6 +83,9 @@ export type RoleMember = {
    value: number;
 };
 
+/** Two of the most active commenters who never replied to each other; `value` is the comment count. */
+export type SilentPair = [RoleMember, RoleMember];
+
 export type InteractionRoles = {
    /** Most replied to. */
    magnets: RoleMember[];

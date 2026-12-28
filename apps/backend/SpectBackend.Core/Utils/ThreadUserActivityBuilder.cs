@@ -142,7 +142,8 @@ namespace SpectBackend.Utils
                 Partners = _partners
                     .OrderByDescending(p => p.Value.Total)
                     .ThenBy(p => p.Key, StringComparer.Ordinal)
-                    .Take(MaxPartners)
+                    // Reply partners are never cut: a missing one would read as "these two never talked".
+                    .Where((p, rank) => rank < MaxPartners || p.Value.Replies > 0)
                     .Select(p => new ThreadUserPartner(p.Key, p.Value.Replies, p.Value.Upvotes, p.Value.Downvotes))
                     .ToList()
             };

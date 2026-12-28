@@ -165,7 +165,7 @@ What each user did in a thread, most active (comments + votes cast) first. Users
 | `replies` | The user's comments that answer another comment. |
 | `receivedReplies`, `receivedUpvotes`, `receivedDownvotes` | Reactions to the user's comments. |
 | `buckets` | UTC windows with activity, oldest first. Comments by post time, votes cast by ingestion time. |
-| `partners` | Up to 50 users this one replied to or voted on the most. Reactions to oneself are not listed. |
+| `partners` | The users this one replied to or voted on: the 50 with the most, plus everyone else it replied to. Reactions to oneself are not listed. |
 
 Votes come from `votesWithTime`: the current vote of each (comment, voter) pair, so retracted votes are absent and
 votes cast before that collection existed are not counted.

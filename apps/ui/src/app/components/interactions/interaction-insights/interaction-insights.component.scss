@@ -128,7 +128,8 @@ summary {
    }
 
    .ii-camps,
-   .ii-roles {
+   .ii-roles,
+   .ii-silent {
       grid-column: 1 / -1;
    }
 
@@ -508,4 +509,45 @@ ol .ii-empty {
    padding: 1rem 0;
    text-align: center;
    opacity: 0.55;
+}
+
+.ii-pairs {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+   gap: 0.5rem;
+
+   li {
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.6rem;
+      background: tint(8%);
+   }
+
+   .ii-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      opacity: 0.55;
+   }
+}
+
+.ii-member {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   gap: 0.6rem;
+}
+
+// The broken link between the two, under the avatars.
+.ii-cut {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   padding: 0.1rem 0 0.1rem 0.45rem;
+   font-size: 0.65rem;
+   opacity: 0.45;
+
+   &::after {
+      content: '';
+      flex: 1;
+      border-top: 1px dashed currentColor;
+   }
 }

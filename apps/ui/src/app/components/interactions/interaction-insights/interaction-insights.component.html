@@ -193,5 +193,36 @@
             </section>
          }
       </div>
+
+      @if (silentPairs(); as pairs) {
+         <section class="ii-card ii-silent">
+            <header>
+               <span class="ii-badge"><fa-icon [icon]="['fas', 'link-slash']" /></span>
+               <div>
+                  <h3>Nem beszélnek egymással</h3>
+                  <p class="ii-note">Sokat kommentelnek, de egymásnak egyszer sem válaszoltak</p>
+               </div>
+            </header>
+            <ul class="ii-pairs">
+               @for (pair of pairs; track pair[0].userId + ' ' + pair[1].userId) {
+                  <li>
+                     @for (member of pair; track member.userId) {
+                        @if ($index) {
+                           <span class="ii-cut"><fa-icon [icon]="['fas', 'link-slash']" /></span>
+                        }
+                        <div class="ii-member">
+                           <ng-container *ngTemplateOutlet="user; context: { $implicit: member.userId }" />
+                           <span class="ii-value"
+                              ><b>{{ member.value }}</b> komment</span
+                           >
+                        </div>
+                     }
+                  </li>
+               } @empty {
+                  <li class="ii-empty">A legaktívabbak mind váltottak már választ egymással.</li>
+               }
+            </ul>
+         </section>
+      }
    </div>
 </details>

@@ -64,6 +64,19 @@ namespace SpectBackendTests
         }
 
         [Fact]
+        public void Build_ManyPartners_KeepsEveryReplyPartner()
+        {
+            var votes = Enumerable.Range(0, 60)
+                .SelectMany(i => new[] { Vote("a", $"v{i:00}", 1, 0), Vote("a", $"v{i:00}", 1, 0) });
+            var result = ThreadUserActivityBuilder.Build(
+                new[] { Comment("1", "b", 0), Comment("2", "a", 1, "1") }, votes);
+
+            var partners = result.Users.Single(u => u.UserId == "a").Partners;
+            Assert.Equal(51, partners.Count);
+            Assert.Equal(1, partners.Single(p => p.UserId == "b").Replies);
+        }
+
+        [Fact]
         public void StatPoints_AreCountedAtTheRequestedWidth()
         {
             var points = ThreadStatPoint.From(

@@ -9,7 +9,7 @@ import { catchError, of } from 'rxjs';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { CampAnalysis, EscalationBar, InteractionData, RoleMember } from '@app/types/vote.type';
 import { UserDataService } from '@services/data/user-data.service';
-import { findEscalation, findRoles } from '../interaction-analysis';
+import { findEscalation, findRoles, findSilentPairs } from '../interaction-analysis';
 import { buildNameLookup } from '../interaction-relations';
 
 /** Names listed of a camp or of arriving users before the rest is only counted. */
@@ -43,6 +43,7 @@ export class InteractionInsightsComponent {
    public readonly timeNote = input('');
 
    protected readonly escalation = computed(() => findEscalation(this.data()));
+   protected readonly silentPairs = computed(() => findSilentPairs(this.data()));
    /** The bar of the chart pointed at. */
    protected readonly hovered = signal<number | null>(null);
 
@@ -146,6 +147,7 @@ export class InteractionInsightsComponent {
          const ids = [
             ...this.campLists().flatMap((camp) => camp.members),
             ...this.roleLists().flatMap((list) => list.members.map((m) => m.userId)),
+            ...(this.silentPairs() ?? []).flatMap((pair) => pair.map((m) => m.userId)),
             ...this.listedArrivals(),
             ...(mostDownvoted ? [mostDownvoted.userId] : []),
          ];

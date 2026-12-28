@@ -107,7 +107,7 @@ export function userActivity(thread: MockThread, bucketMinutes: number): ThreadU
         buckets: [...t.buckets.values()].sort((a, b) => a.bucket.localeCompare(b.bucket)),
         partners: [...t.partners.values()]
           .sort((a, b) => b.replies + b.upvotes + b.downvotes - (a.replies + a.upvotes + a.downvotes))
-          .slice(0, 50),
+          .filter((p, rank) => rank < 50 || p.replies > 0),
       }))
       .sort((a, b) => activity(b) - activity(a) || a.userId.localeCompare(b.userId)),
   };
