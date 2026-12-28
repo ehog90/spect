@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeKafkaClient, lastOffsets } from '../../test/fake-kafka-client.js';
+import { createFakeKafkaClient } from '../../test/fake-kafka-client.js';
 import type { LiveEventsGateway } from '../gateway/live-events.gateway.js';
 import type { RecentActiveUsersMessage } from '../types/live-events.types.js';
 import { RecentActiveUsersConsumerService } from './recent-active-users-consumer.service.js';
@@ -25,10 +25,7 @@ describe('RecentActiveUsersConsumerService', () => {
     kafka = createFakeKafkaClient();
   });
 
-  it('relays the latest state to the gateway once caught up', async () => {
-    kafka.fetchLastOffsets.mockResolvedValue(
-      lastOffsets([{ partition: 0, low: '0', high: '1' }]),
-    );
+  it('relays the state to the gateway', async () => {
     const service = new RecentActiveUsersConsumerService({
       emitRecentActiveUsers,
     } as unknown as LiveEventsGateway, kafka.client);

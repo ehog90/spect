@@ -81,9 +81,9 @@ Consumers receive a notification whenever the set of live threads changes.
 
 ### How this service consumes the topic
 
-- Each process start uses a new consumer group and reads the topic from the beginning. A committed offset would skip the latest snapshot, which may be the only one the producer ever sends. The cost is that every start replays the retained topic. Keep the topic compacted or its retention short.
-- On startup it records the high watermark of every partition. It holds messages back until each partition has been read up to that point, then broadcasts the most recent snapshot. This means clients never receive a stale snapshot from before the catch-up.
-- After catch-up, each message is forwarded as it arrives.
+- It uses a stable consumer group (`<KAFKA_CONSUMER_GROUP_ID>-live-threads`), never commits offsets and reads only new messages. Nothing published before a start or a group rejoin is read back.
+- Each message is forwarded as it arrives. The last one is kept in memory for clients that connect later.
+- Instances sharing a base group split the partitions between them, so run a single instance per `KAFKA_CONSUMER_GROUP_ID`.
 - Messages that are not valid JSON are logged and skipped.
 
 ## Socket.IO distribution
@@ -101,7 +101,7 @@ socket.on('live_threads', (message: LiveThreadsMessage) => {
 
 - Every client is joined to the `live_threads` room automatically when it connects. No `join-room` call is needed.
 - If a snapshot has already been received, the client gets it immediately on connect.
-- If no snapshot has been received yet, nothing is sent on connect. The client receives the first snapshot when the Kafka catch-up completes or when the set next changes.
+- If no snapshot has been received yet, nothing is sent on connect. The client receives the first snapshot when the set next changes.
 - Each later Kafka message is broadcast to the room as a `live_threads` event with the same payload.
 - Clients can still leave the room with `leave-room` and `live_threads` as the room name.
 
@@ -204,7 +204,7 @@ Progress of a comment backfill is published on the Kafka topic `backfill_progres
 
 ### How this service consumes the topic
 
-It uses the same snapshot consumer as live threads: a new consumer group per process start, reading from the beginning of the topic, holding messages back until catch-up completes, and skipping malformed JSON. Keep the topic compacted or its retention short, as described for `live_threads`.
+It uses the same snapshot consumer as live threads: a stable consumer group without offset commits, reading only new messages and skipping malformed JSON.
 
 ### Socket.IO
 
@@ -253,7 +253,7 @@ type RecentActiveUsersMessage = {
 
 ### How this service relays the topic
 
-It uses the same snapshot consumer as live threads. Clients receive the state through the `recent_active_users` Socket.IO event described below.
+It uses the same snapshot consumer as live threads, so after a restart it has the state from the next publish on. Clients receive the state through the `recent_active_users` Socket.IO event described below.
 
 ### Socket.IO
 
@@ -329,7 +329,7 @@ type OutdatedUsersBackfillProgressMessage = {
 
 ### How this service consumes the topic
 
-It uses the same snapshot consumer as live threads and backfill progress: a new consumer group per process start, reading from the beginning of the topic, holding messages back until catch-up completes, and skipping malformed JSON.
+It uses the same snapshot consumer as live threads and backfill progress: a stable consumer group without offset commits, reading only new messages and skipping malformed JSON.
 
 ### Socket.IO
 
@@ -396,9 +396,9 @@ type ContainerMetricsMessage = {
 
 ### How this service consumes the topic
 
-The consumer reads the topic from the beginning on each process start (new consumer group per start, like all snapshot consumers in this service). On startup it records the high watermark of every partition, holds all messages back, and tracks the latest message per `serviceName/replicaIndex` key. Once every partition has been read up to its high watermark, it emits one `container_metrics` event per container to any connected clients in the room. After catch-up each incoming message is forwarded immediately.
+The consumer uses a stable consumer group without offset commits and reads only new messages, like all snapshot consumers in this service. Each message is forwarded as it arrives, and the latest one per `serviceName/replicaIndex` key is kept in memory. After a restart the store fills up again within one collection cycle.
 
-Malformed JSON messages are logged and skipped. Keep the topic compacted (or retention short) so catch-up stays fast.
+Malformed JSON messages are logged and skipped.
 
 ### Socket.IO
 

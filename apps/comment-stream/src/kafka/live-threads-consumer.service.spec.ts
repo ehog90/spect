@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeKafkaClient, lastOffsets } from '../../test/fake-kafka-client.js';
+import { createFakeKafkaClient } from '../../test/fake-kafka-client.js';
 import type { LiveEventsGateway } from '../gateway/live-events.gateway.js';
 import type { LiveThreadsMessage } from '../types/live-events.types.js';
 import { LiveThreadsConsumerService } from './live-threads-consumer.service.js';
@@ -28,10 +28,7 @@ describe('LiveThreadsConsumerService', () => {
     message: ReturnType<typeof kafkaMessage>;
   }) => Promise<void>;
 
-  async function startService(
-    offsets: Array<{ partition: number; low: string; high: string }>,
-  ) {
-    kafka.fetchLastOffsets.mockResolvedValue(lastOffsets(offsets));
+  async function startService() {
     const service = new LiveThreadsConsumerService({
       emitLiveThreads,
     } as unknown as LiveEventsGateway, kafka.client);
@@ -47,29 +44,18 @@ describe('LiveThreadsConsumerService', () => {
     kafka = createFakeKafkaClient();
   });
 
-  it('holds messages back until the partition reaches its high watermark', async () => {
-    await startService([{ partition: 0, low: '0', high: '3' }]);
+  it('reads only new messages, on a stable group without commits', async () => {
+    await startService();
 
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(0, snapshot('t1', '2026-11-01T10:00:00Z')),
+    expect(kafka.consumers[0].options).toMatchObject({
+      groupId: 'spect-comment-stream-live-threads',
+      fromBeginning: false,
+      autoCommit: false,
     });
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(1, snapshot('t2', '2026-11-01T10:01:00Z')),
-    });
-    expect(emitLiveThreads).not.toHaveBeenCalled();
-
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(2, snapshot('t3', '2026-11-01T10:02:00Z')),
-    });
-    expect(emitLiveThreads).toHaveBeenCalledTimes(1);
-    expect(emitLiveThreads.mock.calls[0][0].added).toEqual(['t3']);
   });
 
-  it('forwards every message once caught up', async () => {
-    await startService([{ partition: 0, low: '0', high: '1' }]);
+  it('forwards every message', async () => {
+    await startService();
     await eachMessage({
       partition: 0,
       message: kafkaMessage(0, snapshot('t1', '2026-11-01T10:00:00Z')),
@@ -83,18 +69,8 @@ describe('LiveThreadsConsumerService', () => {
     expect(emitLiveThreads.mock.calls[1][0].added).toEqual(['t2']);
   });
 
-  it('is ready immediately when the topic is empty', async () => {
-    await startService([{ partition: 0, low: '0', high: '0' }]);
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(0, snapshot('t1', '2026-11-01T10:00:00Z')),
-    });
-
-    expect(emitLiveThreads).toHaveBeenCalledTimes(1);
-  });
-
-  it('skips malformed messages without stalling catch-up', async () => {
-    await startService([{ partition: 0, low: '0', high: '2' }]);
+  it('skips malformed messages', async () => {
+    await startService();
     await eachMessage({ partition: 0, message: kafkaMessage(0, '{not json') });
     await eachMessage({
       partition: 0,

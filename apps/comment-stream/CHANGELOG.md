@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-28-1] - 2026-12-28
+
+### Changed
+
+- The snapshot and container metrics consumers read only new messages, on stable consumer group names (without a UUID) and without offset commits. The catch-up on startup is gone: after a restart, clients get a state from the next published message on. The recent active users computation still reads its last state back.
+
 ## [2026-11-25-1] - 2026-11-25
 
 ### Added

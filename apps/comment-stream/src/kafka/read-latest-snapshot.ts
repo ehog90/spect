@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { parseJsonMessage, type KafkaClientService } from '@ehog90/spect-kafka';
 
 const SEED_TIMEOUT_MS = 30_000;
@@ -14,7 +13,7 @@ export async function readLatestSnapshot<T extends { updatedAt: string }>(
   if (targets.size === 0) return null;
 
   const consumer = kafkaClient.kafka.consumer({
-    groupId: kafkaClient.groupId(`${groupSuffix}-seed-${randomUUID()}`),
+    groupId: kafkaClient.groupId(`${groupSuffix}-seed`),
   });
   try {
     await consumer.connect();
@@ -31,6 +30,8 @@ export async function readLatestSnapshot<T extends { updatedAt: string }>(
       });
       consumer
         .run({
+          // Without committed offsets the next read starts from the beginning again.
+          autoCommit: false,
           eachMessage: async ({ partition, message }) => {
             const snapshot = parseJsonMessage<T>(message);
             if (

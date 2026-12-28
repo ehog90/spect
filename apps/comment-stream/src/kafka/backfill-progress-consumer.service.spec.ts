@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeKafkaClient, lastOffsets } from '../../test/fake-kafka-client.js';
+import { createFakeKafkaClient } from '../../test/fake-kafka-client.js';
 import type { LiveEventsGateway } from '../gateway/live-events.gateway.js';
 import type { BackfillProgressMessage } from '../types/live-events.types.js';
 import { BackfillProgressConsumerService } from './backfill-progress-consumer.service.js';
@@ -39,10 +39,7 @@ describe('BackfillProgressConsumerService', () => {
     message: ReturnType<typeof kafkaMessage>;
   }) => Promise<void>;
 
-  async function startService(
-    offsets: Array<{ partition: number; low: string; high: string }>,
-  ) {
-    kafka.fetchLastOffsets.mockResolvedValue(lastOffsets(offsets));
+  async function startService() {
     const service = new BackfillProgressConsumerService({
       emitBackfillProgress,
     } as unknown as LiveEventsGateway, kafka.client);
@@ -58,29 +55,8 @@ describe('BackfillProgressConsumerService', () => {
     kafka = createFakeKafkaClient();
   });
 
-  it('holds messages back until the partition reaches its high watermark', async () => {
-    await startService([{ partition: 0, low: '0', high: '3' }]);
-
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(0, progress('started', '2026-11-01T10:00:00Z')),
-    });
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(1, progress('in_progress', '2026-11-01T10:01:00Z')),
-    });
-    expect(emitBackfillProgress).not.toHaveBeenCalled();
-
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(2, progress('completed', '2026-11-01T10:02:00Z')),
-    });
-    expect(emitBackfillProgress).toHaveBeenCalledTimes(1);
-    expect(emitBackfillProgress.mock.calls[0][0].status).toBe('completed');
-  });
-
-  it('forwards every message once caught up', async () => {
-    await startService([{ partition: 0, low: '0', high: '1' }]);
+  it('forwards every message', async () => {
+    await startService();
     await eachMessage({
       partition: 0,
       message: kafkaMessage(0, progress('started', '2026-11-01T10:00:00Z')),
@@ -92,26 +68,5 @@ describe('BackfillProgressConsumerService', () => {
 
     expect(emitBackfillProgress).toHaveBeenCalledTimes(2);
     expect(emitBackfillProgress.mock.calls[1][0].status).toBe('in_progress');
-  });
-
-  it('is ready immediately when the topic is empty', async () => {
-    await startService([{ partition: 0, low: '0', high: '0' }]);
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(0, progress('started', '2026-11-01T10:00:00Z')),
-    });
-
-    expect(emitBackfillProgress).toHaveBeenCalledTimes(1);
-  });
-
-  it('skips malformed messages without stalling catch-up', async () => {
-    await startService([{ partition: 0, low: '0', high: '2' }]);
-    await eachMessage({ partition: 0, message: kafkaMessage(0, '{not json') });
-    await eachMessage({
-      partition: 0,
-      message: kafkaMessage(1, progress('started', '2026-11-01T10:00:00Z')),
-    });
-
-    expect(emitBackfillProgress).toHaveBeenCalledTimes(1);
   });
 });

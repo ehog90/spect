@@ -18,23 +18,20 @@ export type FakeProducer = {
   disconnect: ReturnType<typeof vi.fn>;
 };
 
-/** A KafkaClientService whose consumers run `beforeRun` on start and hand their `eachMessage` to the test. */
+/** A KafkaClientService whose consumers hand their `eachMessage` to the test. */
 export function createFakeKafkaClient() {
   const consumers: FakeConsumer[] = [];
   const producers: FakeProducer[] = [];
-  const fetchLastOffsets = vi.fn(async () => new Map<number, bigint>());
 
   const client = {
     kafka: {},
     groupId: (suffix?: string) =>
       suffix ? `spect-comment-stream-${suffix}` : 'spect-comment-stream',
-    fetchLastOffsets,
     createConsumer: vi.fn((options: ResilientConsumerOptions) => {
       const consumer: FakeConsumer = {
         options,
         started: false,
         start: vi.fn(async () => {
-          await options.beforeRun?.();
           consumer.started = true;
         }),
         stop: vi.fn(async () => undefined),
@@ -58,17 +55,5 @@ export function createFakeKafkaClient() {
     client: client as unknown as KafkaClientService,
     consumers,
     producers,
-    fetchLastOffsets,
   };
-}
-
-/** What KafkaClientService.fetchLastOffsets returns for these topic offsets. */
-export function lastOffsets(
-  offsets: Array<{ partition: number; low: string; high: string }>,
-): Map<number, bigint> {
-  const last = new Map<number, bigint>();
-  for (const { partition, low, high } of offsets) {
-    if (BigInt(high) > BigInt(low)) last.set(partition, BigInt(high) - 1n);
-  }
-  return last;
 }
