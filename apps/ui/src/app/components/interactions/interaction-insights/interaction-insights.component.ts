@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -7,13 +7,16 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { format } from 'date-fns';
 import { catchError, of } from 'rxjs';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
+import { NameLookup, User } from '@app/types/user.type';
 import { CampAnalysis, EscalationBar, InteractionData, RoleMember } from '@app/types/vote.type';
 import { UserDataService } from '@services/data/user-data.service';
-import { findEscalation, findRoles, findSilentPairs } from '../interaction-analysis';
+import { findEscalation, findRoles, findSilent } from '../interaction-analysis';
 import { buildNameLookup } from '../interaction-relations';
 
 /** Names listed of a camp or of arriving users before the rest is only counted. */
 const LISTED = 8;
+/** Silent commenters shown at first, and added by each further step. */
+const SILENT_PAGE = 24;
 
 type RoleList = {
    key: 'magnets' | 'provocateurs' | 'voters';
@@ -43,7 +46,11 @@ export class InteractionInsightsComponent {
    public readonly timeNote = input('');
 
    protected readonly escalation = computed(() => findEscalation(this.data()));
-   protected readonly silentPairs = computed(() => findSilentPairs(this.data()));
+   protected readonly silentGroup = computed(() => findSilent(this.data()));
+   protected readonly silentShown = signal(SILENT_PAGE);
+   protected readonly silentListed = computed(
+      () => this.silentGroup()?.members.slice(0, this.silentShown()) ?? [],
+   );
    /** The bar of the chart pointed at. */
    protected readonly hovered = signal<number | null>(null);
 
@@ -140,6 +147,10 @@ export class InteractionInsightsComponent {
    protected readonly arrivals = computed(() => this.escalation()?.flashpoint?.arrivals ?? []);
    protected readonly listedArrivals = computed(() => this.arrivals().slice(0, LISTED));
 
+   protected showMoreSilent() {
+      this.silentShown.update((shown) => shown + SILENT_PAGE);
+   }
+
    /** Only the users that are listed need a name. */
    private readonly shownIds = computed(
       () => {
@@ -147,7 +158,7 @@ export class InteractionInsightsComponent {
          const ids = [
             ...this.campLists().flatMap((camp) => camp.members),
             ...this.roleLists().flatMap((list) => list.members.map((m) => m.userId)),
-            ...(this.silentPairs() ?? []).flatMap((pair) => pair.map((m) => m.userId)),
+            ...this.silentListed().flatMap((m) => [m.userId, ...m.partners]),
             ...this.listedArrivals(),
             ...(mostDownvoted ? [mostDownvoted.userId] : []),
          ];
@@ -160,7 +171,11 @@ export class InteractionInsightsComponent {
       params: () => (this.shownIds().length ? this.shownIds() : undefined),
       stream: ({ params }) => this.userData.getBulkUserInfo(params).pipe(catchError(() => of([]))),
    });
-   private readonly names = computed(() => buildNameLookup(this.users.hasValue() ? this.users.value() : []));
+   // The last known names stay while more are loaded, so a longer list does not flash IDs.
+   private readonly names = linkedSignal<User[] | undefined, NameLookup>({
+      source: () => (this.users.hasValue() ? this.users.value() : undefined),
+      computation: (users, previous) => (users ? buildNameLookup(users) : (previous?.value ?? {})),
+   });
 
    protected name(userId: string): string {
       return this.names()[userId]?.name ?? userId;

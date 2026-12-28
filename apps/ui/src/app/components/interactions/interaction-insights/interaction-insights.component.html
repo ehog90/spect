@@ -194,34 +194,49 @@
          }
       </div>
 
-      @if (silentPairs(); as pairs) {
+      @if (silentGroup(); as group) {
          <section class="ii-card ii-silent">
             <header>
                <span class="ii-badge"><fa-icon [icon]="['fas', 'link-slash']" /></span>
                <div>
                   <h3>Nem beszélnek egymással</h3>
-                  <p class="ii-note">Sokat kommentelnek, de egymásnak egyszer sem válaszoltak</p>
+                  <p class="ii-note">
+                     Kommentelők: {{ group.commenters }}, ebből a legaktívabb harmad: {{ group.size }} fő.
+                     Kivel nem váltottak egy választ sem.
+                  </p>
                </div>
             </header>
-            <ul class="ii-pairs">
-               @for (pair of pairs; track pair[0].userId + ' ' + pair[1].userId) {
+            <ul class="ii-mutes">
+               @for (member of silentListed(); track member.userId) {
                   <li>
-                     @for (member of pair; track member.userId) {
-                        @if ($index) {
-                           <span class="ii-cut"><fa-icon [icon]="['fas', 'link-slash']" /></span>
+                     <div class="ii-mutes__head">
+                        <ng-container *ngTemplateOutlet="user; context: { $implicit: member.userId }" />
+                        <span class="ii-value"
+                           ><b>{{ member.comments }}</b> komment</span
+                        >
+                     </div>
+                     <span class="ii-meter" [style.width.%]="(member.silent / (group.size - 1)) * 100"></span>
+                     <p>
+                        Nincs válaszváltás <b>{{ member.silent }} / {{ group.size - 1 }}</b> fővel:
+                        @for (userId of member.partners; track userId; let last = $last) {
+                           <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>{{
+                              last ? '' : ', '
+                           }}
                         }
-                        <div class="ii-member">
-                           <ng-container *ngTemplateOutlet="user; context: { $implicit: member.userId }" />
-                           <span class="ii-value"
-                              ><b>{{ member.value }}</b> komment</span
-                           >
-                        </div>
-                     }
+                        @if (member.silent > member.partners.length) {
+                           és még {{ member.silent - member.partners.length }}
+                        }
+                     </p>
                   </li>
                } @empty {
-                  <li class="ii-empty">A legaktívabbak mind váltottak már választ egymással.</li>
+                  <li class="ii-empty">A felső harmadban mindenki váltott már választ mindenkivel.</li>
                }
             </ul>
+            @if (group.members.length > silentListed().length) {
+               <button type="button" class="ii-load" (click)="showMoreSilent()">
+                  További {{ group.members.length - silentListed().length }} fő
+               </button>
+            }
          </section>
       }
    </div>

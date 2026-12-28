@@ -83,8 +83,22 @@ export type RoleMember = {
    value: number;
 };
 
-/** Two of the most active commenters who never replied to each other; `value` is the comment count. */
-export type SilentPair = [RoleMember, RoleMember];
+/** A commenter and who of the compared group they never exchanged a reply with. */
+export type SilentCommenter = {
+   userId: string;
+   comments: number;
+   silent: number;
+   /** The first few of the silent ones, the most active first. */
+   partners: string[];
+};
+
+export type SilentGroup = {
+   commenters: number;
+   /** Size of the compared group: the most active third of the commenters. */
+   size: number;
+   /** Members of the group with at least one silent partner, the most active first. */
+   members: SilentCommenter[];
+};
 
 export type InteractionRoles = {
    /** Most replied to. */

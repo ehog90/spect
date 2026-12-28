@@ -459,7 +459,8 @@ summary {
    }
 }
 
-.ii-role--magnets {
+.ii-role--magnets,
+.ii-silent {
    --ii-accent: var(--bs-primary);
 }
 
@@ -511,15 +512,29 @@ ol .ii-empty {
    opacity: 0.55;
 }
 
-.ii-pairs {
+.ii-mutes {
    display: grid;
    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
    gap: 0.5rem;
 
    li {
-      padding: 0.5rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+      padding: 0.55rem 0.7rem;
       border-radius: 0.6rem;
       background: tint(8%);
+   }
+
+   p {
+      font-size: 0.74rem;
+      line-height: 1.5;
+      opacity: 0.8;
+   }
+
+   .ii-meter {
+      margin-left: 2.15rem;
    }
 
    .ii-empty {
@@ -529,25 +544,23 @@ ol .ii-empty {
    }
 }
 
-.ii-member {
+.ii-mutes__head {
    display: flex;
    justify-content: space-between;
    align-items: center;
    gap: 0.6rem;
 }
 
-// The broken link between the two, under the avatars.
-.ii-cut {
-   display: flex;
-   align-items: center;
-   gap: 0.6rem;
-   padding: 0.1rem 0 0.1rem 0.45rem;
-   font-size: 0.65rem;
-   opacity: 0.45;
+.ii-load {
+   align-self: center;
+   padding: 0.3rem 1rem;
+   border: 1px solid tint(35%);
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font-weight: 700;
 
-   &::after {
-      content: '';
-      flex: 1;
-      border-top: 1px dashed currentColor;
+   &:hover {
+      background: tint(12%);
    }
 }

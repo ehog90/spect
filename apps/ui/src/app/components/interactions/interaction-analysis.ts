@@ -8,7 +8,8 @@ import {
    InteractionRoles,
    RelationMaps,
    RoleMember,
-   SilentPair,
+   SilentCommenter,
+   SilentGroup,
 } from '@app/types/vote.type';
 
 /** The votes exchanged by two users, either direction. */
@@ -32,12 +33,8 @@ const CHANCE_SAMPLES = 8;
 const ROLE_SIZE = 5;
 const ROLE_MIN = 3;
 
-/** How many of the top commenters are compared, and what it takes to be one of them. */
-const SILENT_POOL = 15;
-const SILENT_MIN_COMMENTS = 5;
-const SILENT_SIZE = 6;
-/** So one user who answers nobody does not fill the whole list. */
-const SILENT_PER_USER = 2;
+/** Silent partners named per commenter. */
+const SILENT_NAMED = 4;
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -159,40 +156,45 @@ export function findRoles(data: InteractionData): InteractionRoles {
 }
 
 /**
- * Pairs of the most active commenters with no reply between them in either direction, the pairs where both wrote
- * the most first. Null when there are no two active commenters to compare.
+ * Who of the most active third of the commenters never exchanged a reply with whom within that third. Null when
+ * the third is too small to compare.
  */
-export function findSilentPairs(data: InteractionData): SilentPair[] | null {
-   const comments = data.commentsByUser;
-   const active = Object.entries(comments ?? {})
-      .filter(([, count]) => count >= SILENT_MIN_COMMENTS)
-      .map(([userId, value]) => ({ userId, value }))
-      .sort((a, b) => b.value - a.value || a.userId.localeCompare(b.userId))
-      .slice(0, SILENT_POOL);
-   if (active.length < 2) {
+export function findSilent(data: InteractionData): SilentGroup | null {
+   const ranked = Object.entries(data.commentsByUser ?? {}).sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+   );
+   const group = ranked.slice(0, Math.ceil(ranked.length / 3));
+   if (group.length < 2) {
       return null;
    }
-   const replied = (from: string, to: string) => !!data.repliesByReplier[from]?.[to];
-   const silent: SilentPair[] = [];
-   for (const [i, a] of active.entries()) {
-      for (const b of active.slice(i + 1)) {
-         if (!replied(a.userId, b.userId) && !replied(b.userId, a.userId)) {
-            silent.push([a, b]);
-         }
+   // Counted from who did talk: comparing everyone with everyone is too slow for a busy forum.
+   const inGroup = new Set(group.map(([userId]) => userId));
+   const talked = new Map<string, Set<string>>();
+   const link = (from: string, to: string) => {
+      const others = talked.get(from);
+      if (others) others.add(to);
+      else talked.set(from, new Set([to]));
+   };
+   for (const [from, targets] of Object.entries(data.repliesByReplier)) {
+      for (const to of Object.keys(targets)) {
+         if (from === to || !inGroup.has(from) || !inGroup.has(to)) continue;
+         link(from, to);
+         link(to, from);
       }
    }
-   // `a` wrote at least as much as `b`, so the quieter of the two ranks the pair.
-   silent.sort((x, y) => y[1].value - x[1].value || y[0].value - x[0].value);
-
-   const listed = new Map<string, number>();
-   const pairs: SilentPair[] = [];
-   for (const pair of silent) {
-      if (pairs.length === SILENT_SIZE) break;
-      if (pair.some((m) => listed.get(m.userId) === SILENT_PER_USER)) continue;
-      pair.forEach((m) => listed.set(m.userId, (listed.get(m.userId) ?? 0) + 1));
-      pairs.push(pair);
+   const members: SilentCommenter[] = [];
+   for (const [userId, comments] of group) {
+      const others = talked.get(userId);
+      const silent = group.length - 1 - (others?.size ?? 0);
+      if (!silent) continue;
+      const partners: string[] = [];
+      for (const [other] of group) {
+         if (partners.length === SILENT_NAMED) break;
+         if (other !== userId && !others?.has(other)) partners.push(other);
+      }
+      members.push({ userId, comments, silent, partners });
    }
-   return pairs;
+   return { commenters: ranked.length, size: group.length, members };
 }
 
 /** The votes over time, with the stretches where the share of downvotes stands out. */
