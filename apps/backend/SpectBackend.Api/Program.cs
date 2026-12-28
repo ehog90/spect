@@ -65,7 +65,6 @@ builder.Services.AddHttpClient<IUserWorkerClient, UserWorkerClient>(client =>
 builder.Services.AddSingleton<ISavedSearchService, SavedSearchService>();
 builder.Services.AddSingleton<IMediaCache, MediaCache>();
 builder.Services.AddHostedService<MediaCacheWarmer>();
-builder.Services.AddHostedService<ThreadSearchTextBackfill>();
 builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
 builder.Services.AddSingleton<IDataEnricher, DataEnricher>();

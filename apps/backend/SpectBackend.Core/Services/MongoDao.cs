@@ -36,9 +36,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<SavedThread> _threads;
-        private readonly IMongoCollection<BsonDocument> _threadsRaw;
         private const string ThreadSearchIndexName = "t_-1_q_1";
-        private volatile bool _threadSearchTextReady;
         private readonly IMongoCollection<DisqusCredential> _robots;
         private readonly IMongoCollection<TimestampedVote> _votesWithTime;
         private readonly IMongoCollection<UserBackfillRun> _userBackfillRuns;
@@ -86,7 +84,6 @@ namespace SpectBackend.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
-            _threadsRaw = database.GetCollection<BsonDocument>("threads");
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
             _userBackfillRuns = database.GetCollection<UserBackfillRun>("user_backfill_runs");
@@ -953,56 +950,18 @@ namespace SpectBackend.Services
             BatchSize = batchSize,
             Projection = ThreadListProjection,
             // Without the hint the planner may walk { t: -1 } and read every document to run the regex.
-            Hint = _threadSearchTextReady ? (BsonValue)ThreadSearchIndexName : null
+            Hint = ThreadSearchIndexName
         };
 
         // The regex runs on the index keys, so only matching threads are read. That needs the single search text
         // field: MongoDB 4.4 does not apply an $or over the title and the slug to index keys.
-        private FilterDefinition<SavedThread> BuildThreadSearchFilter(string searchString, DateTime since)
+        private static FilterDefinition<SavedThread> BuildThreadSearchFilter(string searchString, DateTime since)
         {
             var filter = Builders<SavedThread>.Filter;
-            var titleOrSlug = new BsonRegularExpression($"/{searchString}/i");
-            var matches = _threadSearchTextReady
-                // "m" keeps ^ and $ matching at the ends of both the title and the slug.
-                ? filter.Regex(x => x.SearchText, new BsonRegularExpression($"/{searchString}/im"))
-                : filter.Or(filter.Regex(x => x.CleanTitle, titleOrSlug), filter.Regex(x => x.Slug, titleOrSlug));
-
-            return filter.And(filter.Gte(x => x.Created, since), matches);
-        }
-
-        public async Task<long> BackfillThreadSearchTextAsync(CancellationToken cancellationToken = default)
-        {
-            // Found on the search index, without reading the threads that already have the field.
-            var missing = Builders<BsonDocument>.Filter.And(
-                Builders<BsonDocument>.Filter.Gte("t", DateTime.UnixEpoch),
-                Builders<BsonDocument>.Filter.Eq("q", BsonNull.Value));
-            var searchText = new BsonDocument("$concat", new BsonArray
-            {
-                new BsonDocument("$ifNull", new BsonArray { "$cT", "" }),
-                "\n",
-                new BsonDocument("$ifNull", new BsonArray { "$s", "" })
-            });
-            PipelineDefinition<BsonDocument, BsonDocument> update = new[]
-            {
-                new BsonDocument("$set", new BsonDocument("q", searchText)),
-                new BsonDocument("$unset", "sk")
-            };
-
-            // Drop the trigram index the search used before first: removing `sk` while it exists would delete
-            // dozens of index entries per thread and take hours.
-            try
-            {
-                await _threadsRaw.Indexes.DropOneAsync("sk_1", cancellationToken);
-            }
-            catch (MongoCommandException exception) when (exception.CodeName == "IndexNotFound")
-            {
-            }
-
-            var result = await _threadsRaw.UpdateManyAsync(missing, Builders<BsonDocument>.Update.Pipeline(update),
-                new UpdateOptions { Hint = ThreadSearchIndexName }, cancellationToken);
-            _threadSearchTextReady = true;
-
-            return result.ModifiedCount;
+            // "m" keeps ^ and $ matching at the ends of both the title and the slug.
+            return filter.And(
+                filter.Gte(x => x.Created, since),
+                filter.Regex(x => x.SearchText, new BsonRegularExpression($"/{searchString}/im")));
         }
 
         public async Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,

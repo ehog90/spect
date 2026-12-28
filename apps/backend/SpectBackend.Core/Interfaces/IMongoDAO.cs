@@ -160,7 +160,6 @@ namespace SpectBackend.Interfaces
             CancellationToken cancellationToken = default);
         Task<IAsyncCursor<SavedThread>> SearchThreadCursorAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default);
-        Task<long> BackfillThreadSearchTextAsync(CancellationToken cancellationToken = default);
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default);
         Task<List<CommentChronologyRow>> GetChronologyRootsAsync(string threadId, DateTime from,

@@ -4,7 +4,7 @@
 
 ### Changed
 - Thread search (`/api/threads/search`, `/search/stream`, the filtered lists and the MCP `search_threads` tool) is faster: threads store `q` (`cleanTitle` and `slug` on two lines), and a `{ t: -1, q: 1 }` index lets MongoDB run the regex on index keys, reading only the matching threads. Results are unchanged.
-- The `q` backfill runs at API startup and also removes the trigram field `sk` and its index, which `q` replaces. Until it completes, the .NET search is unindexed and the MCP search misses older threads.
+- The one-off `q` backfill is gone: the existing threads have it, so search uses the index from startup. A database restored from a backup without `q` needs it filled by hand, or search misses those threads.
 - `spect-comment-processor` uses the Kafka consumer group `spect-comment-processor` instead of `spect-dotnet-backend` (`compose.yaml`). Copy the old group's offsets before deploying, or the new group starts at the end of the topics.
 
 ## 2026-12-26-2
