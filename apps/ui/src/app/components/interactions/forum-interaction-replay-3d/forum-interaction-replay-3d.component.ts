@@ -42,6 +42,9 @@ import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from '../layout-core';
 import { edgeCountFactor } from '../edge-style';
+import { campsSignal } from '../cluster.client';
+import { CAMP_COLORS, timelineInteractionData } from '../interaction-analysis';
+import { InteractionInsightsComponent } from '../interaction-insights/interaction-insights.component';
 import { InteractionViewSettingsComponent } from '../interaction-view-settings/interaction-view-settings.component';
 import { Store } from '@ngxs/store';
 import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
@@ -228,6 +231,19 @@ type ArrowPair = {
                <button
                   type="button"
                   class="g3-ctrl-btn"
+                  [class.active]="campsOn()"
+                  [disabled]="!campsOn() && !camps()?.split"
+                  (click)="toggleCamps()"
+                  [title]="
+                     campsOn() ? 'Táborok elrejtése' : camps()?.split ? 'Táborok mutatása' : 'Nincs két tábor'
+                  "
+                  [attr.aria-pressed]="campsOn()"
+               >
+                  <fa-icon [icon]="['fas', 'scale-balanced']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
                   (click)="toggleFullscreen()"
                   [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
                >
@@ -256,9 +272,21 @@ type ArrowPair = {
             <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
          </div>
       </div>
+
+      @if (hasData()) {
+         @if (analysis(); as data) {
+            @if (camps(); as c) {
+               <regor-interaction-insights
+                  [data]="data"
+                  [camps]="c"
+                  timeNote="a kommentek megírásának és a szavazatok beérkezésének ideje szerint"
+               />
+            }
+         }
+      }
    `,
    styleUrl: './forum-interaction-replay-3d.component.scss',
-   imports: [FaIconComponent, RangeSelectorComponent],
+   imports: [FaIconComponent, InteractionInsightsComponent, RangeSelectorComponent],
 })
 export class ForumInteractionReplay3dComponent {
    private readonly zone = inject(NgZone);
@@ -272,6 +300,15 @@ export class ForumInteractionReplay3dComponent {
 
    public readonly minutes = input<number>(DEFAULT_REPLAY_MINUTES);
    public readonly minutesChange = output<number>();
+
+   protected readonly analysis = computed(() => {
+      const tl = this.timeline();
+      return tl ? timelineInteractionData(tl.events) : null;
+   });
+   protected readonly camps = campsSignal(this.analysis);
+   protected readonly campsOn = signal(false);
+   private campHalos: Sprite[] = [];
+   private haloTexture?: CanvasTexture;
 
    protected readonly minutesMin = MIN_REPLAY_MINUTES;
    protected readonly minutesMax = MAX_REPLAY_MINUTES;
@@ -490,7 +527,68 @@ export class ForumInteractionReplay3dComponent {
          });
       });
 
+      effect(() => {
+         this.camps();
+         this.campsOn();
+         untracked(() => {
+            if (this.ready()) this.updateCampHalos();
+         });
+      });
+
       this.destroyRef.onDestroy(() => this.dispose());
+   }
+
+   // ---- Camps --------------------------------------------------------------
+
+   public toggleCamps(): void {
+      this.campsOn.update((on) => !on);
+   }
+
+   /** A halo in the camp color behind every camp member; it fades in and grows with the node. */
+   private updateCampHalos(): void {
+      for (const halo of this.campHalos) {
+         halo.removeFromParent();
+         halo.material.dispose();
+      }
+      this.campHalos = [];
+      const camps = this.camps();
+      if (this.campsOn() && camps?.split) {
+         this.haloTexture ??= this.buildHaloTexture();
+         camps.camps.forEach((members, camp) => {
+            for (const id of members) {
+               const sprite = this.nodeSprites.get(id);
+               if (!sprite) continue;
+               const halo = new Sprite(
+                  new SpriteMaterial({
+                     map: this.haloTexture,
+                     color: CAMP_COLORS[camp],
+                     transparent: true,
+                     depthWrite: false,
+                  }),
+               );
+               halo.scale.set(1.9, 1.9, 1);
+               halo.renderOrder = -1;
+               halo.raycast = () => {};
+               halo.onBeforeRender = () => (halo.material.opacity = sprite.material.opacity * 0.6);
+               sprite.add(halo);
+               this.campHalos.push(halo);
+            }
+         });
+      }
+      this.requestRender();
+   }
+
+   private buildHaloTexture(): CanvasTexture {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      gradient.addColorStop(0.35, 'rgba(255, 255, 255, 1)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      return new CanvasTexture(canvas);
    }
 
    // ---- Helpers ------------------------------------------------------------
@@ -792,6 +890,7 @@ export class ForumInteractionReplay3dComponent {
       });
 
       this.buildArrows(group);
+      this.updateCampHalos();
 
       // Frame camera
       const bound = new Vector3();
@@ -1640,6 +1739,7 @@ export class ForumInteractionReplay3dComponent {
       this.nodeTargetScale.clear();
       this.nodeScalesDirty = false;
       this.avatarPending.clear();
+      this.campHalos = [];
       this.events = [];
       cancelAnimationFrame(this.flyFrame);
       this.flyFrame = 0;
@@ -1665,6 +1765,7 @@ export class ForumInteractionReplay3dComponent {
       this.layoutWorker = undefined;
       this.dotTexture?.dispose();
       this.ringTexture?.dispose();
+      this.haloTexture?.dispose();
       this.controls?.dispose();
       this.renderer?.dispose();
    }

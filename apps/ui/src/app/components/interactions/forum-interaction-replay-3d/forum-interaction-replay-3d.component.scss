@@ -246,6 +246,11 @@
       color: var(--bs-primary);
    }
 
+   &:disabled {
+      opacity: 0.4;
+      cursor: default;
+   }
+
    &.g3-ctrl-play.active {
       background: color-mix(in srgb, var(--bs-success) 32%, transparent);
       border-color: var(--bs-success);

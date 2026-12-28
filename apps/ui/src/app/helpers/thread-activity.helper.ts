@@ -1,6 +1,6 @@
 import { TimelineAxis, TimelineBar, TimelineSpan } from '@app/types/chart.type';
 import { StreamingTimeWindow, ThreadUser } from '@app/types/thread.type';
-import { RelationMaps } from '@app/types/vote.type';
+import { EngagementBucket, InteractionData, RelationMaps } from '@app/types/vote.type';
 
 /** The users' partners as the relation maps of the interaction charts. */
 export function toThreadRelations(users: ThreadUser[]): RelationMaps {
@@ -18,6 +18,29 @@ export function toThreadRelations(users: ThreadUser[]): RelationMaps {
       }
    }
    return maps;
+}
+
+/** What the analyses of the interaction charts need of a thread's participants. */
+export function toThreadAnalysis(users: ThreadUser[]): InteractionData {
+   const activity = new Map<string, EngagementBucket>();
+   const commentsByUser: Record<string, number> = {};
+   const firstSeen: Record<string, string> = {};
+   for (const { userId, buckets } of users) {
+      if (buckets.length) {
+         firstSeen[userId] = buckets[0].bucket;
+      }
+      for (const { bucket, comments, upvotes, downvotes } of buckets) {
+         const total = activity.get(bucket) ?? { bucket, comments: 0, upvotes: 0, downvotes: 0 };
+         total.comments += comments;
+         total.upvotes += upvotes;
+         total.downvotes += downvotes;
+         activity.set(bucket, total);
+         if (comments) {
+            commentsByUser[userId] = (commentsByUser[userId] ?? 0) + comments;
+         }
+      }
+   }
+   return { ...toThreadRelations(users), activity: [...activity.values()], commentsByUser, firstSeen };
 }
 
 const floorTo = (time: number, size: number) => Math.floor(time / size) * size;

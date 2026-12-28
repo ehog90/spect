@@ -43,6 +43,82 @@ export type UserVoteSummary = {
 /** Who upvoted, downvoted and replied to whom. */
 export type RelationMaps = Pick<ForumVoteRelations, 'upvotesByVoter' | 'downvotesByVoter' | 'repliesByReplier'>;
 
+/** Comments and votes of one time bucket. */
+export type EngagementBucket = {
+   /** Bucket start, ISO 8601 UTC. */
+   bucket: string;
+   comments: number;
+   upvotes: number;
+   downvotes: number;
+};
+
+/** What the analyses of the 3D views work on; without the optional parts they are left out. */
+export type InteractionData = RelationMaps & {
+   activity?: EngagementBucket[];
+   /** Comments per author userId. */
+   commentsByUser?: Record<string, number>;
+   /** First activity per userId, ISO 8601, to tell who arrived during a flare-up. */
+   firstSeen?: Record<string, string>;
+};
+
+export type CampAnalysis = {
+   /** The two sides of the main conflict, the larger one first. */
+   camps: [string[], string[]];
+   /** The camps explain the downvotes well enough to be shown as real. */
+   split: boolean;
+   /** Share of the camps' votes that are upvotes within or downvotes across, 0–1. */
+   fit: number;
+   /** Downvote share of the votes within a camp, 0–1. */
+   withinDownShare: number;
+   /** Downvote share of the votes between the camps, 0–1. */
+   acrossDownShare: number;
+   totalDownvotes: number;
+   /** Who received the most downvotes. */
+   mostDownvoted: { userId: string; downvotes: number } | null;
+};
+
+export type RoleMember = {
+   userId: string;
+   /** The number the role is ranked by. */
+   value: number;
+};
+
+export type InteractionRoles = {
+   /** Most replied to. */
+   magnets: RoleMember[];
+   /** Mostly downvoted. */
+   provocateurs: RoleMember[];
+   /** Voted without commenting or replying; null when comment counts are unknown. */
+   voters: RoleMember[] | null;
+   voterCount: number;
+};
+
+export type EscalationBar = {
+   /** Start of the bar, ms. */
+   start: number;
+   upvotes: number;
+   downvotes: number;
+   comments: number;
+   /** The downvote share of this bar stands out. */
+   hot: boolean;
+};
+
+export type Escalation = {
+   bars: EscalationBar[];
+   /** Bar width, ms. */
+   step: number;
+   /** Downvote share of all votes, 0–1. */
+   downShare: number;
+   /** The hottest run of hot bars; null when the downvote share never stood out. */
+   flashpoint: {
+      from: number;
+      to: number;
+      downShare: number;
+      /** Users first seen during it. */
+      arrivals: string[];
+   } | null;
+};
+
 export type ForumVoteRelations = {
    forumId: string;
    daysBack: number;
@@ -54,6 +130,10 @@ export type ForumVoteRelations = {
    downvotesByVoter: Record<string, Record<string, number>>;
    // replierId → { parentAuthorId → count }
    repliesByReplier: Record<string, Record<string, number>>;
+   /** Hourly, by the post time of the comments; oldest first, empty hours omitted. */
+   activity: EngagementBucket[];
+   /** authorId → comments posted in the window. */
+   commentsByUser: Record<string, number>;
 };
 
 export type UserVoteDirection = 'up' | 'down';

@@ -1,5 +1,8 @@
+import { Signal, effect, signal } from '@angular/core';
 import { ClusterWorkerRequest, ClusterWorkerResponse, LeidenResult } from '@app/types/chart.type';
+import { CampAnalysis, RelationMaps } from '@app/types/vote.type';
 import { separateClusters } from './cluster-separation';
+import { findCamps } from './interaction-analysis';
 import { runLeiden } from './leiden-core';
 
 type Job = { request: ClusterWorkerRequest; resolve: (response: ClusterWorkerResponse) => void };
@@ -41,6 +44,8 @@ function runInline({ request, resolve }: Job): void {
    if (request.kind === 'leiden') {
       const result = runLeiden(request.n, request.edges, request.weights, request.resolution);
       resolve({ kind: 'leiden', reqId: request.reqId, ...result });
+   } else if (request.kind === 'camps') {
+      resolve({ kind: 'camps', reqId: request.reqId, camps: findCamps(request.relations) });
    } else {
       const positions = separateClusters(request.positions, request.membership, request.count);
       resolve({ kind: 'separate', reqId: request.reqId, positions });
@@ -85,4 +90,33 @@ export async function separateCommunities(
    const response = await run({ kind: 'separate', reqId: nextReqId++, positions, membership, count });
    if (response.kind !== 'separate') throw new Error('Unexpected cluster worker response');
    return response.positions;
+}
+
+/**
+ * The camps of the relations, see `findCamps`. The previous ones stay until the new ones are ready, and unchanged
+ * camps keep the same object. Call in an injection context.
+ */
+export function campsSignal(relations: Signal<RelationMaps | null>): Signal<CampAnalysis | null> {
+   const camps = signal<CampAnalysis | null>(null, {
+      equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+   });
+   effect((onCleanup) => {
+      const data = relations();
+      if (!data) {
+         camps.set(null);
+         return;
+      }
+      let stale = false;
+      onCleanup(() => (stale = true));
+      // Only the maps: the rest of the input is not needed in the worker.
+      const { upvotesByVoter, downvotesByVoter, repliesByReplier } = data;
+      run({
+         kind: 'camps',
+         reqId: nextReqId++,
+         relations: { upvotesByVoter, downvotesByVoter, repliesByReplier },
+      }).then((response) => {
+         if (!stale && response.kind === 'camps') camps.set(response.camps);
+      });
+   });
+   return camps.asReadonly();
 }

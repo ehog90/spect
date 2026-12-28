@@ -52,7 +52,9 @@ import {
    buildForumRelationGraph,
    buildNameLookup,
 } from '../interaction-relations';
-import { detectCommunities, separateCommunities } from '../cluster.client';
+import { detectCommunities, separateCommunities, campsSignal } from '../cluster.client';
+import { InteractionInsightsComponent } from '../interaction-insights/interaction-insights.component';
+import { CAMP_COLORS } from '../interaction-analysis';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from '../layout-core';
 import { edgeCountFactor } from '../edge-style';
@@ -71,7 +73,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { NameLookup } from '@app/types/user.type';
-import { RelationMaps } from '@app/types/vote.type';
+import { InteractionData, RelationMaps } from '@app/types/vote.type';
 import { LeidenResult } from '@app/types/chart.type';
 
 type MeshNode = {
@@ -89,11 +91,13 @@ type MeshNode = {
    total: number;
 };
 
-/** Leiden communities of one graph: community index per node id, plus the raw result. */
+/** Communities (Leiden) or camps of one graph: index per node id, plus the color of each index. */
 type Clustering = {
    graph: VoteRelationGraph;
    byId: Map<string, number>;
    result: LeidenResult;
+   /** `CLUSTER_OTHER_COLOR` marks a group that gets no hull. */
+   colors: string[];
 };
 
 let nextChartId = 1;
@@ -167,9 +171,7 @@ type Edge = {
                }
                @if (hoveredCluster(); as c) {
                   <span class="g3-tt-row g3-tt-cluster">
-                     <i class="g3-swatch" [style.background]="c.color"></i> #{{ c.index + 1 }} klaszter ({{
-                        c.size
-                     }})
+                     <i class="g3-swatch" [style.background]="c.color"></i> {{ c.label }}
                   </span>
                }
             </div>
@@ -190,6 +192,11 @@ type Edge = {
                @if (clustersOn() && clusterSummary(); as cs) {
                   <span class="g3-legend-cluster" role="status">
                      <ng-container *ngTemplateOutlet="clusterText; context: { $implicit: cs }" />
+                  </span>
+               }
+               @if (campSummary(); as camps) {
+                  <span class="g3-legend-cluster" role="status">
+                     <ng-container *ngTemplateOutlet="campText; context: { $implicit: camps }" />
                   </span>
                }
             </div>
@@ -234,12 +241,38 @@ type Edge = {
                [title]="clustersOn() ? 'Leiden-klaszterek elrejtése' : 'Leiden-klaszterek mutatása'"
                [attr.aria-pressed]="clustersOn()"
             >
-               @if (clusterComputing()) {
+               @if (clusterComputing() && clustersOn()) {
                   <span class="g3-spinner g3-spinner--sm" aria-hidden="true"></span>
                } @else {
                   <fa-icon [icon]="['fas', 'circle-nodes']" />
                }
             </button>
+         </ng-template>
+
+         <ng-template #campToggle>
+            <button
+               type="button"
+               class="g3-ctrl-btn"
+               [class.active]="campsOn()"
+               [disabled]="ctrlsDisabled() || (!campsOn() && !camps()?.split)"
+               (click)="toggleCamps()"
+               [title]="
+                  campsOn() ? 'Táborok elrejtése' : camps()?.split ? 'Táborok mutatása' : 'Nincs két tábor'
+               "
+               [attr.aria-pressed]="campsOn()"
+            >
+               @if (clusterComputing() && campsOn()) {
+                  <span class="g3-spinner g3-spinner--sm" aria-hidden="true"></span>
+               } @else {
+                  <fa-icon [icon]="['fas', 'scale-balanced']" />
+               }
+            </button>
+         </ng-template>
+
+         <ng-template #campText let-camps>
+            <fa-icon [icon]="['fas', 'scale-balanced']" />
+            <i class="g3-swatch" [style.background]="campColors[0]"></i> A tábor ({{ camps.a }})
+            <i class="g3-swatch" [style.background]="campColors[1]"></i> B tábor ({{ camps.b }})
          </ng-template>
 
          <ng-template #fullscreenToggle>
@@ -298,6 +331,11 @@ type Edge = {
                <ng-container *ngTemplateOutlet="clusterText; context: { $implicit: cs }" />
             </div>
          }
+         @if (minimal() && campSummary(); as camps) {
+            <div class="g3-cluster-info" role="status">
+               <ng-container *ngTemplateOutlet="campText; context: { $implicit: camps }" />
+            </div>
+         }
 
          @if (minimal()) {
             <div class="g3-top-right">
@@ -328,6 +366,7 @@ type Edge = {
                      <span class="g3-ctrl-sep"></span>
                   }
                   <ng-container [ngTemplateOutlet]="clusterToggle" />
+                  <ng-container [ngTemplateOutlet]="campToggle" />
                   @if (canFullscreenMinimal) {
                      <ng-container [ngTemplateOutlet]="fullscreenToggle" />
                   }
@@ -394,6 +433,7 @@ type Edge = {
                      <fa-icon [icon]="['fas', 'sliders']" />
                   </button>
                   <ng-container [ngTemplateOutlet]="clusterToggle" />
+                  <ng-container [ngTemplateOutlet]="campToggle" />
                   <div class="g3-glow-wrap">
                      <button
                         type="button"
@@ -491,9 +531,22 @@ type Edge = {
             </div>
          }
       </div>
+
+      @if (hasData()) {
+         @if (insights(); as data) {
+            @if (camps(); as c) {
+               <regor-interaction-insights
+                  [data]="data"
+                  [camps]="c"
+                  [open]="insightsOpen()"
+                  [timeNote]="timeNote()"
+               />
+            }
+         }
+      }
    `,
    styleUrl: './forum-interaction-mesh-3d.component.scss',
-   imports: [FaIconComponent, NgTemplateOutlet, RangeSelectorComponent],
+   imports: [FaIconComponent, InteractionInsightsComponent, NgTemplateOutlet, RangeSelectorComponent],
 })
 export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);
@@ -515,10 +568,20 @@ export class ForumInteractionMesh3dComponent {
     * replies toggles) and resolves the user names, ignoring `graph`, `nameLookup` and `loading`.
     */
    public readonly relations = input<RelationMaps | null>(null);
+   /**
+    * What the insights panel analyses when the chart's own data is not enough: the page's relations with their
+    * activity. With `forumId` alone the loaded relations are analysed.
+    */
+   public readonly analysis = input<InteractionData | null>(null);
+   public readonly insightsOpen = input(true);
+   /** What the times of the analysed activity mean. */
+   public readonly timeNote = input('a kommentek írásának ideje szerint');
    public readonly emptyText = input('Nincs megjeleníthető szavazati kapcsolat ebben az időszakban.');
    protected readonly selfManaged = computed(() => this.forumId() !== null || this.relations() !== null);
 
-   private readonly ownRelations = signal<RelationMaps | null>(null);
+   private readonly ownRelations = signal<InteractionData | null>(null);
+   protected readonly insights = computed(() => this.analysis() ?? this.ownRelations());
+   protected readonly camps = campsSignal(this.insights);
    /** Self-managed mode's own filters: all votes (up and down) and replies, toggled on the chart. */
    protected readonly ownShowVotes = signal(true);
    protected readonly ownShowReplies = signal(true);
@@ -656,6 +719,8 @@ export class ForumInteractionMesh3dComponent {
    // Leiden communities: computed in a worker on first use and cached per graph; shown as a colored halo behind
    // every node (one Points draw call) and a faint hull around each larger community.
    protected readonly clustersOn = signal(false);
+   protected readonly campsOn = signal(false);
+   protected readonly campColors = CAMP_COLORS;
    protected readonly clusterComputing = signal(false);
    private readonly clustering = signal<Clustering | null>(null);
    /** Graph a clustering job is running for, so a toggle does not start a duplicate one. */
@@ -668,15 +733,37 @@ export class ForumInteractionMesh3dComponent {
       clustering: Clustering;
       positions: Map<string, Vector3>;
    } | null = null;
-   /** Base layout a separation job is running for. */
-   private separationPendingFor: Map<string, Vector3> | null = null;
+   /** The separation job running. */
+   private separationPending: { base: Map<string, Vector3>; clustering: Clustering } | null = null;
    /** Whether the drawn graph uses the separated layout, so toggling knows when to reframe the camera. */
    private showingSeparated = false;
+   private drawnGraph: VoteRelationGraph | null = null;
    /** Bumped on every teardown so late avatar loads skip textures that are gone. */
    private graphGeneration = 0;
    private readonly avatarLoads = new Map<string, Promise<HTMLImageElement | null>>();
-   /** The clustering of the drawn graph while clusters are on; null otherwise. */
+   /** The camps of the drawn graph as groups: the two camps and whoever belongs to neither. */
+   private readonly campClustering = computed<Clustering | null>(() => {
+      const camps = this.camps();
+      if (!camps?.split) return null;
+      const graph = this.activeGraph();
+      const campOf = new Map<string, number>(
+         camps.camps.flatMap((members, camp) => members.map((id) => [id, camp] as const)),
+      );
+      const groups = graph.nodeIds.map((id) => campOf.get(id) ?? 2);
+      // A camp can be missing from the drawn graph; groups are numbered without gaps.
+      const present = [0, 1, 2].filter((group) => groups.includes(group));
+      const membership = Int32Array.from(groups, (group) => present.indexOf(group));
+      const sizes = present.map((group) => groups.filter((g) => g === group).length);
+      return {
+         graph,
+         byId: new Map(graph.nodeIds.map((id, i) => [id, membership[i]])),
+         result: { membership, sizes, modularity: 0 },
+         colors: present.map((group) => CAMP_COLORS[group] ?? CLUSTER_OTHER_COLOR),
+      };
+   });
+   /** The clustering of the drawn graph while clusters or camps are on; null otherwise. */
    protected readonly activeClustering = computed(() => {
+      if (this.campsOn()) return this.campClustering();
       const clustering = this.clustering();
       return this.clustersOn() && clustering?.graph === this.activeGraph() ? clustering : null;
    });
@@ -709,7 +796,7 @@ export class ForumInteractionMesh3dComponent {
    ];
    protected readonly clusterSummary = computed(() => {
       const clustering = this.activeClustering();
-      if (!clustering) return null;
+      if (!clustering || this.campsOn()) return null;
       const { sizes, modularity } = clustering.result;
       const q = Math.max(0, Math.min(1, modularity));
       return {
@@ -720,13 +807,25 @@ export class ForumInteractionMesh3dComponent {
          level: this.modularityLevels.find((level) => q < level.below) ?? this.modularityLevels.at(-1)!,
       };
    });
+   protected readonly campSummary = computed(() => {
+      const camps = this.camps();
+      if (!this.campsOn() || !camps?.split) return null;
+      return { a: camps.camps[0].length, b: camps.camps[1].length };
+   });
    protected readonly hoveredCluster = computed(() => {
       const node = this.hovered();
       const clustering = this.activeClustering();
       if (!node || !clustering) return null;
       const index = clustering.byId.get(node.id);
       if (index === undefined) return null;
-      return { index, size: clustering.result.sizes[index], color: this.clusterColor(index, clustering) };
+      const color = this.clusterColor(index, clustering);
+      const camp = CAMP_COLORS.indexOf(color);
+      const label = !this.campsOn()
+         ? `#${index + 1} klaszter (${clustering.result.sizes[index]})`
+         : camp < 0
+           ? 'Egyik tábor sem'
+           : `${camp === 0 ? 'A' : 'B'} tábor`;
+      return { label, color };
    });
 
    constructor() {
@@ -750,6 +849,16 @@ export class ForumInteractionMesh3dComponent {
                this.rebuild(this.relations() !== null && this.hasData());
             });
          }
+      });
+
+      // New camps of the drawn graph; a new graph is rebuilt by the effect above anyway.
+      effect(() => {
+         this.campClustering();
+         untracked(() => {
+            if (this.ready() && this.campsOn() && this.drawnGraph === this.activeGraph()) {
+               this.rebuild(true, false);
+            }
+         });
       });
 
       effect(() => {
@@ -894,6 +1003,7 @@ export class ForumInteractionMesh3dComponent {
       this.disposeGraph();
 
       const graph = this.activeGraph();
+      this.drawnGraph = graph;
       this.hasData.set(graph.edges.length > 0);
       if (graph.edges.length === 0) {
          this.requestRender();
@@ -1769,7 +1879,18 @@ export class ForumInteractionMesh3dComponent {
    // ---- Leiden communities ------------------------------------------------
 
    public toggleClusters(): void {
+      this.campsOn.set(false);
       this.clustersOn.update((on) => !on);
+      this.redrawGroups();
+   }
+
+   public toggleCamps(): void {
+      this.clustersOn.set(false);
+      this.campsOn.update((on) => !on);
+      this.redrawGroups();
+   }
+
+   private redrawGroups(): void {
       // Reframe only when the drawn layout switches between the plain and the separated arrangement.
       const willSeparate =
          !!this.cachedLayout && !!this.separatedFor(this.cachedLayout, this.activeClustering());
@@ -1778,7 +1899,7 @@ export class ForumInteractionMesh3dComponent {
 
    /** The toggle shows a spinner while either worker job is running. */
    private syncClusterComputing(): void {
-      this.clusterComputing.set(this.clusterPendingFor !== null || this.separationPendingFor !== null);
+      this.clusterComputing.set(this.clusterPendingFor !== null || this.separationPending !== null);
    }
 
    private separatedFor(
@@ -1798,14 +1919,15 @@ export class ForumInteractionMesh3dComponent {
     */
    private updateClusters(): void {
       this.clearClusterVisuals();
-      if (!this.clustersOn() || !this.graphGroup) {
+      if ((!this.clustersOn() && !this.campsOn()) || !this.graphGroup) {
          this.requestRender();
          return;
       }
       const graph = this.activeGraph();
       const clustering = this.activeClustering();
       if (!clustering) {
-         this.requestClustering(graph);
+         if (this.clustersOn()) this.requestClustering(graph);
+         this.requestRender();
          return;
       }
       const base = this.cachedLayout;
@@ -1842,7 +1964,12 @@ export class ForumInteractionMesh3dComponent {
             this.clusterPendingFor = null;
             this.syncClusterComputing();
             const byId = new Map<string, number>(ids.map((id, i) => [id, result.membership[i]]));
-            this.clustering.set({ graph, byId, result });
+            const colors = result.sizes.map((size, i) =>
+               i < CLUSTER_COLORS.length && size >= CLUSTER_MIN_SIZE
+                  ? CLUSTER_COLORS[i]
+                  : CLUSTER_OTHER_COLOR,
+            );
+            this.clustering.set({ graph, byId, result, colors });
             // Goes on to the separation job when the chart still shows this graph with clusters on.
             this.updateClusters();
          },
@@ -1854,8 +1981,9 @@ export class ForumInteractionMesh3dComponent {
       base: Map<string, Vector3>,
       clustering: Clustering,
    ): void {
-      if (this.separationPendingFor === base) return;
-      this.separationPendingFor = base;
+      if (this.separationPending?.base === base && this.separationPending.clustering === clustering) return;
+      const job = { base, clustering };
+      this.separationPending = job;
       this.syncClusterComputing();
       const ids = graph.nodeIds;
       const positions = new Float32Array(ids.length * 3);
@@ -1863,8 +1991,8 @@ export class ForumInteractionMesh3dComponent {
 
       separateCommunities(positions, clustering.result.membership, clustering.result.sizes.length).then(
          (out) => {
-            if (this.separationPendingFor !== base) return;
-            this.separationPendingFor = null;
+            if (this.separationPending !== job) return;
+            this.separationPending = null;
             this.syncClusterComputing();
             const separated = new Map<string, Vector3>();
             ids.forEach((id, i) =>
@@ -1889,11 +2017,8 @@ export class ForumInteractionMesh3dComponent {
       this.clusterGroup = group;
       parent.add(group);
 
-      const { byId, result } = clustering;
-      const hullCount = result.sizes.filter(
-         (size, i) => size >= CLUSTER_MIN_SIZE && i < CLUSTER_COLORS.length,
-      ).length;
-      const members: Vector3[][] = Array.from({ length: hullCount }, () => []);
+      const { byId, result, colors: groupColors } = clustering;
+      const members: Vector3[][] = result.sizes.map(() => []);
       const positions = new Float32Array(this.pickables.length * 3);
       const colors = new Float32Array(this.pickables.length * 3);
       const color = new Color();
@@ -1905,7 +2030,7 @@ export class ForumInteractionMesh3dComponent {
          sprite.position.toArray(positions, count * 3);
          color.toArray(colors, count * 3);
          count++;
-         if (index < hullCount) members[index].push(sprite.position);
+         members[index].push(sprite.position);
       }
 
       if (!this.glowTexture) this.glowTexture = this.buildGlowTexture();
@@ -1930,7 +2055,7 @@ export class ForumInteractionMesh3dComponent {
 
       if (!this.clusterHullGeometry) this.clusterHullGeometry = new SphereGeometry(1, 32, 20);
       members.forEach((points, index) => {
-         if (points.length < CLUSTER_MIN_SIZE) return;
+         if (groupColors[index] === CLUSTER_OTHER_COLOR || points.length < CLUSTER_MIN_SIZE) return;
          const center = new Vector3();
          points.forEach((p) => center.add(p));
          center.divideScalar(points.length);
@@ -1940,7 +2065,7 @@ export class ForumInteractionMesh3dComponent {
          const hull = new Mesh(
             this.clusterHullGeometry,
             new MeshBasicMaterial({
-               color: CLUSTER_COLORS[index],
+               color: groupColors[index],
                transparent: true,
                opacity: 0.07,
                depthWrite: false,
@@ -1957,9 +2082,7 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private clusterColor(index: number, clustering: Clustering): string {
-      return index < CLUSTER_COLORS.length && clustering.result.sizes[index] >= CLUSTER_MIN_SIZE
-         ? CLUSTER_COLORS[index]
-         : CLUSTER_OTHER_COLOR;
+      return clustering.colors[index] ?? CLUSTER_OTHER_COLOR;
    }
 
    /** Removes the cluster overlay; the shared hull geometry and glow texture are kept for the next one. */

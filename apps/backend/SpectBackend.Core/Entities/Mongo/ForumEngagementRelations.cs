@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SpectBackend.Entities.Mongo
@@ -32,5 +33,23 @@ namespace SpectBackend.Entities.Mongo
 
         /// <summary>Replier userId → (parent-comment author userId → number of replies the replier sent them).</summary>
         public Dictionary<string, Dictionary<string, int>> RepliesByReplier { get; set; } = new();
+
+        /// <summary>Comments and their votes per hour of comment post time, oldest first; empty hours omitted.</summary>
+        public List<EngagementBucket> Activity { get; set; } = new();
+
+        /// <summary>Author userId → number of comments the author posted in the window.</summary>
+        public Dictionary<string, int> CommentsByUser { get; set; } = new();
+    }
+
+    public class EngagementBucket
+    {
+        /// <summary>Start of the hour (UTC).</summary>
+        public DateTime Bucket { get; set; }
+
+        public int Comments { get; set; }
+
+        public int Upvotes { get; set; }
+
+        public int Downvotes { get; set; }
     }
 }

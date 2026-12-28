@@ -38,7 +38,9 @@ GET /api/votes/forum-relations
   "totalReplies": 930,
   "upvotesByVoter":   { "111": { "222": 8, "333": 3 }, "444": { "222": 1 } },
   "downvotesByVoter": { "555": { "222": 4 } },
-  "repliesByReplier": { "111": { "222": 5 }, "666": { "222": 2, "333": 1 } }
+  "repliesByReplier": { "111": { "222": 5 }, "666": { "222": 2, "333": 1 } },
+  "activity": [{ "bucket": "2026-05-01T14:00:00Z", "comments": 12, "upvotes": 40, "downvotes": 9 }],
+  "commentsByUser": { "111": 7, "222": 3 }
 }
 ```
 
@@ -52,6 +54,8 @@ GET /api/votes/forum-relations
 | `upvotesByVoter`   | map<string, map<string,int>> | Voter userId → (author userId → upvotes that voter gave that author).     |
 | `downvotesByVoter` | map<string, map<string,int>> | Voter userId → (author userId → downvotes that voter gave that author).   |
 | `repliesByReplier` | map<string, map<string,int>> | Replier userId → (parent-comment author userId → number of replies sent). |
+| `activity`         | array                        | Comments, upvotes and downvotes per hour of **comment post time** (UTC), oldest first; empty hours omitted. |
+| `commentsByUser`   | map<string,int>              | Author userId → comments posted in the window.                            |
 
 Each map is `actor → (recipient → count)`. A map's values sum to the matching total
 (`upvotesByVoter` → `totalUpvotes`, `repliesByReplier` → `totalReplies`, etc.). Zero-count

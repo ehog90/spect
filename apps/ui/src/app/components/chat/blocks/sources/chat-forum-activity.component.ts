@@ -20,7 +20,12 @@ import { ChatBlockFullDirective } from '../../shared/chat-block/chat-block-views
       >
          <ng-template chatBlockFull>
             @defer (on viewport) {
-               <regor-forum-interaction-mesh-3d [minimal]="true" [forumId]="b.forumId" [daysBack]="b.days" />
+               <regor-forum-interaction-mesh-3d
+                  [minimal]="true"
+                  [forumId]="b.forumId"
+                  [daysBack]="b.days"
+                  [insightsOpen]="false"
+               />
             } @placeholder {
                <div class="cfa-placeholder" aria-hidden="true"></div>
             }

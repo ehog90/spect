@@ -1770,6 +1770,7 @@ namespace SpectBackend.Services
                 new BsonDocument("$project", new BsonDocument
                 {
                     { "author", "$comment.author.userId" },
+                    { "time", "$comment.time" },
                     { "up", new BsonDocument("$ifNull", new BsonArray { "$votes.up", new BsonArray() }) },
                     { "down", new BsonDocument("$ifNull", new BsonArray { "$votes.down", new BsonArray() }) }
                 }),
@@ -1793,6 +1794,40 @@ namespace SpectBackend.Services
                             new BsonDocument("$group", new BsonDocument
                             {
                                 { "_id", new BsonDocument { { "v", "$down" }, { "a", "$author" } } },
+                                { "c", new BsonDocument("$sum", 1) }
+                            })
+                        }
+                    },
+                    {
+                        "activity", new BsonArray
+                        {
+                            new BsonDocument("$group", new BsonDocument
+                            {
+                                {
+                                    // The start of the hour of the post time.
+                                    "_id", new BsonDocument("$subtract", new BsonArray
+                                    {
+                                        "$time",
+                                        new BsonDocument("$mod", new BsonArray
+                                        {
+                                            new BsonDocument("$toLong", "$time"),
+                                            3_600_000L
+                                        })
+                                    })
+                                },
+                                { "c", new BsonDocument("$sum", 1) },
+                                { "up", new BsonDocument("$sum", new BsonDocument("$size", "$up")) },
+                                { "down", new BsonDocument("$sum", new BsonDocument("$size", "$down")) }
+                            }),
+                            new BsonDocument("$sort", new BsonDocument("_id", 1))
+                        }
+                    },
+                    {
+                        "authors", new BsonArray
+                        {
+                            new BsonDocument("$group", new BsonDocument
+                            {
+                                { "_id", "$author" },
                                 { "c", new BsonDocument("$sum", 1) }
                             })
                         }
@@ -1851,7 +1886,19 @@ namespace SpectBackend.Services
                 TotalReplies = repliesByReplier.Values.Sum(inner => inner.Values.Sum()),
                 UpvotesByVoter = upvotesByVoter,
                 DownvotesByVoter = downvotesByVoter,
-                RepliesByReplier = repliesByReplier
+                RepliesByReplier = repliesByReplier,
+                Activity = FacetField(voteFacet, "activity")
+                    .Select(bucket => new EngagementBucket
+                    {
+                        Bucket = bucket["_id"].ToUniversalTime(),
+                        Comments = bucket["c"].ToInt32(),
+                        Upvotes = bucket["up"].ToInt32(),
+                        Downvotes = bucket["down"].ToInt32()
+                    })
+                    .ToList(),
+                CommentsByUser = FacetField(voteFacet, "authors")
+                    .Where(author => author["_id"].IsString)
+                    .ToDictionary(author => author["_id"].AsString, author => author["c"].ToInt32())
             };
         }
 

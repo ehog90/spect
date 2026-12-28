@@ -13,6 +13,7 @@ import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import {
    buildTimelineAxis,
    sumUser,
+   toThreadAnalysis,
    toThreadRelations,
    toTimelineBars,
    toTimelineSpans,
@@ -142,6 +143,10 @@ export class ThreadDetailsComponent {
    public readonly hasRelations = computed(() =>
       Object.values(this.relations()).some((m) => Object.keys(m).length),
    );
+   public readonly analysis = computed(() => {
+      const users = this.users();
+      return users ? toThreadAnalysis(users) : null;
+   });
 
    public readonly isLive = computed(() => this.liveData.liveThreadIds().has(this.threadId() ?? ''));
    public readonly originalUrl = computed(() => this.outbound(this.thread()?.link));

@@ -246,6 +246,7 @@
          } @else {
             <regor-forum-interaction-mesh-3d
                [graph]="forumGraph()"
+               [analysis]="forumRelations()"
                [nameLookup]="forumNameLookup()"
                [loading]="forumMonitor().isActive"
                [connectionLimit]="connectionLimit()"

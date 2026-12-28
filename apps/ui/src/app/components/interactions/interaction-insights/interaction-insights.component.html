@@ -1,0 +1,118 @@
+@let c = camps();
+<details class="ii" [open]="open()">
+   <summary>
+      <fa-icon [icon]="['fas', 'magnifying-glass-chart']" />
+      <b>Elemzés</b>
+      <span class="ii-headline">
+         @if (c.split) {
+            két tábor: {{ c.camps[0].length }} – {{ c.camps[1].length }}
+         } @else {
+            nincs két tábor
+         }
+         @if (escalation()?.flashpoint) {
+            · volt fellángolás
+         }
+      </span>
+   </summary>
+
+   <section>
+      <h3><fa-icon [icon]="['fas', 'scale-balanced']" /> Táborok</h3>
+      @if (c.split) {
+         <p>
+            A szavazatok <b>{{ percent(c.fit) }}</b> illik a két táborhoz: táboron belül
+            {{ percent(c.withinDownShare) }}, a táborok között {{ percent(c.acrossDownShare) }} a downvote.
+         </p>
+         <div class="ii-columns">
+            @for (camp of campLists(); track camp.label; let i = $index) {
+               <div>
+                  <h4>
+                     <i class="ii-swatch" [class.ii-swatch--b]="i === 1"></i> {{ camp.label }} ({{
+                        camp.size
+                     }})
+                  </h4>
+                  <ul class="ii-chips">
+                     @for (userId of camp.members; track userId) {
+                        <li>
+                           <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>
+                        </li>
+                     }
+                     @if (camp.size > camp.members.length) {
+                        <li class="ii-more">+{{ camp.size - camp.members.length }}</li>
+                     }
+                  </ul>
+               </div>
+            }
+         </div>
+      } @else if (c.mostDownvoted; as target) {
+         <p>
+            A downvote-ok ({{ c.totalDownvotes }}) nem rajzolnak ki két tábort. A legtöbbet
+            <a [routerLink]="['/cadre-sheet', target.userId]">{{ name(target.userId) }}</a> kapta ({{
+               target.downvotes
+            }}).
+         </p>
+      } @else {
+         <p>Nincs downvote, így táborok sem.</p>
+      }
+   </section>
+
+   @if (escalation(); as e) {
+      @if (chart(); as ch) {
+         <section>
+            <h3><fa-icon [icon]="['fas', 'fire']" /> Eszkaláció</h3>
+            @if (e.flashpoint; as f) {
+               <p>
+                  A legforróbb szakasz <b>{{ f.from | date: ch.pattern }} – {{ f.to | date: ch.pattern }}</b
+                  >: a szavazatok {{ percent(f.downShare) }}-a downvote (átlag {{ percent(e.downShare) }}).
+                  @if (arrivals().length) {
+                     Ekkor érkezett:
+                     @for (userId of listedArrivals(); track userId; let last = $last) {
+                        <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>{{
+                           last ? '' : ', '
+                        }}
+                     }
+                     @if (arrivals().length > listedArrivals().length) {
+                        és még {{ arrivals().length - listedArrivals().length }} résztvevő
+                     }
+                  }
+               </p>
+            } @else {
+               <p>Nem volt kiugró szakasz, a downvote-arány átlaga {{ percent(e.downShare) }}.</p>
+            }
+            <div class="ii-chart" role="img" aria-label="Upvote-ok és downvote-ok időben">
+               @for (bar of ch.bars; track bar.start) {
+                  <div class="ii-bar" [class.ii-bar--hot]="bar.hot" [title]="bar.title">
+                     <span class="ii-bar__down" [style.height.%]="bar.down"></span>
+                     <span class="ii-bar__up" [style.height.%]="bar.up"></span>
+                  </div>
+               }
+            </div>
+            <div class="ii-axis">
+               <span>{{ ch.from }}</span>
+               <span>{{ timeNote() }}</span>
+               <span>{{ ch.to }}</span>
+            </div>
+         </section>
+      }
+   }
+
+   <section>
+      <h3><fa-icon [icon]="['fas', 'user-tag']" /> Szerepek</h3>
+      <div class="ii-columns">
+         @for (role of roleLists(); track $index) {
+            <div>
+               <h4 [title]="role.hint">{{ role.label }}</h4>
+               <ol>
+                  @for (member of role.members; track member.userId) {
+                     <li>
+                        <a [routerLink]="['/cadre-sheet', member.userId]">{{ name(member.userId) }}</a>
+                        <span>{{ member.value }} {{ role.unit }}</span>
+                     </li>
+                  } @empty {
+                     <li class="ii-more">Nincs ilyen.</li>
+                  }
+               </ol>
+            </div>
+         }
+      </div>
+   </section>
+</details>

@@ -1,4 +1,5 @@
 import type { Chart } from 'angular-highcharts';
+import type { CampAnalysis, RelationMaps } from '@app/types/vote.type';
 
 export enum ChartType {
    Line = 'line',
@@ -84,7 +85,14 @@ export type ClusterSeparationRequest = {
    count: number;
 };
 
-export type ClusterWorkerRequest = LeidenRequest | ClusterSeparationRequest;
+/** One camp-finding job for the clustering worker. */
+export type CampsRequest = {
+   kind: 'camps';
+   reqId: number;
+   relations: RelationMaps;
+};
+
+export type ClusterWorkerRequest = LeidenRequest | ClusterSeparationRequest | CampsRequest;
 
 export type LeidenResult = {
    /** Community index per node, numbered by size: 0 is the largest community. */
@@ -97,4 +105,5 @@ export type LeidenResult = {
 
 export type ClusterWorkerResponse =
    | ({ kind: 'leiden'; reqId: number } & LeidenResult)
-   | { kind: 'separate'; reqId: number; positions: Float32Array };
+   | { kind: 'separate'; reqId: number; positions: Float32Array }
+   | { kind: 'camps'; reqId: number; camps: CampAnalysis };
