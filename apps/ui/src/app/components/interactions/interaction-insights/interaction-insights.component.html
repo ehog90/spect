@@ -1,118 +1,197 @@
 @let c = camps();
+<ng-template #avatar let-userId>
+   <span class="ii-avatar" aria-hidden="true">
+      {{ initial(userId) }}
+      @if (userName(userId); as picture) {
+         <img [regorProfilePicture]="picture" loading="lazy" alt="" />
+      }
+   </span>
+</ng-template>
+
+<ng-template #user let-userId>
+   <a class="ii-user" [routerLink]="['/cadre-sheet', userId]">
+      <ng-container *ngTemplateOutlet="avatar; context: { $implicit: userId }" />
+      <span>{{ name(userId) }}</span>
+   </a>
+</ng-template>
+
 <details class="ii" [open]="open()">
    <summary>
-      <fa-icon [icon]="['fas', 'magnifying-glass-chart']" />
-      <b>Elemzés</b>
-      <span class="ii-headline">
+      <span class="ii-badge"><fa-icon [icon]="['fas', 'magnifying-glass-chart']" /></span>
+      <b class="ii-title">Elemzés</b>
+      <span class="ii-pill">
          @if (c.split) {
             két tábor: {{ c.camps[0].length }} – {{ c.camps[1].length }}
          } @else {
             nincs két tábor
          }
-         @if (escalation()?.flashpoint) {
-            · volt fellángolás
-         }
       </span>
+      @if (escalation()?.flashpoint) {
+         <span class="ii-pill ii-pill--hot">volt fellángolás</span>
+      }
+      <fa-icon class="ii-chevron" [icon]="['fas', 'chevron-down']" />
    </summary>
 
-   <section>
-      <h3><fa-icon [icon]="['fas', 'scale-balanced']" /> Táborok</h3>
-      @if (c.split) {
-         <p>
-            A szavazatok <b>{{ percent(c.fit) }}</b> illik a két táborhoz: táboron belül
-            {{ percent(c.withinDownShare) }}, a táborok között {{ percent(c.acrossDownShare) }} a downvote.
-         </p>
-         <div class="ii-columns">
-            @for (camp of campLists(); track camp.label; let i = $index) {
-               <div>
-                  <h4>
-                     <i class="ii-swatch" [class.ii-swatch--b]="i === 1"></i> {{ camp.label }} ({{
-                        camp.size
-                     }})
-                  </h4>
-                  <ul class="ii-chips">
-                     @for (userId of camp.members; track userId) {
-                        <li>
-                           <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>
-                        </li>
-                     }
-                     @if (camp.size > camp.members.length) {
-                        <li class="ii-more">+{{ camp.size - camp.members.length }}</li>
-                     }
-                  </ul>
-               </div>
-            }
-         </div>
-      } @else if (c.mostDownvoted; as target) {
-         <p>
-            A downvote-ok ({{ c.totalDownvotes }}) nem rajzolnak ki két tábort. A legtöbbet
-            <a [routerLink]="['/cadre-sheet', target.userId]">{{ name(target.userId) }}</a> kapta ({{
-               target.downvotes
-            }}).
-         </p>
-      } @else {
-         <p>Nincs downvote, így táborok sem.</p>
-      }
-   </section>
-
-   @if (escalation(); as e) {
-      @if (chart(); as ch) {
-         <section>
-            <h3><fa-icon [icon]="['fas', 'fire']" /> Eszkaláció</h3>
-            @if (e.flashpoint; as f) {
-               <p>
-                  A legforróbb szakasz <b>{{ f.from | date: ch.pattern }} – {{ f.to | date: ch.pattern }}</b
-                  >: a szavazatok {{ percent(f.downShare) }}-a downvote (átlag {{ percent(e.downShare) }}).
-                  @if (arrivals().length) {
-                     Ekkor érkezett:
-                     @for (userId of listedArrivals(); track userId; let last = $last) {
-                        <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>{{
-                           last ? '' : ', '
-                        }}
-                     }
-                     @if (arrivals().length > listedArrivals().length) {
-                        és még {{ arrivals().length - listedArrivals().length }} résztvevő
-                     }
-                  }
-               </p>
-            } @else {
-               <p>Nem volt kiugró szakasz, a downvote-arány átlaga {{ percent(e.downShare) }}.</p>
-            }
-            <div class="ii-chart" role="img" aria-label="Upvote-ok és downvote-ok időben">
-               @for (bar of ch.bars; track bar.start) {
-                  <div class="ii-bar" [class.ii-bar--hot]="bar.hot" [title]="bar.title">
-                     <span class="ii-bar__down" [style.height.%]="bar.down"></span>
-                     <span class="ii-bar__up" [style.height.%]="bar.up"></span>
-                  </div>
+   <div class="ii-grid">
+      <section class="ii-card ii-camps">
+         <header>
+            <span class="ii-badge"><fa-icon [icon]="['fas', 'scale-balanced']" /></span>
+            <h3>Táborok</h3>
+         </header>
+         @if (c.split) {
+            <div class="ii-split">
+               @for (camp of campLists(); track camp.label) {
+                  <span [style.flex-grow]="camp.size">{{ camp.label }} · {{ camp.size }}</span>
                }
             </div>
-            <div class="ii-axis">
-               <span>{{ ch.from }}</span>
-               <span>{{ timeNote() }}</span>
-               <span>{{ ch.to }}</span>
+            <dl class="ii-stats">
+               <div title="A szavazatok ennyi része illik a két táborhoz">
+                  <dt>Illeszkedés</dt>
+                  <dd>{{ percent(c.fit) }}</dd>
+               </div>
+               <div>
+                  <dt>Downvote belül</dt>
+                  <dd>{{ percent(c.withinDownShare) }}</dd>
+               </div>
+               <div>
+                  <dt>Downvote közöttük</dt>
+                  <dd class="ii-down">{{ percent(c.acrossDownShare) }}</dd>
+               </div>
+            </dl>
+            <div class="ii-sides">
+               @for (camp of campLists(); track camp.label; let i = $index) {
+                  <ul class="ii-side" [class.ii-side--b]="i === 1" [attr.aria-label]="camp.label">
+                     @for (userId of camp.members; track userId) {
+                        <li><ng-container *ngTemplateOutlet="user; context: { $implicit: userId }" /></li>
+                     }
+                     @if (camp.size > camp.members.length) {
+                        <li class="ii-note">+{{ camp.size - camp.members.length }} résztvevő</li>
+                     }
+                  </ul>
+               }
             </div>
-         </section>
-      }
-   }
+         } @else {
+            <div class="ii-calm">
+               <span class="ii-calm__icon"><fa-icon [icon]="['fas', 'scale-balanced']" /></span>
+               <b>Nincs két tábor</b>
+               @if (c.mostDownvoted; as target) {
+                  <p>A {{ c.totalDownvotes }} downvote nem rajzol ki törésvonalat.</p>
+                  <div class="ii-target">
+                     <span class="ii-label">Legtöbbet kapta</span>
+                     <ng-container *ngTemplateOutlet="user; context: { $implicit: target.userId }" />
+                     <span class="ii-value ii-down">{{ target.downvotes }}</span>
+                  </div>
+               } @else {
+                  <p>Nem volt downvote.</p>
+               }
+            </div>
+         }
+      </section>
 
-   <section>
-      <h3><fa-icon [icon]="['fas', 'user-tag']" /> Szerepek</h3>
-      <div class="ii-columns">
-         @for (role of roleLists(); track $index) {
-            <div>
-               <h4 [title]="role.hint">{{ role.label }}</h4>
+      @if (escalation(); as e) {
+         @if (chart(); as ch) {
+            <section class="ii-card ii-flare">
+               <header>
+                  <span class="ii-badge"><fa-icon [icon]="['fas', 'fire']" /></span>
+                  <h3>Eszkaláció</h3>
+               </header>
+               <dl class="ii-stats">
+                  <div>
+                     <dt>Downvote-arány</dt>
+                     <dd>{{ percent(e.downShare) }}</dd>
+                  </div>
+                  <div>
+                     <dt>Legforróbb szakasz</dt>
+                     @if (e.flashpoint; as f) {
+                        <dd class="ii-down">{{ ch.flashpoint }}</dd>
+                        <dd class="ii-note">{{ percent(f.downShare) }} downvote</dd>
+                     } @else {
+                        <dd>–</dd>
+                        <dd class="ii-note">nem volt kiugró</dd>
+                     }
+                  </div>
+                  <div>
+                     <dt>Csúcsforgalom</dt>
+                     <dd>{{ ch.peak.time }}</dd>
+                     <dd class="ii-note">{{ ch.peak.count }} interakció</dd>
+                  </div>
+               </dl>
+
+               @if (readout(); as r) {
+                  <div class="ii-readout">
+                     <b>{{ r.label }}</b>
+                     <span><i class="ii-dot ii-dot--up"></i> {{ r.upvotes }} upvote</span>
+                     <span><i class="ii-dot ii-dot--down"></i> {{ r.downvotes }} downvote</span>
+                     <span><i class="ii-dot"></i> {{ r.comments }} komment</span>
+                  </div>
+               }
+               <div
+                  class="ii-plot"
+                  role="img"
+                  aria-label="Szavazatok és kommentek időben"
+                  (pointerleave)="hovered.set(null)"
+               >
+                  <span class="ii-max">{{ ch.max }}</span>
+                  @for (bar of ch.bars; track bar.start; let i = $index) {
+                     <div class="ii-slot" [class.ii-slot--hot]="bar.hot" (pointerenter)="hovered.set(i)">
+                        <span class="ii-stack">
+                           <span class="ii-seg ii-seg--down" [style.height.%]="bar.down"></span>
+                           <span class="ii-seg ii-seg--up" [style.height.%]="bar.up"></span>
+                        </span>
+                        <span class="ii-seg ii-seg--comment" [style.height.%]="bar.comment"></span>
+                     </div>
+                  }
+               </div>
+               <div class="ii-axis">
+                  @for (tick of ch.ticks; track $index) {
+                     <span>{{ tick }}</span>
+                  }
+               </div>
+               @if (arrivals().length) {
+                  <div class="ii-arrivals">
+                     <span class="ii-label">A fellángoláskor érkezett</span>
+                     <ul class="ii-chips">
+                        @for (userId of listedArrivals(); track userId) {
+                           <li>
+                              <ng-container *ngTemplateOutlet="user; context: { $implicit: userId }" />
+                           </li>
+                        }
+                        @if (arrivals().length > listedArrivals().length) {
+                           <li class="ii-rest">+{{ arrivals().length - listedArrivals().length }}</li>
+                        }
+                     </ul>
+                  </div>
+               }
+               <p class="ii-note">Időpont: {{ timeNote() }}.</p>
+            </section>
+         }
+      }
+
+      <div class="ii-roles">
+         @for (role of roleLists(); track role.key) {
+            <section class="ii-card" [class]="'ii-role--' + role.key">
+               <header>
+                  <span class="ii-badge"><fa-icon [icon]="role.icon" /></span>
+                  <div>
+                     <h3>{{ role.label }}</h3>
+                     <p class="ii-note">{{ role.hint }}</p>
+                  </div>
+               </header>
                <ol>
                   @for (member of role.members; track member.userId) {
                      <li>
-                        <a [routerLink]="['/cadre-sheet', member.userId]">{{ name(member.userId) }}</a>
-                        <span>{{ member.value }} {{ role.unit }}</span>
+                        <ng-container *ngTemplateOutlet="user; context: { $implicit: member.userId }" />
+                        <span class="ii-value"
+                           ><b>{{ member.value }}</b> {{ role.unit }}</span
+                        >
+                        <span class="ii-meter" [style.width.%]="(member.value / role.max) * 100"></span>
                      </li>
                   } @empty {
-                     <li class="ii-more">Nincs ilyen.</li>
+                     <li class="ii-empty">Nincs ilyen.</li>
                   }
                </ol>
-            </div>
+            </section>
          }
       </div>
-   </section>
+   </div>
 </details>

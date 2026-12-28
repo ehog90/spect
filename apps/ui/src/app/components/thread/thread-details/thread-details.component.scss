@@ -269,8 +269,8 @@ h2 {
    }
 
    regor-forum-interaction-mesh-3d {
-      border-radius: 0.9rem;
-      border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
+      // The 3D box only, not the insights below it.
+      --g3-border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
    }
 }
 

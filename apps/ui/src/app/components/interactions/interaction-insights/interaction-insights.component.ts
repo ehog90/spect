@@ -1,11 +1,13 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { format } from 'date-fns';
 import { catchError, of } from 'rxjs';
-import { CampAnalysis, InteractionData, RoleMember } from '@app/types/vote.type';
+import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
+import { CampAnalysis, EscalationBar, InteractionData, RoleMember } from '@app/types/vote.type';
 import { UserDataService } from '@services/data/user-data.service';
 import { findEscalation, findRoles } from '../interaction-analysis';
 import { buildNameLookup } from '../interaction-relations';
@@ -13,12 +15,23 @@ import { buildNameLookup } from '../interaction-relations';
 /** Names listed of a camp or of arriving users before the rest is only counted. */
 const LISTED = 8;
 
+type RoleList = {
+   key: 'magnets' | 'provocateurs' | 'voters';
+   label: string;
+   hint: string;
+   unit: string;
+   icon: IconProp;
+   members: RoleMember[];
+   /** The value of a full-width meter. */
+   max: number;
+};
+
 /** Camps, flare-ups and roles of the interactions drawn by a 3D view. */
 @Component({
    selector: 'regor-interaction-insights',
    templateUrl: './interaction-insights.component.html',
    styleUrl: './interaction-insights.component.scss',
-   imports: [DatePipe, FaIconComponent, RouterLink],
+   imports: [FaIconComponent, NgTemplateOutlet, ProfilePictureDirective, RouterLink],
 })
 export class InteractionInsightsComponent {
    private readonly userData = inject(UserDataService);
@@ -30,6 +43,8 @@ export class InteractionInsightsComponent {
    public readonly timeNote = input('');
 
    protected readonly escalation = computed(() => findEscalation(this.data()));
+   /** The bar of the chart pointed at. */
+   protected readonly hovered = signal<number | null>(null);
 
    protected readonly campLists = computed(() =>
       this.camps().camps.map((members, index) => ({
@@ -41,22 +56,39 @@ export class InteractionInsightsComponent {
 
    protected readonly roleLists = computed(() => {
       const { magnets, provocateurs, voters, voterCount } = findRoles(this.data());
-      const lists: { label: string; hint: string; unit: string; members: RoleMember[] }[] = [
-         { label: 'Válaszmágnes', hint: 'A legtöbben neki válaszoltak.', unit: 'válasz', members: magnets },
-         {
+      const list = (role: Omit<RoleList, 'max'>): RoleList => ({
+         ...role,
+         max: Math.max(1, ...role.members.map((m) => m.value)),
+      });
+      const lists = [
+         list({
+            key: 'magnets',
+            label: 'Válaszmágnes',
+            hint: 'A legtöbben neki válaszoltak',
+            unit: 'válasz',
+            icon: ['fas', 'reply'],
+            members: magnets,
+         }),
+         list({
+            key: 'provocateurs',
             label: 'Lepontozott provokátor',
-            hint: 'Sok szavazatot kapott, legalább a fele downvote.',
+            hint: 'Sok szavazat, legalább a fele downvote',
             unit: 'downvote',
+            icon: ['fas', 'thumbs-down'],
             members: provocateurs,
-         },
+         }),
       ];
       if (voters) {
-         lists.push({
-            label: `Csak szavazó (${voterCount})`,
-            hint: 'Szavazott, de nem kommentelt.',
-            unit: 'szavazat',
-            members: voters,
-         });
+         lists.push(
+            list({
+               key: 'voters',
+               label: 'Csak szavazó',
+               hint: `${voterCount} résztvevő szavazott komment nélkül`,
+               unit: 'szavazat',
+               icon: ['fas', 'check-to-slot'],
+               members: voters,
+            }),
+         );
       }
       return lists;
    });
@@ -64,21 +96,44 @@ export class InteractionInsightsComponent {
    protected readonly chart = computed(() => {
       const escalation = this.escalation();
       if (!escalation) return null;
-      const max = Math.max(1, ...escalation.bars.map((b) => b.upvotes + b.downvotes));
-      const pattern = escalation.step * escalation.bars.length > 24 * 3_600_000 ? 'MM.dd. HH:mm' : 'HH:mm';
-      const label = (time: number) => format(time, pattern);
+      const { bars, step, flashpoint } = escalation;
+      const max = Math.max(1, ...bars.map((b) => Math.max(b.upvotes + b.downvotes, b.comments)));
+      // Anything that happened stays visible next to a tall bar.
+      const height = (value: number) => (value ? Math.max(2, (value / max) * 100) : 0);
+      const start = bars[0].start;
+      const span = step * bars.length;
+      const pattern = span > 24 * 3_600_000 ? 'MM.dd. HH:mm' : 'HH:mm';
+      const time = (at: number) => format(at, pattern);
+      const range = (from: number, to: number) => `${time(from)} – ${time(to)}`;
+      const sum = (pick: (bar: EscalationBar) => number) => bars.reduce((total, b) => total + pick(b), 0);
+      const activity = (bar: EscalationBar) => bar.upvotes + bar.downvotes + bar.comments;
+      const peak = bars.reduce((best, bar) => (activity(bar) > activity(best) ? bar : best));
       return {
-         pattern,
-         from: label(escalation.bars[0].start),
-         to: label(escalation.bars.at(-1)!.start + escalation.step),
-         bars: escalation.bars.map((bar) => ({
+         max,
+         ticks: [0, 0.25, 0.5, 0.75, 1].map((at) => time(start + span * at)),
+         bars: bars.map((bar) => ({
             start: bar.start,
             hot: bar.hot,
-            up: (bar.upvotes / max) * 100,
-            down: (bar.downvotes / max) * 100,
-            title: `${label(bar.start)} · ${bar.upvotes} upvote, ${bar.downvotes} downvote, ${bar.comments} komment`,
+            up: height(bar.upvotes),
+            down: height(bar.downvotes),
+            comment: height(bar.comments),
+            readout: { ...bar, label: range(bar.start, bar.start + step) },
          })),
+         total: {
+            label: 'Összesen',
+            upvotes: sum((b) => b.upvotes),
+            downvotes: sum((b) => b.downvotes),
+            comments: sum((b) => b.comments),
+         },
+         peak: { time: range(peak.start, peak.start + step), count: activity(peak) },
+         flashpoint: flashpoint && range(flashpoint.from, flashpoint.to),
       };
+   });
+
+   protected readonly readout = computed(() => {
+      const chart = this.chart();
+      const index = this.hovered();
+      return chart && ((index === null ? null : chart.bars[index]?.readout) ?? chart.total);
    });
 
    protected readonly arrivals = computed(() => this.escalation()?.flashpoint?.arrivals ?? []);
@@ -109,7 +164,16 @@ export class InteractionInsightsComponent {
       return this.names()[userId]?.name ?? userId;
    }
 
+   protected userName(userId: string): string {
+      return this.names()[userId]?.userName ?? '';
+   }
+
+   protected initial(userId: string): string {
+      return (Array.from(this.name(userId).trim())[0] ?? '?').toUpperCase();
+   }
+
    protected percent(value: number): string {
-      return `${Math.round(value * 100)}%`;
+      const percent = value * 100;
+      return percent > 0 && percent < 1 ? '<1%' : `${Math.round(percent)}%`;
    }
 }

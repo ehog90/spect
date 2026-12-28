@@ -9,6 +9,7 @@
    position: relative;
    width: 100%;
    height: clamp(28rem, 82vh, 62rem);
+   border: var(--g3-border, none);
    border-radius: 0.9rem;
    overflow: hidden;
    background:

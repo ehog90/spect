@@ -1,147 +1,511 @@
+$up: #3fbf7f;
+$down: #ff6b6b;
+// The camp colours of the 3D views.
+$camp-a: #4e79a7;
+$camp-b: #f28e2b;
+
+@function tint($percent, $color: var(--bs-primary)) {
+   @return color-mix(in srgb, #{$color} $percent, transparent);
+}
+
 :host {
    display: block;
    min-width: 0;
+   margin-top: 0.75rem;
+   container-type: inline-size;
    color: var(--bs-primary);
 }
 
 .ii {
-   padding: 0.6rem 0.8rem;
    font-size: 0.82rem;
-}
-
-summary {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   gap: 0.4rem;
-   cursor: pointer;
-}
-
-.ii-headline {
-   opacity: 0.7;
-}
-
-section {
-   margin-top: 0.9rem;
-}
-
-h3 {
-   margin: 0 0 0.3rem;
-   font-size: 0.92rem;
-   font-weight: 750;
-}
-
-h4 {
-   margin: 0 0 0.3rem;
-   font-size: 0.8rem;
-   font-weight: 700;
-}
-
-p {
-   margin: 0 0 0.5rem;
 }
 
 a {
    color: inherit;
+}
+
+ol,
+ul,
+dl,
+dd,
+p,
+h3 {
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+h3 {
+   font-size: 0.95rem;
+   font-weight: 750;
+}
+
+summary,
+header {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+}
+
+summary {
+   flex-wrap: wrap;
+   padding: 0.35rem 0;
+   list-style: none;
+   cursor: pointer;
+
+   &::-webkit-details-marker {
+      display: none;
+   }
+}
+
+.ii-title {
+   font-size: 1.05rem;
+   font-weight: 750;
+}
+
+.ii-pill {
+   padding: 0.15rem 0.65rem;
+   border-radius: 999px;
+   background: tint(12%);
+   font-size: 0.74rem;
    font-weight: 600;
 }
 
-.ii-columns {
+.ii-pill--hot {
+   background: tint(20%, $down);
+   color: $down;
+}
+
+.ii-chevron {
+   margin-left: auto;
+   opacity: 0.6;
+   transition: rotate 0.2s;
+}
+
+[open] .ii-chevron {
+   rotate: 180deg;
+}
+
+.ii-badge {
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-   gap: 0.8rem;
+   flex: none;
+   place-items: center;
+   width: 2rem;
+   height: 2rem;
+   border-radius: 0.6rem;
+   background: tint(16%, var(--ii-accent, var(--bs-primary)));
+   color: var(--ii-accent, var(--bs-primary));
 }
 
-.ii-swatch {
-   display: inline-block;
-   width: 0.65rem;
-   height: 0.65rem;
+.ii-grid {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 0.75rem;
+   margin-top: 0.4rem;
+}
+
+.ii-card {
+   display: flex;
+   flex-direction: column;
+   gap: 0.75rem;
+   min-width: 0;
+   padding: 0.9rem 1rem;
+   border: 1px solid tint(22%);
+   border-radius: 0.9rem;
+   background: linear-gradient(160deg, tint(9%), tint(3%) 60%);
+}
+
+.ii-roles {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+   gap: 0.75rem;
+}
+
+// Camps next to the chart, on the same three columns as the role cards below.
+@container (min-width: 60rem) {
+   .ii-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+
+   .ii-camps,
+   .ii-roles {
+      grid-column: 1 / -1;
+   }
+
+   .ii-camps:has(+ .ii-flare) {
+      grid-column: span 1;
+   }
+
+   .ii-flare {
+      grid-column: span 2;
+   }
+}
+
+.ii-stats {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+   gap: 0.5rem;
+
+   > div {
+      padding: 0.45rem 0.7rem;
+      border-radius: 0.6rem;
+      background: tint(8%);
+   }
+
+   dt {
+      font-size: 0.7rem;
+      font-weight: 600;
+      opacity: 0.65;
+   }
+
+   dd {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+   }
+
+   dd.ii-note {
+      font-size: 0.7rem;
+      font-weight: 500;
+   }
+}
+
+.ii-down {
+   color: $down;
+}
+
+.ii-note,
+.ii-label {
+   font-size: 0.72rem;
+   opacity: 0.65;
+}
+
+.ii-calm {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   justify-content: center;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.5rem 0;
+   text-align: center;
+
+   > b {
+      font-size: 1.25rem;
+      font-weight: 800;
+   }
+}
+
+.ii-calm__icon {
+   display: grid;
+   place-items: center;
+   width: 4rem;
+   height: 4rem;
    border-radius: 50%;
-   // The camp colours of the 3D views.
-   background: #4e79a7;
+   background: tint(12%);
+   box-shadow: 0 0 0 0.6rem tint(5%);
+   font-size: 1.5rem;
+   margin-bottom: 0.5rem;
 }
 
-.ii-swatch--b {
-   background: #f28e2b;
+.ii-split {
+   display: flex;
+   gap: 3px;
+   font-size: 0.72rem;
+   font-weight: 700;
+   color: #fff;
+
+   span {
+      flex-basis: 0;
+      min-width: 6rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 0.3rem;
+      background: $camp-a;
+   }
+
+   span:first-child {
+      border-radius: 999px 0.3rem 0.3rem 999px;
+   }
+
+   span:last-child {
+      border-radius: 0.3rem 999px 999px 0.3rem;
+      background: $camp-b;
+      color: #1f2429;
+      text-align: right;
+   }
 }
 
 .ii-chips {
    display: flex;
    flex-wrap: wrap;
-   gap: 0.3rem;
-   margin: 0;
-   padding: 0;
-   list-style: none;
+   align-items: center;
+   gap: 0.35rem;
 
    li {
-      padding: 0.1rem 0.55rem;
+      max-width: 100%;
+      padding: 0.15rem 0.6rem 0.15rem 0.2rem;
+      border: 1px solid tint(22%);
       border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--bs-primary) 30%, transparent);
+   }
+
+   .ii-rest {
+      padding: 0.2rem 0.6rem;
+      opacity: 0.65;
    }
 }
 
-ol {
-   margin: 0;
-   padding: 0;
-   list-style: none;
-
-   li {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-
-      a {
-         overflow: hidden;
-         text-overflow: ellipsis;
-         white-space: nowrap;
-      }
-
-      span {
-         flex: none;
-         opacity: 0.7;
-         font-variant-numeric: tabular-nums;
-      }
-   }
+.ii-sides {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 0.75rem;
 }
 
-.ii-more {
-   opacity: 0.65;
-}
+.ii-side {
+   --ii-ring: #{$camp-a};
 
-.ii-chart {
-   display: flex;
-   align-items: flex-end;
-   gap: 1px;
-   height: 5rem;
-}
-
-.ii-bar {
-   flex: 1 1 0;
    display: flex;
    flex-direction: column;
-   justify-content: flex-end;
-   height: 100%;
+   gap: 0.35rem;
+}
+
+.ii-side--b {
+   --ii-ring: #{$camp-b};
+}
+
+.ii-user {
+   display: flex;
+   align-items: center;
+   gap: 0.45rem;
    min-width: 0;
+   font-weight: 650;
+   text-decoration: none;
+
+   > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   &:hover > span:last-child {
+      text-decoration: underline;
+   }
 }
 
-.ii-bar--hot {
-   background: color-mix(in srgb, #ff6b6b 22%, transparent);
+.ii-avatar {
+   position: relative;
+   display: grid;
+   flex: none;
+   place-items: center;
+   width: 1.7rem;
+   height: 1.7rem;
+   overflow: hidden;
+   border-radius: 50%;
+   background: tint(18%);
+   font-size: 0.75rem;
+   font-weight: 800;
+
+   img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   // Over the picture, in the camp colour.
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--ii-ring, transparent);
+      border-radius: 50%;
+   }
 }
 
-.ii-bar__up {
-   background: #3fbf7f;
+.ii-target,
+.ii-arrivals {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem 0.7rem;
 }
 
-.ii-bar__down {
-   background: #ff6b6b;
+.ii-target {
+   justify-content: center;
+   margin-top: 0.5rem;
+   padding: 0.35rem 0.9rem;
+   border-radius: 999px;
+   background: tint(8%);
+}
+
+.ii-readout {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.2rem 1rem;
+   font-variant-numeric: tabular-nums;
+
+   b {
+      min-width: 7rem;
+   }
+}
+
+.ii-dot {
+   display: inline-block;
+   width: 0.55rem;
+   height: 0.55rem;
+   border-radius: 2px;
+   background: var(--bs-primary);
+}
+
+.ii-dot--up {
+   background: $up;
+}
+
+.ii-dot--down {
+   background: $down;
+}
+
+.ii-plot {
+   position: relative;
+   display: flex;
+   flex: 1;
+   min-height: 9rem;
+   max-height: 20rem;
+   border-bottom: 1px solid tint(30%);
+   background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), tint(10%) 0 25%);
+}
+
+.ii-max {
+   position: absolute;
+   top: 0.1rem;
+   left: 0;
+   font-size: 0.65rem;
+   opacity: 0.55;
+   pointer-events: none;
+}
+
+.ii-slot {
+   display: flex;
+   flex: 1 1 0;
+   justify-content: center;
+   align-items: flex-end;
+   gap: 1px;
+   min-width: 0;
+   padding: 0 clamp(0px, 0.25cqi, 3px);
+   border-radius: 0.35rem 0.35rem 0 0;
+
+   &:hover {
+      background: tint(12%);
+   }
+}
+
+.ii-slot--hot {
+   background: tint(16%, $down);
+}
+
+.ii-stack {
+   display: flex;
+   flex: 3;
+   flex-direction: column;
+   justify-content: flex-end;
+   max-width: 1.6rem;
+   height: 100%;
+   overflow: hidden;
+}
+
+.ii-seg {
+   flex-shrink: 0;
+
+   &:first-child {
+      border-radius: 4px 4px 0 0;
+   }
+}
+
+.ii-seg--up {
+   border-radius: 4px 4px 0 0;
+   background: linear-gradient($up, color-mix(in srgb, $up 55%, transparent));
+}
+
+.ii-seg--down {
+   background: $down;
+}
+
+// Rounds only the top of the stack.
+.ii-seg--down:not([style*='height: 0%']) + .ii-seg--up {
+   border-radius: 0;
+}
+
+.ii-seg--comment {
+   flex: 1;
+   max-width: 0.55rem;
+   border-radius: 3px 3px 0 0;
+   background: tint(75%);
 }
 
 .ii-axis {
    display: flex;
    justify-content: space-between;
-   gap: 0.5rem;
-   margin-top: 0.2rem;
-   font-size: 0.7rem;
-   opacity: 0.65;
+   margin-top: -0.5rem;
+   font-size: 0.68rem;
    font-variant-numeric: tabular-nums;
+   opacity: 0.6;
+}
+
+@container (max-width: 30rem) {
+   .ii-axis span:nth-child(even) {
+      display: none;
+   }
+}
+
+.ii-role--magnets {
+   --ii-accent: var(--bs-primary);
+}
+
+.ii-role--provocateurs {
+   --ii-accent: #{$down};
+}
+
+.ii-role--voters {
+   --ii-accent: #{$up};
+}
+
+ol {
+   display: flex;
+   flex-direction: column;
+   gap: 0.3rem;
+
+   li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.2rem 0.6rem;
+   }
+}
+
+.ii-value {
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+
+   b {
+      font-size: 0.95rem;
+   }
+}
+
+// Under the name, aligned with its text.
+.ii-meter {
+   grid-column: 1 / -1;
+   justify-self: start;
+   height: 3px;
+   margin-left: 2.15rem;
+   max-width: calc(100% - 2.15rem);
+   border-radius: 999px;
+   background: linear-gradient(to right, tint(35%, var(--ii-accent)), var(--ii-accent));
+}
+
+ol .ii-empty {
+   display: block;
+   padding: 1rem 0;
+   text-align: center;
+   opacity: 0.55;
 }
