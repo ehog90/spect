@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28-1
+
+### Changed
+- `spect-comment-processor` uses the Kafka consumer group `spect-comment-processor` instead of `spect-dotnet-backend` (`compose.yaml`). Copy the old group's offsets before deploying, or the new group starts at the end of the topics.
+
 ## 2026-12-26-2
 
 ### Added
