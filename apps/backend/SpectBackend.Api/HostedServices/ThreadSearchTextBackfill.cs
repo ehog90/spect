@@ -8,15 +8,15 @@ using SpectBackend.Interfaces;
 namespace SpectBackend.HostedServices
 {
     /// <summary>
-    /// Adds trigram search keys to threads saved before they were tracked, so thread search can use the
-    /// <c>sk</c> index. Runs once at startup; the DAO enables the indexed search path only after it completes.
+    /// Adds the search text to threads saved before it was tracked, so thread search can use its index.
+    /// Runs once at startup; the DAO enables the indexed search only after it completes.
     /// </summary>
-    public sealed class ThreadSearchKeyBackfill : BackgroundService
+    public sealed class ThreadSearchTextBackfill : BackgroundService
     {
         private readonly IMongoDao _mongoDao;
-        private readonly ILogger<ThreadSearchKeyBackfill> _logger;
+        private readonly ILogger<ThreadSearchTextBackfill> _logger;
 
-        public ThreadSearchKeyBackfill(IMongoDao mongoDao, ILogger<ThreadSearchKeyBackfill> logger)
+        public ThreadSearchTextBackfill(IMongoDao mongoDao, ILogger<ThreadSearchTextBackfill> logger)
         {
             _mongoDao = mongoDao;
             _logger = logger;
@@ -26,8 +26,8 @@ namespace SpectBackend.HostedServices
         {
             try
             {
-                var updated = await _mongoDao.BackfillThreadSearchKeysAsync(stoppingToken);
-                _logger.LogInformation("🧵 Thread search keys backfilled for {Count} threads", updated);
+                var updated = await _mongoDao.BackfillThreadSearchTextAsync(stoppingToken);
+                _logger.LogInformation("🧵 Thread search text backfilled for {Count} threads", updated);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -36,7 +36,7 @@ namespace SpectBackend.HostedServices
             catch (Exception exception)
             {
                 _logger.LogError(exception,
-                    "⚠️ Thread search key backfill failed; search stays on the regex-only path until restart");
+                    "⚠️ Thread search text backfill failed; search stays unindexed until restart");
             }
         }
     }

@@ -50,13 +50,13 @@ namespace SpectBackend.Entities.Mongo
         public Dictionary<string, ThreadStatBucket> Stats { get; set; }
 
         /// <summary>
-        /// Distinct trigrams of the lowercased title and slug, used as a multikey index prefilter for search.
-        /// Derived from <see cref="CleanTitle"/> and <see cref="Slug"/>; maintained by the DAO.
+        /// <see cref="CleanTitle"/> and <see cref="Slug"/> on two lines: the indexed field thread search matches.
+        /// Maintained by the DAO.
         /// </summary>
-        [BsonElement("sk")]
+        [BsonElement("q")]
         [BsonIgnoreIfNull]
         [System.Text.Json.Serialization.JsonIgnore]
-        public List<string> SearchKeys { get; set; }
+        public string SearchText { get; set; }
 
         public List<ThreadStatPoint> GetStatPoints(DateTime? from = null)
         {

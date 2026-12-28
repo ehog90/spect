@@ -52,9 +52,9 @@ export class Thread {
   @Prop({ type: Object })
   st: Record<string, ThreadStat>;
 
-  /** Distinct trigrams of the lowercased title and slug, the search prefilter. */
-  @Prop({ type: [String] })
-  sk?: string[];
+  /** The title and the slug on two lines, what thread search matches. */
+  @Prop()
+  q?: string;
 
   /** When comment-broker streamed the thread live; `t` advances while the stream is open. */
   @Prop({ type: [{ _id: false, f: Date, t: Date }], default: undefined })
@@ -72,4 +72,4 @@ ThreadSchema.index({ tId: 1 }, { unique: true });
 ThreadSchema.index({ f: 1 });
 ThreadSchema.index({ t: 1 });
 ThreadSchema.index({ t: -1 });
-ThreadSchema.index({ sk: 1 });
+ThreadSchema.index({ t: -1, q: 1 });

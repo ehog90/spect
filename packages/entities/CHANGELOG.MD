@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.8.0
+
+### Changes
+
+- `Thread.q` (title and slug, the indexed text of thread search) replaces `Thread.sk`, and `{ t: -1, q: 1 }` replaces the `sk` index.
+
 ## 6.7.0
 
 ### Features

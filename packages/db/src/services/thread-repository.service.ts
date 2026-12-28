@@ -10,8 +10,11 @@ import type {
   ThreadRecord,
 } from '../types/records';
 
-/** The lists and searches never need the per-bucket stats or the search keys. */
-const THREAD_LIST_PROJECTION = { st: 0, sk: 0 };
+/** The lists and searches never need the per-bucket stats or the search text. */
+const THREAD_LIST_PROJECTION = { st: 0, q: 0 };
+
+/** The `{ t: -1, q: 1 }` index of the .NET server. */
+const THREAD_SEARCH_INDEX = 't_-1_q_1';
 
 /** Threads (`threads`) and the comments of a thread (`comments-all`), the queries of SpectBackend.Core's MongoDao. */
 @Injectable()
@@ -27,16 +30,25 @@ export class ThreadRepositoryService {
   }
 
   /**
-   * Title or slug matching the text as a case-insensitive regular expression. The trigram prefilter of the .NET
-   * server was only used after a search key backfill in the API process, never in the MCP server.
+   * Threads created since `since` whose title or slug matches the text as a case-insensitive regular expression,
+   * newest first. The regex runs on the keys of the search index, so only matching threads are read.
    */
-  private searchFilter(search: string): QueryFilter<Thread> {
-    return {
-      $or: [
-        { cT: { $regex: search, $options: 'i' } },
-        { s: { $regex: search, $options: 'i' } },
-      ],
-    };
+  private search(
+    search: string,
+    since: Date,
+    limit: number,
+  ): Promise<ThreadRecord[]> {
+    return this.threads
+      .find(
+        // "m" keeps ^ and $ matching at the ends of both the title and the slug.
+        { t: { $gte: since }, q: { $regex: search, $options: 'im' } },
+        THREAD_LIST_PROJECTION,
+      )
+      .sort({ t: -1 })
+      .limit(limit)
+      .hint(THREAD_SEARCH_INDEX)
+      .lean<ThreadRecord[]>()
+      .exec();
   }
 
   private list(
@@ -53,7 +65,7 @@ export class ThreadRepositoryService {
   }
 
   searchThreads(search: string, limit: number): Promise<ThreadRecord[]> {
-    return this.list(this.searchFilter(search), { t: -1 }, limit);
+    return this.search(search, new Date(0), limit);
   }
 
   /** Threads created in the last `windowMs`, most comments first. */
@@ -71,16 +83,7 @@ export class ThreadRepositoryService {
     search: string,
     limit: number,
   ): Promise<ThreadRecord[]> {
-    return this.list(
-      {
-        $and: [
-          { t: { $gte: new Date(Date.now() - windowMs) } },
-          this.searchFilter(search),
-        ],
-      },
-      { t: -1 },
-      limit,
-    );
+    return this.search(search, new Date(Date.now() - windowMs), limit);
   }
 
   /** Threads created since local midnight (DateTime.Today), most comments first. */
@@ -93,11 +96,7 @@ export class ThreadRepositoryService {
     search: string,
     limit: number,
   ): Promise<ThreadRecord[]> {
-    return this.list(
-      { $and: [{ t: { $gte: today() } }, this.searchFilter(search)] },
-      { t: -1 },
-      limit,
-    );
+    return this.search(search, today(), limit);
   }
 
   /** The newest threads of a forum by creation time, optionally created before a time. */
