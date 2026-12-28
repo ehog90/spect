@@ -329,7 +329,6 @@ services:
       - spect-broker
     volumes:
       - /regor/redpanda/spect/data:/var/lib/redpanda/data
-    mem_limit: 300m
     restart: unless-stopped
     command:
       - redpanda
