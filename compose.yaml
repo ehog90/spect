@@ -300,10 +300,6 @@ services:
     container_name: spect-mongo
     image: mongo:4.4.6
     command: mongod --wiredTigerCacheSizeGB 0.5
-    deploy:
-      resources:
-        limits:
-          memory: 1200M
     ports: 
      - 27019:27017
     networks: 
