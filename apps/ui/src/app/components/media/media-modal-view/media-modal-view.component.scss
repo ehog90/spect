@@ -190,6 +190,8 @@ $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    overflow-x: hidden;
    overflow-y: auto;
    overscroll-behavior: contain;
+   // The scrollbar is hidden while zoomed; keeping its room stops the picture from resizing.
+   scrollbar-gutter: stable;
    scrollbar-width: thin;
    scrollbar-color: rgba(var(--bs-primary-rgb), 0.45) transparent;
 
@@ -198,6 +200,74 @@ $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
       width: 100%;
       height: auto;
       object-fit: initial;
+   }
+}
+
+// Zoomed in (see ZoomPanDirective): every drag moves the picture, inside the stage only.
+.mv-picture.zoom-pan-zoomed {
+   overflow: hidden;
+   touch-action: none;
+   cursor: grab;
+}
+
+.mv-picture.zoom-pan-dragging {
+   cursor: grabbing;
+}
+
+.mv-zoom {
+   position: absolute;
+   right: 0.6rem;
+   bottom: 0.6rem;
+   display: flex;
+   gap: 0.3rem;
+   padding: 0.25rem;
+   border-radius: 999px;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.28);
+   // Mostly opaque, so the accent stays readable over any picture.
+   background: rgba(var(--bs-dark-rgb), 0.85);
+   backdrop-filter: blur(10px);
+   -webkit-backdrop-filter: blur(10px);
+}
+
+.mv-zoom-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 2.2rem;
+   height: 2.2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.85rem;
+   font-weight: 600;
+   cursor: pointer;
+
+   &:hover:not(:disabled) {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+   }
+
+   &:disabled {
+      opacity: 0.45;
+      cursor: default;
+   }
+}
+
+.mv-zoom-level {
+   min-width: 3.6rem;
+   font-variant-numeric: tabular-nums;
+}
+
+// Touch screens pinch or double-tap to zoom in; the buttons only appear to get back.
+@media (hover: none) {
+   .mv-zoom:not(.mv-zoom-active) {
+      display: none;
    }
 }
 

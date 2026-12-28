@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28-1
+
+### Added
+
+- Image viewer: the picture can be zoomed and moved inside its frame, without zooming the page. On desktop use the mouse wheel or a trackpad pinch, double-click and drag; on touch screens pinch, double-tap and drag. Buttons in the corner zoom in, out and back to the original size. Very tall pictures still scroll with the wheel, and Ctrl + wheel zooms them.
+
 ## 2026-12-26-2
 
 ### Added

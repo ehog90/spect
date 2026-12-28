@@ -22,6 +22,7 @@ import { CommentComponent } from '../../comment/comment.component';
 import { StillImageComponent } from '../../still-image/still-image.component';
 import { NgxCopyPasteDirective } from 'ngx-copypaste';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ZoomPanDirective } from '@app/directives/zoom-pan.directive';
 import { Subscription } from 'rxjs';
 
 type SwipeState = {
@@ -156,20 +157,25 @@ const tallImageFactor = 2.5;
                <div
                   #stage
                   class="mv-stage"
-                  (click)="modalRef.hide()"
+                  (click)="onStageClick()"
                   (touchstart)="onSwipeStart($event)"
                   (touchmove)="onSwipeMove($event)"
                   (touchend)="onSwipeEnd($event)"
                   (touchcancel)="onSwipeEnd($event)"
                >
                   @for (media of pictureList; track media.name) {
-                     <div class="mv-picture" [class.mv-picture-tall]="tall()" #picture>
+                     <div
+                        class="mv-picture"
+                        [class.mv-picture-tall]="tall()"
+                        [regorZoomPan]="naturalSize()"
+                        #picture
+                     >
                         @if (!animatedImagesEnabled() && media.isAnimated) {
                            <regor-still-image
                               class="mv-image"
                               [class.still-fill]="!tall()"
                               [class.still-contain]="tall()"
-                              [style.max-width.px]="tall() ? naturalWidth() : null"
+                              [style.max-width.px]="tall() ? naturalSize()?.width : null"
                               [src]="mediaDataService.getSavedMediaSrc(media, false)"
                               (settled)="onImageSettled($event)"
                               (click)="$event.stopPropagation()"
@@ -177,7 +183,7 @@ const tallImageFactor = 2.5;
                         } @else {
                            <img
                               class="mv-image"
-                              [style.max-width.px]="tall() ? naturalWidth() : null"
+                              [style.max-width.px]="tall() ? naturalSize()?.width : null"
                               (load)="onImageLoad($event)"
                               (error)="onImageSettled(null)"
                               (click)="$event.stopPropagation()"
@@ -189,6 +195,44 @@ const tallImageFactor = 2.5;
                   @if (imageMonitor().isActive) {
                      <div class="mv-image-loader">
                         <div class="mv-spinner" role="status" aria-label="Kép betöltése"></div>
+                     </div>
+                  }
+                  @if (zoomPan(); as zoom) {
+                     <div
+                        class="mv-zoom"
+                        [class.mv-zoom-active]="zoom.zoomed()"
+                        (click)="$event.stopPropagation()"
+                        (touchstart)="$event.stopPropagation()"
+                     >
+                        <button
+                           type="button"
+                           class="mv-zoom-btn"
+                           aria-label="Kicsinyítés"
+                           title="Kicsinyítés"
+                           [disabled]="!zoom.zoomed()"
+                           (click)="zoom.zoomBy(1 / zoomStep)"
+                        >
+                           <fa-icon [icon]="['fas', 'minus']" />
+                        </button>
+                        <button
+                           type="button"
+                           class="mv-zoom-btn mv-zoom-level"
+                           aria-label="Eredeti méret"
+                           title="Eredeti méret"
+                           [disabled]="!zoom.zoomed()"
+                           (click)="zoom.reset()"
+                        >
+                           {{ zoom.percent() }}%
+                        </button>
+                        <button
+                           type="button"
+                           class="mv-zoom-btn"
+                           aria-label="Nagyítás"
+                           title="Nagyítás"
+                           (click)="zoom.zoomBy(zoomStep)"
+                        >
+                           <fa-icon [icon]="['fas', 'plus']" />
+                        </button>
                      </div>
                   }
                </div>
@@ -229,6 +273,7 @@ const tallImageFactor = 2.5;
       CommentComponent,
       FaIconComponent,
       StillImageComponent,
+      ZoomPanDirective,
    ],
 })
 export class MediaModalViewComponent {
@@ -260,6 +305,8 @@ export class MediaModalViewComponent {
    private swipeBusy = false;
    private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
    private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+   public readonly zoomPan = viewChild(ZoomPanDirective);
+   public readonly zoomStep = 1.5;
    public readonly imageMonitor = createMonitorSignal();
 
    private readonly wideMedia = window.matchMedia(wideQuery);
@@ -267,7 +314,7 @@ export class MediaModalViewComponent {
    public readonly wide = signal(this.wideMedia.matches);
    /** Very tall pictures are shown at the stage's width and scrolled, instead of shrunk to a sliver. */
    public readonly tall = signal(false);
-   public readonly naturalWidth = signal(0);
+   public readonly naturalSize = signal<ImageSize | null>(null);
 
    // #endregion Properties (7)
 
@@ -318,6 +365,7 @@ export class MediaModalViewComponent {
       this.cancelCommentLoading();
       this.imageMonitor.setActive();
       this.tall.set(false);
+      this.naturalSize.set(null);
    }
 
    // #endregion Public Accessors (5)
@@ -353,13 +401,21 @@ export class MediaModalViewComponent {
 
    public onImageSettled(size: ImageSize | null) {
       this.imageMonitor.setInactive();
+      this.naturalSize.set(size);
       const stage = this.stage()?.nativeElement;
       if (!size || !size.width || !stage?.clientWidth) {
          this.tall.set(false);
          return;
       }
-      this.naturalWidth.set(size.width);
       this.tall.set(size.height / size.width > (stage.clientHeight / stage.clientWidth) * tallImageFactor);
+   }
+
+   /** A click beside the picture closes the viewer, unless it ends a drag or the picture is zoomed. */
+   public onStageClick() {
+      const zoom = this.zoomPan();
+      if (!zoom?.zoomed() && !zoom?.dragged) {
+         this.modalRef.hide();
+      }
    }
 
    public selectMedia(media: Media) {
@@ -388,8 +444,12 @@ export class MediaModalViewComponent {
    /** Horizontal swipe on the picture follows the finger, then slides to the previous/next image. */
    public onSwipeStart(event: TouchEvent) {
       const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+      // A second finger turns the swipe into a pinch.
+      if (!touch && this.swipeOffset) {
+         this.springBack(this.swipeOffset);
+      }
       this.swipe =
-         touch && this.showImage && !this.swipeBusy
+         touch && this.showImage && !this.swipeBusy && !this.zoomPan()?.zoomed()
             ? {
                  x: touch.clientX,
                  y: touch.clientY,
