@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -33,7 +34,7 @@ type Node = {
    selector: 'regor-silent-graph',
    templateUrl: './silent-graph.component.html',
    styleUrl: './silent-graph.component.scss',
-   imports: [RouterLink],
+   imports: [NgTemplateOutlet, RouterLink],
 })
 export class SilentGraphComponent {
    private readonly userData = inject(UserDataService);

@@ -183,9 +183,22 @@ h4 {
 
 .sg-who {
    display: flex;
-   flex-wrap: wrap;
-   align-items: baseline;
-   gap: 0.2rem 0.6rem;
+   align-items: center;
+   gap: 0.6rem;
+
+   .sg-avatar {
+      width: 2.8rem;
+      height: 2.8rem;
+      font-size: 1.1rem;
+      box-shadow: 0 0 0 3px tint(45%);
+   }
+
+   > div {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow-wrap: anywhere;
+   }
 
    b {
       font-size: 1.05rem;
@@ -195,6 +208,28 @@ h4 {
       margin-left: auto;
       color: inherit;
       font-weight: 700;
+   }
+}
+
+.sg-avatar {
+   position: relative;
+   display: grid;
+   flex: none;
+   place-items: center;
+   width: 1.6rem;
+   height: 1.6rem;
+   overflow: hidden;
+   border-radius: 50%;
+   background: tint(22%);
+   font-size: 0.72rem;
+   font-weight: 800;
+
+   img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
    }
 }
 
@@ -222,9 +257,6 @@ li {
 
 button {
    max-width: 100%;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
    padding: 0.15rem 0.6rem;
    border: 1px solid tint(25%);
    border-radius: 999px;
@@ -236,28 +268,53 @@ button {
    &:hover {
       background: tint(15%);
    }
-}
 
-ol button {
-   display: grid;
-   width: 100%;
-   padding: 0.4rem 0.7rem;
-   border-radius: 0.6rem;
-   text-align: left;
-
-   span {
+   span:not(.sg-avatar, .sg-person) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
    }
+}
 
-   small,
-   span + span::before {
+.sg-chip,
+.sg-person {
+   display: flex;
+   align-items: center;
+   gap: 0.45rem;
+   min-width: 0;
+}
+
+.sg-chip {
+   padding-left: 0.15rem;
+}
+
+.sg-pair {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+   width: 100%;
+   padding: 0.5rem 0.7rem;
+   border-radius: 0.6rem;
+   text-align: left;
+
+   small {
+      flex: none;
+      margin-left: auto;
       opacity: 0.6;
    }
 
-   span + span::before {
-      content: '⇹ ';
+   // The missing tie between the two, from avatar to avatar.
+   .sg-person + .sg-person {
+      position: relative;
+
+      &::before {
+         content: '';
+         position: absolute;
+         bottom: 100%;
+         left: 0.8rem;
+         height: 0.6rem;
+         border-left: 2px dotted tint(70%);
+      }
    }
 }
 

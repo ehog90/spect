@@ -71,11 +71,30 @@
    </svg>
 </div>
 
+<ng-template #avatar let-userId>
+   <span class="sg-avatar" aria-hidden="true">
+      {{ initial(userId) }}
+      @if (picture(userId); as src) {
+         <img [src]="src" loading="lazy" alt="" />
+      }
+   </span>
+</ng-template>
+
+<ng-template #chip let-userId>
+   <button type="button" class="sg-chip" (click)="pinned.set(userId)">
+      <ng-container *ngTemplateOutlet="avatar; context: { $implicit: userId }" />
+      <span>{{ name(userId) }}</span>
+   </button>
+</ng-template>
+
 <div class="sg-panel" aria-live="polite">
    @if (chosen) {
       <div class="sg-who">
-         <b>{{ name(chosen.userId) }}</b>
-         <span>{{ chosen.comments }} komment</span>
+         <ng-container *ngTemplateOutlet="avatar; context: { $implicit: chosen.userId }" />
+         <div>
+            <b>{{ name(chosen.userId) }}</b>
+            <span>{{ chosen.comments }} komment</span>
+         </div>
          <a [routerLink]="['/cadre-sheet', chosen.userId]">Káderlap</a>
       </div>
       <p class="sg-big">
@@ -84,9 +103,7 @@
       <h4><i class="sg-key"></i> Nem beszéltek</h4>
       <ul>
          @for (node of silentOfFocus(); track node.userId) {
-            <li>
-               <button type="button" (click)="pinned.set(node.userId)">{{ name(node.userId) }}</button>
-            </li>
+            <li><ng-container *ngTemplateOutlet="chip; context: { $implicit: node.userId }" /></li>
          } @empty {
             <li class="sg-none">Senki.</li>
          }
@@ -94,9 +111,7 @@
       <h4><i class="sg-key sg-key--talked"></i> Váltottak választ</h4>
       <ul>
          @for (node of talkedOfFocus(); track node.userId) {
-            <li>
-               <button type="button" (click)="pinned.set(node.userId)">{{ name(node.userId) }}</button>
-            </li>
+            <li><ng-container *ngTemplateOutlet="chip; context: { $implicit: node.userId }" /></li>
          } @empty {
             <li class="sg-none">Senkivel.</li>
          }
@@ -109,10 +124,14 @@
       <ol>
          @for (pair of loudest(); track pair.key) {
             <li>
-               <button type="button" (click)="pinned.set(pair.a.userId)">
-                  <span>{{ name(pair.a.userId) }}</span>
-                  <span>{{ name(pair.b.userId) }}</span>
-                  <small>{{ pair.a.comments }} · {{ pair.b.comments }} komment</small>
+               <button type="button" class="sg-pair" (click)="pinned.set(pair.a.userId)">
+                  @for (member of [pair.a, pair.b]; track member.userId) {
+                     <span class="sg-person">
+                        <ng-container *ngTemplateOutlet="avatar; context: { $implicit: member.userId }" />
+                        <span>{{ name(member.userId) }}</span>
+                        <small>{{ member.comments }} komment</small>
+                     </span>
+                  }
                </button>
             </li>
          } @empty {
