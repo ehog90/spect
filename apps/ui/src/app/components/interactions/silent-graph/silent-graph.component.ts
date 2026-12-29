@@ -94,6 +94,10 @@ export class SilentGraphComponent {
             .map((b) => ({ key: `${a.userId} ${b.userId}`, path: curve(a, b) })),
       );
    });
+   /** A few lines can be strong; hundreds of them would run together. */
+   protected readonly webOpacity = computed(() =>
+      Math.min(0.6, Math.max(0.16, 5 / Math.sqrt(this.web().length || 1))),
+   );
 
    protected readonly loudest = computed(() => {
       const { members, talked } = this.group();

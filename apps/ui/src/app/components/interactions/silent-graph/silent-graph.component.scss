@@ -54,12 +54,14 @@ path {
 }
 
 .sg-web {
-   opacity: 0.09;
+   opacity: var(--sg-web);
+   stroke-width: 1.8;
+   stroke-dasharray: 7 6;
    transition: opacity 0.3s;
 }
 
 .sg-web--faded {
-   opacity: 0.02;
+   opacity: 0.06;
 }
 
 .sg-silent {
@@ -73,7 +75,7 @@ path {
 .sg-talked {
    stroke: $talked;
    stroke-width: 2;
-   opacity: 0.75;
+   opacity: 0.6;
 }
 
 @keyframes sg-flow {
