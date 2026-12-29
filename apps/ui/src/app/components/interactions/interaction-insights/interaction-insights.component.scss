@@ -464,6 +464,11 @@ summary {
    --ii-accent: var(--bs-primary);
 }
 
+// The graph lays itself out by the width of the card.
+.ii-silent {
+   container-type: inline-size;
+}
+
 .ii-role--provocateurs {
    --ii-accent: #{$down};
 }
@@ -512,55 +517,6 @@ ol .ii-empty {
    opacity: 0.55;
 }
 
-.ii-mutes {
-   display: grid;
-   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-   gap: 0.5rem;
-
-   li {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      min-width: 0;
-      padding: 0.55rem 0.7rem;
-      border-radius: 0.6rem;
-      background: tint(8%);
-   }
-
-   p {
-      font-size: 0.74rem;
-      line-height: 1.5;
-      opacity: 0.8;
-   }
-
-   .ii-meter {
-      margin-left: 2.15rem;
-   }
-
-   .ii-empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      opacity: 0.55;
-   }
-}
-
-.ii-mutes__head {
-   display: flex;
-   justify-content: space-between;
-   align-items: center;
-   gap: 0.6rem;
-}
-
-.ii-load {
-   align-self: center;
-   padding: 0.3rem 1rem;
-   border: 1px solid tint(35%);
-   border-radius: 999px;
-   background: transparent;
-   color: inherit;
-   font-weight: 700;
-
-   &:hover {
-      background: tint(12%);
-   }
+.ii-placeholder {
+   height: 30rem;
 }

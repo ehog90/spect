@@ -201,41 +201,15 @@
                <div>
                   <h3>Nem beszélnek egymással</h3>
                   <p class="ii-note">
-                     Kommentelők: {{ group.commenters }}, ebből a legaktívabb fél: {{ group.size }} fő. Kivel
-                     nem váltottak egy választ sem.
+                     Kommentelők: {{ group.commenters }}, ebből a legaktívabb fél:
+                     {{ group.members.length }} fő. A szaggatott vonal: egy választ sem váltottak.
                   </p>
                </div>
             </header>
-            <ul class="ii-mutes">
-               @for (member of silentListed(); track member.userId) {
-                  <li>
-                     <div class="ii-mutes__head">
-                        <ng-container *ngTemplateOutlet="user; context: { $implicit: member.userId }" />
-                        <span class="ii-value"
-                           ><b>{{ member.comments }}</b> komment</span
-                        >
-                     </div>
-                     <span class="ii-meter" [style.width.%]="(member.silent / (group.size - 1)) * 100"></span>
-                     <p>
-                        Nincs válaszváltás <b>{{ member.silent }} / {{ group.size - 1 }}</b> fővel:
-                        @for (userId of member.partners; track userId; let last = $last) {
-                           <a [routerLink]="['/cadre-sheet', userId]">{{ name(userId) }}</a>{{
-                              last ? '' : ', '
-                           }}
-                        }
-                        @if (member.silent > member.partners.length) {
-                           és még {{ member.silent - member.partners.length }}
-                        }
-                     </p>
-                  </li>
-               } @empty {
-                  <li class="ii-empty">A legaktívabb felében mindenki váltott már választ mindenkivel.</li>
-               }
-            </ul>
-            @if (group.members.length > silentListed().length) {
-               <button type="button" class="ii-load" (click)="showMoreSilent()">
-                  További {{ group.members.length - silentListed().length }} fő
-               </button>
+            @defer (on viewport) {
+               <regor-silent-graph [group]="group" [camps]="camps()" />
+            } @placeholder {
+               <div class="ii-placeholder" aria-hidden="true"></div>
             }
          </section>
       }

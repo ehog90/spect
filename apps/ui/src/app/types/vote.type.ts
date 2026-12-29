@@ -83,21 +83,13 @@ export type RoleMember = {
    value: number;
 };
 
-/** A commenter and who of the compared group they never exchanged a reply with. */
-export type SilentCommenter = {
-   userId: string;
-   comments: number;
-   silent: number;
-   /** The first few of the silent ones, the most active first. */
-   partners: string[];
-};
-
+/** Who talked with whom among the most active commenters. */
 export type SilentGroup = {
    commenters: number;
-   /** Size of the compared group: the most active half of the commenters. */
-   size: number;
-   /** Members of the group with at least one silent partner, the most active first. */
-   members: SilentCommenter[];
+   /** The most active half of the commenters, most active first; `value` is the comment count. */
+   members: RoleMember[];
+   /** The members a member exchanged a reply with, in either direction; absent when with nobody. */
+   talked: Map<string, Set<string>>;
 };
 
 export type InteractionRoles = {

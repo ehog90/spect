@@ -1,0 +1,268 @@
+@function tint($percent, $color: var(--bs-primary)) {
+   @return color-mix(in srgb, #{$color} $percent, transparent);
+}
+
+$talked: #3fbf7f;
+
+:host {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 0.75rem;
+   color: var(--bs-primary);
+}
+
+// The panel sits next to the graph once both have room.
+@container (min-width: 52rem) {
+   :host {
+      grid-template-columns: minmax(0, 1fr) clamp(18rem, 26cqi, 24rem);
+   }
+
+   // As tall as the graph, scrolling inside.
+   .sg-panel {
+      contain: size;
+      overflow-y: auto;
+   }
+}
+
+.sg-stage {
+   border-radius: 0.9rem;
+   background:
+      radial-gradient(closest-side, tint(16%), tint(5%) 70%, transparent),
+      color-mix(in srgb, #000 22%, transparent);
+}
+
+svg {
+   display: block;
+   width: 100%;
+   max-height: 48rem;
+}
+
+path {
+   fill: none;
+   stroke: var(--bs-primary);
+   pointer-events: none;
+}
+
+.sg-back {
+   fill: transparent;
+}
+
+.sg-orbit {
+   fill: none;
+   stroke: tint(20%);
+   stroke-dasharray: 2 8;
+}
+
+.sg-web {
+   opacity: 0.09;
+   transition: opacity 0.3s;
+}
+
+.sg-web--faded {
+   opacity: 0.02;
+}
+
+.sg-silent {
+   stroke-width: 2.5;
+   stroke-linecap: round;
+   stroke-dasharray: 10 9;
+   filter: drop-shadow(0 0 6px var(--bs-primary));
+   animation: sg-flow 1.6s linear infinite;
+}
+
+.sg-talked {
+   stroke: $talked;
+   stroke-width: 2;
+   opacity: 0.75;
+}
+
+@keyframes sg-flow {
+   to {
+      stroke-dashoffset: -38;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .sg-silent {
+      animation: none;
+   }
+}
+
+.sg-node {
+   cursor: pointer;
+   outline: none;
+   transition: opacity 0.2s;
+
+   image {
+      clip-path: circle(50%);
+   }
+}
+
+.sg-node--talked {
+   opacity: 0.45;
+}
+
+.sg-halo {
+   fill: tint(0%);
+   transition: fill 0.2s;
+}
+
+.sg-node:hover .sg-halo,
+.sg-node:focus-visible .sg-halo,
+.sg-node--focus .sg-halo {
+   fill: tint(45%);
+}
+
+.sg-disc {
+   fill: color-mix(in srgb, var(--bs-primary) 28%, #1f2429);
+}
+
+.sg-ring {
+   fill: none;
+   stroke: var(--bs-primary);
+   stroke-width: 3;
+}
+
+.sg-initial {
+   fill: #fff;
+   font-weight: 800;
+   text-anchor: middle;
+   dominant-baseline: central;
+}
+
+.sg-name {
+   fill: var(--bs-primary);
+   font-size: 18px;
+   font-weight: 600;
+   dominant-baseline: middle;
+}
+
+// Names are too small to read on a phone; the panel names whoever is tapped.
+@container (max-width: 34rem) {
+   .sg-name {
+      display: none;
+   }
+}
+
+.sg-panel {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+   min-width: 0;
+   padding: 0.8rem;
+   border: 1px solid tint(18%);
+   border-radius: 0.9rem;
+   background: tint(6%);
+}
+
+p,
+h4,
+ul,
+ol {
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+h4 {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   font-size: 0.78rem;
+   font-weight: 700;
+}
+
+.sg-key {
+   width: 1rem;
+   border-top: 3px dashed var(--bs-primary);
+}
+
+.sg-key--talked {
+   border-top: 3px solid $talked;
+}
+
+.sg-who {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   gap: 0.2rem 0.6rem;
+
+   b {
+      font-size: 1.05rem;
+   }
+
+   a {
+      margin-left: auto;
+      color: inherit;
+      font-weight: 700;
+   }
+}
+
+.sg-big b {
+   font-size: 2rem;
+   font-weight: 800;
+   line-height: 1.1;
+}
+
+ul,
+ol {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.3rem;
+}
+
+ol {
+   flex-direction: column;
+}
+
+li {
+   min-width: 0;
+   max-width: 100%;
+}
+
+button {
+   max-width: 100%;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   padding: 0.15rem 0.6rem;
+   border: 1px solid tint(25%);
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-weight: 600;
+
+   &:hover {
+      background: tint(15%);
+   }
+}
+
+ol button {
+   display: grid;
+   width: 100%;
+   padding: 0.4rem 0.7rem;
+   border-radius: 0.6rem;
+   text-align: left;
+
+   span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   small,
+   span + span::before {
+      opacity: 0.6;
+   }
+
+   span + span::before {
+      content: '⇹ ';
+   }
+}
+
+.sg-none,
+.sg-hint {
+   font-size: 0.74rem;
+   opacity: 0.6;
+}

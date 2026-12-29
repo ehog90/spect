@@ -8,7 +8,6 @@ import {
    InteractionRoles,
    RelationMaps,
    RoleMember,
-   SilentCommenter,
    SilentGroup,
 } from '@app/types/vote.type';
 
@@ -32,9 +31,6 @@ const CHANCE_SAMPLES = 8;
 
 const ROLE_SIZE = 5;
 const ROLE_MIN = 3;
-
-/** Silent partners named per commenter. */
-const SILENT_NAMED = 4;
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -156,19 +152,21 @@ export function findRoles(data: InteractionData): InteractionRoles {
 }
 
 /**
- * Who of the most active half of the commenters never exchanged a reply with whom within that half. Null when
- * the half is too small to compare.
+ * The most active half of the commenters and who talked with whom within it; everyone else in it never did. Null
+ * when the half is too small to compare.
  */
 export function findSilent(data: InteractionData): SilentGroup | null {
    const ranked = Object.entries(data.commentsByUser ?? {}).sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
    );
-   const group = ranked.slice(0, Math.ceil(ranked.length / 2));
-   if (group.length < 2) {
+   const members = ranked
+      .slice(0, Math.ceil(ranked.length / 2))
+      .map(([userId, value]) => ({ userId, value }));
+   if (members.length < 2) {
       return null;
    }
-   // Counted from who did talk: comparing everyone with everyone is too slow for a busy forum.
-   const inGroup = new Set(group.map(([userId]) => userId));
+   // Who did talk is kept: listing everyone who did not is too much for a busy forum.
+   const inGroup = new Set(members.map((m) => m.userId));
    const talked = new Map<string, Set<string>>();
    const link = (from: string, to: string) => {
       const others = talked.get(from);
@@ -182,19 +180,43 @@ export function findSilent(data: InteractionData): SilentGroup | null {
          link(to, from);
       }
    }
-   const members: SilentCommenter[] = [];
-   for (const [userId, comments] of group) {
-      const others = talked.get(userId);
-      const silent = group.length - 1 - (others?.size ?? 0);
-      if (!silent) continue;
-      const partners: string[] = [];
-      for (const [other] of group) {
-         if (partners.length === SILENT_NAMED) break;
-         if (other !== userId && !others?.has(other)) partners.push(other);
-      }
-      members.push({ userId, comments, silent, partners });
+   return { commenters: ranked.length, members, talked };
+}
+
+/**
+ * Orders the members of a circular graph so that those who talked sit next to each other and the silent pairs
+ * reach across.
+ */
+export function ringOrder(members: RoleMember[], talked: SilentGroup['talked']): RoleMember[] {
+   const rest = [...members];
+   const order = rest.splice(0, 1);
+   while (rest.length) {
+      const others = talked.get(order.at(-1)!.userId);
+      const next = others ? rest.findIndex((m) => others.has(m.userId)) : -1;
+      order.push(...rest.splice(Math.max(0, next), 1));
    }
-   return { commenters: ranked.length, size: group.length, members };
+   return order;
+}
+
+/** The silent pairs of the most active ones: the quieter of the two counts first, nobody more than twice. */
+export function loudestSilentPairs(
+   members: RoleMember[],
+   talked: SilentGroup['talked'],
+   limit: number,
+): [RoleMember, RoleMember][] {
+   const listed = new Map<string, number>();
+   const pairs: [RoleMember, RoleMember][] = [];
+   // `members` come most active first, so walking the later one of a pair finds the loudest pairs first.
+   for (let i = 1; i < members.length && pairs.length < limit; i++) {
+      for (let j = 0; j < i && pairs.length < limit; j++) {
+         const pair: [RoleMember, RoleMember] = [members[j], members[i]];
+         if (talked.get(pair[0].userId)?.has(pair[1].userId)) continue;
+         if (pair.some((m) => listed.get(m.userId) === 2)) continue;
+         pair.forEach((m) => listed.set(m.userId, (listed.get(m.userId) ?? 0) + 1));
+         pairs.push(pair);
+      }
+   }
+   return pairs;
 }
 
 /** The votes over time, with the stretches where the share of downvotes stands out. */

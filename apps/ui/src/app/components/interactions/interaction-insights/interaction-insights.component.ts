@@ -12,11 +12,10 @@ import { CampAnalysis, EscalationBar, InteractionData, RoleMember } from '@app/t
 import { UserDataService } from '@services/data/user-data.service';
 import { findEscalation, findRoles, findSilent } from '../interaction-analysis';
 import { buildNameLookup } from '../interaction-relations';
+import { SilentGraphComponent } from '../silent-graph/silent-graph.component';
 
 /** Names listed of a camp or of arriving users before the rest is only counted. */
 const LISTED = 8;
-/** Silent commenters shown at first, and added by each further step. */
-const SILENT_PAGE = 24;
 
 type RoleList = {
    key: 'magnets' | 'provocateurs' | 'voters';
@@ -34,7 +33,7 @@ type RoleList = {
    selector: 'regor-interaction-insights',
    templateUrl: './interaction-insights.component.html',
    styleUrl: './interaction-insights.component.scss',
-   imports: [FaIconComponent, NgTemplateOutlet, ProfilePictureDirective, RouterLink],
+   imports: [FaIconComponent, NgTemplateOutlet, ProfilePictureDirective, RouterLink, SilentGraphComponent],
 })
 export class InteractionInsightsComponent {
    private readonly userData = inject(UserDataService);
@@ -47,10 +46,6 @@ export class InteractionInsightsComponent {
 
    protected readonly escalation = computed(() => findEscalation(this.data()));
    protected readonly silentGroup = computed(() => findSilent(this.data()));
-   protected readonly silentShown = signal(SILENT_PAGE);
-   protected readonly silentListed = computed(
-      () => this.silentGroup()?.members.slice(0, this.silentShown()) ?? [],
-   );
    /** The bar of the chart pointed at. */
    protected readonly hovered = signal<number | null>(null);
 
@@ -147,10 +142,6 @@ export class InteractionInsightsComponent {
    protected readonly arrivals = computed(() => this.escalation()?.flashpoint?.arrivals ?? []);
    protected readonly listedArrivals = computed(() => this.arrivals().slice(0, LISTED));
 
-   protected showMoreSilent() {
-      this.silentShown.update((shown) => shown + SILENT_PAGE);
-   }
-
    /** Only the users that are listed need a name. */
    private readonly shownIds = computed(
       () => {
@@ -158,7 +149,6 @@ export class InteractionInsightsComponent {
          const ids = [
             ...this.campLists().flatMap((camp) => camp.members),
             ...this.roleLists().flatMap((list) => list.members.map((m) => m.userId)),
-            ...this.silentListed().flatMap((m) => [m.userId, ...m.partners]),
             ...this.listedArrivals(),
             ...(mostDownvoted ? [mostDownvoted.userId] : []),
          ];
