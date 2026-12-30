@@ -1,4 +1,4 @@
-import { TimelineAxis, TimelineBar, TimelineSpan } from '@app/types/chart.type';
+import { CommentShare, TimelineAxis, TimelineBar, TimelineSpan } from '@app/types/chart.type';
 import { StreamingTimeWindow, ThreadUser } from '@app/types/thread.type';
 import { EngagementBucket, InteractionData, RelationMaps } from '@app/types/vote.type';
 
@@ -100,6 +100,30 @@ export function toTimelineSpans(windows: StreamingTimeWindow[], axis: TimelineAx
    const position = (time: string) =>
       Math.min(axis.count, Math.max(0, (Date.parse(time) - axis.start) / axis.step));
    return windows.map((w) => ({ from: position(w.from), to: position(w.to) })).filter((s) => s.to > s.from);
+}
+
+/** The commenters by their share of the thread's comments, the largest first. */
+export function toCommentShares(users: ThreadUser[]): CommentShare[] {
+   const commenters = users
+      .map((user) => ({ user, comments: sumUser(user).comments }))
+      .filter((entry) => entry.comments > 0);
+   const total = commenters.reduce((sum, entry) => sum + entry.comments, 0);
+   return commenters
+      .sort((a, b) => b.comments - a.comments)
+      .map(({ user, comments }) => ({
+         userId: user.userId,
+         displayName: user.displayName,
+         userName: user.userName,
+         comments,
+         replies: user.replies,
+         receivedUpvotes: user.receivedUpvotes,
+         receivedDownvotes: user.receivedDownvotes,
+         share: comments / total,
+      }));
+}
+
+export function formatShare(share: number): string {
+   return share < 0.001 ? '<0,1%' : `${(share * 100).toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%`;
 }
 
 export function sumUser(user: ThreadUser) {

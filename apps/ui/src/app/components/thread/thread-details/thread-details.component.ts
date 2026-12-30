@@ -28,6 +28,7 @@ import { debounceTime, filter, map } from 'rxjs/operators';
 import { fromEvent } from 'rxjs';
 import { GenericState } from '../../../store/generic/generic.state';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
+import { ThreadCommentShareComponent } from './thread-comment-share.component';
 import { ThreadUserRowComponent } from './thread-user-row.component';
 
 const PAGE_SIZE = 30;
@@ -84,6 +85,7 @@ const SORTS: { key: UserSort; label: string; score: (user: ThreadUser) => number
       RouterLink,
       SvgGlyphComponent,
       ThreadActivityHistogramComponent,
+      ThreadCommentShareComponent,
       ThreadUserRowComponent,
    ],
 })

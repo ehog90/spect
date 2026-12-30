@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30-1
+
+### Added
+
+- Thread details page: **Kommentek megoszlása**, one stacked horizontal bar below the mesh showing each commenter's percentage of the thread's comments, coloured from their profile picture. Below it a compact card of fixed height shows every commenter's percentage and comment count, with their received votes on wider screens (all of it, replies included, in the tooltip); two cards sit side by side on phones.
+
 ## 2026-12-28-1
 
 ### Added

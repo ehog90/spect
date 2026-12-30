@@ -35,6 +35,19 @@ export type TimelineBar = {
    downvotes: number;
 };
 
+/** One commenter's part of a thread's comments. */
+export type CommentShare = {
+   userId: string;
+   displayName: string | null;
+   userName: string | null;
+   comments: number;
+   replies: number;
+   receivedUpvotes: number;
+   receivedDownvotes: number;
+   /** Fraction of all comments of the thread, 0–1. */
+   share: number;
+};
+
 /** A live streaming interval as a fractional bar range of a `TimelineAxis`. */
 export type TimelineSpan = {
    from: number;
