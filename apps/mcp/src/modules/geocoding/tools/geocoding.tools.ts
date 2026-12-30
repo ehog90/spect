@@ -6,7 +6,6 @@ import * as z from 'zod';
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { listOf, listResult } from '../../../common/utils/mcp-schema';
 
-
 const MAX_BATCH = 10;
 
 const GeocodeResultSchema = z.object({
