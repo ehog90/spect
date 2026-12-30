@@ -43,6 +43,7 @@ export const CONTAINER_SERVICE_PRESETS: ReadonlyMap<string, ContainerServicePres
    ['spect-docker-proxy', { label: 'Docker proxy', icon: 'shield-halved', brand: siDocker }],
    ['spect-mcp', { label: 'MCP-szerver', icon: 'robot', brand: siModelcontextprotocol }],
    ['spect-chat', { label: 'AI chatbot', icon: 'comment-dots', brand: siClaude }],
+   ['spect-localizer', { label: 'Helymeghatározó', icon: 'location-dot', brand: siClaude }],
    ['spect-container-monitor', { label: 'Konténer-figyelő', icon: 'gauge' }],
 ] satisfies [string, ContainerServicePreset][]);
 

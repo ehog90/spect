@@ -33,12 +33,14 @@ shows the UI's commits, and `git blame` works across the move.
 │   ├── comment-stream/     NestJS: Kafka → Socket.IO for the UI
 │   ├── mcp/                NestJS (@nestjs/mcp): MCP server over the comment archive
 │   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
+│   ├── localizer/          NestJS: places named in the comments, found with Claude and geocoded
 │   ├── mock-server/        in-memory API and live socket for UI development (not deployed)
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
 │   ├── entities/           @ehog90/spect-entities: shared Mongoose models and types
 │   ├── common/             @ehog90/spect-common: shared logic without a database (text queries, word clouds)
 │   ├── db/                 @ehog90/spect-db: shared MongoDB repositories (SpectDbModule)
+│   ├── geo/                @ehog90/spect-geo: shared geocoders (SpectGeoModule)
 │   └── kafka/              @ehog90/spect-kafka: shared Kafka client that reconnects (SpectKafkaModule)
 ├── docker/
 │   ├── nest.Dockerfile     shared image of the NestJS services (build arg APP)
@@ -64,11 +66,13 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/comment-stream` | `spect-comment-stream` | `spect-comment-stream` | – |
 | `apps/mcp` | `spect-mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
 | `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
+| `apps/localizer` | `spect-localizer` | `spect-localizer` | – |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
 | `apps/mock-server` | `spect-mock-server` | – | 4300 (development only) |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
 | `packages/common` | `@ehog90/spect-common` | (library) | – |
 | `packages/db` | `@ehog90/spect-db` | (library) | – |
+| `packages/geo` | `@ehog90/spect-geo` | (library) | – |
 | `packages/kafka` | `@ehog90/spect-kafka` | (library) | – |
 
 Infrastructure from ready images: `spect-mongo` (MongoDB 4.4, host port 27019), `spect-redis`,
@@ -92,6 +96,7 @@ Who talks to whom, as wired in `compose.yaml`:
 | spect-container-monitor | ✓ | ✓ | – | Docker socket proxy |
 | spect-mcp | ✓ | ✓ | – | user-worker, comment-broker, geocoders |
 | spect-chat | – | ✓ | – | spect-mcp, spect-api, Claude API |
+| spect-localizer | ✓ | ✓ | – | geocoders, Claude API |
 | spect-ui (Caddy) | – | – | – | reverse proxy to the services on `spect-ui` |
 
 Docker networks: `spect-db` (MongoDB, Redis), `spect-broker` (Redpanda), `spect-ui` (what the UI's Caddy
@@ -194,7 +199,7 @@ Docker Compose and `scripts/deploy.sh` both read it.
 
 | Variable | Used by |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | `spect-chat` |
+| `ANTHROPIC_API_KEY` | `spect-chat`, `spect-localizer` |
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | `spect-chat` through the Bifrost gateway (see the comments in `compose.yaml`) |
 | `REGOR_DISQUS_API_KEY`, `REGOR_DISQUS_API_SECRET`, `REGOR_DISQUS_ACCESS_TOKEN` | `spect-user-worker`: blocking and unblocking users on Disqus |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | deployment notifications |
@@ -254,6 +259,9 @@ The server only needs git and Docker; Node, .NET and Go are only used inside the
   `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
   services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
   dependencies are peers, so the app's copies are used.
+- `packages/geo` (`@ehog90/spect-geo`) is the geolocation shared by `spect-mcp` and `spect-localizer`: `SpectGeoModule`
+  provides the `GEOCODER` (Nominatim and Photon, in the order of `GEOCODERS`), and `cleanCommentText` strips from a
+  comment what cannot name a place. A new geocoder is added there, to `GEOCODER_FACTORIES`.
 - `packages/kafka` (`@ehog90/spect-kafka`) is the Kafka client of every NestJS service. The root module imports
   `SpectKafkaModule.forRoot({ clientId })`; services create producers and consumers through `KafkaClientService`.
   Producers connect with exponential backoff and reconnect after a disconnect, and `send` waits for the

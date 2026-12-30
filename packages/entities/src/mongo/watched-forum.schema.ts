@@ -25,6 +25,10 @@ export class WatchedForum {
   @Prop()
   deactivated: boolean;
 
+  /** The localizer looks for places in the comments of this forum. Missing: off. */
+  @Prop()
+  geolocatable?: boolean;
+
   @Prop({ type: WatchedForumVisualData })
   visualData?: WatchedForumVisualData;
 }

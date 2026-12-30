@@ -16,6 +16,9 @@ namespace SpectBackend.Entities.Mongo
 
         [BsonElement("deactivated")] public bool Deactivated { get; set; }
 
+        /// <summary>True when the localizer looks for places in the forum's comments (each comment is a Claude call).</summary>
+        [BsonElement("geolocatable")] public bool Geolocatable { get; set; }
+
         [BsonElement("visualData")] [Required] public WatchedForumVisualData VisualData { get; set; }
     }
 

@@ -68,5 +68,19 @@ namespace SpectBackend.Controllers
         {
             await _mongoDao.DeactivateWatchedForumAsync(disqusId);
         }
+
+        /// <summary>Turns on geolocation: the localizer looks for places in the forum's new comments.</summary>
+        [HttpPut("{disqusId}/geolocation")]
+        public async Task EnableGeolocation([FromRoute] string disqusId)
+        {
+            await _mongoDao.SetWatchedForumGeolocatableAsync(disqusId, true);
+        }
+
+        /// <summary>Turns off geolocation. The places already found are kept.</summary>
+        [HttpDelete("{disqusId}/geolocation")]
+        public async Task DisableGeolocation([FromRoute] string disqusId)
+        {
+            await _mongoDao.SetWatchedForumGeolocatableAsync(disqusId, false);
+        }
     }
 }

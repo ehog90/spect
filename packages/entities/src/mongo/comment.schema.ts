@@ -134,6 +134,65 @@ export class CommentVotesEntity {
   down?: string[];
 }
 
+/** What the geocoder (Nominatim by default) answered for a place. */
+@Schema({ _id: false })
+export class GeocodedPlaceEntity {
+  @Prop()
+  lat: number;
+
+  @Prop()
+  lon: number;
+
+  @Prop()
+  address: string;
+
+  /** OpenStreetMap type, for example city or residential. */
+  @Prop({ type: String, default: null })
+  type: string | null;
+}
+
+/** A place Claude found in the text of a comment. */
+@Schema({ _id: false })
+export class CommentPlaceEntity {
+  /** Short name, as the comment writes it. */
+  @Prop()
+  label: string;
+
+  /** What the geocoder was asked for. */
+  @Prop()
+  query: string;
+
+  /** ISO 3166-1 alpha-2, lower case. */
+  @Prop({ type: String, default: null })
+  countryCode: string | null;
+
+  /** Suggested map zoom (3 country … 18 street). */
+  @Prop()
+  zoom: number;
+
+  /** A vague area or direction, not a point. */
+  @Prop()
+  approximate: boolean;
+
+  /** Null when the geocoder did not find the place. */
+  @Prop({ type: GeocodedPlaceEntity, default: null })
+  geocoded: GeocodedPlaceEntity | null;
+}
+
+/** The result of the localizer. Also set when the comment names no place, so it is not analysed again. */
+@Schema({ _id: false })
+export class CommentGeoEntity {
+  /** When the comment was analysed. */
+  @Prop()
+  at: Date;
+
+  @Prop()
+  model: string;
+
+  @Prop({ type: [CommentPlaceEntity], default: [] })
+  places: CommentPlaceEntity[];
+}
+
 @Schema({ collection: 'comments-all' })
 export class Comment {
   @Prop()
@@ -157,6 +216,10 @@ export class Comment {
 
   @Prop({ type: CommentVotesEntity })
   votes?: CommentVotesEntity;
+
+  /** Only on the comments the localizer analysed. */
+  @Prop({ type: CommentGeoEntity })
+  geo?: CommentGeoEntity;
 }
 
 export const CommentSchema = SchemaFactory.createForClass(Comment);

@@ -578,6 +578,63 @@ services:
         driver: "json-file"
         options:
           max-size: "5m"
+  # Finds the places in the comments of the geolocatable forums. No host port: only the health check uses HTTP.
+  spect-localizer:
+    build:
+        context: .
+        dockerfile: docker/nest.Dockerfile
+        args:
+          APP: localizer
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+        - spect-db
+        - spect-broker
+    volumes:
+        # Edit the prompt and restart the container to apply it, no rebuild needed.
+        - ./apps/localizer/system-prompt.md:/app/system-prompt.md:ro
+    restart: unless-stopped
+    depends_on:
+        spect-mongo:
+          condition: service_healthy
+        spect-redpanda:
+          condition: service_healthy
+    environment:
+        - PORT=5050
+        - MONGO_HOST=spect-mongo
+        - MONGO_PORT=27017
+        - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+        - KAFKA_CONSUMER_GROUP_ID=${LOCALIZER_GROUP_ID:-spect-localizer}
+        # true: comments are collected and sent through Claude's Message Batches API: half the price, but the places
+        # arrive later (usually within an hour, at most a day). false: every comment is analysed at once.
+        - LOCALIZER_BATCH_PROCESSING=${LOCALIZER_BATCH_PROCESSING:-false}
+        # When the collected comments are sent as one batch.
+        - LOCALIZER_BATCH_CRON=${LOCALIZER_BATCH_CRON:-*/15 * * * *}
+        # Geocoders in order of precedence, the same as in spect-mcp.
+        - GEOCODERS=${GEOCODERS:-nominatim}
+        - PHOTON_URL=${PHOTON_URL:-https://photon.komoot.io}
+        - NOMINATIM_URL=${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+        # Claude API directly. For the Bifrost gateway set the same variables as in spect-chat.
+        - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+        - LOCALIZER_MODEL=${LOCALIZER_MODEL:-claude-haiku-5-5}
+        - LOCALIZER_EFFORT=${LOCALIZER_EFFORT:-low}
+        # Output token limit per comment, thinking included.
+        - LOCALIZER_MAX_TOKENS=${LOCALIZER_MAX_TOKENS:-4000}
+        - LOCALIZER_SYSTEM_PROMPT_FILE=/app/system-prompt.md
+    healthcheck:
+        test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5050/health/ready"]
+        interval: 30s
+        timeout: 5s
+        start_period: 60s
+        retries: 3
+    init: true
+    stop_grace_period: 30s
+    logging:
+        driver: "json-file"
+        options:
+          max-size: "5m"
 
 networks:
     spect-db:

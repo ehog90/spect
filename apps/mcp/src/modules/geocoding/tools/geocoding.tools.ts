@@ -1,12 +1,11 @@
+import { GEOCODER, type GeocodeResult, type Geocoder } from '@ehog90/spect-geo';
 import { Inject, Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import * as z from 'zod';
 
 import { ArgumentError } from '../../../common/errors/mcp-errors';
 import { listOf, listResult } from '../../../common/utils/mcp-schema';
-import type { GeocodeResult, Geocoder } from '../geocoders/geocoder';
 
-export const GEOCODER = Symbol('GEOCODER');
 
 const MAX_BATCH = 10;
 

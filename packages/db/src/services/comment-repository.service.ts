@@ -1,5 +1,9 @@
 import type { ChronologyCursor, CommentTextQuery } from '@ehog90/spect-common';
-import { Comment, Regoring } from '@ehog90/spect-entities';
+import {
+  Comment,
+  type CommentGeoEntity,
+  Regoring,
+} from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { QueryFilter, Model, QueryOptions } from 'mongoose';
@@ -48,6 +52,23 @@ export class CommentRepositoryService {
       .findOne({ 'comment.disqusId': commentId })
       .lean<Comment>()
       .exec();
+  }
+
+  /** True when the comment is saved but was not analysed by the localizer yet. */
+  async isWithoutGeo(commentId: string): Promise<boolean> {
+    const found = await this.comments
+      .exists({ 'comment.disqusId': commentId, geo: { $exists: false } })
+      .exec();
+    return found !== null;
+  }
+
+  /** Stores the places of a comment on the comment, and on its copy when it is a regoring. */
+  async setCommentGeo(commentId: string, geo: CommentGeoEntity): Promise<void> {
+    const filter = { 'comment.disqusId': commentId };
+    const update = { $set: { geo } };
+    // The regoring first: the localizer takes a comment with `geo` as done, so a failure in between is retried.
+    await this.regorings.updateOne(filter, update).exec();
+    await this.comments.updateOne(filter, update).exec();
   }
 
   /** A user's comments posted in [from, to), newest first; a limit of 0 reads them all. */

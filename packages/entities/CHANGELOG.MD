@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.9.0
+
+### Features
+
+- `WatchedForum.geolocatable`: the localizer looks for places in the forum's comments.
+- `Comment.geo`: the places found in the comment and what the geocoder answered for them, with the new
+  `CommentGeoEntity`, `CommentPlaceEntity` and `GeocodedPlaceEntity` classes.
+
 ## 6.8.0
 
 ### Changes

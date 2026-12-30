@@ -739,6 +739,13 @@ namespace SpectBackend.Services
             await _watchedForums.FindOneAndUpdateAsync(filter, update);
         }
 
+        public async Task SetWatchedForumGeolocatableAsync(string disqusId, bool geolocatable)
+        {
+            var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);
+            var update = Builders<WatchedForum>.Update.Set(x => x.Geolocatable, geolocatable);
+            await _watchedForums.UpdateOneAsync(filter, update);
+        }
+
         public async Task ActivateWatchedForumAsync(string disqusId)
         {
             var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);

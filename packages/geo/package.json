@@ -1,0 +1,52 @@
+{
+  "name": "@ehog90/spect-geo",
+  "version": "1.0.0",
+  "description": "Shared geolocation of the SPECT NestJS services: the geocoders and the comment text cleaner.",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "oxlint --fix src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "axios": "^1.22.0",
+    "entities": "^9.0.0"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^12.0.1"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "reflect-metadata": "^0.2.2",
+    "rimraf": "^5.0.10",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

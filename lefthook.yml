@@ -24,6 +24,11 @@ pre-commit:
       glob: "src/**/*.ts"
       run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
       stage_fixed: true
+    localizer:
+      root: "apps/localizer/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
+      stage_fixed: true
     common:
       root: "packages/common/"
       glob: "src/**/*.ts"
@@ -31,6 +36,11 @@ pre-commit:
       stage_fixed: true
     db:
       root: "packages/db/"
+      glob: "src/**/*.ts"
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    geo:
+      root: "packages/geo/"
       glob: "src/**/*.ts"
       run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
       stage_fixed: true

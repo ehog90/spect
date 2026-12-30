@@ -54,7 +54,7 @@ src/
     ├── users/            user tools, Disqus block, the user prompt and spect://users/{userId}
     ├── dates/            format_date (.NET date formats and culture data)
     ├── backfill/         user (Kafka) and comment (comment broker) backfills
-    └── geocoding/        Photon, Nominatim and the chain of them
+    └── geocoding/        geocoding tools; the geocoders are in @ehog90/spect-geo
 ```
 
 ## Compatibility with the .NET server

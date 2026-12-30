@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30-1
+
+### Added
+- Watched forums have a `geolocatable` flag (default `false`): the new `spect-localizer` service looks for places in the comments of these forums. `PUT /api/watched-forums/{disqusId}/geolocation` turns it on, `DELETE` turns it off.
+
 ## 2026-12-28-1
 
 ### Changed

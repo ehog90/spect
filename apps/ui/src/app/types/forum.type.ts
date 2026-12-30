@@ -2,6 +2,8 @@ export type WatchedForum = {
    disqusID: string;
    name?: string;
    deactivated?: boolean;
+   /** The localizer looks for places in the forum's comments. */
+   geolocatable?: boolean;
    visualData: VisualData;
 };
 

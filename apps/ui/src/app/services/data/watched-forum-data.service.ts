@@ -33,6 +33,14 @@ export class WatchedForumDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public setGeolocatable(forumId: string, geolocatable: boolean): Observable<any> {
+      this.essentialDataService.invalidateEssentialData();
+      const url = `/api/watched-forums/${forumId}/geolocation`;
+      return (geolocatable ? this.http.put<any>(url, {}) : this.http.delete<any>(url)).pipe(
+         defaultHttpErrorHandlingToastr(this.toastr),
+      );
+   }
+
    public deleteWatchedForum(forumId: string): Observable<any> {
       this.essentialDataService.invalidateEssentialData();
       return this.http

@@ -67,6 +67,14 @@ type ForumGroup = {
                            labelToggleOff="Inaktív"
                            (changed)="toggleForum(forum)"
                         />
+                        <regor-toggle
+                           class="ws-toggle"
+                           [id]="'ws-geo-' + forum.disqusID"
+                           [toggleValue]="!!forum.geolocatable"
+                           labelToggleOn="Geolokálható"
+                           labelToggleOff="Nem geolokálható"
+                           (changed)="toggleGeolocation(forum)"
+                        />
                         <span class="ws-spacer"></span>
                         <regor-ui-button [icon]="['fas', 'edit']" (click)="editForum(forum)">
                            Szerkesztés
@@ -130,6 +138,13 @@ export class WatchSettingsComponent implements OnInit {
          ? this.watchedForumDataService.activateWatchedForum(forum.disqusID)
          : this.watchedForumDataService.deactivateWatchedForum(forum.disqusID);
       request.subscribe({
+         next: () => this.getAllForums(),
+         error: () => this.getAllForums(),
+      });
+   }
+
+   public toggleGeolocation(forum: WatchedForum) {
+      this.watchedForumDataService.setGeolocatable(forum.disqusID, !forum.geolocatable).subscribe({
          next: () => this.getAllForums(),
          error: () => this.getAllForums(),
       });

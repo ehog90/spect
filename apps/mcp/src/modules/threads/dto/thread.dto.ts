@@ -4,8 +4,7 @@ import {
   CommentRecord,
   ThreadRecord,
 } from '@ehog90/spect-db';
-
-import { cleanCommentText } from '../utils/comment-text-cleaner';
+import { cleanCommentText } from '@ehog90/spect-geo';
 
 export type ThreadDto = {
   threadId: string | null;
