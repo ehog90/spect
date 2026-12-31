@@ -29,9 +29,6 @@ import { PlacesMapComponent } from './places-map.component';
          </div>
       }
       <div class="pp-footer">
-         @if (!selected()) {
-            <span class="pp-hint">Kattints egy helyre a kommentje megnyitásához.</span>
-         }
          <button type="button" class="pp-export" (click)="exportKml()" title="Letöltés KML-ként, Google Earth-be importálható">
             <fa-icon [icon]="['fas', 'earth-europe']" />Google Earth (KML)
          </button>
@@ -96,11 +93,6 @@ import { PlacesMapComponent } from './places-map.component';
          justify-content: space-between;
          gap: 0.5rem;
          margin-top: 0.6rem;
-      }
-
-      .pp-hint {
-         font-size: 0.8rem;
-         opacity: 0.7;
       }
 
       .pp-export {

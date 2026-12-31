@@ -106,9 +106,6 @@ const DEFAULT_HOURS = 24;
                </div>
             }
          </div>
-         @if (!selected() && markers().length) {
-            <p class="pp-note">Kattints egy helyre a kommentje megnyitásához.</p>
-         }
       </section>
    `,
    styleUrls: ['../forum-stat/forum-stat.component.scss', './places-page.component.scss'],
