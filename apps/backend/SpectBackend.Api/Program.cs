@@ -56,6 +56,7 @@ builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost"));
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
+builder.Services.AddSingleton<IWatchedForumsNotifier, WatchedForumsNotifier>();
 builder.Services.AddHttpClient<IUserWorkerClient, UserWorkerClient>(client =>
 {
     client.BaseAddress = new Uri(

@@ -243,6 +243,9 @@ importers:
       mongoose:
         specifier: 'catalog:'
         version: 9.11.4
+      redis:
+        specifier: ^4.7.1
+        version: 4.7.1
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2

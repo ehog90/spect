@@ -2,6 +2,9 @@
 
 ## 2.0.0
 
+- The enabled forums are no longer reloaded every 10 minutes: they are loaded at the start, then on the API's Redis
+  signal `spect:watched-forums-changed` and after a Redis reconnect. New variable `REDIS_HOST`.
+
 - Renamed from `spect-localizer` to `spect-ai-pipeline`: a pipeline of Claude-based steps, each switched on per forum
   in `aiPipeline` of the watched forum. Geolocation (the former localizer) is the first step; adding a step is
   described in the README.

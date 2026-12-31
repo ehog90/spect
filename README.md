@@ -96,7 +96,7 @@ Who talks to whom, as wired in `compose.yaml`:
 | spect-container-monitor | ✓ | ✓ | – | Docker socket proxy |
 | spect-mcp | ✓ | ✓ | – | user-worker, comment-broker, geocoders |
 | spect-chat | – | ✓ | – | spect-mcp, spect-api, Claude API |
-| spect-ai-pipeline | ✓ | ✓ | – | geocoders, Claude API |
+| spect-ai-pipeline | ✓ | ✓ | ✓ (forum change signal) | geocoders, Claude API |
 | spect-ui (Caddy) | – | – | – | reverse proxy to the services on `spect-ui` |
 
 Docker networks: `spect-db` (MongoDB, Redis), `spect-broker` (Redpanda), `spect-ui` (what the UI's Caddy

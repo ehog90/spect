@@ -11,11 +11,13 @@ namespace SpectBackend.Controllers
     [Route("/api/watched-forums")]
     public class ForumsController : Controller
     {
-        private IMongoDao _mongoDao;
+        private readonly IMongoDao _mongoDao;
+        private readonly IWatchedForumsNotifier _notifier;
 
-        public ForumsController(IMongoDao mongoDao)
+        public ForumsController(IMongoDao mongoDao, IWatchedForumsNotifier notifier)
         {
             _mongoDao = mongoDao;
+            _notifier = notifier;
         }
 
         /// <summary>Returns all watched forums.</summary>
@@ -46,6 +48,7 @@ namespace SpectBackend.Controllers
         public async Task UpsertWatchedForum([FromBody] WatchedForum watchedForum)
         {
             await _mongoDao.UpsertWatchedForumAsync(watchedForum);
+            await _notifier.NotifyChangedAsync(watchedForum.DisqusID);
         }
 
         /// <summary>Removes a forum from the watched list.</summary>
@@ -53,6 +56,7 @@ namespace SpectBackend.Controllers
         public async Task DeleteWatchedForum([FromRoute] string disqusId)
         {
             await _mongoDao.DeleteWatchedForumAsync(disqusId);
+            await _notifier.NotifyChangedAsync(disqusId);
         }
 
         /// <summary>Marks a watched forum as active so the reactor starts ingesting its comments.</summary>
@@ -60,6 +64,7 @@ namespace SpectBackend.Controllers
         public async Task ActivateWatchedForum([FromRoute] string disqusId)
         {
             await _mongoDao.ActivateWatchedForumAsync(disqusId);
+            await _notifier.NotifyChangedAsync(disqusId);
         }
 
         /// <summary>Marks a watched forum as inactive, pausing ingestion.</summary>
@@ -67,6 +72,7 @@ namespace SpectBackend.Controllers
         public async Task DeactivateWatchedForum([FromRoute] string disqusId)
         {
             await _mongoDao.DeactivateWatchedForumAsync(disqusId);
+            await _notifier.NotifyChangedAsync(disqusId);
         }
 
         /// <summary>Switches on a spect-ai-pipeline step for the forum's new comments, for example <c>geolocation</c>.</summary>
@@ -80,6 +86,7 @@ namespace SpectBackend.Controllers
             }
 
             await _mongoDao.SetWatchedForumAiPipelineStepAsync(disqusId, step, true);
+            await _notifier.NotifyChangedAsync(disqusId);
             return new OkResult();
         }
 
@@ -94,6 +101,7 @@ namespace SpectBackend.Controllers
             }
 
             await _mongoDao.SetWatchedForumAiPipelineStepAsync(disqusId, step, false);
+            await _notifier.NotifyChangedAsync(disqusId);
             return new OkResult();
         }
 

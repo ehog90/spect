@@ -10,13 +10,14 @@
 ### Changed
 - `spect-localizer` is now `spect-ai-pipeline`, which runs several Claude-based steps on the comments; geolocation is the first. Each step is switched on per forum: the watched forum's `geolocatable` flag is replaced by `aiPipeline` (`{ "geolocation": true }`).
 - `PUT` and `DELETE /api/watched-forums/{disqusId}/ai-pipeline/{step}` switch a step on and off (`400` for an unknown step). They replace `PUT`/`DELETE /api/watched-forums/{disqusId}/geolocation`.
+- Every change of a watched forum (`PUT /api/watched-forums`, `DELETE /api/watched-forums/{disqusId}`, the `activation` and `ai-pipeline/{step}` endpoints) publishes the forum's ID on the Redis channel `spect:watched-forums-changed`. It is only a signal: `spect-ai-pipeline` reloads the forums from MongoDB on it. A failed publish is logged and does not fail the request.
 
 ### Migration
 - The `geolocatable` flag is not migrated automatically: without the migration every forum has geolocation off. Run it in this order:
   1. With `LOCALIZER_BATCH_PROCESSING=true` only: the open Claude batches of `spect-localizer` (topic `localizer_batches`) are not taken over. Before deploying, wait for the log line `📬 Batch … is stored` of the last one, or accept that their comments stay without `geo`.
   2. Deploy (`scripts/deploy.sh`). It starts `spect-ai-pipeline`, whose new consumer group `spect-ai-pipeline` starts at the end of the `comments` topic. The old `spect-localizer` container is no longer in `compose.yaml` and keeps running as an orphan; it stops analysing once the command below has removed `geolocatable` (within its 10-minute forum refresh).
   3. Run the command below right after the deploy. It can be run again safely.
-  4. `docker compose restart spect-ai-pipeline`, so it reads the switched on forums at once instead of within 10 minutes.
+  4. `docker compose restart spect-ai-pipeline`: the command changes MongoDB directly and sends no Redis signal, so the service reads the switched on forums only after a restart.
   5. Remove the old container and its Kafka state: `docker compose up -d --remove-orphans`, `docker compose exec spect-redpanda rpk group delete spect-localizer` and `docker compose exec spect-redpanda rpk topic delete localizer_batches`.
 - The command (the image is `mongo:4.4.6`, which has the `mongo` shell and no `mongosh`):
   ```sh

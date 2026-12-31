@@ -15,7 +15,7 @@ Coming from `spect-localizer`? See [Migrating from spect-localizer](#migrating-f
 For each message of the Kafka topic `comments` (published by `spect-comment-processor` once a comment is saved):
 
 1. The steps switched on for the comment's forum are picked. A comment of a forum with no step on is skipped. The
-   forums are loaded at the start and refreshed every 10 minutes, so a switch applies within 10 minutes.
+   forums are loaded from MongoDB at the start and then only when they change: see [Forum changes](#forum-changes).
 2. The text is cleaned (quotes, HTML and links removed). A comment with no text left is skipped.
 3. A step that already stored its result on the comment is left out (`isPending`): backfills publish old comments
    again.
@@ -25,6 +25,20 @@ For each message of the Kafka topic `comments` (published by `spect-comment-proc
 Without batch processing the steps of a comment run one after the other. When one fails, the comment is tried again
 (five times, then logged and skipped); the steps stored already are left out then. A new consumer group starts at the
 end of the topic: comments from before the first start are not analysed.
+
+## Forum changes
+
+The API publishes the forum's ID on the Redis channel `spect:watched-forums-changed` whenever a watched forum is
+created, edited, deleted, activated, deactivated or has a step switched on or off. The message is only a signal: on it
+the service loads every forum from MongoDB again, so a switch on the **Megfigyelés** page applies at once. There is no
+periodic refresh.
+
+- Signals that arrive during a reload are merged into one more reload after it.
+- A failed reload keeps the previous list and is tried again after 30 seconds.
+- Pub/sub is fire and forget, so the forums are also reloaded after every Redis reconnect.
+- The service starts without Redis too (the forums come from MongoDB); then changes apply after a restart, and the log
+  says so.
+- A change made directly in MongoDB (for example the migration below) sends no signal: restart the service after it.
 
 ## Adding a step
 
@@ -120,7 +134,7 @@ pnpm nx run spect-ai-pipeline:build          # builds the workspace packages fir
 pnpm --filter spect-ai-pipeline test
 ```
 
-It needs Kafka, MongoDB and a Claude credential. In Compose it is `spect-ai-pipeline` (one replica, no host port),
+It needs Kafka, MongoDB, Redis and a Claude credential. In Compose it is `spect-ai-pipeline` (one replica, no host port),
 built from `docker/nest.Dockerfile` with `APP=ai-pipeline`. `GET /health/ready` answers 200 when MongoDB and Kafka are
 connected.
 
@@ -133,6 +147,7 @@ connected.
 | `MONGO_HOST`, `MONGO_PORT` | `localhost`, `27017` | MongoDB. |
 | `KAFKA_BOOTSTRAP_SERVERS` | see [packages/kafka](../../packages/kafka) | Kafka brokers. |
 | `KAFKA_CONSUMER_GROUP_ID` | `spect-ai-pipeline` | Consumer group (Compose: `AI_PIPELINE_GROUP_ID`). |
+| `REDIS_HOST` | `localhost` | Redis of the forum change signal. |
 | `GEOCODERS` | `nominatim` | Geocoders of the geolocation step in order of precedence, comma separated: `photon`, `nominatim`. |
 | `PHOTON_URL`, `NOMINATIM_URL` | the public services | Geocoder endpoints. |
 | `AI_PIPELINE_BATCH_PROCESSING` | `false` | `true` uses the Message Batches API for every step. |
