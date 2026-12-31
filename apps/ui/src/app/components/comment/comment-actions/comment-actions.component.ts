@@ -10,6 +10,9 @@ import { ActionMenuComponent } from '@components/common/action-menu/action-menu.
 import { CommentUserBadgeComponent } from '@components/comment/comment-user-badge/comment-user-badge.component';
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
+import { CommentPlacesDialogComponent } from '@components/common/places-map/comment-places-dialog.component';
+import { hasCommentPlaces } from '@helpers/comment-places.helper';
+import { ModalWindowService } from '@services/modal-window.service';
 
 @Component({
    selector: 'regor-comment-actions',
@@ -21,6 +24,7 @@ import { GenericState } from '@app/store/generic/generic.state';
 export class CommentActionsComponent extends WithUserStatus {
    private readonly router = inject(Router);
    private readonly store = inject(Store);
+   private readonly modalWindowService = inject(ModalWindowService);
    private readonly badge = viewChild(CommentUserBadgeComponent);
 
    public comment = input.required<Comment>();
@@ -51,6 +55,9 @@ export class CommentActionsComponent extends WithUserStatus {
    public hasUpvotes = computed(() => this.upvotes() > 0);
    public hasDownvotes = computed(() => this.downvotes() > 0);
    public hasMenu = computed(() => !this.blocking());
+   /** The comment names a place the localizer found on the map. */
+   public hasPlaces = computed(() => !this.blocking() && hasCommentPlaces(this.comment()));
+   public placeCount = computed(() => this.comment().geo?.places.filter((p) => p.geocoded).length ?? 0);
 
    public readonly menuSections = computed<ActionMenuSection[]>(() => {
       const comment: ActionMenuItem[] = [
@@ -87,6 +94,15 @@ export class CommentActionsComponent extends WithUserStatus {
    public override ngOnInit(): void {
       this.userId.set(this.comment().commentBody.author.userId);
       super.ngOnInit();
+   }
+
+   public openPlaces(): void {
+      this.modalWindowService.showModalWindow(
+         CommentPlacesDialogComponent,
+         { comment: this.comment() },
+         'lg',
+         'Helyek a kommentben',
+      );
    }
 
    private openThread(): void {

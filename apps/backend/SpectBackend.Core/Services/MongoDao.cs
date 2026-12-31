@@ -920,6 +920,18 @@ namespace SpectBackend.Services
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
+            CancellationToken cancellationToken = default)
+        {
+            // The thread prefix of the chronology index narrows the scan; few comments of a thread have places.
+            var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) &
+                         Builders<Comment>.Filter.ElemMatch<BsonDocument>("geo.places",
+                             new BsonDocument("geocoded", new BsonDocument("$ne", BsonNull.Value)));
+            return await _comments.Find(filter)
+                .SortByDescending(x => x.CommentBody.Time)
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<List<TimestampedVote>> GetThreadVotesAsync(string threadId,
             CancellationToken cancellationToken = default)
         {

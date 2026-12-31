@@ -150,6 +150,10 @@ namespace SpectBackend.Interfaces
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
 
         /// <summary>A thread's comments with only their author, time, ID and parent.</summary>
+        /// <summary>The comments of a thread with at least one geocoded place, newest first.</summary>
+        Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
+            CancellationToken cancellationToken = default);
+
         Task<List<Comment>> GetThreadCommentActivityAsync(string threadId,
             CancellationToken cancellationToken = default);
 

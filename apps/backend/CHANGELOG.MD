@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31-1
+
+### Added
+- Comments carry the `geo` field written by `spect-localizer` (the places named in the text, with their coordinates) in every comment response.
+- `GET /api/threads/{threadId}/places` returns the comments of a thread with at least one geocoded place, newest first.
+
 ## 2026-12-30-1
 
 ### Added

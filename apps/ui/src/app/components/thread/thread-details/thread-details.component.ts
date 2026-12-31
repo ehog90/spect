@@ -29,6 +29,7 @@ import { fromEvent } from 'rxjs';
 import { GenericState } from '../../../store/generic/generic.state';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
 import { ThreadCommentShareComponent } from './thread-comment-share.component';
+import { ThreadPlacesComponent } from './thread-places.component';
 import { ThreadUserRowComponent } from './thread-user-row.component';
 
 const PAGE_SIZE = 30;
@@ -86,6 +87,7 @@ const SORTS: { key: UserSort; label: string; score: (user: ThreadUser) => number
       SvgGlyphComponent,
       ThreadActivityHistogramComponent,
       ThreadCommentShareComponent,
+      ThreadPlacesComponent,
       ThreadUserRowComponent,
    ],
 })
@@ -192,6 +194,7 @@ export class ThreadDetailsComponent {
    });
    public readonly visibleUsers = computed(() => this.sortedUsers().slice(0, this.shown()));
 
+   private readonly places = viewChild(ThreadPlacesComponent);
    private readonly axisElement = viewChild<ElementRef<HTMLElement>>('axisTrack');
    public readonly axisWidth = signal(0);
    public readonly axis = computed(() => {
@@ -260,6 +263,7 @@ export class ThreadDetailsComponent {
          .subscribe(() => {
             this.threadResource.reload();
             this.activityResource.reload();
+            this.places()?.reload();
          });
    }
 

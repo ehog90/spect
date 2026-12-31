@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-31-1
+
+### Added
+
+- Comments with places found by `spect-localizer` get a map button in their footer; it opens the places on a map in a dialog, with a KML export.
+- Thread details page: **Helyek**, a map of every place named in the thread's comments, with those comments below it. Hidden when the thread has none.
+
+### Changed
+
+- The chat's map block and the new maps share one Leaflet component (`regor-places-map`) and the KML export.
+
 ## 2026-12-30-1
 
 ### Added

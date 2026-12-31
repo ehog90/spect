@@ -164,6 +164,16 @@ namespace SpectBackend.Controllers
             return ThreadUserActivityBuilder.Build(await comments, await votes, bucketMinutes);
         }
 
+        /// <summary>Returns the comments of a thread in which spect-localizer found a place, newest first.</summary>
+        /// <param name="threadId">Disqus thread ID.</param>
+        /// <returns>200 with the comments and their <c>geo</c>; empty when none has a place.</returns>
+        [HttpGet("{threadId}/places")]
+        public async Task<IEnumerable<Comment>> GetThreadPlaces([FromRoute] string threadId,
+            CancellationToken cancellationToken)
+        {
+            return await _mongoDao.GetThreadLocatedCommentsAsync(threadId, cancellationToken);
+        }
+
         /// <summary>Returns time-series comment counts for a thread, suitable for charting activity over time.</summary>
         /// <param name="threadId">Disqus thread ID.</param>
         /// <param name="hours">When positive, restricts the series to the last N hours; 0 returns all data (default 0).</param>

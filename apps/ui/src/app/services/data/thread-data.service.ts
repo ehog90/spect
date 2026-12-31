@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { ChronologyView } from '@app/types/comment.type';
+import { ChronologyView, Comment } from '@app/types/comment.type';
 import { Thread, ThreadStatPoint, ThreadUserActivity } from '@app/types/thread.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
@@ -67,6 +67,11 @@ export class ThreadDataService {
 
    public getThread(threadId: string): Observable<Thread> {
       return this.http.get<Thread>(`/api/threads/${encodeURIComponent(threadId)}`);
+   }
+
+   /** The comments of the thread in which the localizer found a place, newest first. */
+   public getThreadPlaces(threadId: string): Observable<Comment[]> {
+      return this.http.get<Comment[]>(`/api/threads/${encodeURIComponent(threadId)}/places`);
    }
 
    public getThreadUserActivity(threadId: string, bucketMinutes = 10): Observable<ThreadUserActivity> {

@@ -108,6 +108,38 @@ namespace SpectBackend.Entities.Mongo
     }
 
 
+    /// <summary>The <c>geo</c> field spect-localizer stores on a comment.</summary>
+    [BsonIgnoreExtraElements]
+    public class CommentGeo
+    {
+        [BsonElement("at")] public DateTime? At { get; set; }
+
+        [BsonElement("places")] public List<CommentPlace> Places { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class CommentPlace
+    {
+        [BsonElement("label")] public string Label { get; set; }
+
+        [BsonElement("zoom")] public double? Zoom { get; set; }
+
+        [BsonElement("approximate")] public bool Approximate { get; set; }
+
+        /// <summary>Null when the geocoder did not find the place.</summary>
+        [BsonElement("geocoded")] public GeocodedPlace Geocoded { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class GeocodedPlace
+    {
+        [BsonElement("lat")] public double Lat { get; set; }
+
+        [BsonElement("lon")] public double Lon { get; set; }
+
+        [BsonElement("address")] public string Address { get; set; }
+    }
+
     [BsonIgnoreExtraElements]
     public class Comment
     {
@@ -128,6 +160,9 @@ namespace SpectBackend.Entities.Mongo
 
         [BsonElement("images")] public IEnumerable<MediaWithComments> Images { get; set; }
         [BsonElement("votes")] public VoteData VotesData { get; set; }
+
+        /// <summary>The places spect-localizer found in the text; null when it has not analysed the comment.</summary>
+        [BsonElement("geo")] [BsonIgnoreIfNull] public CommentGeo Geo { get; set; }
 
         public string ToRawString(int index = 0)
         {

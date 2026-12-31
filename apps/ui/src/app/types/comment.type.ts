@@ -11,6 +11,25 @@ export type Comment = {
    votesData: VoteData;
    /** Disqus id of the comment this one replies to. Sent with live comments; `null` or absent for root comments. */
    parentCommentId?: string | null;
+   /** The places spect-localizer found in the text; null or absent until it has analysed the comment. */
+   geo?: CommentGeo | null;
+};
+
+/** The `geo` field of a comment: the places named in it, empty when it names none. */
+export type CommentGeo = {
+   at: string | null;
+   places: CommentPlace[];
+};
+
+export type CommentPlace = {
+   /** Name of the place as written in the comment. */
+   label: string;
+   /** Suggested zoom (3 country … 18 street). */
+   zoom: number | null;
+   /** The place only approximates a vague area or direction. */
+   approximate: boolean;
+   /** Where the geocoder put it; null when it did not find the place. */
+   geocoded: { lat: number; lon: number; address: string | null } | null;
 };
 
 export type CommentThread = {

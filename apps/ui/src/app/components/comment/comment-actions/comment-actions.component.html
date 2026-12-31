@@ -13,6 +13,20 @@
          (votesToggled)="votesToggled.emit()"
       >
          <div class="actions-group">
+            @if (hasPlaces()) {
+               <button
+                  type="button"
+                  class="places-button"
+                  [attr.aria-label]="'Helyek térképen (' + placeCount() + ')'"
+                  title="Helyek térképen"
+                  (click)="openPlaces()"
+               >
+                  <fa-icon [icon]="['fas', 'map-location-dot']" />
+                  @if (placeCount() > 1) {
+                     <span class="places-count">{{ placeCount() }}</span>
+                  }
+               </button>
+            }
             <ng-content />
             @if (hasMenu()) {
                <regor-action-menu [sections]="menuSections()" [visualData]="visualData()" [compact]="compact()">
