@@ -44,7 +44,7 @@
     "@nestjs/schedule": "^12.0.2",
     "kafkajs": "^2.2.4",
     "mongoose": "catalog:",
-    "redis": "^4.7.1",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
