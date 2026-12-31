@@ -32,7 +32,7 @@
     }
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@ehog90/spect-db": "workspace:*",
     "@ehog90/spect-entities": "workspace:*",
     "@ehog90/spect-geo": "workspace:*",
