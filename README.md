@@ -275,5 +275,6 @@ A release that needs a manual step lists it under **Migration** in the CHANGELOG
   `KAFKA_BROKERS` or `KAFKA_BOOTSTRAP_SERVERS`, the base consumer group from `KAFKA_CONSUMER_GROUP_ID`, and
   `KAFKA_LOG_LEVEL` (`nothing`, `error`, `warn`, `info`, `debug`; `warn` by default) sets what kafkajs logs
   through the Nest logger. Nest and kafkajs are peers.
-- The entity package can still be published to GitHub Packages (`pnpm --filter @ehog90/spect-entities publish`)
-  for consumers outside this repo.
+- The workspace packages are private and keep version `1.0.0`; none is published. Their `package.json` is copied
+  into the Docker images before the install, so changing it (dependencies, scripts) reruns the install. A new
+  workspace package needs its `package.json` listed in [docker/nest.Dockerfile](docker/nest.Dockerfile).

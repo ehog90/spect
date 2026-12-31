@@ -6,11 +6,13 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN --mount=type=cache,id=npm,target=/root/.npm npm install -g pnpm@12.28.0
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY --exclude=Caddyfile apps/ui/ apps/ui/
+COPY apps/ui/package.json apps/ui/
 # Only the UI's dependencies (no `pnpm fetch` of the whole monorepo); the store is a cache mount.
+# The source is copied after the install, so a change in it keeps the install layer.
 # --trust-lockfile: see docker/nest.Dockerfile.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --trust-lockfile --filter ./apps/ui
+COPY --exclude=Caddyfile apps/ui/ apps/ui/
 RUN pnpm --filter ./apps/ui run build
 
 FROM caddy:2
