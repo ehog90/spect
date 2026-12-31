@@ -108,7 +108,7 @@ namespace SpectBackend.Entities.Mongo
     }
 
 
-    /// <summary>The <c>geo</c> field spect-localizer stores on a comment.</summary>
+    /// <summary>The <c>geo</c> field the geolocation step of spect-ai-pipeline stores on a comment.</summary>
     [BsonIgnoreExtraElements]
     public class CommentGeo
     {
@@ -161,7 +161,8 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("images")] public IEnumerable<MediaWithComments> Images { get; set; }
         [BsonElement("votes")] public VoteData VotesData { get; set; }
 
-        /// <summary>The places spect-localizer found in the text; null when it has not analysed the comment.</summary>
+        /// <summary>The places the geolocation step of spect-ai-pipeline found in the text; null when it has not
+        /// analysed the comment.</summary>
         [BsonElement("geo")] [BsonIgnoreIfNull] public CommentGeo Geo { get; set; }
 
         public string ToRawString(int index = 0)

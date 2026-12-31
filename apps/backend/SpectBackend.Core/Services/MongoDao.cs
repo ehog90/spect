@@ -739,10 +739,11 @@ namespace SpectBackend.Services
             await _watchedForums.FindOneAndUpdateAsync(filter, update);
         }
 
-        public async Task SetWatchedForumGeolocatableAsync(string disqusId, bool geolocatable)
+        public async Task SetWatchedForumAiPipelineStepAsync(string disqusId, string step, bool enabled)
         {
             var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);
-            var update = Builders<WatchedForum>.Update.Set(x => x.Geolocatable, geolocatable);
+            // The step names are checked by the caller against AiPipelineFlags.Steps.
+            var update = Builders<WatchedForum>.Update.Set($"aiPipeline.{step}", enabled);
             await _watchedForums.UpdateOneAsync(filter, update);
         }
 

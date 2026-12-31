@@ -1,10 +1,22 @@
 # Changelog
 
+## 7.0.0
+
+### Breaking changes
+
+- `WatchedForum.geolocatable` is replaced by `WatchedForum.aiPipeline` (`AiPipelineFlags`): one flag per step of
+  `spect-ai-pipeline`, for now `geolocation`. Migrate the stored forums with the command in the backend CHANGELOG
+  (2026-12-31-1).
+
+### Features
+
+- `AI_PIPELINE_STEPS` and `AiPipelineStepName`: the names of the pipeline steps.
+
 ## 6.9.0
 
 ### Features
 
-- `WatchedForum.geolocatable`: the localizer looks for places in the forum's comments.
+- `WatchedForum.geolocatable`: the localizer (now `spect-ai-pipeline`) looks for places in the forum's comments.
 - `Comment.geo`: the places found in the comment and what the geocoder answered for them, with the new
   `CommentGeoEntity`, `CommentPlaceEntity` and `GeocodedPlaceEntity` classes.
 

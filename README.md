@@ -33,7 +33,7 @@ shows the UI's commits, and `git blame` works across the move.
 │   ├── comment-stream/     NestJS: Kafka → Socket.IO for the UI
 │   ├── mcp/                NestJS (@nestjs/mcp): MCP server over the comment archive
 │   ├── chat/               NestJS: Claude chat with the MCP tools, streamed to the UI
-│   ├── localizer/          NestJS: places named in the comments, found with Claude and geocoded
+│   ├── ai-pipeline/        NestJS: Claude-based steps on the comments (geolocation: places, geocoded)
 │   ├── mock-server/        in-memory API and live socket for UI development (not deployed)
 │   └── ui/                 Angular PWA, served by Caddy
 ├── packages/
@@ -66,7 +66,7 @@ shows the UI's commits, and `git blame` works across the move.
 | `apps/comment-stream` | `spect-comment-stream` | `spect-comment-stream` | – |
 | `apps/mcp` | `spect-mcp` | `spect-mcp` (×2) | 5030–5031 (`/mcp`) |
 | `apps/chat` | `spect-chat` | `spect-chat` (×2) | 5040–5041 |
-| `apps/localizer` | `spect-localizer` | `spect-localizer` | – |
+| `apps/ai-pipeline` | `spect-ai-pipeline` | `spect-ai-pipeline` | – |
 | `apps/ui` | `spect-ui` | `spect-ui` | 5003 |
 | `apps/mock-server` | `spect-mock-server` | – | 4300 (development only) |
 | `packages/entities` | `@ehog90/spect-entities` | (library) | – |
@@ -96,7 +96,7 @@ Who talks to whom, as wired in `compose.yaml`:
 | spect-container-monitor | ✓ | ✓ | – | Docker socket proxy |
 | spect-mcp | ✓ | ✓ | – | user-worker, comment-broker, geocoders |
 | spect-chat | – | ✓ | – | spect-mcp, spect-api, Claude API |
-| spect-localizer | ✓ | ✓ | – | geocoders, Claude API |
+| spect-ai-pipeline | ✓ | ✓ | – | geocoders, Claude API |
 | spect-ui (Caddy) | – | – | – | reverse proxy to the services on `spect-ui` |
 
 Docker networks: `spect-db` (MongoDB, Redis), `spect-broker` (Redpanda), `spect-ui` (what the UI's Caddy
@@ -199,7 +199,7 @@ Docker Compose and `scripts/deploy.sh` both read it.
 
 | Variable | Used by |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | `spect-chat`, `spect-localizer` |
+| `ANTHROPIC_API_KEY` | `spect-chat`, `spect-ai-pipeline` |
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | `spect-chat` through the Bifrost gateway (see the comments in `compose.yaml`) |
 | `REGOR_DISQUS_API_KEY`, `REGOR_DISQUS_API_SECRET`, `REGOR_DISQUS_ACCESS_TOKEN` | `spect-user-worker`: blocking and unblocking users on Disqus |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | deployment notifications |
@@ -232,6 +232,9 @@ What it does:
 
 The server only needs git and Docker; Node, .NET and Go are only used inside the images.
 
+A release that needs a manual step lists it under **Migration** in the CHANGELOG of the app; for example
+`spect-localizer` → `spect-ai-pipeline` in [apps/backend/CHANGELOG.MD](apps/backend/CHANGELOG.MD) (2026-12-31-1).
+
 ## CI
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml), on pull requests and pushes to main:
@@ -259,7 +262,7 @@ The server only needs git and Docker; Node, .NET and Go are only used inside the
   `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
   services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
   dependencies are peers, so the app's copies are used.
-- `packages/geo` (`@ehog90/spect-geo`) is the geolocation shared by `spect-mcp` and `spect-localizer`: `SpectGeoModule`
+- `packages/geo` (`@ehog90/spect-geo`) is the geolocation shared by `spect-mcp` and the geolocation step of `spect-ai-pipeline`: `SpectGeoModule`
   provides the `GEOCODER` (Nominatim and Photon, in the order of `GEOCODERS`), and `cleanCommentText` strips from a
   comment what cannot name a place. A new geocoder is added there, to `GEOCODER_FACTORIES`.
 - `packages/kafka` (`@ehog90/spect-kafka`) is the Kafka client of every NestJS service. The root module imports

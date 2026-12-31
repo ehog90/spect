@@ -16,6 +16,7 @@ import { UserStatusService } from '@services/user-status.service';
 import type { Comment } from '@app/types/comment.type';
 import type { MapMarker } from '@app/types/chat.type';
 import type { User } from '@app/types/user.type';
+import { splitAddress } from '@helpers/comment-places.helper';
 
 const DEFAULT_ZOOM = 12;
 /** Characters of the comment shown in a marker's popup. */
@@ -151,10 +152,11 @@ type MapAuthor = { name: string; avatar: string | null };
          .pm-card {
             display: flex;
             flex-direction: column;
-            gap: 0.2rem;
+            gap: 0.3rem;
             min-width: 11rem;
-            max-width: 17rem;
-            padding: 0.7rem 2rem 0.75rem 0.9rem;
+            max-width: min(18rem, 72vw);
+            padding: 0.75rem 2rem 0.8rem 0.9rem;
+            line-height: 1.4;
          }
 
          .pm-title {
@@ -165,9 +167,19 @@ type MapAuthor = { name: string; avatar: string | null };
          }
 
          .pm-address {
-            font-size: 0.78rem;
-            line-height: 1.35;
-            opacity: 0.75;
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+         }
+
+         .pm-address-main {
+            font-weight: 600;
+         }
+
+         .pm-address-rest {
+            color: color-mix(in srgb, currentColor 75%, transparent);
          }
 
          .pm-author {
@@ -267,6 +279,8 @@ export class PlacesMapComponent {
    public readonly commentLinks = input(false);
    public readonly label = input('Térkép');
    public readonly commentOpened = output<string>();
+   /** A marker was clicked (its popup opens too). */
+   public readonly markerSelected = output<MapMarker>();
 
    private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
    private readonly userStatus = inject(UserStatusService);
@@ -322,6 +336,7 @@ export class PlacesMapComponent {
                .addTo(map)
                .bindPopup(this.popup(m)),
          );
+         pins.forEach((pin, i) => pin.on('click', () => this.markerSelected.emit(markers[i])));
          this.pinned = markers.map((marker, i) => ({ marker, pin: pins[i] }));
          this.resolveAuthors(L, markers, pins, run);
          if (markers.length === 1) map.setView(points[0], markers[0].zoom ?? DEFAULT_ZOOM);
@@ -342,6 +357,14 @@ export class PlacesMapComponent {
       } catch (err) {
          console.error('Cannot load the map', err);
       }
+   }
+
+   /** Centres the map on a marker and opens its popup. */
+   public focus(marker: MapMarker): void {
+      const entry = this.pinned.find((p) => p.marker === marker);
+      if (!this.map || !entry) return;
+      this.map.setView(entry.pin.getLatLng(), Math.max(this.map.getZoom(), marker.zoom ?? DEFAULT_ZOOM));
+      entry.pin.openPopup();
    }
 
    private stopLookups(): void {
@@ -393,7 +416,12 @@ export class PlacesMapComponent {
       const who = author
          ? `<div class="pm-author">${picture ? `<img src="${picture}" alt="" onerror="this.remove()">` : ''}<span>${escapeHtml(author.name)}</span></div>`
          : '';
-      const address = marker.address ? `<div class="pm-address">${escapeHtml(marker.address)}</div>` : '';
+      const parts = splitAddress(marker.address);
+      const address = parts
+         ? `<div class="pm-address"><span class="pm-address-main">${escapeHtml(parts.main)}</span>` +
+           (parts.rest ? `<span class="pm-address-rest">${escapeHtml(parts.rest)}</span>` : '') +
+           '</div>'
+         : '';
       const link =
          marker.commentId && this.commentLinks()
             ? `<button type="button" class="pm-comment" data-comment-id="${escapeHtml(marker.commentId)}">Komment megnyitása</button>`

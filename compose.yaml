@@ -578,13 +578,14 @@ services:
         driver: "json-file"
         options:
           max-size: "5m"
-  # Finds the places in the comments of the geolocatable forums. No host port: only the health check uses HTTP.
-  spect-localizer:
+  # Runs the Claude-based steps (for now geolocation) on the comments of the forums that have them switched on. No
+  # host port: only the health check uses HTTP.
+  spect-ai-pipeline:
     build:
         context: .
         dockerfile: docker/nest.Dockerfile
         args:
-          APP: localizer
+          APP: ai-pipeline
     deploy:
       resources:
         limits:
@@ -593,8 +594,8 @@ services:
         - spect-db
         - spect-broker
     volumes:
-        # Edit the prompt and restart the container to apply it, no rebuild needed.
-        - ./apps/localizer/system-prompt.md:/app/system-prompt.md:ro
+        # One prompt per step (<step>.md). Edit one and restart the container to apply it, no rebuild needed.
+        - ./apps/ai-pipeline/prompts:/app/prompts:ro
     restart: unless-stopped
     depends_on:
         spect-mongo:
@@ -606,23 +607,26 @@ services:
         - MONGO_HOST=spect-mongo
         - MONGO_PORT=27017
         - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
-        - KAFKA_CONSUMER_GROUP_ID=${LOCALIZER_GROUP_ID:-spect-localizer}
-        # true: comments are collected and sent through Claude's Message Batches API: half the price, but the places
+        - KAFKA_CONSUMER_GROUP_ID=${AI_PIPELINE_GROUP_ID:-spect-ai-pipeline}
+        # true: comments are collected and sent through Claude's Message Batches API: half the price, but the results
         # arrive later (usually within an hour, at most a day). false: every comment is analysed at once.
-        - LOCALIZER_BATCH_PROCESSING=${LOCALIZER_BATCH_PROCESSING:-false}
+        - AI_PIPELINE_BATCH_PROCESSING=${AI_PIPELINE_BATCH_PROCESSING:-false}
         # When the collected comments are sent as one batch.
-        - LOCALIZER_BATCH_CRON=${LOCALIZER_BATCH_CRON:-*/15 * * * *}
+        - AI_PIPELINE_BATCH_CRON=${AI_PIPELINE_BATCH_CRON:-*/15 * * * *}
         # Geocoders in order of precedence, the same as in spect-mcp.
         - GEOCODERS=${GEOCODERS:-nominatim}
         - PHOTON_URL=${PHOTON_URL:-https://photon.komoot.io}
         - NOMINATIM_URL=${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
         # Claude API directly. For the Bifrost gateway set the same variables as in spect-chat.
         - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-        - LOCALIZER_MODEL=${LOCALIZER_MODEL:-claude-haiku-5-5}
-        - LOCALIZER_EFFORT=${LOCALIZER_EFFORT:-low}
-        # Output token limit per comment, thinking included.
-        - LOCALIZER_MAX_TOKENS=${LOCALIZER_MAX_TOKENS:-4000}
-        - LOCALIZER_SYSTEM_PROMPT_FILE=/app/system-prompt.md
+        # Defaults of every step; AI_PIPELINE_<STEP>_MODEL (…_EFFORT, …_MAX_TOKENS) overrides one, for example
+        # AI_PIPELINE_GEOLOCATION_MODEL.
+        - AI_PIPELINE_MODEL=${AI_PIPELINE_MODEL:-claude-haiku-5-5}
+        - AI_PIPELINE_EFFORT=${AI_PIPELINE_EFFORT:-low}
+        # Output token limit per comment and step, thinking included.
+        - AI_PIPELINE_MAX_TOKENS=${AI_PIPELINE_MAX_TOKENS:-4000}
+        - AI_PIPELINE_GEOLOCATION_MODEL=${AI_PIPELINE_GEOLOCATION_MODEL:-}
+        - AI_PIPELINE_PROMPTS_DIR=/app/prompts
     healthcheck:
         test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5050/health/ready"]
         interval: 30s

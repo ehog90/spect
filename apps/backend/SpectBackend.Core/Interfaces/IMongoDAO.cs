@@ -117,7 +117,9 @@ namespace SpectBackend.Interfaces
         Task DeleteWatchedForumAsync(string disqusId);
         Task ActivateWatchedForumAsync(string disqusId);
         Task DeactivateWatchedForumAsync(string disqusId);
-        Task SetWatchedForumGeolocatableAsync(string disqusId, bool geolocatable);
+        /// <summary>Sets <c>aiPipeline.{step}</c> of the forum; <paramref name="step"/> must be in
+        /// <see cref="AiPipelineFlags.Steps"/>.</summary>
+        Task SetWatchedForumAiPipelineStepAsync(string disqusId, string step, bool enabled);
         Task<List<SavedSearch>> GetSavedSearchesAsync(int limit, CancellationToken cancellationToken = default);
         Task<long> CountSavedSearchesAsync(CancellationToken cancellationToken = default);
         Task<SavedSearch> GetSavedSearchByQueryHashAsync(string queryHash, CancellationToken cancellationToken = default);

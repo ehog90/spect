@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { WatchedForum } from '@app/types/forum.type';
+import { AiPipelineStep, WatchedForum } from '@app/types/forum.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -33,10 +33,11 @@ export class WatchedForumDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public setGeolocatable(forumId: string, geolocatable: boolean): Observable<any> {
+   /** Switches a spect-ai-pipeline step on or off for the forum's new comments. */
+   public setAiPipelineStep(forumId: string, step: AiPipelineStep, enabled: boolean): Observable<any> {
       this.essentialDataService.invalidateEssentialData();
-      const url = `/api/watched-forums/${forumId}/geolocation`;
-      return (geolocatable ? this.http.put<any>(url, {}) : this.http.delete<any>(url)).pipe(
+      const url = `/api/watched-forums/${forumId}/ai-pipeline/${step}`;
+      return (enabled ? this.http.put<any>(url, {}) : this.http.delete<any>(url)).pipe(
          defaultHttpErrorHandlingToastr(this.toastr),
       );
    }

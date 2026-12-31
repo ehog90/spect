@@ -69,18 +69,35 @@ namespace SpectBackend.Controllers
             await _mongoDao.DeactivateWatchedForumAsync(disqusId);
         }
 
-        /// <summary>Turns on geolocation: the localizer looks for places in the forum's new comments.</summary>
-        [HttpPut("{disqusId}/geolocation")]
-        public async Task EnableGeolocation([FromRoute] string disqusId)
+        /// <summary>Switches on a spect-ai-pipeline step for the forum's new comments, for example <c>geolocation</c>.</summary>
+        /// <returns>200; 400 for an unknown step.</returns>
+        [HttpPut("{disqusId}/ai-pipeline/{step}")]
+        public async Task<IActionResult> EnableAiPipelineStep([FromRoute] string disqusId, [FromRoute] string step)
         {
-            await _mongoDao.SetWatchedForumGeolocatableAsync(disqusId, true);
+            if (!AiPipelineFlags.Steps.Contains(step))
+            {
+                return new BadRequestObjectResult(UnknownStepError(step));
+            }
+
+            await _mongoDao.SetWatchedForumAiPipelineStepAsync(disqusId, step, true);
+            return new OkResult();
         }
 
-        /// <summary>Turns off geolocation. The places already found are kept.</summary>
-        [HttpDelete("{disqusId}/geolocation")]
-        public async Task DisableGeolocation([FromRoute] string disqusId)
+        /// <summary>Switches off a spect-ai-pipeline step. What it stored on the comments is kept.</summary>
+        /// <returns>200; 400 for an unknown step.</returns>
+        [HttpDelete("{disqusId}/ai-pipeline/{step}")]
+        public async Task<IActionResult> DisableAiPipelineStep([FromRoute] string disqusId, [FromRoute] string step)
         {
-            await _mongoDao.SetWatchedForumGeolocatableAsync(disqusId, false);
+            if (!AiPipelineFlags.Steps.Contains(step))
+            {
+                return new BadRequestObjectResult(UnknownStepError(step));
+            }
+
+            await _mongoDao.SetWatchedForumAiPipelineStepAsync(disqusId, step, false);
+            return new OkResult();
         }
+
+        private static string UnknownStepError(string step) =>
+            $"Unknown AI pipeline step '{step}'; known: {string.Join(", ", AiPipelineFlags.Steps)}.";
     }
 }

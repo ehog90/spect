@@ -47,3 +47,17 @@ export function downloadKml(markers: MapMarker[], name: string, fileName: string
    link.click();
    URL.revokeObjectURL(url);
 }
+
+/**
+ * A geocoder address ("Bakács tér, Ferencváros, IX. kerület, Budapest, 1092, Magyarország") split for display: the
+ * first part and the rest, without postcodes and without the country when it is Hungary. Null without an address.
+ */
+export function splitAddress(address: string | null): { main: string; rest: string } | null {
+   const parts = (address ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part && !/^\d{4,6}$/.test(part));
+   if (parts.length > 1 && parts.at(-1) === 'Magyarország') parts.pop();
+   if (parts.length === 0) return null;
+   return { main: parts[0], rest: parts.slice(1).join(', ') };
+}

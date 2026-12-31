@@ -179,7 +179,7 @@ export class CommentPlaceEntity {
   geocoded: GeocodedPlaceEntity | null;
 }
 
-/** The result of the localizer. Also set when the comment names no place, so it is not analysed again. */
+/** The result of the geolocation step of spect-ai-pipeline. Also set when the comment names no place, so it is not analysed again. */
 @Schema({ _id: false })
 export class CommentGeoEntity {
   /** When the comment was analysed. */
@@ -217,7 +217,7 @@ export class Comment {
   @Prop({ type: CommentVotesEntity })
   votes?: CommentVotesEntity;
 
-  /** Only on the comments the localizer analysed. */
+  /** Only on the comments the geolocation step of spect-ai-pipeline analysed. */
   @Prop({ type: CommentGeoEntity })
   geo?: CommentGeoEntity;
 }

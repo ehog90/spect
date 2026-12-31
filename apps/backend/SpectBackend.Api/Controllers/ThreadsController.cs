@@ -164,7 +164,7 @@ namespace SpectBackend.Controllers
             return ThreadUserActivityBuilder.Build(await comments, await votes, bucketMinutes);
         }
 
-        /// <summary>Returns the comments of a thread in which spect-localizer found a place, newest first.</summary>
+        /// <summary>Returns the comments of a thread in which the geolocation step of spect-ai-pipeline found a place, newest first.</summary>
         /// <param name="threadId">Disqus thread ID.</param>
         /// <returns>200 with the comments and their <c>geo</c>; empty when none has a place.</returns>
         [HttpGet("{threadId}/places")]

@@ -55,7 +55,7 @@ export class CommentActionsComponent extends WithUserStatus {
    public hasUpvotes = computed(() => this.upvotes() > 0);
    public hasDownvotes = computed(() => this.downvotes() > 0);
    public hasMenu = computed(() => !this.blocking());
-   /** The comment names a place the localizer found on the map. */
+   /** The comment names a place the geolocation step of the AI pipeline found on the map. */
    public hasPlaces = computed(() => !this.blocking() && hasCommentPlaces(this.comment()));
    public placeCount = computed(() => this.comment().geo?.places.filter((p) => p.geocoded).length ?? 0);
 

@@ -54,7 +54,7 @@ export class CommentRepositoryService {
       .exec();
   }
 
-  /** True when the comment is saved but was not analysed by the localizer yet. */
+  /** True when the comment is saved but was not analysed by the geolocation step of spect-ai-pipeline yet. */
   async isWithoutGeo(commentId: string): Promise<boolean> {
     const found = await this.comments
       .exists({ 'comment.disqusId': commentId, geo: { $exists: false } })
@@ -66,7 +66,7 @@ export class CommentRepositoryService {
   async setCommentGeo(commentId: string, geo: CommentGeoEntity): Promise<void> {
     const filter = { 'comment.disqusId': commentId };
     const update = { $set: { geo } };
-    // The regoring first: the localizer takes a comment with `geo` as done, so a failure in between is retried.
+    // The regoring first: the geolocation step takes a comment with `geo` as done, so a failure in between is retried.
     await this.regorings.updateOne(filter, update).exec();
     await this.comments.updateOne(filter, update).exec();
   }

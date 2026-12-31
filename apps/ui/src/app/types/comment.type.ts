@@ -11,7 +11,7 @@ export type Comment = {
    votesData: VoteData;
    /** Disqus id of the comment this one replies to. Sent with live comments; `null` or absent for root comments. */
    parentCommentId?: string | null;
-   /** The places spect-localizer found in the text; null or absent until it has analysed the comment. */
+   /** The places the geolocation step of spect-ai-pipeline found in the text; null or absent until it has analysed the comment. */
    geo?: CommentGeo | null;
 };
 

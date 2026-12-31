@@ -6,12 +6,9 @@ import { PlacesMapComponent } from '@components/common/places-map/places-map.com
 import { commentMarkers, downloadKml } from '@helpers/comment-places.helper';
 import { ThreadDataService } from '@services/data/thread-data.service';
 
-/** Comments listed under the map before "még N". */
-const COMMENTS_PREVIEW = 3;
-
 /**
- * The places named in the thread's comments on one map, with those comments below it. Hidden while the thread has
- * none (its forum is not geolocatable, or nobody named a place).
+ * The places named in the thread's comments on one map. A comment is shown below the map only once one of its places
+ * is clicked. Hidden while the thread has none (its forum has no geolocation, or nobody named a place).
  */
 @Component({
    selector: 'regor-thread-places',
@@ -27,20 +24,20 @@ const COMMENTS_PREVIEW = 3;
                [comments]="comments()"
                [commentLinks]="true"
                label="A thread helyei"
+               (markerSelected)="select($event.commentId)"
                (commentOpened)="showComment($event)"
             />
-            <ul class="tp-comments" role="list" aria-label="Kommentek helyekkel">
-               @for (comment of visibleComments(); track comment.commentBody.disqusId) {
-                  <li [id]="elementId(comment.commentBody.disqusId)">
-                     <regor-compact-comment [comment]="comment" />
-                  </li>
-               }
-            </ul>
-            <div class="tp-footer">
-               @if (hiddenComments() > 0) {
-                  <button type="button" class="tp-more" (click)="showAll.set(true)">
-                     még {{ hiddenComments() }} komment
+            @if (selected(); as comment) {
+               <div class="tp-selected" [id]="elementId" aria-live="polite">
+                  <regor-compact-comment [comment]="comment" />
+                  <button type="button" class="tp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
+                     <fa-icon [icon]="['fas', 'xmark']" />
                   </button>
+               </div>
+            }
+            <div class="tp-footer">
+               @if (!selected()) {
+                  <span class="tp-hint">Kattints egy helyre a kommentje megnyitásához.</span>
                }
                <button
                   type="button"
@@ -90,13 +87,41 @@ const COMMENTS_PREVIEW = 3;
          font-variant-numeric: tabular-nums;
       }
 
-      .tp-comments {
-         display: flex;
-         flex-direction: column;
-         gap: 0.6rem;
-         margin: 0.8rem 0 0;
-         padding: 0;
-         list-style: none;
+      .tp-selected {
+         position: relative;
+         margin-top: 0.8rem;
+         animation: tp-in 0.2s ease-out;
+      }
+
+      .tp-close {
+         position: absolute;
+         top: -0.55rem;
+         right: -0.4rem;
+         display: grid;
+         place-items: center;
+         width: 1.8rem;
+         height: 1.8rem;
+         border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+         border-radius: 50%;
+         background: var(--bs-body-bg);
+         color: inherit;
+         cursor: pointer;
+
+         &:hover {
+            color: var(--bs-primary);
+         }
+      }
+
+      .tp-hint {
+         font-size: 0.8rem;
+         opacity: 0.7;
+      }
+
+      @keyframes tp-in {
+         from {
+            opacity: 0;
+            transform: translateY(-0.3rem);
+         }
       }
 
       .tp-footer {
@@ -106,16 +131,6 @@ const COMMENTS_PREVIEW = 3;
          justify-content: space-between;
          gap: 0.5rem;
          margin-top: 0.6rem;
-      }
-
-      .tp-more {
-         padding: 0;
-         border: 0;
-         background: none;
-         color: var(--bs-primary);
-         font-size: 0.8rem;
-         font-weight: 700;
-         cursor: pointer;
       }
 
       .tp-export {
@@ -153,33 +168,35 @@ export class ThreadPlacesComponent {
       equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
    });
 
-   protected readonly showAll = signal(false);
-   protected readonly visibleComments = computed(() =>
-      this.showAll() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
+   /** The comment of the clicked place; null until a place is clicked. */
+   protected readonly selectedId = signal<string | null>(null);
+   protected readonly selected = computed(
+      () => this.comments().find((c) => c.commentBody.disqusId === this.selectedId()) ?? null,
    );
-   protected readonly hiddenComments = computed(() => this.comments().length - this.visibleComments().length);
+   protected readonly elementId = 'thread-places-selected';
 
    constructor() {
       effect(() => {
          this.threadId();
-         this.showAll.set(false);
+         this.selectedId.set(null);
       });
    }
 
-   /** Loads the places again: the localizer adds them a while after the comments arrive. */
+   /** Loads the places again: the AI pipeline adds them a while after the comments arrive. */
    public reload(): void {
       this.placesResource.reload();
    }
 
-   protected elementId(commentId: string): string {
-      return `thread-places-comment-${commentId}`;
+   protected select(commentId: string | null): void {
+      if (commentId) this.selectedId.set(commentId);
    }
 
+   /** "Komment megnyitása" in a popup: shows the comment and scrolls to it. */
    protected showComment(commentId: string): void {
-      this.showAll.set(true);
-      // The folded-away cards are drawn on the next change detection.
+      this.selectedId.set(commentId);
+      // The card is drawn on the next change detection.
       setTimeout(() =>
-         document.getElementById(this.elementId(commentId))?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+         document.getElementById(this.elementId)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
       );
    }
 

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import type { MapMarker } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
-import { commentMarkers, downloadKml } from '@helpers/comment-places.helper';
+import { commentMarkers, downloadKml, splitAddress } from '@helpers/comment-places.helper';
 import { PlacesMapComponent } from './places-map.component';
 
 /** The places named in one comment: a map and the list of the places, opened from the comment's footer. */
@@ -9,17 +10,33 @@ import { PlacesMapComponent } from './places-map.component';
    selector: 'regor-comment-places-dialog',
    template: `
       <regor-places-map [markers]="markers()" [comments]="[comment()]" label="A komment helyei" />
-      <ul class="cpd-places" role="list">
-         @for (place of markers(); track $index) {
+      <ul class="cpd-places" role="list" aria-label="Helyek">
+         @for (place of places(); track $index) {
             <li>
-               <fa-icon [icon]="['fas', 'location-dot']" />
-               <span class="cpd-label">{{ place.label }}</span>
-               @if (place.approximate) {
-                  <span class="cpd-approx">hozzávetőleges</span>
-               }
-               @if (place.address) {
-                  <span class="cpd-address">{{ place.address }}</span>
-               }
+               <button
+                  type="button"
+                  class="cpd-place"
+                  [class.cpd-place--approx]="place.marker.approximate"
+                  (click)="map()?.focus(place.marker)"
+               >
+                  <fa-icon class="cpd-pin" [icon]="['fas', 'location-dot']" />
+                  <span class="cpd-text">
+                     <span class="cpd-label">
+                        {{ place.marker.label }}
+                        @if (place.marker.approximate) {
+                           <span class="cpd-approx">hozzávetőleges</span>
+                        }
+                     </span>
+                     @if (place.address; as address) {
+                        <span class="cpd-address">
+                           <span class="cpd-address-main">{{ address.main }}</span>
+                           @if (address.rest) {
+                              <span class="cpd-address-rest">{{ address.rest }}</span>
+                           }
+                        </span>
+                     }
+                  </span>
+               </button>
             </li>
          }
       </ul>
@@ -31,43 +48,101 @@ import { PlacesMapComponent } from './places-map.component';
       :host {
          display: block;
          --places-map-height: clamp(16rem, 55vh, 32rem);
+
+         @media (max-width: 575.98px) {
+            --places-map-height: clamp(13rem, 42vh, 20rem);
+         }
       }
 
       .cpd-places {
-         display: flex;
-         flex-direction: column;
-         gap: 0.3rem;
+         display: grid;
+         grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+         gap: 0.5rem;
          margin: 0.8rem 0 0;
          padding: 0;
          list-style: none;
-         font-size: 0.85rem;
+      }
 
-         li {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 0.25rem 0.5rem;
+      .cpd-place {
+         display: flex;
+         align-items: flex-start;
+         gap: 0.6rem;
+         width: 100%;
+         height: 100%;
+         padding: 0.6rem 0.75rem;
+         border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
+         border-radius: 0.8rem;
+         background: color-mix(in srgb, var(--bs-primary) 6%, transparent);
+         color: inherit;
+         font: inherit;
+         text-align: left;
+         cursor: pointer;
+         transition: background-color 0.15s ease, border-color 0.15s ease;
+
+         &:hover {
+            border-color: color-mix(in srgb, var(--bs-primary) 45%, transparent);
+            background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
          }
 
-         fa-icon {
-            color: var(--bs-primary);
+         &:focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
          }
+      }
+
+      .cpd-pin {
+         flex: 0 0 auto;
+         margin-top: 0.15rem;
+         color: #f5a623;
+         font-size: 1rem;
+      }
+
+      .cpd-place--approx .cpd-pin {
+         opacity: 0.6;
+      }
+
+      .cpd-text {
+         display: flex;
+         flex-direction: column;
+         gap: 0.2rem;
+         min-width: 0;
       }
 
       .cpd-label {
+         display: flex;
+         flex-wrap: wrap;
+         align-items: baseline;
+         gap: 0.2rem 0.45rem;
+         font-size: 0.95rem;
          font-weight: 700;
+         line-height: 1.3;
+         overflow-wrap: anywhere;
       }
 
       .cpd-approx {
-         font-size: 0.75rem;
-         opacity: 0.7;
+         padding: 0.05rem 0.45rem;
+         border-radius: 999px;
+         background: color-mix(in srgb, currentColor 10%, transparent);
+         font-size: 0.7rem;
+         font-weight: 600;
       }
 
       .cpd-address {
-         flex-basis: 100%;
-         padding-left: 1.25rem;
-         font-size: 0.78rem;
-         opacity: 0.7;
+         display: flex;
+         flex-direction: column;
+         gap: 0.05rem;
+         font-size: 0.82rem;
+         line-height: 1.4;
+         overflow-wrap: anywhere;
+      }
+
+      .cpd-address-main {
+         color: color-mix(in srgb, currentColor 88%, transparent);
+         font-weight: 600;
+      }
+
+      .cpd-address-rest {
+         color: color-mix(in srgb, currentColor 72%, transparent);
       }
 
       .cpd-export {
@@ -90,7 +165,11 @@ import { PlacesMapComponent } from './places-map.component';
 })
 export class CommentPlacesDialogComponent {
    public readonly comment = input.required<Comment>();
+   protected readonly map = viewChild(PlacesMapComponent);
    protected readonly markers = computed(() => commentMarkers(this.comment()));
+   protected readonly places = computed(() =>
+      this.markers().map((marker: MapMarker) => ({ marker, address: splitAddress(marker.address) })),
+   );
 
    protected exportKml(): void {
       downloadKml(this.markers(), this.comment().threadBody.name || 'Komment helyei', 'komment-helyek.kml');

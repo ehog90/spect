@@ -69,7 +69,7 @@ export class ThreadDataService {
       return this.http.get<Thread>(`/api/threads/${encodeURIComponent(threadId)}`);
    }
 
-   /** The comments of the thread in which the localizer found a place, newest first. */
+   /** The comments of the thread in which the AI pipeline found a place, newest first. */
    public getThreadPlaces(threadId: string): Observable<Comment[]> {
       return this.http.get<Comment[]>(`/api/threads/${encodeURIComponent(threadId)}/places`);
    }

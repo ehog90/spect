@@ -3,13 +3,38 @@
 ## 2026-12-31-1
 
 ### Added
-- Comments carry the `geo` field written by `spect-localizer` (the places named in the text, with their coordinates) in every comment response.
+- Comments carry the `geo` field written by the geolocation step of `spect-ai-pipeline` (the places named in the text, with their coordinates) in every comment response.
 - `GET /api/threads/{threadId}/places` returns the comments of a thread with at least one geocoded place, newest first.
+
+### Changed
+- `spect-localizer` is now `spect-ai-pipeline`, which runs several Claude-based steps on the comments; geolocation is the first. Each step is switched on per forum: the watched forum's `geolocatable` flag is replaced by `aiPipeline` (`{ "geolocation": true }`).
+- `PUT` and `DELETE /api/watched-forums/{disqusId}/ai-pipeline/{step}` switch a step on and off (`400` for an unknown step). They replace `PUT`/`DELETE /api/watched-forums/{disqusId}/geolocation`.
+
+### Migration
+- The `geolocatable` flag is not migrated automatically: without the migration every forum has geolocation off. Run it in this order:
+  1. With `LOCALIZER_BATCH_PROCESSING=true` only: the open Claude batches of `spect-localizer` (topic `localizer_batches`) are not taken over. Before deploying, wait for the log line `📬 Batch … is stored` of the last one, or accept that their comments stay without `geo`.
+  2. Deploy (`scripts/deploy.sh`). It starts `spect-ai-pipeline`, whose new consumer group `spect-ai-pipeline` starts at the end of the `comments` topic. The old `spect-localizer` container is no longer in `compose.yaml` and keeps running as an orphan; it stops analysing once the command below has removed `geolocatable` (within its 10-minute forum refresh).
+  3. Run the command below right after the deploy. It can be run again safely.
+  4. `docker compose restart spect-ai-pipeline`, so it reads the switched on forums at once instead of within 10 minutes.
+  5. Remove the old container and its Kafka state: `docker compose up -d --remove-orphans`, `docker compose exec spect-redpanda rpk group delete spect-localizer` and `docker compose exec spect-redpanda rpk topic delete localizer_batches`.
+- The command (the image is `mongo:4.4.6`, which has the `mongo` shell and no `mongosh`):
+  ```sh
+  docker compose exec spect-mongo mongo disqus-finder-dotnet --quiet --eval '
+    const forums = db.getCollection("watched-forums");
+    printjson(forums.updateMany({ geolocatable: true }, { $set: { "aiPipeline.geolocation": true } }));
+    printjson(forums.updateMany({ geolocatable: { $exists: true } }, { $unset: { geolocatable: "" } }));
+  '
+  ```
+- Check it: no forum has `geolocatable` any more, and the ones that had it on have `aiPipeline.geolocation: true`.
+  ```sh
+  docker compose exec spect-mongo mongo disqus-finder-dotnet --quiet --eval '
+    db.getCollection("watched-forums").find({}, { disqusId: 1, aiPipeline: 1, geolocatable: 1 }).forEach(printjson)'
+  ```
 
 ## 2026-12-30-1
 
 ### Added
-- Watched forums have a `geolocatable` flag (default `false`): the new `spect-localizer` service looks for places in the comments of these forums. `PUT /api/watched-forums/{disqusId}/geolocation` turns it on, `DELETE` turns it off.
+- Watched forums have a `geolocatable` flag (default `false`): the new `spect-localizer` service (now `spect-ai-pipeline`) looks for places in the comments of these forums. `PUT /api/watched-forums/{disqusId}/geolocation` turns it on, `DELETE` turns it off.
 
 ## 2026-12-28-1
 

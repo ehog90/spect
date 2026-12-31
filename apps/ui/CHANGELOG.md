@@ -4,12 +4,15 @@
 
 ### Added
 
-- Comments with places found by `spect-localizer` get a map button in their footer; it opens the places on a map in a dialog, with a KML export.
-- Thread details page: **Helyek**, a map of every place named in the thread's comments, with those comments below it. Hidden when the thread has none.
+- Comments with places found by the geolocation step of `spect-ai-pipeline` get a map button in their footer; it opens the places on a map in a dialog, with a KML export.
+- Thread details page: **Helyek**, a map of every place named in the thread's comments. Clicking a place shows its comment below the map. Hidden when the thread has none.
+- Map popups and the places dialog show the address in two lines (the place, then the rest without postcode and country), readable on phones too; a place in the dialog's list centres the map on it.
 
 ### Changed
 
 - The chat's map block and the new maps share one Leaflet component (`regor-places-map`) and the KML export.
+- **Megfigyelés** page: the **Geolokálható** switch is now **Geolokáció**, one switch per step of `spect-ai-pipeline` (for now only this one). It calls `PUT`/`DELETE /api/watched-forums/{id}/ai-pipeline/{step}` and reads `aiPipeline` of the forum instead of `geolocatable`.
+- **Konténerek** page: `spect-ai-pipeline` is shown as **AI pipeline** instead of `spect-localizer`.
 
 ## 2026-12-30-1
 

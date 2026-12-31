@@ -24,8 +24,8 @@ pre-commit:
       glob: "src/**/*.ts"
       run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
       stage_fixed: true
-    localizer:
-      root: "apps/localizer/"
+    ai-pipeline:
+      root: "apps/ai-pipeline/"
       glob: "src/**/*.ts"
       run: pnpm exec oxlint --fix {staged_files} && pnpm exec prettier --write {staged_files}
       stage_fixed: true

@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { WatchedForum } from '@app/types/forum.type';
+import { AiPipelineStep, WatchedForum } from '@app/types/forum.type';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ModalWindowService } from '@services/modal-window.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -19,6 +19,11 @@ type ForumGroup = {
    icon: IconProp;
    forums: WatchedForum[];
 };
+
+/** The spect-ai-pipeline steps, each with a switch on every forum card. A new step needs only an entry here. */
+const AI_PIPELINE_STEPS: { key: AiPipelineStep; labelOn: string; labelOff: string }[] = [
+   { key: 'geolocation', labelOn: 'Geolokáció', labelOff: 'Nincs geolokáció' },
+];
 
 @Component({
    selector: 'regor-watch-settings',
@@ -67,14 +72,16 @@ type ForumGroup = {
                            labelToggleOff="Inaktív"
                            (changed)="toggleForum(forum)"
                         />
-                        <regor-toggle
-                           class="ws-toggle"
-                           [id]="'ws-geo-' + forum.disqusID"
-                           [toggleValue]="!!forum.geolocatable"
-                           labelToggleOn="Geolokálható"
-                           labelToggleOff="Nem geolokálható"
-                           (changed)="toggleGeolocation(forum)"
-                        />
+                        @for (step of aiPipelineSteps; track step.key) {
+                           <regor-toggle
+                              class="ws-toggle"
+                              [id]="'ws-ai-' + step.key + '-' + forum.disqusID"
+                              [toggleValue]="!!forum.aiPipeline?.[step.key]"
+                              [labelToggleOn]="step.labelOn"
+                              [labelToggleOff]="step.labelOff"
+                              (changed)="toggleAiPipelineStep(forum, step.key)"
+                           />
+                        }
                         <span class="ws-spacer"></span>
                         <regor-ui-button [icon]="['fas', 'edit']" (click)="editForum(forum)">
                            Szerkesztés
@@ -102,6 +109,8 @@ type ForumGroup = {
    ],
 })
 export class WatchSettingsComponent implements OnInit {
+   public readonly aiPipelineSteps = AI_PIPELINE_STEPS;
+
    private watchedForumDataService = inject(WatchedForumDataService);
    private modalWindowService = inject(ModalWindowService);
    private essentialDataService = inject(EssentialDataService);
@@ -143,8 +152,9 @@ export class WatchSettingsComponent implements OnInit {
       });
    }
 
-   public toggleGeolocation(forum: WatchedForum) {
-      this.watchedForumDataService.setGeolocatable(forum.disqusID, !forum.geolocatable).subscribe({
+   public toggleAiPipelineStep(forum: WatchedForum, step: AiPipelineStep) {
+      const enabled = !forum.aiPipeline?.[step];
+      this.watchedForumDataService.setAiPipelineStep(forum.disqusID, step, enabled).subscribe({
          next: () => this.getAllForums(),
          error: () => this.getAllForums(),
       });
