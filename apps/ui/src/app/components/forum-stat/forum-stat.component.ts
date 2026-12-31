@@ -31,25 +31,7 @@ import { ForumToggleComponent } from '../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { ToggleComponent } from '../toggle/toggle.component';
-
-const MONTH_HOURS = 24 * 30;
-// Roughly log-spaced, so short windows get finer steps. The slider runs up to one month.
-const HOUR_STEPS = [6, 9, 12, 18, 24, 36, 48, 72, 96, 120, 168, 240, 336, 504, MONTH_HOURS];
-
-function nearestHourIndex(hours: number): number {
-   return HOUR_STEPS.reduce(
-      (best, step, index) => (Math.abs(step - hours) < Math.abs(HOUR_STEPS[best] - hours) ? index : best),
-      0,
-   );
-}
-
-function formatHours(hours: number): string {
-   if (hours === MONTH_HOURS) return '1 hónap';
-   if (hours < 24) return `${hours} óra`;
-   if (hours % 168 === 0) return `${hours / 168} hét`;
-   if (hours % 24 === 0) return `${hours / 24} nap`;
-   return `${Math.floor(hours / 24)} nap ${hours % 24} óra`;
-}
+import { formatHours, HOUR_STEPS, nearestHourIndex } from '@helpers/hour-steps.helper';
 
 @Component({
    selector: 'regor-forum-stat',

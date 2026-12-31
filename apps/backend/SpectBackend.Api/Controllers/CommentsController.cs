@@ -22,6 +22,8 @@ namespace SpectBackend.Controllers
         private static readonly TimeSpan MaxRange = TimeSpan.FromDays(31);
         private const double MaxContextHours = 24;
         private const int MaxCommentsByIds = 1000;
+        private const int MaxPlacesHours = 31 * 24;
+        private const int MaxLocatedComments = 2000;
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -260,6 +262,33 @@ namespace SpectBackend.Controllers
             var context = await _mongoDao.GetCommentThreadContextAsync(commentId, window,
                 Math.Clamp(limit, 1, 1000), cancellationToken);
             return context is null ? NotFound() : new OkObjectResult(context);
+        }
+
+        /// <summary>
+        /// Returns the comments of the last <paramref name="hours"/> in which the geolocation step of
+        /// spect-ai-pipeline found a place, with their <c>geo</c>, newest first.
+        /// </summary>
+        /// <param name="forumIds">Forums to restrict the comments to; none: every forum.</param>
+        /// <param name="hours">How far back, 1 to 744 (31 days); default 24.</param>
+        /// <param name="limit">Maximum number of comments, 1 to 2000; default 1000.</param>
+        /// <returns>200 with the comments; 400 for a value out of range.</returns>
+        [HttpGet("places")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetLocatedComments(CancellationToken cancellationToken,
+            [FromQuery] HashSet<string> forumIds, [FromQuery] int hours = 24, [FromQuery] int limit = 1000)
+        {
+            if (hours is < 1 or > MaxPlacesHours)
+            {
+                return new BadRequestObjectResult($"hours must be between 1 and {MaxPlacesHours}.");
+            }
+
+            if (limit is < 1 or > MaxLocatedComments)
+            {
+                return new BadRequestObjectResult($"limit must be between 1 and {MaxLocatedComments}.");
+            }
+
+            var from = DateTime.UtcNow.AddHours(-hours);
+            return await _mongoDao.GetLocatedCommentsAsync(forumIds ?? new HashSet<string>(), from, limit,
+                cancellationToken);
         }
 
         /// <summary>Returns comments posted across all forums within the last <paramref name="lastSec"/> seconds (max 60).</summary>

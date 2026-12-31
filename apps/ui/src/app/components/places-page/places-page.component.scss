@@ -1,0 +1,114 @@
+:host {
+   display: block;
+}
+
+.pp-forums {
+   margin-bottom: 0;
+}
+
+.pp-note {
+   margin: 0.5rem 0 0;
+   font-size: 0.8rem;
+   opacity: 0.75;
+}
+
+.pp-map-section {
+   padding-bottom: 0.8rem;
+}
+
+.pp-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.4rem 0.8rem;
+   margin-bottom: 0.6rem;
+
+   .stat-section-title {
+      margin: 0;
+   }
+}
+
+.pp-status {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+}
+
+.pp-count {
+   font-size: 0.8rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.8;
+}
+
+// One big map: as tall as the screen allows below the controls.
+.pp-map-wrap {
+   position: relative;
+   --places-map-height: clamp(22rem, calc(100dvh - 14rem), 60rem);
+
+   @media (max-width: 575.98px) {
+      --places-map-height: clamp(20rem, 70dvh, 40rem);
+   }
+}
+
+.pp-empty {
+   position: absolute;
+   inset: 0;
+   z-index: 1;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.5rem;
+   pointer-events: none;
+   font-weight: 600;
+   opacity: 0.75;
+}
+
+// The clicked comment floats over the bottom of the map, so the map keeps its size.
+.pp-selected {
+   position: absolute;
+   left: 0.6rem;
+   right: 0.6rem;
+   bottom: 0.6rem;
+   z-index: 1;
+   max-width: 40rem;
+   max-height: 55%;
+   margin: 0 auto;
+   overflow-y: auto;
+   border-radius: 1rem;
+   background: var(--bs-body-bg);
+   box-shadow: 0 1rem 2rem -0.6rem rgba(0, 0, 0, 0.6);
+   animation: pp-in 0.2s ease-out;
+
+   @media (max-width: 575.98px) {
+      left: 0.35rem;
+      right: 0.35rem;
+      bottom: 0.35rem;
+      max-height: 65%;
+   }
+}
+
+.pp-close {
+   position: sticky;
+   top: 0.35rem;
+   z-index: 2;
+   float: right;
+   display: grid;
+   place-items: center;
+   width: 1.8rem;
+   height: 1.8rem;
+   margin: 0.35rem 0.35rem -2.15rem 0;
+   border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+   border-radius: 50%;
+   background: var(--bs-body-bg);
+   color: var(--bs-primary);
+   cursor: pointer;
+}
+
+@keyframes pp-in {
+   from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+   }
+}

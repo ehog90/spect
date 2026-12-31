@@ -151,11 +151,18 @@ namespace SpectBackend.Interfaces
         Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes);
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
 
-        /// <summary>A thread's comments with only their author, time, ID and parent.</summary>
         /// <summary>The comments of a thread with at least one geocoded place, newest first.</summary>
         Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
             CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// The comments posted since <paramref name="from"/> with at least one geocoded place, newest first, at most
+        /// <paramref name="limit"/>. An empty <paramref name="forumIds"/> means every forum.
+        /// </summary>
+        Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from, int limit,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>A thread's comments with only their author, time, ID and parent.</summary>
         Task<List<Comment>> GetThreadCommentActivityAsync(string threadId,
             CancellationToken cancellationToken = default);
 

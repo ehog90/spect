@@ -66,6 +66,18 @@ const allComments = (): Comment[] =>
     .flatMap((t) => t.comments)
     .sort((a, b) => b.commentBody.time.getTime() - a.commentBody.time.getTime());
 
+const hasPlace = (c: Comment) => !!c.geo?.places.some((p) => p.geocoded);
+
+/** `/api/comments/places`: the comments of the last `hours` with a geocoded place, of `forumIds` (none: all). */
+const located = (url: URL) => {
+  const from = Date.now() - (Number(url.searchParams.get('hours')) || 24) * 3_600_000;
+  const forumIds = url.searchParams.getAll('forumIds');
+  return allComments()
+    .filter((c) => c.commentBody.time.getTime() >= from && hasPlace(c))
+    .filter((c) => forumIds.length === 0 || forumIds.includes(c.forumId))
+    .slice(0, limitOf(url, 1000));
+};
+
 const regorings = (url: URL) =>
   allComments()
     .filter((c) => c.commentBody.message.raw.includes('Regor'))
@@ -111,6 +123,15 @@ const ROUTES: Route[] = [
   ],
   [
     'GET',
+    /^\/api\/threads\/(\d+)\/places$/,
+    withThread((thread) =>
+      thread.comments
+        .filter(hasPlace)
+        .sort((a, b) => b.commentBody.time.getTime() - a.commentBody.time.getTime()),
+    ),
+  ],
+  [
+    'GET',
     /^\/api\/threads\/(\d+)\/user-activity$/,
     withThread((thread, { url }) => userActivity(thread, Number(url.searchParams.get('bucketMinutes')) || 10)),
   ],
@@ -133,6 +154,7 @@ const ROUTES: Route[] = [
       return HANDLED;
     }),
   ],
+  ['GET', /^\/api\/comments\/places$/, ({ url }) => located(url)],
   ['GET', /^\/api\/comments\/last-regorings$/, ({ url }) => regorings(url)],
   ['GET', /^\/api\/comments\/last-regorings\/stream$/, ({ url, res }) => stream(res, regorings(url))],
   [

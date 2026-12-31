@@ -925,13 +925,32 @@ namespace SpectBackend.Services
             CancellationToken cancellationToken = default)
         {
             // The thread prefix of the chronology index narrows the scan; few comments of a thread have places.
-            var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) &
-                         Builders<Comment>.Filter.ElemMatch<BsonDocument>("geo.places",
-                             new BsonDocument("geocoded", new BsonDocument("$ne", BsonNull.Value)));
+            var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) & HasGeocodedPlace;
             return await _comments.Find(filter)
                 .SortByDescending(x => x.CommentBody.Time)
                 .ToListAsync(cancellationToken);
         }
+
+        public async Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from,
+            int limit, CancellationToken cancellationToken = default)
+        {
+            // The time index serves the range and the sort; the geo condition is checked on the comments in it.
+            var filter = Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from) & HasGeocodedPlace;
+            if (forumIds.Count > 0)
+            {
+                filter &= Builders<Comment>.Filter.In(x => x.ForumId, forumIds);
+            }
+
+            return await _comments.Find(filter)
+                .SortByDescending(x => x.CommentBody.Time)
+                .Limit(limit)
+                .ToListAsync(cancellationToken);
+        }
+
+        /// <summary>At least one place of the comment's <c>geo</c> was found by the geocoder.</summary>
+        private static readonly FilterDefinition<Comment> HasGeocodedPlace =
+            Builders<Comment>.Filter.ElemMatch<BsonDocument>("geo.places",
+                new BsonDocument("geocoded", new BsonDocument("$ne", BsonNull.Value)));
 
         public async Task<List<TimestampedVote>> GetThreadVotesAsync(string threadId,
             CancellationToken cancellationToken = default)

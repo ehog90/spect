@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Térkép** page (menu: Elemzés): every place the AI pipeline found in the comments of the chosen period (6 hours to 1 month, the slider of the statistics page) on one big map, filtered by forum with the forum toggles. A comment is shown, over the map, only when one of its places is clicked; the places can be downloaded as KML.
 - Comments with places found by the geolocation step of `spect-ai-pipeline` get a map button in their footer; it opens the places on a map in a dialog, with a KML export.
 - Thread details page: **Helyek**, a map of every place named in the thread's comments. Clicking a place shows its comment below the map. Hidden when the thread has none.
 - Map popups and the places dialog show the address in two lines (the place, then the rest without postcode and country), readable on phones too; a place in the dialog's list centres the map on it.

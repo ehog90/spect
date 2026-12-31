@@ -63,6 +63,11 @@ export const routes: Routes = [
             component: ForumStatComponent,
          },
          {
+            path: 'places',
+            loadComponent: () =>
+               import('@components/places-page/places-page.component').then((m) => m.PlacesPageComponent),
+         },
+         {
             path: 'comment-search',
             component: CommentSearchComponent,
          },

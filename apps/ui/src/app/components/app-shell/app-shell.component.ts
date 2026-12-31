@@ -56,6 +56,7 @@ export class AppShellComponent {
          items: [
             { icon: 'people-arrows', label: 'Interakciók', link: ['interactions'] },
             { icon: 'chart-line', label: 'Statisztikák', link: ['forum-stat', 'all'] },
+            { icon: 'map-location-dot', label: 'Térkép', link: ['places'] },
          ],
       },
       {

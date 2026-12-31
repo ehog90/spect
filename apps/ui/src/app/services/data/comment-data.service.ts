@@ -38,6 +38,16 @@ export class CommentDataService {
    }
 
    /** Up to 1000 comments by Disqus id, in the order of the ids; unknown ids are skipped. */
+   /**
+    * The comments of the last `hours` in which the AI pipeline found a place, newest first. No `forumIds`: every
+    * forum.
+    */
+   public getLocatedComments(hours: number, forumIds: string[] = []): Observable<Comment[]> {
+      return this.http
+         .get<Comment[]>('/api/comments/places', { params: { hours, forumIds } })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getCommentsByIds(commentIds: string[]): Observable<Comment[]> {
       return this.http
          .post<Comment[]>('/api/comments/by-ids', { commentIds })

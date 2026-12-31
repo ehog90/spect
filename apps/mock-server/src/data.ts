@@ -1,4 +1,4 @@
-import type { Comment, StreamingTimeWindow, Thread, User, Vote, WatchedForum } from './types.ts';
+import type { Comment, CommentGeo, StreamingTimeWindow, Thread, User, Vote, WatchedForum } from './types.ts';
 
 const MINUTE = 60_000;
 
@@ -21,8 +21,8 @@ const pick = <T>(items: readonly T[]): T => items[random(items.length)];
 const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE);
 
 export const forums: WatchedForum[] = [
-  { disqusID: 'mock-kek', name: 'Kék Hírek', visualData: { backgroundColor: '#1f4e8c', foregroundColor: '#ffffff' } },
-  { disqusID: 'mock-piros', name: 'Piros Portál', visualData: { backgroundColor: '#8c1f2b', foregroundColor: '#ffffff' } },
+  { disqusID: 'mock-kek', name: 'Kék Hírek', aiPipeline: { geolocation: true }, visualData: { backgroundColor: '#1f4e8c', foregroundColor: '#ffffff' } },
+  { disqusID: 'mock-piros', name: 'Piros Portál', aiPipeline: { geolocation: true }, visualData: { backgroundColor: '#8c1f2b', foregroundColor: '#ffffff' } },
   { disqusID: 'mock-zold', name: 'Zöld Lap', visualData: { backgroundColor: '#1f6b45', foregroundColor: '#ffffff' } },
 ];
 
@@ -67,6 +67,32 @@ const PHRASES = [
   'Tíz éve is ezt ígérték.', 'Szerintem várjuk meg a hivatalos adatokat.', 'Ennyi erővel bármit mondhatnánk.',
 ];
 
+type MockPlace = [label: string, lat: number, lon: number, address: string, zoom: number];
+
+const PLACES: MockPlace[] = [
+  ['Bakács tér', 47.4828, 19.0722, 'Bakács tér, Ferencváros, IX. kerület, Budapest, 1092, Magyarország', 17],
+  ['Lánchíd', 47.4991, 19.0436, 'Széchenyi Lánchíd, Budapest, Magyarország', 16],
+  ['Debrecen', 47.5316, 21.6273, 'Debrecen, Hajdú-Bihar vármegye, Magyarország', 12],
+  ['Balaton', 46.8302, 17.7340, 'Balaton, Magyarország', 9],
+  ['Bécs', 48.2084, 16.3725, 'Wien, Österreich', 11],
+  ['Szeged', 46.2530, 20.1414, 'Szeged, Csongrád-Csanád vármegye, 6720, Magyarország', 12],
+  ['Kolozsvár', 46.7712, 23.6236, 'Cluj-Napoca, Cluj, România', 12],
+  ['Pécs', 46.0727, 18.2323, 'Pécs, Baranya vármegye, Magyarország', 12],
+];
+
+/** Every fourth comment names one or two places, the rest none; deterministic, so `random` is not consumed. */
+function mockGeo(n: number): CommentGeo | undefined {
+  if (n % 4 !== 0) return undefined;
+  const count = n % 12 === 0 ? 2 : 1;
+  const places = Array.from({ length: count }, (_, i) => {
+    const [label, lat, lon, address, zoom] = PLACES[(n / 4 + i * 3) % PLACES.length];
+    // A little apart, so the markers of the same place do not cover one another.
+    const jitter = ((n * 7) % 11) / 2000;
+    return { label, zoom, approximate: n % 20 === 0, geocoded: { lat: lat + jitter, lon: lon - jitter, address } };
+  });
+  return { at: null, places };
+}
+
 let sequence = 0;
 export function newComment(thread: MockThread, time: Date, author: User, parent?: Comment): Comment {
   const id = String(7_000_000_000 + ++sequence);
@@ -90,6 +116,7 @@ export function newComment(thread: MockThread, time: Date, author: User, parent?
     unsavedMedia: [],
     images: null,
     votesData: { upvotes: [], downvotes: [] },
+    geo: thread.info.forumId === 'mock-zold' ? undefined : mockGeo(sequence),
   };
   thread.comments.push(comment);
   thread.info.commentCount = thread.comments.length;
