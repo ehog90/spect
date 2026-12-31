@@ -45,8 +45,11 @@ import { PlacesMapComponent } from './places-map.component';
       </button>
    `,
    styles: `
+      // The modal does not set a text colour, and the inherited body colour (#212529) is dark in both themes: the
+      // list is drawn in the theme's primary colour, like the modal's title.
       :host {
          display: block;
+         color: var(--bs-primary);
          --places-map-height: clamp(16rem, 55vh, 32rem);
 
          @media (max-width: 575.98px) {
@@ -57,8 +60,8 @@ import { PlacesMapComponent } from './places-map.component';
       .cpd-places {
          display: grid;
          grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-         gap: 0.5rem;
-         margin: 0.8rem 0 0;
+         gap: 0.35rem;
+         margin: 0.6rem 0 0;
          padding: 0;
          list-style: none;
       }
@@ -66,12 +69,12 @@ import { PlacesMapComponent } from './places-map.component';
       .cpd-place {
          display: flex;
          align-items: flex-start;
-         gap: 0.6rem;
+         gap: 0.45rem;
          width: 100%;
          height: 100%;
-         padding: 0.6rem 0.75rem;
+         padding: 0.35rem 0.55rem;
          border: 1px solid color-mix(in srgb, var(--bs-primary) 22%, transparent);
-         border-radius: 0.8rem;
+         border-radius: 0.6rem;
          background: color-mix(in srgb, var(--bs-primary) 6%, transparent);
          color: inherit;
          font: inherit;
@@ -93,8 +96,7 @@ import { PlacesMapComponent } from './places-map.component';
       .cpd-pin {
          flex: 0 0 auto;
          margin-top: 0.15rem;
-         color: #f5a623;
-         font-size: 1rem;
+         font-size: 0.9rem;
       }
 
       .cpd-place--approx .cpd-pin {
@@ -104,7 +106,7 @@ import { PlacesMapComponent } from './places-map.component';
       .cpd-text {
          display: flex;
          flex-direction: column;
-         gap: 0.2rem;
+         gap: 0.1rem;
          min-width: 0;
       }
 
@@ -113,16 +115,16 @@ import { PlacesMapComponent } from './places-map.component';
          flex-wrap: wrap;
          align-items: baseline;
          gap: 0.2rem 0.45rem;
-         font-size: 0.95rem;
+         font-size: 0.9rem;
          font-weight: 700;
-         line-height: 1.3;
+         line-height: 1.25;
          overflow-wrap: anywhere;
       }
 
       .cpd-approx {
          padding: 0.05rem 0.45rem;
          border-radius: 999px;
-         background: color-mix(in srgb, currentColor 10%, transparent);
+         background: color-mix(in srgb, currentColor 14%, transparent);
          font-size: 0.7rem;
          font-weight: 600;
       }
@@ -130,27 +132,27 @@ import { PlacesMapComponent } from './places-map.component';
       .cpd-address {
          display: flex;
          flex-direction: column;
-         gap: 0.05rem;
-         font-size: 0.82rem;
-         line-height: 1.4;
+         gap: 0;
+         font-size: 0.78rem;
+         line-height: 1.35;
          overflow-wrap: anywhere;
       }
 
       .cpd-address-main {
-         color: color-mix(in srgb, currentColor 88%, transparent);
          font-weight: 600;
+         color: color-mix(in srgb, currentColor 85%, transparent);
       }
 
       .cpd-address-rest {
-         color: color-mix(in srgb, currentColor 72%, transparent);
+         color: color-mix(in srgb, currentColor 65%, transparent);
       }
 
       .cpd-export {
          display: inline-flex;
          align-items: center;
          gap: 0.45rem;
-         margin-top: 0.8rem;
-         padding: 0.35rem 0.8rem;
+         margin-top: 0.6rem;
+         padding: 0.3rem 0.7rem;
          border-radius: 0.6rem;
          border: 1px solid rgba(var(--bs-primary-rgb), 0.4);
          background: none;
