@@ -97,10 +97,15 @@ const DEFAULT_HOURS = 24;
             }
             @if (selected(); as comment) {
                <div class="pp-selected" aria-live="polite">
-                  <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
-                     <fa-icon [icon]="['fas', 'xmark']" />
-                  </button>
-                  <regor-compact-comment [comment]="comment" />
+                  <div class="pp-selected-bar">
+                     <span class="pp-selected-thread" [title]="comment.threadBody.name">{{ comment.threadBody.name }}</span>
+                     <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
+                        <fa-icon [icon]="['fas', 'xmark']" />
+                     </button>
+                  </div>
+                  <div class="pp-selected-body">
+                     <regor-compact-comment [comment]="comment" />
+                  </div>
                </div>
             }
          </div>

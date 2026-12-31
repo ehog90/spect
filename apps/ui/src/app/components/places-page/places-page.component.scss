@@ -65,17 +65,21 @@
    opacity: 0.75;
 }
 
-// The clicked comment floats over the bottom of the map, so the map keeps its size.
+// The clicked comment floats over the bottom of the map, so the map keeps its size. The close button sits in a bar
+// of its own above the comment, so it never covers it.
 .pp-selected {
    position: absolute;
    left: 0.6rem;
    right: 0.6rem;
    bottom: 0.6rem;
    z-index: 1;
+   display: flex;
+   flex-direction: column;
    max-width: 40rem;
    max-height: 55%;
    margin: 0 auto;
-   overflow-y: auto;
+   overflow: hidden;
+   border: 1px solid color-mix(in srgb, var(--bs-primary) 25%, transparent);
    border-radius: 1rem;
    background: var(--bs-body-bg);
    box-shadow: 0 1rem 2rem -0.6rem rgba(0, 0, 0, 0.6);
@@ -89,21 +93,53 @@
    }
 }
 
+.pp-selected-bar {
+   display: flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.3rem 0.35rem 0.3rem 0.8rem;
+   border-bottom: 1px solid color-mix(in srgb, var(--bs-primary) 15%, transparent);
+}
+
+.pp-selected-thread {
+   flex: 1 1 auto;
+   min-width: 0;
+   overflow: hidden;
+   font-size: 0.78rem;
+   font-weight: 600;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.8;
+}
+
 .pp-close {
-   position: sticky;
-   top: 0.35rem;
-   z-index: 2;
-   float: right;
    display: grid;
+   flex: 0 0 auto;
    place-items: center;
-   width: 1.8rem;
-   height: 1.8rem;
-   margin: 0.35rem 0.35rem -2.15rem 0;
-   border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+   width: 1.9rem;
+   height: 1.9rem;
+   padding: 0;
+   border: 0;
    border-radius: 50%;
-   background: var(--bs-body-bg);
+   background: transparent;
    color: var(--bs-primary);
+   font-size: 1rem;
    cursor: pointer;
+
+   &:hover {
+      background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+.pp-selected-body {
+   min-height: 0;
+   overflow-y: auto;
 }
 
 @keyframes pp-in {
