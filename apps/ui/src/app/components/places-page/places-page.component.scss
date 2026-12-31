@@ -2,6 +2,34 @@
    display: block;
 }
 
+// On a big screen the page fills the content area and the map takes what the controls leave, so the page does not
+// scroll. Smaller or shorter screens scroll as before, with the map at a fixed height.
+@media (min-width: 768px) and (min-height: 600px) {
+   :host {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+   }
+
+   .pp-map-section {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 24rem;
+      margin-bottom: 0;
+   }
+
+   .pp-map-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      --places-map-height: 100%;
+
+      regor-places-map {
+         height: 100%;
+      }
+   }
+}
+
 .pp-forums {
    margin-bottom: 0;
 }
@@ -42,14 +70,10 @@
    opacity: 0.8;
 }
 
-// One big map: as tall as the screen allows below the controls.
+// On smaller screens the page scrolls and the map has a fixed height (the big screen rule above fills the area).
 .pp-map-wrap {
    position: relative;
-   --places-map-height: clamp(22rem, calc(100dvh - 14rem), 60rem);
-
-   @media (max-width: 575.98px) {
-      --places-map-height: clamp(20rem, 70dvh, 40rem);
-   }
+   --places-map-height: clamp(20rem, 70dvh, 40rem);
 }
 
 .pp-empty {

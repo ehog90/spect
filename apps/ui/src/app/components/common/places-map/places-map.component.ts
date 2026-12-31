@@ -316,6 +316,12 @@ export class PlacesMapComponent {
          this.stopLookups();
          void this.draw(element, markers);
       });
+      // A map whose height follows the window (the map page) or a dialog must be told when its element is resized.
+      effect((onCleanup) => {
+         const observer = new ResizeObserver(() => this.map?.invalidateSize());
+         observer.observe(this.mapElement().nativeElement);
+         onCleanup(() => observer.disconnect());
+      });
    }
 
    private async draw(element: HTMLElement, markers: MapMarker[]): Promise<void> {
