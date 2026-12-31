@@ -241,6 +241,21 @@ CommentSchema.index({
   'comment.disqusId': -1,
 });
 
+/** The comments with a geocoded place; the partial indexes below hold only these. */
+const LOCATED = { 'geo.places.geocoded.lat': { $type: 'number' } };
+CommentSchema.index(
+  { 'comment.time': -1, forum: 1 },
+  { name: 'geo_located_time_forum', partialFilterExpression: LOCATED },
+);
+CommentSchema.index(
+  { 'comment.author.userId': 1, 'comment.time': -1, forum: 1 },
+  { name: 'geo_located_user_time_forum', partialFilterExpression: LOCATED },
+);
+CommentSchema.index(
+  { 'thread.threadId': 1, 'comment.time': -1 },
+  { name: 'geo_located_thread_time', partialFilterExpression: LOCATED },
+);
+
 /** Comments mentioning the regor keywords: the same documents as `comments-all`, in their own collection. */
 @Schema({ collection: 'regorings' })
 export class Regoring extends Comment {}

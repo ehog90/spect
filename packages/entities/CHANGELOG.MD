@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.1.0
+
+### Features
+
+- `CommentSchema` lists the three partial indexes of the comments with a geocoded place (created by the API; the
+  Nest services do not auto-create indexes).
+
 ## 7.0.0
 
 ### Breaking changes

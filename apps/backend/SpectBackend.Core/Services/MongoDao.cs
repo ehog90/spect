@@ -145,6 +145,29 @@ namespace SpectBackend.Services
             _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Ascending(x => x.CommentBody.Author.UserId)));
 
+            // The comments with a geocoded place, a small part of the collection: partial indexes hold only those, so
+            // the map queries never walk the others. The time and author indexes end in `forum`, which the forum filter
+            // of the map page uses, and which keeps their key patterns apart from the full indexes above (MongoDB 4.4
+            // does not take two indexes on the same keys that differ only in their filter).
+            _comments.Indexes.CreateMany(new[]
+            {
+                new CreateIndexModel<Comment>(
+                    Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time).Ascending(x => x.ForumId),
+                    new CreateIndexOptions<Comment>
+                        { PartialFilterExpression = HasGeocodedPlace, Name = LocatedByTimeIndex }),
+                new CreateIndexModel<Comment>(
+                    Builders<Comment>.IndexKeys
+                        .Ascending(x => x.CommentBody.Author.UserId)
+                        .Descending(x => x.CommentBody.Time)
+                        .Ascending(x => x.ForumId),
+                    new CreateIndexOptions<Comment>
+                        { PartialFilterExpression = HasGeocodedPlace, Name = LocatedByUserIndex }),
+                new CreateIndexModel<Comment>(
+                    Builders<Comment>.IndexKeys.Ascending(x => x.ThreadBody.ThreadId).Descending(x => x.CommentBody.Time),
+                    new CreateIndexOptions<Comment>
+                        { PartialFilterExpression = HasGeocodedPlace, Name = LocatedByThreadIndex }),
+            });
+
                         // Snapshot ids are unique. The compound indexes also serve the single-field lookups by status and jobId,
                         // so no separate single-field indexes are created for them.
                         _userBackfillRuns.Indexes.CreateOne(new CreateIndexModel<UserBackfillRun>(
@@ -924,9 +947,8 @@ namespace SpectBackend.Services
         public async Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
             CancellationToken cancellationToken = default)
         {
-            // The thread prefix of the chronology index narrows the scan; few comments of a thread have places.
             var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) & HasGeocodedPlace;
-            return await _comments.Find(filter)
+            return await _comments.Find(filter, new FindOptions { Hint = LocatedByThreadIndex })
                 .SortByDescending(x => x.CommentBody.Time)
                 .ToListAsync(cancellationToken);
         }
@@ -934,23 +956,39 @@ namespace SpectBackend.Services
         public async Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from,
             int limit, CancellationToken cancellationToken = default)
         {
-            // The time index serves the range and the sort; the geo condition is checked on the comments in it.
+            // The partial time index serves the range and the sort, and filters the forums on its keys.
             var filter = Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from) & HasGeocodedPlace;
             if (forumIds.Count > 0)
             {
                 filter &= Builders<Comment>.Filter.In(x => x.ForumId, forumIds);
             }
 
-            return await _comments.Find(filter)
+            return await _comments.Find(filter, new FindOptions { Hint = LocatedByTimeIndex })
                 .SortByDescending(x => x.CommentBody.Time)
                 .Limit(limit)
                 .ToListAsync(cancellationToken);
         }
 
-        /// <summary>At least one place of the comment's <c>geo</c> was found by the geocoder.</summary>
+        public async Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit,
+            CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, userId) & HasGeocodedPlace;
+            return await _comments.Find(filter, new FindOptions { Hint = LocatedByUserIndex })
+                .SortByDescending(x => x.CommentBody.Time)
+                .Limit(limit)
+                .ToListAsync(cancellationToken);
+        }
+
+        private const string LocatedByTimeIndex = "geo_located_time_forum";
+        private const string LocatedByUserIndex = "geo_located_user_time_forum";
+        private const string LocatedByThreadIndex = "geo_located_thread_time";
+
+        /// <summary>
+        /// At least one place of the comment's <c>geo</c> was found by the geocoder. The same expression filters the
+        /// partial indexes above: the queries must state it exactly like this to be served by them.
+        /// </summary>
         private static readonly FilterDefinition<Comment> HasGeocodedPlace =
-            Builders<Comment>.Filter.ElemMatch<BsonDocument>("geo.places",
-                new BsonDocument("geocoded", new BsonDocument("$ne", BsonNull.Value)));
+            new BsonDocument("geo.places.geocoded.lat", new BsonDocument("$type", "number"));
 
         public async Task<List<TimestampedVote>> GetThreadVotesAsync(string threadId,
             CancellationToken cancellationToken = default)

@@ -24,6 +24,7 @@ namespace SpectBackend.Controllers
         private const int MaxCommentsByIds = 1000;
         private const int MaxPlacesHours = 31 * 24;
         private const int MaxLocatedComments = 2000;
+        private const int MaxUserLocatedComments = 500;
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -289,6 +290,25 @@ namespace SpectBackend.Controllers
             var from = DateTime.UtcNow.AddHours(-hours);
             return await _mongoDao.GetLocatedCommentsAsync(forumIds ?? new HashSet<string>(), from, limit,
                 cancellationToken);
+        }
+
+        /// <summary>
+        /// Returns the user's newest comments in which the geolocation step of spect-ai-pipeline found a place, with
+        /// their <c>geo</c>.
+        /// </summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="limit">Maximum number of comments, 1 to 500; default 50.</param>
+        /// <returns>200 with the comments, newest first; 400 for a limit out of range.</returns>
+        [HttpGet("by-user/{userId}/places")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetUserLocatedComments([FromRoute] string userId,
+            CancellationToken cancellationToken, [FromQuery] int limit = 50)
+        {
+            if (limit is < 1 or > MaxUserLocatedComments)
+            {
+                return new BadRequestObjectResult($"limit must be between 1 and {MaxUserLocatedComments}.");
+            }
+
+            return await _mongoDao.GetUserLocatedCommentsAsync(userId, limit, cancellationToken);
         }
 
         /// <summary>Returns comments posted across all forums within the last <paramref name="lastSec"/> seconds (max 60).</summary>

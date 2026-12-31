@@ -510,6 +510,11 @@
    height: 5.85rem;
 }
 
+// As tall as the empty state, so a user without places does not leave a gap while it loads.
+.uf-places-placeholder {
+   height: 1.5rem;
+}
+
 .uf-profile-placeholder {
    height: 4.75rem;
    margin-bottom: 0.4rem;

@@ -117,6 +117,18 @@
       }
    </section>
 
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="map-location-dot" />Legutolsó helyek</h5>
+      @defer (on viewport) {
+         <regor-cadre-recent-places
+            [userId]="user.userId"
+            [userName]="user.customName || user.lastKnownNames?.displayName || null"
+         />
+      } @placeholder {
+         <div class="uf-places-placeholder" aria-hidden="true"></div>
+      }
+   </section>
+
    <details class="uf-section uf-details">
       <summary class="uf-section-title" (click)="detailsRequested.set(true)">
          <fa-icon icon="id-card" />

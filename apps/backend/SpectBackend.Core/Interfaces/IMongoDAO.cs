@@ -162,6 +162,10 @@ namespace SpectBackend.Interfaces
         Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from, int limit,
             CancellationToken cancellationToken = default);
 
+        /// <summary>The user's newest comments with at least one geocoded place, at most <paramref name="limit"/>.</summary>
+        Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit,
+            CancellationToken cancellationToken = default);
+
         /// <summary>A thread's comments with only their author, time, ID and parent.</summary>
         Task<List<Comment>> GetThreadCommentActivityAsync(string threadId,
             CancellationToken cancellationToken = default);

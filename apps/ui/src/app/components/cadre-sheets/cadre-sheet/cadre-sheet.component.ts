@@ -34,6 +34,7 @@ import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { CadreRecentImagesComponent } from '../recent-images/cadre-recent-images.component';
+import { CadreRecentPlacesComponent } from '../recent-places/cadre-recent-places.component';
 import { CadreVoteBalanceComponent } from '../vote-balance/cadre-vote-balance.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
 import { UserHeaderComponent } from '../user-header/user-header.component';
@@ -61,6 +62,7 @@ import { CadreWordCloudComponent } from '../word-cloud/cadre-word-cloud.componen
       BenchmarkChartComponent,
       ReputationPipe,
       CadreRecentImagesComponent,
+      CadreRecentPlacesComponent,
       CadreVoteBalanceComponent,
       ForumGlyphComponent,
       RouterLink,

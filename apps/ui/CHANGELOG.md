@@ -4,6 +4,7 @@
 
 ### Added
 
+- Cadre sheet: **Legutolsó helyek**, the places of the user's 50 newest comments with a place on a map; a comment opens by clicking one of its places. The thread page and the cadre sheet share the map panel (`regor-places-panel`).
 - **Térkép** page (menu: Elemzés): every place the AI pipeline found in the comments of the chosen period (6 hours to 1 month, the slider of the statistics page) on one big map, filtered by forum with the forum toggles. A comment is shown, over the map, only when one of its places is clicked; the places can be downloaded as KML.
 - Comments with places found by the geolocation step of `spect-ai-pipeline` get a map button in their footer; it opens the places on a map in a dialog, with a KML export.
 - Thread details page: **Helyek**, a map of every place named in the thread's comments. Clicking a place shows its comment below the map. Hidden when the thread has none.

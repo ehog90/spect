@@ -5,6 +5,8 @@
 ### Added
 - Comments carry the `geo` field written by the geolocation step of `spect-ai-pipeline` (the places named in the text, with their coordinates) in every comment response.
 - `GET /api/comments/places?hours=&forumIds=&limit=` returns the comments of the last `hours` (1–744, default 24) with at least one geocoded place, newest first, at most `limit` (1–2000, default 1000); without `forumIds` from every forum.
+- `GET /api/comments/by-user/{userId}/places?limit=` returns the user's newest comments with at least one geocoded place, at most `limit` (1–500, default 50).
+- Three partial indexes on `comments-all` hold only the comments with a geocoded place (`geo.places.geocoded.lat` is a number): `geo_located_time_forum` `{ comment.time: -1, forum: 1 }`, `geo_located_user_time_forum` `{ comment.author.userId: 1, comment.time: -1, forum: 1 }` and `geo_located_thread_time` `{ thread.threadId: 1, comment.time: -1 }`. The three places endpoints use them. The API creates them at startup; the first start builds them over the whole collection, which takes a while, but they stay small.
 - `GET /api/threads/{threadId}/places` returns the comments of a thread with at least one geocoded place, newest first.
 
 ### Changed

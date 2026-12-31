@@ -155,6 +155,14 @@ const ROUTES: Route[] = [
     }),
   ],
   ['GET', /^\/api\/comments\/places$/, ({ url }) => located(url)],
+  [
+    'GET',
+    /^\/api\/comments\/by-user\/([^/]+)\/places$/,
+    ({ url, params }) =>
+      allComments()
+        .filter((c) => c.commentBody.author.userId === decodeURIComponent(params[0]) && hasPlace(c))
+        .slice(0, limitOf(url, 50)),
+  ],
   ['GET', /^\/api\/comments\/last-regorings$/, ({ url }) => regorings(url)],
   ['GET', /^\/api\/comments\/last-regorings\/stream$/, ({ url, res }) => stream(res, regorings(url))],
   [

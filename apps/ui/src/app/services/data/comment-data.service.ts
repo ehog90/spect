@@ -48,6 +48,13 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   /** The user's newest comments in which the AI pipeline found a place, at most `limit`. */
+   public getUserLocatedComments(userId: string, limit = 50): Observable<Comment[]> {
+      return this.http
+         .get<Comment[]>(`/api/comments/by-user/${encodeURIComponent(userId)}/places`, { params: { limit } })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getCommentsByIds(commentIds: string[]): Observable<Comment[]> {
       return this.http
          .post<Comment[]>('/api/comments/by-ids', { commentIds })
