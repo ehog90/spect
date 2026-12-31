@@ -1,4 +1,4 @@
-import { Component, input, output, computed, inject, viewChild } from '@angular/core';
+import { Component, input, output, computed, effect, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
@@ -28,6 +28,12 @@ export class CommentActionsComponent extends WithUserStatus {
    private readonly badge = viewChild(CommentUserBadgeComponent);
 
    public comment = input.required<Comment>();
+
+   constructor() {
+      super();
+      // The card is reused when another comment is shown in it: the author follows the comment.
+      effect(() => this.userId.set(this.comment().commentBody.author.userId));
+   }
    public compact = input(false);
    /** The commenter's avatar palette, once the badge has read it. */
    public palette = computed(() => this.badge()?.palette() ?? null);
@@ -91,10 +97,7 @@ export class CommentActionsComponent extends WithUserStatus {
 
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
 
-   public override ngOnInit(): void {
-      this.userId.set(this.comment().commentBody.author.userId);
-      super.ngOnInit();
-   }
+
 
    public openPlaces(): void {
       this.modalWindowService.showModalWindow(

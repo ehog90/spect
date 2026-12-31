@@ -2,6 +2,13 @@
    display: block;
 }
 
+// On smaller screens the page scrolls and the map has a fixed height. Before the big-screen rule below, which must
+// override it.
+.pp-map-wrap {
+   position: relative;
+   --places-map-height: clamp(20rem, 70dvh, 40rem);
+}
+
 // On a big screen the page fills the content area and the map takes what the controls leave, so the page does not
 // scroll. Smaller or shorter screens scroll as before, with the map at a fixed height.
 @media (min-width: 768px) and (min-height: 600px) {
@@ -70,12 +77,6 @@
    opacity: 0.8;
 }
 
-// On smaller screens the page scrolls and the map has a fixed height (the big screen rule above fills the area).
-.pp-map-wrap {
-   position: relative;
-   --places-map-height: clamp(20rem, 70dvh, 40rem);
-}
-
 .pp-empty {
    position: absolute;
    inset: 0;
@@ -89,8 +90,8 @@
    opacity: 0.75;
 }
 
-// The clicked comment floats over the bottom of the map, so the map keeps its size. The close button sits in a bar
-// of its own above the comment, so it never covers it.
+// The clicked comment floats over the bottom of the map, so the map keeps its size. The close button floats above the
+// card's top right corner, clear of the comment; the card itself scrolls a long comment.
 .pp-selected {
    position: absolute;
    left: 0.6rem;
@@ -98,72 +99,57 @@
    bottom: 0.6rem;
    z-index: 1;
    display: flex;
-   flex-direction: column;
    max-width: 40rem;
-   max-height: 55%;
+   // Room above the card for the close button.
+   max-height: calc(55% - 2.6rem);
    margin: 0 auto;
-   overflow: hidden;
-   border: 1px solid color-mix(in srgb, var(--bs-primary) 25%, transparent);
-   border-radius: 1rem;
-   background: var(--bs-body-bg);
-   box-shadow: 0 1rem 2rem -0.6rem rgba(0, 0, 0, 0.6);
    animation: pp-in 0.2s ease-out;
 
    @media (max-width: 575.98px) {
       left: 0.35rem;
       right: 0.35rem;
       bottom: 0.35rem;
-      max-height: 65%;
-   }
-}
-
-.pp-selected-bar {
-   display: flex;
-   flex: 0 0 auto;
-   align-items: center;
-   gap: 0.5rem;
-   padding: 0.3rem 0.35rem 0.3rem 0.8rem;
-   border-bottom: 1px solid color-mix(in srgb, var(--bs-primary) 15%, transparent);
-}
-
-.pp-selected-thread {
-   flex: 1 1 auto;
-   min-width: 0;
-   overflow: hidden;
-   font-size: 0.78rem;
-   font-weight: 600;
-   text-overflow: ellipsis;
-   white-space: nowrap;
-   opacity: 0.8;
-}
-
-.pp-close {
-   display: grid;
-   flex: 0 0 auto;
-   place-items: center;
-   width: 1.9rem;
-   height: 1.9rem;
-   padding: 0;
-   border: 0;
-   border-radius: 50%;
-   background: transparent;
-   color: var(--bs-primary);
-   font-size: 1rem;
-   cursor: pointer;
-
-   &:hover {
-      background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
-   }
-
-   &:focus-visible {
-      outline: 2px solid var(--bs-primary);
-      outline-offset: -2px;
+      max-height: calc(65% - 2.6rem);
    }
 }
 
 .pp-selected-body {
+   flex: 1 1 auto;
    min-height: 0;
    overflow-y: auto;
+   border: 1px solid color-mix(in srgb, var(--bs-primary) 25%, transparent);
+   border-radius: 1rem;
+   background: var(--bs-body-bg);
+   box-shadow: 0 1rem 2rem -0.6rem rgba(0, 0, 0, 0.6);
+}
+
+.pp-close {
+   position: absolute;
+   bottom: calc(100% + 0.4rem);
+   right: 0;
+   z-index: 2;
+   display: grid;
+   place-items: center;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 2px solid var(--bs-body-bg);
+   border-radius: 50%;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg);
+   font-size: 0.95rem;
+   box-shadow: 0 0.35rem 0.8rem -0.2rem rgba(0, 0, 0, 0.5);
+   cursor: pointer;
+   transition: transform 0.15s ease;
+
+   &:hover {
+      transform: scale(1.08);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
 }
 
 @keyframes pp-in {

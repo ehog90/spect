@@ -277,6 +277,11 @@ export class PlacesMapComponent {
    public readonly active = input(true);
    /** The popups get a "Komment megnyitása" button emitting `commentOpened`. */
    public readonly commentLinks = input(false);
+   /**
+    * The popups show the comment (its author and start) too. Off where the caller shows the clicked comment itself
+    * (`markerSelected`): the popup then has only the place.
+    */
+   public readonly popupComment = input(true);
    public readonly label = input('Térkép');
    public readonly commentOpened = output<string>();
    /** A marker was clicked (its popup opens too). */
@@ -304,6 +309,7 @@ export class PlacesMapComponent {
          this.comments();
          this.users();
          this.commentLinks();
+         this.popupComment();
          for (const { marker, pin } of this.pinned) pin.setPopupContent(this.popup(marker));
       });
       effect(() => {
@@ -417,7 +423,8 @@ export class PlacesMapComponent {
    }
 
    private popup(marker: MapMarker): string {
-      const author = this.author(marker);
+      const withComment = this.popupComment();
+      const author = withComment ? this.author(marker) : null;
       const picture = this.picture(author?.avatar);
       const who = author
          ? `<div class="pm-author">${picture ? `<img src="${picture}" alt="" onerror="this.remove()">` : ''}<span>${escapeHtml(author.name)}</span></div>`
@@ -429,10 +436,10 @@ export class PlacesMapComponent {
            '</div>'
          : '';
       const link =
-         marker.commentId && this.commentLinks()
+         marker.commentId && this.commentLinks() && withComment
             ? `<button type="button" class="pm-comment" data-comment-id="${escapeHtml(marker.commentId)}">Komment megnyitása</button>`
             : '';
-      const text = this.excerpt(marker);
+      const text = withComment ? this.excerpt(marker) : '';
       const quote = text ? `<div class="pm-quote">${escapeHtml(text)}</div>` : '';
       const approx = marker.approximate ? '<div class="pm-approx">Hozzávetőleges hely</div>' : '';
       return `<div class="pm-card"><div class="pm-title">${escapeHtml(marker.label)}</div>${address}${approx}${who}${quote}${link}</div>`;

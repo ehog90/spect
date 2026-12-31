@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { SwipeableDirective } from '@app/directives/swipeable.directive';
 import { Comment } from '@app/types/comment.type';
@@ -57,6 +57,12 @@ export class CompactCommentComponent extends WithUserStatus {
    private readonly actions = viewChild(CommentActionsComponent);
 
    public readonly comment = input.required<Comment>();
+
+   constructor() {
+      super();
+      // The card is reused when another comment is shown in it: the author follows the comment.
+      effect(() => this.userId.set(this.comment().commentBody.author.userId));
+   }
    public readonly highlights = input<string[] | null>(null);
    /** Someone is currently replying to this comment. */
    public readonly typing = input(false);
@@ -101,10 +107,7 @@ export class CompactCommentComponent extends WithUserStatus {
       onSwipeRight: () => this.openCadreSheetDialog(),
    };
 
-   public override ngOnInit(): void {
-      this.userId.set(this.comment().commentBody.author.userId);
-      super.ngOnInit();
-   }
+
 
    public onSwipeProgress(event: { progress: number; direction: 'left' | 'right' | null }): void {
       this.swipeProgress.set(event.progress);

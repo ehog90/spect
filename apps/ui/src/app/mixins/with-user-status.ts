@@ -1,5 +1,7 @@
 import { Directive, ModelSignal, OnInit, computed, inject, model, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
 
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
@@ -22,10 +24,25 @@ export class WithUserStatus implements OnInit {
    public userForumActivityMonitor = createMonitorSignal();
    public userStatusStreamMonitor = createMonitorSignal();
 
-   constructor() {}
+   constructor() {
+      // Follows `userId`: a component reused for another user (a comment card shown for a newly selected comment)
+      // shows the new user, not the one it was created with.
+      toObservable(this.userId)
+         .pipe(
+            distinctUntilChanged(),
+            switchMap((userId) =>
+               userId
+                  ? this.userStatusService
+                       .watchUserStatus(userId)
+                       .pipe(monitorSignal(this.userStatusStreamMonitor), startWith(null))
+                  : of(null),
+            ),
+            takeUntilDestroyed(),
+         )
+         .subscribe((result) => this.fetchedUserStatus.set(result));
+   }
 
    public ngOnInit(): void {
-      this.subscribeToUserStatus();
       if (this.fetchUserForumActivity()) {
          this.subscribeToUserForumActivity();
       }
@@ -39,15 +56,5 @@ export class WithUserStatus implements OnInit {
          .watchUserForumActivity(userId)
          .pipe(monitorSignal(this.userForumActivityMonitor), untilDestroyed(this))
          .subscribe((result) => this.userForumActivity.set(result));
-   }
-
-   private subscribeToUserStatus(): void {
-      const userId = this.userId();
-      if (!userId) return;
-
-      this.userStatusService
-         .watchUserStatus(userId)
-         .pipe(monitorSignal(this.userStatusStreamMonitor), untilDestroyed(this))
-         .subscribe((result) => this.fetchedUserStatus.set(result));
    }
 }

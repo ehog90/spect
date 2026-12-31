@@ -84,7 +84,7 @@ const DEFAULT_HOURS = 24;
             <regor-places-map
                [markers]="markers()"
                [comments]="visibleComments()"
-               [commentLinks]="true"
+               [popupComment]="false"
                label="A kommentek helyei"
                (markerSelected)="select($event)"
                (commentOpened)="selectedId.set($event)"
@@ -97,15 +97,12 @@ const DEFAULT_HOURS = 24;
             }
             @if (selected(); as comment) {
                <div class="pp-selected" aria-live="polite">
-                  <div class="pp-selected-bar">
-                     <span class="pp-selected-thread" [title]="comment.threadBody.name">{{ comment.threadBody.name }}</span>
-                     <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
-                        <fa-icon [icon]="['fas', 'xmark']" />
-                     </button>
-                  </div>
                   <div class="pp-selected-body">
                      <regor-compact-comment [comment]="comment" />
                   </div>
+                  <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
                </div>
             }
          </div>

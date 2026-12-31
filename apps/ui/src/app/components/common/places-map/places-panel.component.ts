@@ -22,12 +22,9 @@ import { PlacesMapComponent } from './places-map.component';
       />
       @if (selected(); as comment) {
          <div class="pp-selected" #selectedCard aria-live="polite">
-            <div class="pp-selected-bar">
-               <span class="pp-selected-thread" [title]="comment.threadBody.name">{{ comment.threadBody.name }}</span>
-               <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
-                  <fa-icon [icon]="['fas', 'xmark']" />
-               </button>
-            </div>
+            <button type="button" class="pp-close" (click)="selectedId.set(null)" aria-label="Komment bezárása">
+               <fa-icon [icon]="['fas', 'xmark']" />
+            </button>
             <regor-compact-comment [comment]="comment" />
          </div>
       }
@@ -46,52 +43,42 @@ import { PlacesMapComponent } from './places-map.component';
          min-width: 0;
       }
 
+      // The close button sits above the comment, at its right edge.
       .pp-selected {
-         margin-top: 0.8rem;
-         animation: pp-in 0.2s ease-out;
-      }
-
-      // The close button has a bar of its own above the comment, so it never covers it.
-      .pp-selected-bar {
          display: flex;
-         align-items: center;
-         gap: 0.5rem;
-         margin-bottom: 0.3rem;
-         padding-left: 0.2rem;
-      }
+         flex-direction: column;
+         align-items: flex-end;
+         gap: 0.35rem;
+         margin-top: 0.6rem;
+         animation: pp-in 0.2s ease-out;
 
-      .pp-selected-thread {
-         flex: 1 1 auto;
-         min-width: 0;
-         overflow: hidden;
-         font-size: 0.78rem;
-         font-weight: 600;
-         text-overflow: ellipsis;
-         white-space: nowrap;
-         opacity: 0.8;
+         regor-compact-comment {
+            align-self: stretch;
+         }
       }
 
       .pp-close {
          display: grid;
-         flex: 0 0 auto;
          place-items: center;
-         width: 1.9rem;
-         height: 1.9rem;
+         width: 2rem;
+         height: 2rem;
          padding: 0;
-         border: 0;
+         border: 2px solid var(--bs-body-bg);
          border-radius: 50%;
-         background: transparent;
-         color: var(--bs-primary);
-         font-size: 1rem;
+         background: var(--bs-primary);
+         color: var(--bs-body-bg);
+         font-size: 0.95rem;
+         box-shadow: 0 0.35rem 0.8rem -0.2rem rgba(0, 0, 0, 0.5);
          cursor: pointer;
+         transition: transform 0.15s ease;
 
          &:hover {
-            background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+            transform: scale(1.08);
          }
 
          &:focus-visible {
             outline: 2px solid var(--bs-primary);
-            outline-offset: -2px;
+            outline-offset: 2px;
          }
       }
 
