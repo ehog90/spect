@@ -2,6 +2,8 @@
 export type ExtractedPlace = {
   label: string;
   query: string;
+  /** Other spellings to geocode, in order, when the query finds nothing. */
+  alternatives: string[];
   countryCode: string | null;
   zoom: number;
   approximate: boolean;
@@ -9,6 +11,8 @@ export type ExtractedPlace = {
 
 /** More places than this in one comment is a list or spam; the rest is dropped. */
 export const MAX_PLACES = 20;
+/** Alternative queries kept per place; each is another geocoder call. */
+export const MAX_ALTERNATIVES = 3;
 const MAX_QUERY_LENGTH = 200;
 const DEFAULT_ZOOM = 12;
 
@@ -17,6 +21,25 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 const textOf = (value: unknown): string | null =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+
+const queryOf = (value: unknown): string | null => {
+  const query = textOf(value);
+  return query !== null && query.length <= MAX_QUERY_LENGTH ? query : null;
+};
+
+/** The usable alternatives, without repeats and without the query itself. */
+const alternativesOf = (value: unknown, query: string): string[] => {
+  const seen = new Set([query.toLowerCase()]);
+  const alternatives: string[] = [];
+  for (const item of Array.isArray(value) ? value : []) {
+    const alternative = queryOf(item);
+    if (alternative !== null && !seen.has(alternative.toLowerCase())) {
+      seen.add(alternative.toLowerCase());
+      alternatives.push(alternative);
+    }
+  }
+  return alternatives.slice(0, MAX_ALTERNATIVES);
+};
 
 /**
  * Reads the JSON Claude answered with (fences and text around it are tolerated). Bad and repeated entries are
@@ -42,8 +65,8 @@ export const parsePlaces = (answer: string): ExtractedPlace[] | null => {
     if (!isObject(item)) {
       continue;
     }
-    const query = textOf(item.query);
-    if (query === null || query.length > MAX_QUERY_LENGTH) {
+    const query = queryOf(item.query);
+    if (query === null) {
       continue;
     }
     const key = query.toLowerCase();
@@ -54,6 +77,7 @@ export const parsePlaces = (answer: string): ExtractedPlace[] | null => {
     places.set(key, {
       label: textOf(item.label) ?? query,
       query,
+      alternatives: alternativesOf(item.alternatives, query),
       countryCode: /^[a-z]{2}$/.test(code) ? code : null,
       zoom:
         typeof item.zoom === 'number' && Number.isFinite(item.zoom)

@@ -43,10 +43,17 @@ export class GeolocationStep implements PipelineStep<ExtractedPlace[]> {
   /** Geocodes the places and stores them on the comment. Stores nothing when the geocoder is unavailable: it throws. */
   async store(commentId: string, extracted: ExtractedPlace[]): Promise<void> {
     const places: CommentPlaceEntity[] = await Promise.all(
-      extracted.map(async (place) => ({
-        ...place,
-        geocoded: await this.geocode(place),
-      })),
+      extracted.map(async ({ alternatives, ...place }) => {
+        const found = await this.geocode(
+          [place.query, ...alternatives],
+          place.countryCode,
+        );
+        return {
+          ...place,
+          query: found?.query ?? place.query,
+          geocoded: found?.geocoded ?? null,
+        };
+      }),
     );
     await this.comments.setCommentGeo(commentId, {
       at: new Date(),
@@ -61,23 +68,30 @@ export class GeolocationStep implements PipelineStep<ExtractedPlace[]> {
     }
   }
 
-  /** The best match; null when not found. */
+  /** The best match of the first query that finds one, with that query; null when none does. */
   private async geocode(
-    place: ExtractedPlace,
-  ): Promise<GeocodedPlaceEntity | null> {
-    const [match] = await this.geocoder.search(
-      place.query,
-      place.countryCode,
-      LANGUAGE,
-      1,
-    );
-    return match
-      ? {
-          lat: match.lat,
-          lon: match.lon,
-          address: match.displayName,
-          type: match.type,
-        }
-      : null;
+    queries: string[],
+    countryCode: string | null,
+  ): Promise<{ query: string; geocoded: GeocodedPlaceEntity } | null> {
+    for (const query of queries) {
+      const [match] = await this.geocoder.search(
+        query,
+        countryCode,
+        LANGUAGE,
+        1,
+      );
+      if (match) {
+        return {
+          query,
+          geocoded: {
+            lat: match.lat,
+            lon: match.lon,
+            address: match.displayName,
+            type: match.type,
+          },
+        };
+      }
+    }
+    return null;
   }
 }

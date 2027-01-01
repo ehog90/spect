@@ -1,4 +1,4 @@
-import { MAX_PLACES, parsePlaces } from './places';
+import { MAX_ALTERNATIVES, MAX_PLACES, parsePlaces } from './places';
 
 describe('parsePlaces', () => {
   it('reads the places and tolerates fences around the JSON', () => {
@@ -8,6 +8,7 @@ describe('parsePlaces', () => {
       {
         label: 'Bécs',
         query: 'Wien',
+        alternatives: [],
         countryCode: 'at',
         zoom: 10,
         approximate: false,
@@ -36,11 +37,38 @@ describe('parsePlaces', () => {
       {
         label: 'Szeged',
         query: 'Szeged',
+        alternatives: [],
         countryCode: null,
         zoom: 18,
         approximate: false,
       },
     ]);
+  });
+
+  it('keeps the usable alternatives, without repeats and the query itself', () => {
+    const answer = JSON.stringify({
+      places: [
+        {
+          query: 'Соль-Илецк, Оренбургская область',
+          alternatives: [
+            'Sol-Iletsk',
+            'sol-iletsk',
+            'Соль-Илецк, Оренбургская область',
+            '',
+            42,
+            'a'.repeat(201),
+            'Соль-Илецк',
+            'x',
+            'y',
+          ],
+        },
+        { query: 'Szeged', alternatives: 'Szeged, Hungary' },
+      ],
+    });
+    const [solIletsk, szeged] = parsePlaces(answer) ?? [];
+    expect(solIletsk.alternatives).toEqual(['Sol-Iletsk', 'Соль-Илецк', 'x']);
+    expect(solIletsk.alternatives).toHaveLength(MAX_ALTERNATIVES);
+    expect(szeged.alternatives).toEqual([]);
   });
 
   it('limits the number of places', () => {

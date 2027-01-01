@@ -1,8 +1,15 @@
+import type { ExtractedPlace } from '../utils/places';
 import { GeolocationStep } from './geolocation-step.service';
 
-const place = (label: string, query: string, countryCode: string | null) => ({
+const place = (
+  label: string,
+  query: string,
+  countryCode: string | null,
+  alternatives: string[] = [],
+): ExtractedPlace => ({
   label,
   query,
+  alternatives,
   countryCode,
   zoom: 10,
   approximate: false,
@@ -56,7 +63,11 @@ describe('GeolocationStep', () => {
       model: 'claude-haiku-5-5',
       places: [
         {
-          ...place('Bécs', 'Wien', 'at'),
+          label: 'Bécs',
+          query: 'Wien',
+          countryCode: 'at',
+          zoom: 10,
+          approximate: false,
           geocoded: {
             lat: 48.2,
             lon: 16.37,
@@ -65,11 +76,50 @@ describe('GeolocationStep', () => {
           },
         },
         {
-          ...place('Sehonnafölde', 'Sehonnafölde', null),
+          label: 'Sehonnafölde',
+          query: 'Sehonnafölde',
+          countryCode: null,
+          zoom: 10,
+          approximate: false,
           geocoded: null,
         },
       ],
     });
+  });
+
+  it('tries the alternatives in order, and stores the query that found the place', async () => {
+    geocoder.search.mockImplementation(async (query: string) =>
+      query === 'Sol-Iletsk'
+        ? [{ displayName: 'Соль-Илецк', lat: 51.16, lon: 54.99, type: 'town' }]
+        : [],
+    );
+    await service.store('1', [
+      place('Szol-Ileck', 'Соль-Илецк, Оренбургская обл', 'ru', [
+        'Sol-Iletsk',
+        'Соль-Илецк',
+      ]),
+      place('Sehonnafölde', 'Sehonnafölde', null, ['Nowhere']),
+    ]);
+    // The places are geocoded side by side, so only the order within a place is fixed.
+    const queries = geocoder.search.mock.calls.map(([query]) => query);
+    expect(queries.filter((query) => query !== 'Sehonnafölde' && query !== 'Nowhere')).toEqual([
+      'Соль-Илецк, Оренбургская обл',
+      'Sol-Iletsk',
+    ]);
+    expect(queries.filter((query) => query === 'Sehonnafölde' || query === 'Nowhere')).toEqual([
+      'Sehonnafölde',
+      'Nowhere',
+    ]);
+    const [, { places }] = comments.setCommentGeo.mock.calls[0];
+    expect(places).toEqual([
+      expect.objectContaining({
+        label: 'Szol-Ileck',
+        query: 'Sol-Iletsk',
+        geocoded: expect.objectContaining({ type: 'town' }),
+      }),
+      expect.objectContaining({ query: 'Sehonnafölde', geocoded: null }),
+    ]);
+    expect(places[0]).not.toHaveProperty('alternatives');
   });
 
   it('stores nothing when the geocoder fails, so the comment is retried', async () => {

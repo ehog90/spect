@@ -158,7 +158,7 @@ export class CommentPlaceEntity {
   @Prop()
   label: string;
 
-  /** What the geocoder was asked for. */
+  /** What the geocoder was asked for: the query that found the place, or the first one when none did. */
   @Prop()
   query: string;
 
