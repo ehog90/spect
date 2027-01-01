@@ -26,8 +26,9 @@ export class WithUserStatus implements OnInit {
 
    constructor() {
       // Follows `userId`: a component reused for another user (a comment card shown for a newly selected comment)
-      // shows the new user, not the one it was created with.
-      toObservable(this.userId)
+      // shows the new user, not the one it was created with. `this.userId` is read lazily: subclasses redeclare it
+      // as their own field, which is only assigned after this constructor ran.
+      toObservable(computed(() => this.userId()))
          .pipe(
             distinctUntilChanged(),
             switchMap((userId) =>
