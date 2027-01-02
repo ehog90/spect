@@ -33,6 +33,7 @@ import { GenericState } from './app/store/generic/generic.state';
 import { CommentState } from './app/store/comment/comment.state';
 import { VoteState } from './app/store/vote/vote.state';
 import { withNgxsReduxDevtoolsPlugin } from '@ngxs/devtools-plugin';
+import { PlacesState } from '@app/store/places/places.state';
 import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { AppComponent } from './app/app.component';
 import { FontAwesomeFasModule } from '@app/font-awesome-fas.module';
@@ -81,6 +82,7 @@ bootstrapApplication(AppComponent, {
             InteractionViewState,
             NotificationState,
             CadreSheetState,
+            PlacesState,
          ],
          withNgxsReduxDevtoolsPlugin(),
          withNgxsStoragePlugin({
@@ -96,6 +98,7 @@ bootstrapApplication(AppComponent, {
                'settings',
                'interactionView',
                'cadreSheet',
+               'places',
             ],
          }),
       ),

@@ -39,6 +39,43 @@
 
 .pp-forums {
    margin-bottom: 0;
+   gap: 0.7rem 0.6rem;
+   padding: 0.3rem;
+
+   // On a phone the chips scroll sideways in one row instead of eating the screen.
+   @media (max-width: 575.98px) {
+      flex-wrap: nowrap;
+      margin: 0 -0.5rem;
+      padding: 0.35rem 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+         display: none;
+      }
+
+      regor-forum-toggle {
+         flex: 0 0 auto;
+         scroll-snap-align: start;
+      }
+   }
+}
+
+// Modern glassy cards with softer corners; tighter on phones.
+.stat-section {
+   border-radius: 1.4rem;
+   backdrop-filter: blur(10px);
+
+   @media (max-width: 575.98px) {
+      padding: 0.75rem 0.8rem;
+      border-radius: 1.2rem;
+   }
+}
+
+.pp-map-wrap {
+   overflow: hidden;
+   border-radius: 1.1rem;
 }
 
 .pp-note {
@@ -71,7 +108,10 @@
 }
 
 .pp-count {
-   font-size: 0.8rem;
+   padding: 0.25rem 0.7rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 0.78rem;
    font-weight: 600;
    font-variant-numeric: tabular-nums;
    opacity: 0.8;

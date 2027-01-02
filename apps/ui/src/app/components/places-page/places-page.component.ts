@@ -1,4 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Store } from '@ngxs/store';
+import { SetPlacesHours, TogglePlacesForum } from '@app/store/places/places.actions';
+import { PlacesState } from '@app/store/places/places.state';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { MapMarker } from '@app/types/chat.type';
@@ -12,8 +15,6 @@ import { commentMarkers, downloadKml } from '@helpers/comment-places.helper';
 import { formatHours, HOUR_STEPS, nearestHourIndex } from '@helpers/hour-steps.helper';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-
-const DEFAULT_HOURS = 24;
 
 /**
  * Every place the AI pipeline found in the comments of a period, on one big map. The forums and the period are chosen
@@ -29,7 +30,7 @@ const DEFAULT_HOURS = 24;
             <h5 class="stat-section-title">Időszak</h5>
             <regor-range-selector
                [value]="hoursIndex()"
-               (valueChange)="hours.set(hourSteps[$event])"
+               (valueChange)="setHours(hourSteps[$event])"
                [min]="0"
                [max]="hourSteps.length - 1"
                [step]="1"
@@ -119,15 +120,17 @@ const DEFAULT_HOURS = 24;
    ],
 })
 export class PlacesPageComponent {
+   private readonly store = inject(Store);
    private readonly commentData = inject(CommentDataService);
    private readonly watchedForums = toSignal(inject(EssentialDataService).getWatchedForums(), {
       initialValue: [] as WatchedForum[],
    });
 
    protected readonly hourSteps = HOUR_STEPS;
-   protected readonly hours = signal(DEFAULT_HOURS);
+   protected readonly hours = this.store.selectSignal(PlacesState.getHours);
    protected readonly hoursIndex = computed(() => nearestHourIndex(this.hours()));
-   protected readonly hiddenForumIds = signal<ReadonlySet<string>>(new Set());
+   private readonly hiddenIds = this.store.selectSignal(PlacesState.getHiddenForumIds);
+   protected readonly hiddenForumIds = computed<ReadonlySet<string>>(() => new Set(this.hiddenIds()));
    protected readonly selectedId = signal<string | null>(null);
 
    private readonly placesResource = rxResource({
@@ -162,12 +165,12 @@ export class PlacesPageComponent {
       return formatHours(HOUR_STEPS[index]);
    }
 
+   protected setHours(hours: number): void {
+      this.store.dispatch(new SetPlacesHours(hours));
+   }
+
    protected toggleForum(forumId: string): void {
-      this.hiddenForumIds.update((hidden) => {
-         const next = new Set(hidden);
-         if (!next.delete(forumId)) next.add(forumId);
-         return next;
-      });
+      this.store.dispatch(new TogglePlacesForum(forumId));
    }
 
    protected select(marker: MapMarker): void {

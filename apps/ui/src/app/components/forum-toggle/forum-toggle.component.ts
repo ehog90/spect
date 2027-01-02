@@ -17,7 +17,12 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
          (click)="toggled.emit()"
       >
          <regor-forum-glyph [forumId]="forum().disqusID" [showFallback]="false" />
-         {{ forum().name }}
+         <span class="forum-toggle-name">{{ forum().name }}</span>
+         <span class="forum-toggle-check" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="12" height="12">
+               <path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+         </span>
       </button>
    `,
    styleUrls: ['./forum-toggle.component.scss'],
