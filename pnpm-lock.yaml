@@ -502,11 +502,11 @@ importers:
         specifier: ^12.0.1
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
       '@nestjs/platform-socket.io':
-        specifier: ^12.1.2
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)
+        specifier: ^12.7.0
+        version: 12.7.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)
       '@nestjs/websockets':
         specifier: ^12.1.2
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.7.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       kafkajs:
         specifier: ^2.2.4
         version: 2.2.4
@@ -3438,8 +3438,8 @@ packages:
       '@fastify/view':
         optional: true
 
-  '@nestjs/platform-socket.io@12.6.3':
-    resolution: {integrity: sha512-y5ke4IsI8sYMWrgmhxKWLoZT+hmLk3OUKuqFj8U1tXGCcCXE5HIB+I/iouB2VUYqQ6ZOI+HaONAb/3PBPYjS/g==}
+  '@nestjs/platform-socket.io@12.7.0':
+    resolution: {integrity: sha512-FxmBwoGMCuaeM0EljlJsgu9HmB92BetwlagKgyEkJgnhteU7xB6JNLwnbi10SZ1gj7gdYTHKzLGmnCxz7ul9yA==}
     peerDependencies:
       '@nestjs/common': ^12.0.0
       '@nestjs/websockets': ^12.0.0
@@ -12743,7 +12743,7 @@ snapshots:
       uid: 2.0.2
     optionalDependencies:
       '@nestjs/platform-express': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/websockets': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/websockets': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.7.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
 
   '@nestjs/cqrs@12.1.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
@@ -12812,10 +12812,10 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.9.1
 
-  '@nestjs/platform-socket.io@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)':
+  '@nestjs/platform-socket.io@12.7.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)':
     dependencies:
       '@nestjs/common': 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/websockets': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/websockets': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.7.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       rxjs: 7.8.2
       socket.io: 4.8.4(bufferutil@4.2.0)(supports-color@8.1.1)(utf-8-validate@5.0.10)
       tslib: 2.9.1
@@ -12866,7 +12866,7 @@ snapshots:
     optionalDependencies:
       '@nestjs/platform-express': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
 
-  '@nestjs/websockets@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/websockets@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.7.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@nestjs/core': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.6.3)(@nestjs/websockets@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -12876,7 +12876,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.9.1
     optionalDependencies:
-      '@nestjs/platform-socket.io': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)
+      '@nestjs/platform-socket.io': 12.7.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/websockets@12.6.3)(bufferutil@4.2.0)(rxjs@7.8.2)(supports-color@8.1.1)(utf-8-validate@5.0.10)
 
   '@ngneat/until-destroy@10.0.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)':
     dependencies:
@@ -16989,7 +16989,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.15.18)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.15.18)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.15.18
@@ -17005,7 +17005,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.112.2(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.2(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.16.30
@@ -17020,7 +17020,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.4)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.4))
     optionalDependencies:
       '@swc/core': 1.16.30
@@ -17036,7 +17036,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.16.30
