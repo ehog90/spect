@@ -10,6 +10,7 @@ export const DEFAULT_PLACES_HOURS = 24;
    defaults: {
       hours: DEFAULT_PLACES_HOURS,
       hiddenForumIds: [],
+      minZoom: 0,
    },
 })
 @Injectable()
@@ -22,6 +23,17 @@ export class PlacesState {
    @Selector([PlacesState])
    public static getHiddenForumIds(state: PlacesStateModel) {
       return state.hiddenForumIds ?? [];
+   }
+
+   @Selector([PlacesState])
+   public static getMinZoom(state: PlacesStateModel) {
+      // Settings persisted before this key existed have no minZoom.
+      return state.minZoom ?? 0;
+   }
+
+   @Action(placesActions.SetPlacesMinZoom)
+   public setMinZoom({ patchState }: StateContext<PlacesStateModel>, { minZoom }: placesActions.SetPlacesMinZoom) {
+      patchState({ minZoom });
    }
 
    @Action(placesActions.SetPlacesHours)

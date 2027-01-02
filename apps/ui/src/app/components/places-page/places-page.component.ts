@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Store } from '@ngxs/store';
-import { SetPlacesHours, TogglePlacesForum } from '@app/store/places/places.actions';
+import { SetPlacesHours, SetPlacesMinZoom, TogglePlacesForum } from '@app/store/places/places.actions';
 import { PlacesState } from '@app/store/places/places.state';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -11,10 +11,26 @@ import { PlacesMapComponent } from '@components/common/places-map/places-map.com
 import { ForumToggleComponent } from '@components/forum-toggle/forum-toggle.component';
 import { RangeSelectorComponent } from '@components/range-selector/range-selector.component';
 import { UiButtonComponent } from '@components/ui/button/ui-button.component';
-import { commentMarkers, downloadKml } from '@helpers/comment-places.helper';
+import { UiSegmentedComponent, type UiSegmentedOption } from '@components/ui/segmented/ui-segmented.component';
+import { commentMarkers, downloadKml, formatRadius, precisionRadius } from '@helpers/comment-places.helper';
 import { formatHours, HOUR_STEPS, nearestHourIndex } from '@helpers/hour-steps.helper';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+
+/**
+ * The precision filter's levels: a place is kept when its zoom is at least `minZoom` (0: every place). Above "Mind"
+ * places without a zoom and approximate ones are left out: their precision is not known.
+ */
+const PRECISION_LEVELS: { minZoom: number; label: string }[] = [
+   { minZoom: 0, label: 'Mind' },
+   { minZoom: 8, label: 'Régió' },
+   { minZoom: 10, label: 'Város' },
+   { minZoom: 14, label: 'Kerület' },
+   { minZoom: 17, label: 'Utca' },
+];
+
+const isPreciseEnough = (marker: MapMarker, minZoom: number): boolean =>
+   minZoom === 0 || (!marker.approximate && marker.zoom != null && marker.zoom >= minZoom);
 
 /**
  * Every place the AI pipeline found in the comments of a period, on one big map. The forums and the period are chosen
@@ -63,6 +79,19 @@ import { EssentialDataService } from '@services/data/essential-data.service';
             } @else if (!loading()) {
                <p class="pp-note">Ebben az időszakban egy fórumon sincs megtalált hely.</p>
             }
+         </section>
+
+         <section class="stat-section">
+            <h5 class="stat-section-title">Pontosság</h5>
+            <div class="pp-precision">
+               <regor-ui-segmented
+                  [options]="precisionOptions()"
+                  [selected]="minZoom().toString()"
+                  ariaLabel="Legalább ilyen pontos helyek"
+                  (selectedChange)="setMinZoom(+$event)"
+               />
+            </div>
+            <p class="pp-note">{{ precisionNote() }}</p>
          </section>
       </div>
 
@@ -117,6 +146,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
       PlacesMapComponent,
       RangeSelectorComponent,
       UiButtonComponent,
+      UiSegmentedComponent,
    ],
 })
 export class PlacesPageComponent {
@@ -147,14 +177,42 @@ export class PlacesPageComponent {
       return this.watchedForums().filter((forum) => present.has(forum.disqusID));
    });
 
-   protected readonly visibleComments = computed(() => {
+   protected readonly minZoom = this.store.selectSignal(PlacesState.getMinZoom);
+
+   /** The places of the shown forums, before the precision filter. */
+   private readonly forumMarkers = computed(() => {
       const hidden = this.hiddenForumIds();
-      return this.comments().filter((c) => !hidden.has(c.forumId));
+      return this.comments()
+         .filter((c) => !hidden.has(c.forumId))
+         .flatMap(commentMarkers);
    });
 
    /** Unchanged places keep the same array, so a reload or an unrelated change does not redraw the map. */
-   protected readonly markers = computed(() => this.visibleComments().flatMap(commentMarkers), {
-      equal: (a, b) => a.length === b.length && JSON.stringify(a) === JSON.stringify(b),
+   protected readonly markers = computed(
+      () => this.forumMarkers().filter((m) => isPreciseEnough(m, this.minZoom())),
+      { equal: (a, b) => a.length === b.length && JSON.stringify(a) === JSON.stringify(b) },
+   );
+
+   /** The comments of the shown forums with at least one place that passes the precision filter. */
+   protected readonly visibleComments = computed(() => {
+      const ids = new Set(this.markers().map((m) => m.commentId));
+      return this.comments().filter((c) => ids.has(c.commentBody.disqusId));
+   });
+
+   /** The levels with how many places of the shown forums each keeps. */
+   protected readonly precisionOptions = computed((): UiSegmentedOption[] => {
+      const markers = this.forumMarkers();
+      return PRECISION_LEVELS.map(({ minZoom, label }) => ({
+         id: String(minZoom),
+         label: `${label} ${markers.filter((m) => isPreciseEnough(m, minZoom)).length}`,
+      }));
+   });
+
+   protected readonly precisionNote = computed(() => {
+      const radius = precisionRadius(this.minZoom());
+      return this.minZoom() === 0 || radius === null
+         ? 'Minden hely, a hozzávetőlegesek is.'
+         : `Legalább ${formatRadius(radius)} pontos helyek, hozzávetőlegesek nélkül.`;
    });
 
    protected readonly selected = computed(
@@ -167,6 +225,10 @@ export class PlacesPageComponent {
 
    protected setHours(hours: number): void {
       this.store.dispatch(new SetPlacesHours(hours));
+   }
+
+   protected setMinZoom(minZoom: number): void {
+      this.store.dispatch(new SetPlacesMinZoom(minZoom));
    }
 
    protected toggleForum(forumId: string): void {

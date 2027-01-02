@@ -9,3 +9,9 @@ export class TogglePlacesForum {
 
    constructor(public readonly forumId: string) {}
 }
+
+export class SetPlacesMinZoom {
+   static readonly type = '[Places] Set Min Zoom';
+
+   constructor(public readonly minZoom: number) {}
+}

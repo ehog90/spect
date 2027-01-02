@@ -78,6 +78,17 @@
    border-radius: 1.1rem;
 }
 
+// Five levels do not fit a phone's width: the control scrolls sideways there instead of overflowing the page.
+.pp-precision {
+   max-width: 100%;
+   overflow-x: auto;
+   scrollbar-width: none;
+
+   &::-webkit-scrollbar {
+      display: none;
+   }
+}
+
 .pp-note {
    margin: 0.5rem 0 0;
    font-size: 0.8rem;
