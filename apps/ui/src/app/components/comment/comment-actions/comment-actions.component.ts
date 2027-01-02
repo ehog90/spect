@@ -11,6 +11,7 @@ import { CommentUserBadgeComponent } from '@components/comment/comment-user-badg
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
 import { CommentPlacesDialogComponent } from '@components/common/places-map/comment-places-dialog.component';
+import { CadreRecentPlacesComponent } from '@components/cadre-sheets/recent-places/cadre-recent-places.component';
 import { hasCommentPlaces } from '@helpers/comment-places.helper';
 import { ModalWindowService } from '@services/modal-window.service';
 
@@ -77,6 +78,7 @@ export class CommentActionsComponent extends WithUserStatus {
          user.push(
             { label: 'Káderlap', icon: 'id-card', run: () => this.cadreSheetDialogRequested.emit() },
             { label: 'Képek', icon: 'images', run: () => this.imagesRequested.emit() },
+            { label: 'Térkép', icon: 'map-location-dot', run: () => this.openUserPlaces() },
          );
          if (this.userStatus()) {
             user.push({ label: 'Hőtérkép', icon: 'chess-board', run: () => this.heatmapRequested.emit() });
@@ -105,6 +107,19 @@ export class CommentActionsComponent extends WithUserStatus {
          { comment: this.comment() },
          'lg',
          'Helyek a kommentben',
+      );
+   }
+
+   /** The places of the author's newest comments, the same map as on the cadre sheet. */
+   private openUserPlaces(): void {
+      const author = this.comment().commentBody.author;
+      const user = this.userStatus();
+      const name = user?.customName || user?.lastKnownNames?.displayName || author.displayName || null;
+      this.modalWindowService.showModalWindow(
+         CadreRecentPlacesComponent,
+         { userId: author.userId, userName: name },
+         'lg',
+         name ? `${name} helyei` : 'A felhasználó helyei',
       );
    }
 

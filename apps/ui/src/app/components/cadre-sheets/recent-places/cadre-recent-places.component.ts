@@ -27,9 +27,11 @@ const LIMIT = 50;
       }
    `,
    styles: `
+      // A modal does not set a text colour; on the cadre sheet the section already uses the primary colour.
       :host {
          display: block;
          min-width: 0;
+         color: var(--bs-primary);
          --places-map-height: clamp(16rem, 42vh, 24rem);
       }
 
