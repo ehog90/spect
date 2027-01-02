@@ -21,6 +21,21 @@ export function commentMarkers(comment: Comment): MapMarker[] {
    );
 }
 
+/**
+ * How far the real place may be from a marker, in metres, from its suggested zoom (3 country … 18 street): 100 m at
+ * street level (17), doubling with every zoom level out, so a district (14) is 800 m, a city (10) 13 km and a country
+ * (5) 400 km. At its own zoom the circle always looks about the same size. Null without a zoom.
+ */
+export function precisionRadius(zoom: number | null | undefined): number | null {
+   if (zoom == null || !Number.isFinite(zoom)) return null;
+   return 100 * 2 ** (17 - Math.min(Math.max(Math.round(zoom), 3), 18));
+}
+
+/** A precision radius for people: "±50 m", "±800 m", "±13 km". */
+export function formatRadius(metres: number): string {
+   return metres < 1000 ? `±${Math.round(metres)} m` : `±${Math.round(metres / 1000).toLocaleString('hu-HU')} km`;
+}
+
 /** Whether the comment has at least one place that can be drawn on a map. */
 export function hasCommentPlaces(comment: Comment): boolean {
    return (comment.geo?.places ?? []).some((place) => place.geocoded);

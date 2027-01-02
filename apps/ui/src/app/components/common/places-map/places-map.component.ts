@@ -16,13 +16,16 @@ import { UserStatusService } from '@services/user-status.service';
 import type { Comment } from '@app/types/comment.type';
 import type { MapMarker } from '@app/types/chat.type';
 import type { User } from '@app/types/user.type';
-import { splitAddress } from '@helpers/comment-places.helper';
+import { formatRadius, precisionRadius, splitAddress } from '@helpers/comment-places.helper';
 
 const DEFAULT_ZOOM = 12;
 /** Characters of the comment shown in a marker's popup. */
 const EXCERPT_LENGTH = 250;
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+
+/** The pin's orange, for the precision circles. */
+const PIN_COLOR = '#f5a623';
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -32,7 +35,8 @@ type MapAuthor = { name: string; avatar: string | null };
  * A Leaflet map with OpenStreetMap tiles and one marker per place, shared by the chat's map block, the places of a
  * comment and the thread page. One marker is centred at its `zoom` (12 when null), several are fitted. A marker of a
  * comment wears its author's profile picture; its popup shows the label, the address, the author and the start of
- * the comment. With `commentLinks` the popup also has a button that emits `commentOpened`.
+ * the comment. With `commentLinks` the popup also has a button that emits `commentOpened`. A circle around each
+ * marker shows how precise the place is (`precisionRadius` of its zoom), dashed for an approximate one.
  *
  * The height comes from `--places-map-height`.
  */
@@ -342,6 +346,21 @@ export class PlacesMapComponent {
          map.attributionControl.setPrefix(false);
          L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
          const points = markers.map((m) => L.latLng(m.lat, m.lon));
+         // Under the pins (overlay pane) and not clickable, so the pins stay easy to hit.
+         markers.forEach((m, i) => {
+            const radius = precisionRadius(m.zoom);
+            if (radius === null) return;
+            L.circle(points[i], {
+               radius,
+               interactive: false,
+               color: PIN_COLOR,
+               weight: 1.5,
+               opacity: 0.7,
+               dashArray: m.approximate ? '6 6' : undefined,
+               fillColor: PIN_COLOR,
+               fillOpacity: m.approximate ? 0.06 : 0.1,
+            }).addTo(map);
+         });
          // The default marker image is resolved by path and is missing in a bundled app, so the pin is drawn in CSS.
          const pins = markers.map((m, i) =>
             L.marker(points[i], { icon: this.icon(L, m) })
@@ -441,7 +460,12 @@ export class PlacesMapComponent {
             : '';
       const text = withComment ? this.excerpt(marker) : '';
       const quote = text ? `<div class="pm-quote">${escapeHtml(text)}</div>` : '';
-      const approx = marker.approximate ? '<div class="pm-approx">Hozzávetőleges hely</div>' : '';
+      const radius = precisionRadius(marker.zoom);
+      const precision = radius === null ? '' : `pontosság ${formatRadius(radius)}`;
+      const note = marker.approximate
+         ? ['Hozzávetőleges hely', precision].filter(Boolean).join(', ')
+         : precision.replace(/^p/, 'P');
+      const approx = note ? `<div class="pm-approx">${note}</div>` : '';
       return `<div class="pm-card"><div class="pm-title">${escapeHtml(marker.label)}</div>${address}${approx}${who}${quote}${link}</div>`;
    }
 
