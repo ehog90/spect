@@ -33,7 +33,7 @@ const ICONS: Record<UserActionId, IconName | 'regorfrog'> = {
    slidingWordCloud: 'film',
    lastComments: 'comment-dots',
    lastRegorings: 'regorfrog',
-   triangulation: 'draw-polygon',
+   triangulation: 'map-location-dot',
    votesCast: 'thumbs-up',
    votesReceived: 'inbox',
    voteBalance: 'scale-balanced',
@@ -228,14 +228,14 @@ export class ChatUserActionsComponent {
    protected readonly activeBlock = computed(() => activeDisqusBlock(this.block().user?.disqusBlocked));
 }
 
-/** The triangulation is offered on every user, with the comments, also when the server does not list it. */
+/** The places map (triangulation) is offered on every user, with the comments, also when the server does not list it. */
 function withTriangulation(actions: UserAction[]): UserAction[] {
    if (actions.some((a) => a.id === 'triangulation')) return actions;
    const triangulation: UserAction = {
       id: 'triangulation',
       group: 'comments',
-      label: 'Háromszögelés',
-      message: 'Dolgozd fel a felhasználó kommentjeit, és a bennük említett helyeket háromszögeld be a térképen.',
+      label: 'Térkép',
+      message: 'Mutasd térképen a felhasználó utolsó helyet említő kommentjeinek helyeit.',
    };
    // Right after the last of the comment actions; the groups are drawn in their own order either way.
    const at = actions.map((a) => a.group).lastIndexOf('comments');

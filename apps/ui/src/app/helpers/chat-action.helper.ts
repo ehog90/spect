@@ -107,12 +107,11 @@ export const USER_ACTION_FORMS: Partial<Record<UserActionId, ChatActionForm>> = 
       params: [count(20, [10, 20, 50, 100])],
       message: ({ who }, t) => `Mutasd ${who} utolsó ${t['limit']} regorozását.`,
    },
-   // Asks for the comments to be processed, which is what makes Claude look for places in them (`maps` block).
+   // A places map (`build_places_map` with the user): the newest comments in which the AI pipeline found a place.
    triangulation: {
-      label: 'Háromszögelés',
-      params: [days(7, [1, 3, 7, 14, 30])],
-      message: ({ who }, t) =>
-         `Dolgozd fel ${who} elmúlt ${t['days']} napi kommentjeit, és a bennük említett helyeket (utca, tér, település, ország) háromszögeld be a térképen.`,
+      label: 'Térkép',
+      params: [count(50, [20, 50, 100, 200, 500])],
+      message: ({ who }, t) => `Mutasd térképen ${who} utolsó ${t['limit']} helyet említő kommentjének helyeit.`,
    },
    votesCast: {
       label: 'Leadott szavazatok',
@@ -185,13 +184,11 @@ export const FORUM_ACTION_FORMS: Partial<Record<ForumActionId, ChatActionForm>> 
       params: [count(20, [10, 20, 50, 100])],
       message: ({ who }, t) => `Mutasd ${who} utolsó ${t['limit']} regorozását.`,
    },
-   // As for a user: processing the comments is what makes Claude look for places in them (`maps` block). A forum
-   // writes far more than one user, so the period starts shorter.
+   // A places map (`build_places_map` with the forum and a period, at most 31 days).
    triangulation: {
-      label: 'Háromszögelés',
+      label: 'Térkép',
       params: [days(1, [1, 3, 7, 14, 30])],
-      message: ({ who }, t) =>
-         `Dolgozd fel ${who} elmúlt ${t['days']} napi kommentjeit, és a bennük említett helyeket (utca, tér, település, ország) háromszögeld be a térképen.`,
+      message: ({ who }, t) => `Mutasd térképen ${who} elmúlt ${t['days']} napjának helyeit.`,
    },
    newestThreads: {
       params: [count(10, [5, 10, 20, 50])],

@@ -25,7 +25,7 @@ const ICONS: Record<ForumActionId, IconName | 'regorfrog'> = {
    lastActiveUsers: 'users',
    lastComments: 'comment-dots',
    lastRegorings: 'regorfrog',
-   triangulation: 'draw-polygon',
+   triangulation: 'map-location-dot',
    newestThreads: 'newspaper',
 };
 
@@ -210,14 +210,14 @@ export class ChatForumActionsComponent {
    );
 }
 
-/** The triangulation is offered on every forum, with the comments, also when the server does not list it. */
+/** The places map (triangulation) is offered on every forum, with the comments, also when the server does not list it. */
 function withTriangulation(actions: ForumAction[]): ForumAction[] {
    if (actions.some((a) => a.id === 'triangulation')) return actions;
    const triangulation: ForumAction = {
       id: 'triangulation',
       group: 'comments',
-      label: 'Háromszögelés',
-      message: 'Dolgozd fel a fórum kommentjeit, és a bennük említett helyeket háromszögeld be a térképen.',
+      label: 'Térkép',
+      message: 'Mutasd térképen a fórum elmúlt napjának helyeit.',
       command: null,
    };
    // Right after the last of the comment actions; the groups are drawn in their own order either way.
