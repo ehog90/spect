@@ -11,7 +11,6 @@ import { CommentUserBadgeComponent } from '@components/comment/comment-user-badg
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
 import { CommentPlacesDialogComponent } from '@components/common/places-map/comment-places-dialog.component';
-import { CadreRecentPlacesComponent } from '@components/cadre-sheets/recent-places/cadre-recent-places.component';
 import { hasCommentPlaces } from '@helpers/comment-places.helper';
 import { ModalWindowService } from '@services/modal-window.service';
 
@@ -110,8 +109,14 @@ export class CommentActionsComponent extends WithUserStatus {
       );
    }
 
-   /** The places of the author's newest comments, the same map as on the cadre sheet. */
-   private openUserPlaces(): void {
+   /**
+    * The places of the author's newest comments, the same map as on the cadre sheet. Imported lazily:
+    * the places panel renders comments, which import this component.
+    */
+   private async openUserPlaces(): Promise<void> {
+      const { CadreRecentPlacesComponent } = await import(
+         '@components/cadre-sheets/recent-places/cadre-recent-places.component'
+      );
       const author = this.comment().commentBody.author;
       const user = this.userStatus();
       const name = user?.customName || user?.lastKnownNames?.displayName || author.displayName || null;
