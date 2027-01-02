@@ -28,6 +28,35 @@ const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyrigh
 const PIN_COLOR = '#f5a623';
 /** Places at least this precise (street, building) pulse. */
 const PULSE_ZOOM = 17;
+/** Pins closer than this on the screen, px, overlap: a click on one of them fans them all out. */
+const OVERLAP_PX = 24;
+/** Room of one fanned out pin along the circle, px (the pins are 30px). */
+const FAN_SPACING_PX = 38;
+/** Up to this many pins fan out in a circle, more in a spiral. */
+const FAN_CIRCLE_MAX = 8;
+/** The popup of a pin sits above it: Leaflet's default offset (0, 7) plus the pin's old popup anchor (0, -14). */
+const POPUP_OFFSET: [number, number] = [0, -7];
+
+/** Where the fanned out pins go, relative to the centre of the group, px. */
+const fanOffsets = (count: number): { x: number; y: number }[] => {
+   if (count <= FAN_CIRCLE_MAX) {
+      const radius = Math.max(FAN_SPACING_PX, (FAN_SPACING_PX * count) / (2 * Math.PI));
+      return Array.from({ length: count }, (_, i) => {
+         const angle = -Math.PI / 2 + (2 * Math.PI * i) / count;
+         return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
+      });
+   }
+   // A spiral whose turns keep the spacing: the angle step shrinks as the radius grows.
+   const offsets: { x: number; y: number }[] = [];
+   let radius = FAN_SPACING_PX;
+   let angle = 0;
+   for (let i = 0; i < count; i++) {
+      angle += FAN_SPACING_PX / radius;
+      offsets.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+      radius += (FAN_SPACING_PX * 0.9) / (2 * Math.PI) * (FAN_SPACING_PX / radius);
+   }
+   return offsets;
+};
 
 /**
  * How strongly a precision circle is drawn, 0 (country, zoom 3) to 1 (building, zoom 18): the less precise a place,
@@ -40,12 +69,17 @@ const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => `
 
 type MapAuthor = { name: string; avatar: string | null };
 
+/** A drawn marker: its pin and where the pin belongs when it is not fanned out. */
+type Pinned = { marker: MapMarker; pin: Leaflet.Marker; home: Leaflet.LatLng };
+
 /**
  * A Leaflet map with OpenStreetMap tiles and one marker per place, shared by the chat's map block, the places of a
  * comment and the thread page. One marker is centred at its `zoom` (12 when null), several are fitted. A marker of a
  * comment wears its author's profile picture; its popup shows the label, the address, the author and the start of
  * the comment. With `commentLinks` the popup also has a button that emits `commentOpened`. A circle around each
- * marker shows how precise the place is (`precisionRadius` of its zoom), dashed for an approximate one.
+ * marker shows how precise the place is (`precisionRadius` of its zoom), dashed for an approximate one. Pins on the
+ * same spot fan out when one of them is clicked, each then with its own popup; a click on the map or a zoom folds them
+ * back.
  *
  * The height comes from `--places-map-height`.
  */
@@ -327,8 +361,14 @@ export class PlacesMapComponent {
    private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
    private readonly userStatus = inject(UserStatusService);
    private map?: Leaflet.Map;
-   /** The drawn markers with their pins, to refresh a popup when its comment or author arrives. */
-   private pinned: { marker: MapMarker; pin: Leaflet.Marker }[] = [];
+   /** The drawn markers with their pins. */
+   private pinned: Pinned[] = [];
+   /** The one popup of the map, and the marker it is open on (refreshed when its comment or author arrives). */
+   private popupLayer?: Leaflet.Popup;
+   private popupEntry: Pinned | null = null;
+   /** The pins fanned out right now, with the lines to their spot. */
+   private fan: { entries: Pinned[]; legs: Leaflet.Polyline[] } | null = null;
+   private leaflet?: typeof Leaflet;
    /** Authors resolved by user id, as the comments resolve theirs (batched and cached). */
    private readonly resolved = new Map<string, MapAuthor>();
    private lookups: Subscription[] = [];
@@ -347,7 +387,7 @@ export class PlacesMapComponent {
          this.users();
          this.commentLinks();
          this.popupComment();
-         for (const { marker, pin } of this.pinned) pin.setPopupContent(this.popup(marker));
+         this.refreshPopup();
       });
       effect(() => {
          const element = this.mapElement().nativeElement;
@@ -356,6 +396,8 @@ export class PlacesMapComponent {
          this.map?.remove();
          this.map = undefined;
          this.pinned = [];
+         this.fan = null;
+         this.popupEntry = null;
          this.stopLookups();
          void this.draw(element, markers);
       });
@@ -374,6 +416,7 @@ export class PlacesMapComponent {
          // Leaflet 1.x is UMD, so depending on the interop the API is either on the namespace or on its default.
          const L: typeof Leaflet = (module as { default?: typeof Leaflet }).default ?? module;
          if (this.destroyed || run !== this.rendering || !element.isConnected || markers.length === 0) return;
+         this.leaflet = L;
          const map = L.map(element, { worldCopyJump: true });
          // The OpenStreetMap credit is required, the "Leaflet" prefix is not.
          map.attributionControl.setPrefix(false);
@@ -403,13 +446,11 @@ export class PlacesMapComponent {
             }
          });
          // The default marker image is resolved by path and is missing in a bundled app, so the pin is drawn in CSS.
-         const pins = markers.map((m, i) =>
-            L.marker(points[i], { icon: this.icon(L, m) })
-               .addTo(map)
-               .bindPopup(this.popup(m)),
-         );
-         pins.forEach((pin, i) => pin.on('click', () => this.markerSelected.emit(markers[i])));
-         this.pinned = markers.map((marker, i) => ({ marker, pin: pins[i] }));
+         // The popups are opened by hand (one for the map), so a click on overlapping pins can fan them out instead.
+         const pins = markers.map((m, i) => L.marker(points[i], { icon: this.icon(L, m) }).addTo(map));
+         this.pinned = markers.map((marker, i) => ({ marker, pin: pins[i], home: points[i] }));
+         this.pinned.forEach((entry) => entry.pin.on('click', () => this.onPinClick(map, entry)));
+         this.popupLayer = L.popup({ offset: POPUP_OFFSET });
          this.resolveAuthors(L, markers, pins, run);
          if (markers.length === 1) map.setView(points[0], markers[0].zoom ?? DEFAULT_ZOOM);
          else
@@ -417,10 +458,9 @@ export class PlacesMapComponent {
                padding: [30, 30],
                maxZoom: markers.find((m) => m.zoom)?.zoom ?? 16,
             });
-         map.on('popupopen', (event) => {
-            const button = event.popup.getElement()?.querySelector<HTMLElement>('[data-comment-id]');
-            if (button) button.onclick = () => this.commentOpened.emit(button.dataset['commentId']!);
-         });
+         map.on('popupopen', () => this.wirePopup());
+         map.on('popupclose', () => (this.popupEntry = null));
+         map.on('click zoomstart', () => this.fold());
          this.map = map;
          // A map drawn in an opening dialog measures its element before the dialog has its final size.
          setTimeout(() => {
@@ -435,8 +475,71 @@ export class PlacesMapComponent {
    public focus(marker: MapMarker): void {
       const entry = this.pinned.find((p) => p.marker === marker);
       if (!this.map || !entry) return;
-      this.map.setView(entry.pin.getLatLng(), Math.max(this.map.getZoom(), marker.zoom ?? DEFAULT_ZOOM));
-      entry.pin.openPopup();
+      this.fold();
+      this.map.setView(entry.home, Math.max(this.map.getZoom(), marker.zoom ?? DEFAULT_ZOOM));
+      this.openPopup(this.map, entry);
+   }
+
+   /** A pin alone, or one of a fan, opens; one with others on its spot fans them out first. */
+   private onPinClick(map: Leaflet.Map, entry: Pinned): void {
+      if (!this.fan?.entries.includes(entry)) {
+         this.fold();
+         const at = map.latLngToLayerPoint(entry.home);
+         const group = this.pinned.filter((p) => map.latLngToLayerPoint(p.home).distanceTo(at) <= OVERLAP_PX);
+         if (group.length > 1) {
+            this.unfold(map, group);
+            return;
+         }
+      }
+      this.openPopup(map, entry);
+      this.markerSelected.emit(entry.marker);
+   }
+
+   /** Moves the pins of a spot around it, each with a line to the spot, on top of the others. */
+   private unfold(map: Leaflet.Map, group: Pinned[]): void {
+      const L = this.leaflet!;
+      map.closePopup();
+      const points = group.map((p) => map.latLngToLayerPoint(p.home));
+      const centre = L.point(
+         points.reduce((sum, p) => sum + p.x, 0) / points.length,
+         points.reduce((sum, p) => sum + p.y, 0) / points.length,
+      );
+      const spot = map.layerPointToLatLng(centre);
+      const offsets = fanOffsets(group.length);
+      const legs = group.map((entry, i) => {
+         const at = map.layerPointToLatLng(centre.add(L.point(offsets[i].x, offsets[i].y)));
+         entry.pin.setLatLng(at).setZIndexOffset(10_000);
+         return L.polyline([spot, at], { color: PIN_COLOR, weight: 2, opacity: 0.85, interactive: false }).addTo(map);
+      });
+      this.fan = { entries: group, legs };
+   }
+
+   /** Puts the fanned out pins back on their spot. */
+   private fold(): void {
+      if (!this.fan) return;
+      for (const entry of this.fan.entries) entry.pin.setLatLng(entry.home).setZIndexOffset(0);
+      this.fan.legs.forEach((leg) => leg.remove());
+      if (this.popupEntry && this.fan.entries.includes(this.popupEntry)) this.map?.closePopup();
+      this.fan = null;
+   }
+
+   private openPopup(map: Leaflet.Map, entry: Pinned): void {
+      if (!this.popupLayer) return;
+      this.popupEntry = entry;
+      this.popupLayer.setLatLng(entry.pin.getLatLng()).setContent(this.popup(entry.marker)).openOn(map);
+   }
+
+   /** Rewrites the open popup, for a comment or an author that arrived since it opened. */
+   private refreshPopup(): void {
+      if (!this.popupEntry || !this.popupLayer?.isOpen()) return;
+      this.popupLayer.setContent(this.popup(this.popupEntry.marker));
+      this.wirePopup();
+   }
+
+   /** The popup's HTML is rewritten on every change, so its button is wired again each time. */
+   private wirePopup(): void {
+      const button = this.popupLayer?.getElement()?.querySelector<HTMLElement>('[data-comment-id]');
+      if (button) button.onclick = () => this.commentOpened.emit(button.dataset['commentId']!);
    }
 
    private stopLookups(): void {
@@ -460,10 +563,9 @@ export class PlacesMapComponent {
                   avatar: user.status !== 'DELETED' ? (user.lastKnownNames?.userName ?? null) : null,
                });
                markers.forEach((m, i) => {
-                  if (m.userId !== userId) return;
-                  pins[i].setIcon(this.icon(L, m));
-                  pins[i].setPopupContent(this.popup(m));
+                  if (m.userId === userId) pins[i].setIcon(this.icon(L, m));
                });
+               if (this.popupEntry?.marker.userId === userId) this.refreshPopup();
             }),
          );
       }
