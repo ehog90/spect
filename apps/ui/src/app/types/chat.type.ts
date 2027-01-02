@@ -398,6 +398,8 @@ export type ChatPlacesMap = {
    forumIds: string[];
    lastHours: number | null;
    limit: number | null;
+   /** Only places at least this precise (zoom); 0: every place. Older answers lack it: read `?? 0`. */
+   minZoom?: number;
 };
 
 export type ChatHeatmap = {

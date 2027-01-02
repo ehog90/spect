@@ -18,8 +18,8 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 /**
- * The precision filter's levels: a place is kept when its zoom is at least `minZoom` (0: every place). Above "Mind"
- * places without a zoom and approximate ones are left out: their precision is not known.
+ * The precision filter's levels: the backend keeps a place when its zoom is at least `minZoom` (0: every place).
+ * Above "Mind" places without a zoom and approximate ones are left out: their precision is not known.
  */
 const PRECISION_LEVELS: { minZoom: number; label: string }[] = [
    { minZoom: 0, label: 'Mind' },
@@ -28,9 +28,6 @@ const PRECISION_LEVELS: { minZoom: number; label: string }[] = [
    { minZoom: 14, label: 'Kerület' },
    { minZoom: 17, label: 'Utca' },
 ];
-
-const isPreciseEnough = (marker: MapMarker, minZoom: number): boolean =>
-   minZoom === 0 || (!marker.approximate && marker.zoom != null && marker.zoom >= minZoom);
 
 /**
  * Every place the AI pipeline found in the comments of a period, on one big map. The forums and the period are chosen
@@ -85,8 +82,10 @@ const isPreciseEnough = (marker: MapMarker, minZoom: number): boolean =>
             <h5 class="stat-section-title">Pontosság</h5>
             <div class="pp-precision">
                <regor-ui-segmented
-                  [options]="precisionOptions()"
+                  [options]="precisionOptions"
                   [selected]="minZoom().toString()"
+                  size="sm"
+                  [fill]="true"
                   ariaLabel="Legalább ilyen pontos helyek"
                   (selectedChange)="setMinZoom(+$event)"
                />
@@ -163,9 +162,12 @@ export class PlacesPageComponent {
    protected readonly hiddenForumIds = computed<ReadonlySet<string>>(() => new Set(this.hiddenIds()));
    protected readonly selectedId = signal<string | null>(null);
 
+   protected readonly minZoom = this.store.selectSignal(PlacesState.getMinZoom);
+
+   // The backend filters the precision, so the limit counts only the comments with a precise enough place.
    private readonly placesResource = rxResource({
-      params: () => this.hours(),
-      stream: ({ params }) => this.commentData.getLocatedComments(params),
+      params: () => ({ hours: this.hours(), minZoom: this.minZoom() }),
+      stream: ({ params }) => this.commentData.getLocatedComments(params.hours, [], undefined, params.minZoom),
    });
 
    protected readonly loading = this.placesResource.isLoading;
@@ -177,36 +179,21 @@ export class PlacesPageComponent {
       return this.watchedForums().filter((forum) => present.has(forum.disqusID));
    });
 
-   protected readonly minZoom = this.store.selectSignal(PlacesState.getMinZoom);
-
-   /** The places of the shown forums, before the precision filter. */
-   private readonly forumMarkers = computed(() => {
+   // The forums are filtered here, not by the backend: the toggles list every forum with a place in the period.
+   protected readonly visibleComments = computed(() => {
       const hidden = this.hiddenForumIds();
-      return this.comments()
-         .filter((c) => !hidden.has(c.forumId))
-         .flatMap(commentMarkers);
+      return this.comments().filter((c) => !hidden.has(c.forumId));
    });
 
    /** Unchanged places keep the same array, so a reload or an unrelated change does not redraw the map. */
-   protected readonly markers = computed(
-      () => this.forumMarkers().filter((m) => isPreciseEnough(m, this.minZoom())),
-      { equal: (a, b) => a.length === b.length && JSON.stringify(a) === JSON.stringify(b) },
-   );
-
-   /** The comments of the shown forums with at least one place that passes the precision filter. */
-   protected readonly visibleComments = computed(() => {
-      const ids = new Set(this.markers().map((m) => m.commentId));
-      return this.comments().filter((c) => ids.has(c.commentBody.disqusId));
+   protected readonly markers = computed(() => this.visibleComments().flatMap(commentMarkers), {
+      equal: (a, b) => a.length === b.length && JSON.stringify(a) === JSON.stringify(b),
    });
 
-   /** The levels with how many places of the shown forums each keeps. */
-   protected readonly precisionOptions = computed((): UiSegmentedOption[] => {
-      const markers = this.forumMarkers();
-      return PRECISION_LEVELS.map(({ minZoom, label }) => ({
-         id: String(minZoom),
-         label: `${label} ${markers.filter((m) => isPreciseEnough(m, minZoom)).length}`,
-      }));
-   });
+   protected readonly precisionOptions: UiSegmentedOption[] = PRECISION_LEVELS.map(({ minZoom, label }) => ({
+      id: String(minZoom),
+      label,
+   }));
 
    protected readonly precisionNote = computed(() => {
       const radius = precisionRadius(this.minZoom());

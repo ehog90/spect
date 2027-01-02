@@ -4,6 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { ChatPlacesMap } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
 import { PlacesPanelComponent } from '@components/common/places-map/places-panel.component';
+import { formatRadius, precisionRadius } from '@helpers/comment-places.helper';
 import { formatHours } from '@helpers/hour-steps.helper';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -104,15 +105,18 @@ export class ChatPlacesMapComponent extends ChatBlockBase<ChatPlacesMap> {
 
    protected readonly subtitle = computed(() => {
       const b = this.block();
-      if (b.threadId) return 'a thread kommentjei';
-      if (b.userId) return `utolsó ${b.limit ?? 50} helyet említő komment`;
+      const radius = precisionRadius(b.minZoom || null);
+      const precision = radius === null ? '' : `, legalább ${formatRadius(radius)}`;
+      if (b.threadId) return `a thread kommentjei${precision}`;
+      if (b.userId) return `utolsó ${b.limit ?? 50} helyet említő komment${precision}`;
       const period = `elmúlt ${formatHours(b.lastHours ?? 24)}`;
-      return b.forumIds.length > 1 ? `${b.forumIds.length} fórum, ${period}` : period;
+      return (b.forumIds.length > 1 ? `${b.forumIds.length} fórum, ${period}` : period) + precision;
    });
 
    private load(block: ChatPlacesMap): Observable<Comment[]> {
-      if (block.threadId) return this.threadData.getThreadPlaces(block.threadId);
-      if (block.userId) return this.commentData.getUserLocatedComments(block.userId, block.limit ?? 50);
-      return this.commentData.getLocatedComments(block.lastHours ?? 24, block.forumIds, block.limit ?? undefined);
+      const minZoom = block.minZoom ?? 0;
+      if (block.threadId) return this.threadData.getThreadPlaces(block.threadId, minZoom);
+      if (block.userId) return this.commentData.getUserLocatedComments(block.userId, block.limit ?? 50, minZoom);
+      return this.commentData.getLocatedComments(block.lastHours ?? 24, block.forumIds, block.limit ?? undefined, minZoom);
    }
 }

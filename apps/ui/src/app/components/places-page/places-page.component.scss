@@ -39,8 +39,8 @@
 
 .pp-forums {
    margin-bottom: 0;
-   gap: 0.7rem 0.6rem;
-   padding: 0.3rem;
+   gap: 0.45rem 0.4rem;
+   padding: 0.2rem;
 
    // On a phone the chips scroll sideways in one row instead of eating the screen.
    @media (max-width: 575.98px) {
@@ -62,9 +62,28 @@
    }
 }
 
+// Compact controls, so the map keeps most of a laptop's height (a 13" screen has about 800 px). These override the
+// statistics page's shared styles.
+.stat-title {
+   margin: 0.2rem 0 0.5rem;
+   font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+
+.stat-controls {
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+   gap: 0.6rem;
+   margin-bottom: 0.6rem;
+}
+
+.stat-section-title {
+   margin: 0 0 0.45rem;
+   font-size: 0.72rem;
+}
+
 // Modern glassy cards with softer corners; tighter on phones.
 .stat-section {
-   border-radius: 1.4rem;
+   padding: 0.6rem 0.8rem;
+   border-radius: 1.2rem;
    backdrop-filter: blur(10px);
 
    @media (max-width: 575.98px) {
@@ -78,20 +97,14 @@
    border-radius: 1.1rem;
 }
 
-// Five levels do not fit a phone's width: the control scrolls sideways there instead of overflowing the page.
+// The levels share the card's width (the segmented control's `fill`), so they fit a laptop's narrow columns too.
 .pp-precision {
-   max-width: 100%;
-   overflow-x: auto;
-   scrollbar-width: none;
-
-   &::-webkit-scrollbar {
-      display: none;
-   }
+   min-width: 0;
 }
 
 .pp-note {
-   margin: 0.5rem 0 0;
-   font-size: 0.8rem;
+   margin: 0.4rem 0 0;
+   font-size: 0.74rem;
    opacity: 0.75;
 }
 

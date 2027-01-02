@@ -68,14 +68,32 @@ const allComments = (): Comment[] =>
 
 const hasPlace = (c: Comment) => !!c.geo?.places.some((p) => p.geocoded);
 
+/**
+ * `minZoom` of the places endpoints, as the backend does it: only the places at least that precise (geocoded, not
+ * approximate, zoom at least `minZoom`) are kept, and a comment without any is dropped. 0 or none: every place.
+ */
+const preciseEnough = (url: URL) => {
+  const minZoom = Number(url.searchParams.get('minZoom')) || 0;
+  return (comments: Comment[]): Comment[] =>
+    minZoom <= 0
+      ? comments
+      : comments.flatMap((c) => {
+          const places = (c.geo?.places ?? []).filter(
+            (p) => p.geocoded && !p.approximate && p.zoom != null && p.zoom >= minZoom,
+          );
+          return places.length > 0 ? [{ ...c, geo: { ...c.geo!, places } }] : [];
+        });
+};
+
 /** `/api/comments/places`: the comments of the last `hours` with a geocoded place, of `forumIds` (none: all). */
 const located = (url: URL) => {
   const from = Date.now() - (Number(url.searchParams.get('hours')) || 24) * 3_600_000;
   const forumIds = url.searchParams.getAll('forumIds');
-  return allComments()
-    .filter((c) => c.commentBody.time.getTime() >= from && hasPlace(c))
-    .filter((c) => forumIds.length === 0 || forumIds.includes(c.forumId))
-    .slice(0, limitOf(url, 1000));
+  return preciseEnough(url)(
+    allComments()
+      .filter((c) => c.commentBody.time.getTime() >= from && hasPlace(c))
+      .filter((c) => forumIds.length === 0 || forumIds.includes(c.forumId)),
+  ).slice(0, limitOf(url, 1000));
 };
 
 const regorings = (url: URL) =>
@@ -124,10 +142,12 @@ const ROUTES: Route[] = [
   [
     'GET',
     /^\/api\/threads\/(\d+)\/places$/,
-    withThread((thread) =>
-      thread.comments
-        .filter(hasPlace)
-        .sort((a, b) => b.commentBody.time.getTime() - a.commentBody.time.getTime()),
+    withThread((thread, { url }) =>
+      preciseEnough(url)(
+        thread.comments
+          .filter(hasPlace)
+          .sort((a, b) => b.commentBody.time.getTime() - a.commentBody.time.getTime()),
+      ),
     ),
   ],
   [
@@ -159,9 +179,9 @@ const ROUTES: Route[] = [
     'GET',
     /^\/api\/comments\/by-user\/([^/]+)\/places$/,
     ({ url, params }) =>
-      allComments()
-        .filter((c) => c.commentBody.author.userId === decodeURIComponent(params[0]) && hasPlace(c))
-        .slice(0, limitOf(url, 50)),
+      preciseEnough(url)(
+        allComments().filter((c) => c.commentBody.author.userId === decodeURIComponent(params[0]) && hasPlace(c)),
+      ).slice(0, limitOf(url, 50)),
   ],
   ['GET', /^\/api\/comments\/last-regorings$/, ({ url }) => regorings(url)],
   ['GET', /^\/api\/comments\/last-regorings\/stream$/, ({ url, res }) => stream(res, regorings(url))],

@@ -166,12 +166,18 @@ namespace SpectBackend.Controllers
 
         /// <summary>Returns the comments of a thread in which the geolocation step of spect-ai-pipeline found a place, newest first.</summary>
         /// <param name="threadId">Disqus thread ID.</param>
-        /// <returns>200 with the comments and their <c>geo</c>; empty when none has a place.</returns>
+        /// <param name="minZoom">Only places at least this precise, 0 to 18 (see <see cref="CommentsController.MinZoomError"/>).</param>
+        /// <returns>200 with the comments and their <c>geo</c>; empty when none has a place; 400 for a minZoom out of range.</returns>
         [HttpGet("{threadId}/places")]
-        public async Task<IEnumerable<Comment>> GetThreadPlaces([FromRoute] string threadId,
-            CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetThreadPlaces([FromRoute] string threadId,
+            CancellationToken cancellationToken, [FromQuery] int minZoom = 0)
         {
-            return await _mongoDao.GetThreadLocatedCommentsAsync(threadId, cancellationToken);
+            if (CommentsController.MinZoomError(minZoom) is { } minZoomError)
+            {
+                return minZoomError;
+            }
+
+            return await _mongoDao.GetThreadLocatedCommentsAsync(threadId, minZoom, cancellationToken);
         }
 
         /// <summary>Returns time-series comment counts for a thread, suitable for charting activity over time.</summary>

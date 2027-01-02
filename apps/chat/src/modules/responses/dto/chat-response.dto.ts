@@ -140,7 +140,7 @@ export type ForumActionsBlock = {
 /**
  * A map of the places the AI pipeline found in comments, which the client loads and draws: a thread's places
  * (`GET /api/threads/{threadId}/places`), a user's (`GET /api/comments/by-user/{userId}/places?limit=`), or the
- * forums' of a period (`GET /api/comments/places?hours=&limit=&forumIds=`). Exactly one source is set, as the MCP
+ * forums' of a period (`GET /api/comments/places?hours=&limit=&forumIds=`), each with `minZoom`. Exactly one source is set, as the MCP
  * tool `build_places_map` normalised it.
  */
 export type PlacesMapBlock = {
@@ -149,6 +149,8 @@ export type PlacesMapBlock = {
   forumIds: string[];
   lastHours: number | null;
   limit: number | null;
+  /** Only places at least this precise (`minZoom` of the endpoints); 0: every place. */
+  minZoom: number;
 };
 
 export const MAX_USER_CHOICE_OPTIONS = 10;

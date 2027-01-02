@@ -162,6 +162,7 @@ export class EntitySelection {
           e.userId === map.userId &&
           e.lastHours === map.lastHours &&
           e.limit === map.limit &&
+          e.minZoom === map.minZoom &&
           sameIds(e.forumIds, map.forumIds),
       )
     ) {

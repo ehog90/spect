@@ -15,7 +15,13 @@ export type UiSegmentedOption = {
 @Component({
    selector: 'regor-ui-segmented',
    template: `
-      <div class="ui-segmented" role="radiogroup" [attr.aria-label]="ariaLabel()">
+      <div
+         class="ui-segmented"
+         [class.ui-segmented-sm]="size() === 'sm'"
+         [class.ui-segmented-fill]="fill()"
+         role="radiogroup"
+         [attr.aria-label]="ariaLabel()"
+      >
          @for (option of options(); track option.id; let i = $index) {
             <button
                #btn
@@ -38,6 +44,7 @@ export type UiSegmentedOption = {
       </div>
    `,
    styleUrls: ['./ui-segmented.component.scss'],
+   host: { '[class.fill]': 'fill()' },
    imports: [FaIconComponent],
 })
 export class UiSegmentedComponent {
@@ -45,6 +52,10 @@ export class UiSegmentedComponent {
 
    public readonly ariaLabel = input<string>();
    public readonly disabled = input(false);
+   /** `sm`: smaller buttons, for crowded toolbars. */
+   public readonly size = input<'md' | 'sm'>('md');
+   /** Takes the whole width, the buttons sharing it equally, so it never overflows its container. */
+   public readonly fill = input(false);
    public readonly options = input.required<UiSegmentedOption[]>();
    public readonly selected = model.required<string>();
 

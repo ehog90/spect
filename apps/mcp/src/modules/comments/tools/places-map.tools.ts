@@ -13,6 +13,7 @@ export const MAX_FORUM_PLACES = 2000;
 export const DEFAULT_FORUM_PLACES = 1000;
 export const MAX_USER_PLACES = 500;
 export const DEFAULT_USER_PLACES = 50;
+export const MAX_PLACE_ZOOM = 18;
 
 /**
  * A map of the places found in comments, which the client loads and draws. Exactly one source is used: a thread,
@@ -51,6 +52,12 @@ export const PlacesMap = z
       .describe(
         'Most comments with a place the client loads; null for a thread map (all of them).',
       ),
+    minZoom: z
+      .number()
+      .int()
+      .describe(
+        'Only places at least this precise (3 country, 8 region, 10 city, 14 district, 17 street); 0: every place.',
+      ),
   })
   .describe('A places map the client loads and draws.');
 
@@ -62,6 +69,7 @@ type BuildArgs = {
   forumIds: (string | null)[] | null;
   lastHours: number | null;
   limit: number | null;
+  minZoom: number | null;
 };
 
 const text = (value: string | null | undefined): string | null => {
@@ -76,7 +84,9 @@ export const buildPlacesMap = ({
   forumIds,
   lastHours,
   limit,
+  minZoom,
 }: BuildArgs): PlacesMap => {
+  const zoom = clamp(Math.round(minZoom ?? 0), 0, MAX_PLACE_ZOOM);
   const thread = text(threadId);
   if (thread !== null) {
     return {
@@ -85,6 +95,7 @@ export const buildPlacesMap = ({
       forumIds: [],
       lastHours: null,
       limit: null,
+      minZoom: zoom,
     };
   }
   const user = text(userId);
@@ -99,6 +110,7 @@ export const buildPlacesMap = ({
         1,
         MAX_USER_PLACES,
       ),
+      minZoom: zoom,
     };
   }
   if (lastHours != null && !Number.isFinite(lastHours)) {
@@ -124,6 +136,7 @@ export const buildPlacesMap = ({
       1,
       MAX_FORUM_PLACES,
     ),
+    minZoom: zoom,
   };
 };
 
@@ -173,6 +186,15 @@ export class PlacesMapTools {
         .describe(
           `Most comments with a place to load: for a user 1-${MAX_USER_PLACES} (default ${DEFAULT_USER_PLACES}), ` +
             `for forums 1-${MAX_FORUM_PLACES} (default ${DEFAULT_FORUM_PLACES}). A thread map has all of its places.`,
+        ),
+      minZoom: z
+        .number()
+        .int()
+        .nullable()
+        .default(null)
+        .describe(
+          'Only places at least this precise, by zoom: 8 region, 10 city, 14 district, 17 street or building; approximate places are left out then. ' +
+            'Give it only when the user asks for precise places ("csak a pontos helyek", "utcaszinten"); omit for every place.',
         ),
     }),
     outputSchema: PlacesMap,

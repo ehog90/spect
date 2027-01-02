@@ -70,8 +70,10 @@ export class ThreadDataService {
    }
 
    /** The comments of the thread in which the AI pipeline found a place, newest first. */
-   public getThreadPlaces(threadId: string): Observable<Comment[]> {
-      return this.http.get<Comment[]>(`/api/threads/${encodeURIComponent(threadId)}/places`);
+   /** The thread's comments with a place; with `minZoom` only the places at least that precise. */
+   public getThreadPlaces(threadId: string, minZoom = 0): Observable<Comment[]> {
+      const params = minZoom > 0 ? { minZoom } : {};
+      return this.http.get<Comment[]>(`/api/threads/${encodeURIComponent(threadId)}/places`, { params });
    }
 
    public getThreadUserActivity(threadId: string, bucketMinutes = 10): Observable<ThreadUserActivity> {

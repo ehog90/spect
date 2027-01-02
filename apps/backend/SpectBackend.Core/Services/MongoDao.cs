@@ -944,39 +944,84 @@ namespace SpectBackend.Services
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
+        public async Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId, int? minZoom = null,
             CancellationToken cancellationToken = default)
         {
-            var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) & HasGeocodedPlace;
-            return await _comments.Find(filter, new FindOptions { Hint = LocatedByThreadIndex })
+            var filter = Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId) & HasGeocodedPlace &
+                         PreciseEnough(minZoom);
+            var comments = await _comments.Find(filter, new FindOptions { Hint = LocatedByThreadIndex })
                 .SortByDescending(x => x.CommentBody.Time)
                 .ToListAsync(cancellationToken);
+            return KeepPreciseEnough(comments, minZoom);
         }
 
         public async Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from,
-            int limit, CancellationToken cancellationToken = default)
+            int limit, int? minZoom = null, CancellationToken cancellationToken = default)
         {
-            // The partial time index serves the range and the sort, and filters the forums on its keys.
-            var filter = Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from) & HasGeocodedPlace;
+            // The partial time index serves the range and the sort, and filters the forums on its keys; the
+            // precision is checked on the documents it finds.
+            var filter = Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from) & HasGeocodedPlace &
+                         PreciseEnough(minZoom);
             if (forumIds.Count > 0)
             {
                 filter &= Builders<Comment>.Filter.In(x => x.ForumId, forumIds);
             }
 
-            return await _comments.Find(filter, new FindOptions { Hint = LocatedByTimeIndex })
+            var comments = await _comments.Find(filter, new FindOptions { Hint = LocatedByTimeIndex })
                 .SortByDescending(x => x.CommentBody.Time)
                 .Limit(limit)
                 .ToListAsync(cancellationToken);
+            return KeepPreciseEnough(comments, minZoom);
         }
 
-        public async Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit,
+        public async Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit, int? minZoom = null,
             CancellationToken cancellationToken = default)
         {
-            var filter = Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, userId) & HasGeocodedPlace;
-            return await _comments.Find(filter, new FindOptions { Hint = LocatedByUserIndex })
+            var filter = Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, userId) & HasGeocodedPlace &
+                         PreciseEnough(minZoom);
+            var comments = await _comments.Find(filter, new FindOptions { Hint = LocatedByUserIndex })
                 .SortByDescending(x => x.CommentBody.Time)
                 .Limit(limit)
                 .ToListAsync(cancellationToken);
+            return KeepPreciseEnough(comments, minZoom);
+        }
+
+        /// <summary>
+        /// A place of the comment is at least as precise as <paramref name="minZoom"/>: geocoded, not approximate,
+        /// with a zoom of at least that. Empty (every comment) for null or 0. Added next to
+        /// <see cref="HasGeocodedPlace"/>, which must stay as it is for the partial indexes.
+        /// </summary>
+        private static FilterDefinition<Comment> PreciseEnough(int? minZoom)
+        {
+            if (minZoom is not > 0)
+            {
+                return Builders<Comment>.Filter.Empty;
+            }
+
+            return new BsonDocument("geo.places", new BsonDocument("$elemMatch", new BsonDocument
+            {
+                { "geocoded.lat", new BsonDocument("$type", "number") },
+                { "approximate", new BsonDocument("$ne", true) },
+                { "zoom", new BsonDocument("$gte", minZoom.Value) },
+            }));
+        }
+
+        /// <summary>Leaves out of each comment's <c>geo.places</c> the places less precise than <paramref name="minZoom"/>.</summary>
+        private static List<Comment> KeepPreciseEnough(List<Comment> comments, int? minZoom)
+        {
+            if (minZoom is not > 0)
+            {
+                return comments;
+            }
+
+            foreach (var geo in comments.Select(c => c.Geo).Where(g => g?.Places is not null))
+            {
+                geo.Places = geo.Places
+                    .Where(p => p.Geocoded is not null && !p.Approximate && p.Zoom >= minZoom.Value)
+                    .ToList();
+            }
+
+            return comments;
         }
 
         private const string LocatedByTimeIndex = "geo_located_time_forum";

@@ -81,6 +81,7 @@ describe('places maps', () => {
       forumIds: [],
       lastHours: null,
       limit: null,
+      minZoom: 0,
     });
     expect(
       readPlacesMap({
@@ -96,6 +97,7 @@ describe('places maps', () => {
       forumIds: [],
       lastHours: null,
       limit: 50,
+      minZoom: 0,
     });
     expect(
       readPlacesMap({
@@ -111,16 +113,21 @@ describe('places maps', () => {
       forumIds: ['a', 'b'],
       lastHours: 24,
       limit: 1000,
+      minZoom: 0,
     });
     expect(
       readPlacesMap({ threadId: null, userId: null, forumIds: [] }),
     ).toBeNull();
     expect(readPlacesMap('nope')).toBeNull();
+    expect(
+      readPlacesMap({ userId: 'u1', limit: 50, minZoom: 30 })?.minZoom,
+    ).toBe(18);
   });
 
   it('attaches each map once', () => {
     const selection = new EntitySelection();
     const map = {
+      minZoom: 0,
       threadId: null,
       userId: 'u1',
       forumIds: [],

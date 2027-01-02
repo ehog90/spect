@@ -47,3 +47,35 @@
       cursor: not-allowed;
    }
 }
+
+:host(.fill) {
+   display: flex;
+   width: 100%;
+}
+
+.ui-segmented-fill {
+   display: flex;
+   width: 100%;
+
+   .ui-segmented-btn {
+      flex: 1 1 0;
+      justify-content: center;
+      min-width: 0;
+      padding-inline: 0.3rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+   }
+}
+
+.ui-segmented-sm {
+   padding: 0.16rem;
+
+   .ui-segmented-btn {
+      padding: 0.26rem 0.6rem;
+      font-size: 0.72rem;
+   }
+
+   &.ui-segmented-fill .ui-segmented-btn {
+      padding-inline: 0.25rem;
+   }
+}

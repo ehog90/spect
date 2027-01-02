@@ -30,7 +30,12 @@ export type PlacesMapBlock = {
    /** Period of a forum map in hours (1-744); null for a thread or user map. */
    lastHours: number | null;
    /** Most comments with a place to load: user 1-500 (default 50), forums 1-2000 (default 1000); null for a thread. */
-   limit: number | null;
+   limit: number | null;   /**
+    * Only places at least this precise (8 region, 10 city, 14 district, 17 street); 0: every place. Pass it to the
+    * endpoint as `minZoom`: the backend keeps only the geocoded, not approximate places with at least that zoom, drops
+    * the comments without one, and counts `limit` after it. Older answers lack it: read `?? 0`.
+    */
+   minZoom: number;
 };
 ```
 
@@ -39,7 +44,7 @@ Example for "Háromszögeld a Présház utolsó 3 óráját":
 ```json
 {
   "text": "A Présház elmúlt 3 órájának helyei a térképen láthatók.",
-  "placesMaps": [{ "threadId": null, "userId": null, "forumIds": ["preshaz-1"], "lastHours": 3, "limit": 1000 }]
+  "placesMaps": [{ "threadId": null, "userId": null, "forumIds": ["preshaz-1"], "lastHours": 3, "limit": 1000, "minZoom": 0 }]
 }
 ```
 

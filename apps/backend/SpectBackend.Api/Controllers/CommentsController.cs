@@ -25,6 +25,7 @@ namespace SpectBackend.Controllers
         private const int MaxPlacesHours = 31 * 24;
         private const int MaxLocatedComments = 2000;
         private const int MaxUserLocatedComments = 500;
+        private const int MaxPlaceZoom = 18;
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -272,11 +273,18 @@ namespace SpectBackend.Controllers
         /// <param name="forumIds">Forums to restrict the comments to; none: every forum.</param>
         /// <param name="hours">How far back, 1 to 744 (31 days); default 24.</param>
         /// <param name="limit">Maximum number of comments, 1 to 2000; default 1000.</param>
+        /// <param name="minZoom">Only places at least this precise, 0 to 18 (see <see cref="MinZoomError"/>).</param>
         /// <returns>200 with the comments; 400 for a value out of range.</returns>
         [HttpGet("places")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetLocatedComments(CancellationToken cancellationToken,
-            [FromQuery] HashSet<string> forumIds, [FromQuery] int hours = 24, [FromQuery] int limit = 1000)
+            [FromQuery] HashSet<string> forumIds, [FromQuery] int hours = 24, [FromQuery] int limit = 1000,
+            [FromQuery] int minZoom = 0)
         {
+            if (MinZoomError(minZoom) is { } minZoomError)
+            {
+                return minZoomError;
+            }
+
             if (hours is < 1 or > MaxPlacesHours)
             {
                 return new BadRequestObjectResult($"hours must be between 1 and {MaxPlacesHours}.");
@@ -288,9 +296,19 @@ namespace SpectBackend.Controllers
             }
 
             var from = DateTime.UtcNow.AddHours(-hours);
-            return await _mongoDao.GetLocatedCommentsAsync(forumIds ?? new HashSet<string>(), from, limit,
+            return await _mongoDao.GetLocatedCommentsAsync(forumIds ?? new HashSet<string>(), from, limit, minZoom,
                 cancellationToken);
         }
+
+        /// <summary>
+        /// 400 for a <c>minZoom</c> out of range, else null. <c>minZoom</c> keeps only the places at least that precise
+        /// (3 country … 18 building): geocoded, not approximate, with at least that zoom. A comment with none of them is
+        /// left out, and the limit counts only the comments kept. 0 (the default): every geocoded place.
+        /// </summary>
+        public static BadRequestObjectResult MinZoomError(int minZoom) =>
+            minZoom is < 0 or > MaxPlaceZoom
+                ? new BadRequestObjectResult($"minZoom must be between 0 and {MaxPlaceZoom}.")
+                : null;
 
         /// <summary>
         /// Returns the user's newest comments in which the geolocation step of spect-ai-pipeline found a place, with
@@ -298,17 +316,23 @@ namespace SpectBackend.Controllers
         /// </summary>
         /// <param name="userId">Disqus user ID.</param>
         /// <param name="limit">Maximum number of comments, 1 to 500; default 50.</param>
-        /// <returns>200 with the comments, newest first; 400 for a limit out of range.</returns>
+        /// <param name="minZoom">Only places at least this precise, 0 to 18 (see <see cref="MinZoomError"/>).</param>
+        /// <returns>200 with the comments, newest first; 400 for a value out of range.</returns>
         [HttpGet("by-user/{userId}/places")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetUserLocatedComments([FromRoute] string userId,
-            CancellationToken cancellationToken, [FromQuery] int limit = 50)
+            CancellationToken cancellationToken, [FromQuery] int limit = 50, [FromQuery] int minZoom = 0)
         {
+            if (MinZoomError(minZoom) is { } minZoomError)
+            {
+                return minZoomError;
+            }
+
             if (limit is < 1 or > MaxUserLocatedComments)
             {
                 return new BadRequestObjectResult($"limit must be between 1 and {MaxUserLocatedComments}.");
             }
 
-            return await _mongoDao.GetUserLocatedCommentsAsync(userId, limit, cancellationToken);
+            return await _mongoDao.GetUserLocatedCommentsAsync(userId, limit, minZoom, cancellationToken);
         }
 
         /// <summary>Returns comments posted across all forums within the last <paramref name="lastSec"/> seconds (max 60).</summary>

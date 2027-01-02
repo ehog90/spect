@@ -40,19 +40,21 @@ export class CommentDataService {
    /** Up to 1000 comments by Disqus id, in the order of the ids; unknown ids are skipped. */
    /**
     * The comments of the last `hours` in which the AI pipeline found a place, newest first. No `forumIds`: every
-    * forum. Without `limit` the backend's default (1000).
+    * forum. Without `limit` the backend's default (1000). With `minZoom` only the places at least that precise
+    * (not approximate, at least that zoom); the backend leaves the others out and counts the limit after it.
     */
-   public getLocatedComments(hours: number, forumIds: string[] = [], limit?: number): Observable<Comment[]> {
-      const params = limit === undefined ? { hours, forumIds } : { hours, forumIds, limit };
+   public getLocatedComments(hours: number, forumIds: string[] = [], limit?: number, minZoom = 0): Observable<Comment[]> {
+      const params = { hours, forumIds, ...(limit === undefined ? {} : { limit }), ...(minZoom > 0 ? { minZoom } : {}) };
       return this.http
          .get<Comment[]>('/api/comments/places', { params })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   /** The user's newest comments in which the AI pipeline found a place, at most `limit`. */
-   public getUserLocatedComments(userId: string, limit = 50): Observable<Comment[]> {
+   /** The user's newest comments in which the AI pipeline found a place, at most `limit`; `minZoom` as above. */
+   public getUserLocatedComments(userId: string, limit = 50, minZoom = 0): Observable<Comment[]> {
+      const params = { limit, ...(minZoom > 0 ? { minZoom } : {}) };
       return this.http
-         .get<Comment[]>(`/api/comments/by-user/${encodeURIComponent(userId)}/places`, { params: { limit } })
+         .get<Comment[]>(`/api/comments/by-user/${encodeURIComponent(userId)}/places`, { params })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

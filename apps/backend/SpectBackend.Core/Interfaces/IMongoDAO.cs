@@ -151,19 +151,28 @@ namespace SpectBackend.Interfaces
         Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes);
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
 
-        /// <summary>The comments of a thread with at least one geocoded place, newest first.</summary>
-        Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId,
+        /// <summary>
+        /// The comments of a thread with at least one geocoded place, newest first. With <paramref name="minZoom"/>
+        /// only the places at least that precise are kept (see <see cref="GetLocatedCommentsAsync"/>).
+        /// </summary>
+        Task<List<Comment>> GetThreadLocatedCommentsAsync(string threadId, int? minZoom = null,
             CancellationToken cancellationToken = default);
 
         /// <summary>
         /// The comments posted since <paramref name="from"/> with at least one geocoded place, newest first, at most
-        /// <paramref name="limit"/>. An empty <paramref name="forumIds"/> means every forum.
+        /// <paramref name="limit"/>. An empty <paramref name="forumIds"/> means every forum. With
+        /// <paramref name="minZoom"/> (1-18) a comment is returned only with a place at least that precise: geocoded,
+        /// not approximate and with a zoom of at least <paramref name="minZoom"/>; its other places are left out of
+        /// <c>geo.places</c>, and the limit counts only such comments. Null or 0: every geocoded place.
         /// </summary>
         Task<List<Comment>> GetLocatedCommentsAsync(IReadOnlyCollection<string> forumIds, DateTime from, int limit,
-            CancellationToken cancellationToken = default);
+            int? minZoom = null, CancellationToken cancellationToken = default);
 
-        /// <summary>The user's newest comments with at least one geocoded place, at most <paramref name="limit"/>.</summary>
-        Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit,
+        /// <summary>
+        /// The user's newest comments with at least one geocoded place, at most <paramref name="limit"/>. With
+        /// <paramref name="minZoom"/> only the places at least that precise (see <see cref="GetLocatedCommentsAsync"/>).
+        /// </summary>
+        Task<List<Comment>> GetUserLocatedCommentsAsync(string userId, int limit, int? minZoom = null,
             CancellationToken cancellationToken = default);
 
         /// <summary>A thread's comments with only their author, time, ID and parent.</summary>

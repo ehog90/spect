@@ -170,6 +170,7 @@ export const readPlacesMap = (json: unknown): PlacesMapBlock | null => {
   const threadId = propertyText(json, 'threadId');
   const userId = propertyText(json, 'userId');
   const limit = intProperty(json, 'limit');
+  const minZoom = clamp(intProperty(json, 'minZoom') ?? 0, 0, 18);
   if (threadId !== null) {
     return {
       threadId,
@@ -177,10 +178,18 @@ export const readPlacesMap = (json: unknown): PlacesMapBlock | null => {
       forumIds: [],
       lastHours: null,
       limit: null,
+      minZoom,
     };
   }
   if (userId !== null) {
-    return { threadId: null, userId, forumIds: [], lastHours: null, limit };
+    return {
+      threadId: null,
+      userId,
+      forumIds: [],
+      lastHours: null,
+      limit,
+      minZoom,
+    };
   }
   const lastHours = intProperty(json, 'lastHours');
   if (lastHours === null) {
@@ -189,7 +198,7 @@ export const readPlacesMap = (json: unknown): PlacesMapBlock | null => {
   const forumIds = (Array.isArray(json.forumIds) ? json.forumIds : [])
     .map((id) => (typeof id === 'string' ? id.trim() : ''))
     .filter((id, i, all) => id.length > 0 && all.indexOf(id) === i);
-  return { threadId: null, userId: null, forumIds, lastHours, limit };
+  return { threadId: null, userId: null, forumIds, lastHours, limit, minZoom };
 };
 
 /** The `disqusBlockChoice` object of `show_results`; null when it was not given or has no user ID. */

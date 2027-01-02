@@ -8,6 +8,7 @@ const none = {
   forumIds: null,
   lastHours: null,
   limit: null,
+  minZoom: null,
 };
 
 describe('buildPlacesMap', () => {
@@ -27,6 +28,7 @@ describe('buildPlacesMap', () => {
       forumIds: [],
       lastHours: null,
       limit: null,
+      minZoom: 0,
     });
   });
 
@@ -37,6 +39,7 @@ describe('buildPlacesMap', () => {
       forumIds: [],
       lastHours: null,
       limit: 500,
+      minZoom: 0,
     });
     expect(buildPlacesMap({ ...none, userId: 'u1' }).limit).toBe(50);
   });
@@ -54,7 +57,18 @@ describe('buildPlacesMap', () => {
       forumIds: ['a', 'b'],
       lastHours: 744,
       limit: 1000,
+      minZoom: 0,
     });
     expect(buildPlacesMap(none)).toMatchObject({ forumIds: [], lastHours: 24 });
+  });
+
+  it('keeps the precision filter, clamped to 0-18', () => {
+    expect(buildPlacesMap({ ...none, userId: 'u1', minZoom: 14 }).minZoom).toBe(
+      14,
+    );
+    expect(
+      buildPlacesMap({ ...none, threadId: 't1', minZoom: 40 }).minZoom,
+    ).toBe(18);
+    expect(buildPlacesMap({ ...none, minZoom: -3 }).minZoom).toBe(0);
   });
 });
