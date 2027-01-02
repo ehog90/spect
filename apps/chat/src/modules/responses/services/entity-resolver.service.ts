@@ -18,7 +18,7 @@ import type { KnownEntities, SavedThread } from '../types/saved-thread';
 export type ApiEntity = Record<string, unknown>;
 
 /** Runs `work` over the items with at most `parallelism` at a time; the results keep the item order. */
-export const mapParallel = async <T, R>(
+const mapParallel = async <T, R>(
   items: readonly T[],
   parallelism: number,
   work: (item: T, index: number) => Promise<R>,
@@ -87,10 +87,8 @@ export class EntityResolver {
       (id) => `api/users/${escapeDataString(id)}`,
       signal,
     );
-    // The comments of the map's markers are not attached: the client loads them from the map comments block.
-    const mapCommentIds = selection.mapCommentIds;
     const comments = this.fetchAll(
-      selection.commentIds.filter((id) => !mapCommentIds.has(id)),
+      selection.commentIds,
       (id) => `api/comments/${escapeDataString(id)}`,
       signal,
     );
@@ -146,41 +144,6 @@ export class EntityResolver {
       }
     }
     return blocks;
-  }
-
-  /** Comments from `POST /api/comments/by-ids` (at most 1000 IDs); unknown IDs are skipped. */
-  async fetchCommentsByIds(
-    ids: string[],
-    signal?: AbortSignal,
-  ): Promise<ApiEntity[]> {
-    if (ids.length === 0) {
-      return [];
-    }
-    try {
-      const response = await this.http.post<string>(
-        'api/comments/by-ids',
-        { commentIds: ids.slice(0, 1000) },
-        { signal },
-      );
-      if (response.status < 200 || response.status > 299) {
-        throw new Error(
-          `Response status code does not indicate success: ${response.status}.`,
-        );
-      }
-      const body: unknown = JSON.parse(response.data);
-      if (body !== null && !Array.isArray(body)) {
-        throw new SyntaxError('The comments are not a list.');
-      }
-      return (body ?? []).filter(isObject).map(withoutObjectId);
-    } catch (error) {
-      if (isCancellation(error, signal)) {
-        throw error;
-      }
-      this.logger.warn(
-        `Could not load the comments by ID from the Spect API: ${describe(error)}`,
-      );
-      return [];
-    }
   }
 
   /** One user from `GET /api/users/{userId}`; null when the API does not know them. */

@@ -53,8 +53,7 @@ src/
     ├── forums/           forum tools, the forum prompt and spect://forums/{forumId}
     ├── users/            user tools, Disqus block, the user prompt and spect://users/{userId}
     ├── dates/            format_date (.NET date formats and culture data)
-    ├── backfill/         user (Kafka) and comment (comment broker) backfills
-    └── geocoding/        geocoding tools; the geocoders are in @ehog90/spect-geo
+    └── backfill/         user (Kafka) and comment (comment broker) backfills
 ```
 
 ## Compatibility with the .NET server

@@ -20,9 +20,6 @@ export class ChatOptions {
    */
   readonly model = env('CHAT_MODEL') ?? 'claude-haiku-5-5';
 
-  /** Model that extracts the places from comments for `locate_places`, from `CHAT_PLACE_MODEL`. Defaults to {@link model}. */
-  readonly placeModel = env('CHAT_PLACE_MODEL') ?? this.model;
-
   /** Output token limit of one model call (thinking included), from `CHAT_MAX_TOKENS`. Default 64000. */
   readonly maxTokens = positiveInt(process.env.CHAT_MAX_TOKENS) ?? 64000;
 

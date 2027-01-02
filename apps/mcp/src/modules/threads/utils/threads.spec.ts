@@ -7,7 +7,6 @@ import {
 import {
   buildChronologyPage,
   threadStatPoints,
-  toCompactComment,
   toThreadDto,
 } from '../dto/thread.dto';
 import { buildThreadText } from './thread-text';
@@ -80,29 +79,6 @@ describe('thread DTOs', () => {
       { bucket: '2026-12-09T10:00:00Z', comments: 1, votes: 0 },
       { bucket: '2026-12-09T11:10:00Z', comments: 1, votes: 3 },
     ]);
-  });
-
-  it('leaves the author, thread and images out of a comment read for places', () => {
-    const record = {
-      comment: {
-        disqusId: '1',
-        time: new Date('2026-12-09T10:00:00Z'),
-        message: { raw: 'Szegeden <i>esik</i>' },
-      },
-      thread: { threadId: 't1' },
-      images: [{}],
-    };
-    expect(toCompactComment(record, true, true)).toEqual({
-      id: '1',
-      time: '2026-12-09T10:00:00Z',
-      text: 'Szegeden esik',
-    });
-    expect(toCompactComment(record, false)).toEqual({
-      id: '1',
-      time: '2026-12-09T10:00:00Z',
-      text: 'Szegeden <i>esik</i>',
-      images: 1,
-    });
   });
 
   it('nests the replies newest first, ties by Disqus ID descending', () => {

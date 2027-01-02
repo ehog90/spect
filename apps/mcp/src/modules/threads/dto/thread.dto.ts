@@ -4,7 +4,6 @@ import {
   CommentRecord,
   ThreadRecord,
 } from '@ehog90/spect-db';
-import { cleanCommentText } from '@ehog90/spect-geo';
 
 export type ThreadDto = {
   threadId: string | null;
@@ -42,22 +41,18 @@ export type CompactComment = {
 export const toCompactComment = (
   comment: CommentRecord,
   withThread: boolean,
-  forGeolocation = false,
 ): CompactComment => {
   const body = comment.comment;
-  const authorUserId = forGeolocation ? null : (body?.author?.userId ?? null);
-  const threadId =
-    withThread && !forGeolocation ? (comment.thread?.threadId ?? null) : null;
-  const images = forGeolocation ? null : (comment.images?.length ?? 0);
+  const authorUserId = body?.author?.userId ?? null;
+  const threadId = withThread ? (comment.thread?.threadId ?? null) : null;
+  const images = comment.images?.length ?? 0;
   return {
     id: body?.disqusId ?? null,
     time: utcDateTime(body?.time),
     ...(authorUserId !== null && { authorUserId }),
     ...(threadId !== null && { threadId }),
-    text: forGeolocation
-      ? cleanCommentText(body?.message?.raw)
-      : (body?.message?.raw ?? null),
-    ...(images !== null && { images }),
+    text: body?.message?.raw ?? null,
+    images,
   };
 };
 

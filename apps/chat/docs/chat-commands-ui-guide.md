@@ -32,7 +32,7 @@ export type ChatResponse = {
    lastActiveUsers: LastActiveUsersBlock[];
    lastActiveThreads: LastActiveThreadsBlock[];
    forumActions: ForumActionsBlock[];
-   maps: MapBlock[]; // see chat-map.md
+   placesMaps: PlacesMapBlock[]; // see chat-map.md
 };
 ```
 

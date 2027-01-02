@@ -58,8 +58,8 @@ The model, effort and token limit of the new step default to the `AI_PIPELINE_*`
 
 ## Geolocation
 
-Finds the places named in a comment: streets, settlements, countries, sights. It does continuously what the chat's
-`locate_places` tool does on request (see [chat-map.md](../chat/docs/chat-map.md)). Claude returns the places as JSON,
+Finds the places named in a comment: streets, settlements, countries, sights. The chat and the MCP server search for
+no places: their maps load what this step saved (see [chat-map.md](../chat/docs/chat-map.md)). Claude returns the places as JSON,
 the geocoder finds the coordinates and the address of each one, and both are saved in the `geo` field of the comment
 (in `comments-all`, and in `regorings` when the comment is a regoring). A comment without a place gets an empty list,
 so it is not analysed again.
@@ -81,7 +81,7 @@ When the geocoder is unavailable nothing is stored, so the comment is tried agai
 
 ### Changing the geocoder
 
-The geocoders are shared with `spect-mcp` ([packages/geo](../../packages/geo)) and chosen with the same variables:
+The geocoders are in [packages/geo](../../packages/geo) and chosen with these variables:
 `GEOCODERS` (`nominatim` by default, `photon,nominatim` tries Photon first), `NOMINATIM_URL` and `PHOTON_URL`. Compose
 passes the values of `.env` to both services. The public Nominatim allows one request per second; each process keeps
 to that on its own, so for large backfills use Photon first or an own Nominatim.

@@ -94,7 +94,7 @@ Who talks to whom, as wired in `compose.yaml`:
 | spect-comment-broker | ✓ | ✓ | ✓ | user-worker, Disqus |
 | spect-comment-stream | ✓ | – | – | – |
 | spect-container-monitor | ✓ | ✓ | – | Docker socket proxy |
-| spect-mcp | ✓ | ✓ | – | user-worker, comment-broker, geocoders |
+| spect-mcp | ✓ | ✓ | – | user-worker, comment-broker |
 | spect-chat | – | ✓ | – | spect-mcp, spect-api, Claude API |
 | spect-ai-pipeline | ✓ | ✓ | ✓ (forum change signal) | geocoders, Claude API |
 | spect-ui (Caddy) | – | – | – | reverse proxy to the services on `spect-ui` |
@@ -262,7 +262,7 @@ A release that needs a manual step lists it under **Migration** in the CHANGELOG
   `SpectDbModule` registers the comment, regoring, thread and watched-forum models and exports the repository
   services; the app opens the connection itself with `MongooseModule.forRoot`. Its Nest and Mongoose
   dependencies are peers, so the app's copies are used.
-- `packages/geo` (`@ehog90/spect-geo`) is the geolocation shared by `spect-mcp` and the geolocation step of `spect-ai-pipeline`: `SpectGeoModule`
+- `packages/geo` (`@ehog90/spect-geo`) is the geolocation of the geolocation step of `spect-ai-pipeline`: `SpectGeoModule`
   provides the `GEOCODER` (Nominatim and Photon, in the order of `GEOCODERS`), and `cleanCommentText` strips from a
   comment what cannot name a place. A new geocoder is added there, to `GEOCODER_FACTORIES`.
 - `packages/kafka` (`@ehog90/spect-kafka`) is the Kafka client of every NestJS service. The root module imports

@@ -34,13 +34,11 @@ export type ChatResponse = {
    slidingWordClouds: ChatSlidingWordCloud[];
    /** Activity heatmaps (hőtérkép) asked for; the UI loads the data itself. */
    heatmaps: ChatHeatmap[];
-   /** At most one block. Empty array when there is no map; read old turns with `?? []`. */
-   maps: MapBlock[];
    /**
-    * At most one block: the ids of the comments that name the places of `maps`, in marker order, each once. The UI
-    * loads them with `POST /api/comments/by-ids`. Older turns lack it: read `?? []`.
+    * Maps of the places the AI pipeline found in comments (a thread's, a user's or the forums' of a period); the UI
+    * loads the places itself. Older turns lack it: read `?? []`.
     */
-   mapComments: MapComments[];
+   placesMaps: ChatPlacesMap[];
    /** Comment lists asked for (show, list); the UI streams the comments itself. */
    commentSearches: ChatCommentSearch[];
    /** Regoring lists asked for; the UI streams them itself, as for `commentSearches`. */
@@ -362,15 +360,7 @@ export type ChatCadreSheet = {
    userId: string;
 };
 
-/** A map the answer drew: 1-20 places, most relevant first. The UI draws it from the coordinates alone. */
-export type MapBlock = {
-   markers: MapMarker[];
-};
-
-export type MapComments = {
-   commentIds: string[];
-};
-
+/** A place of a comment on a map (`regor-places-map`), built from the comment's `geo` (`commentMarkers`). */
 export type MapMarker = {
    /** Short name of the place as asked or written, for example "Bakács tér". */
    label: string;
@@ -397,6 +387,19 @@ export type MapMarker = {
 };
 
 /** A heatmap of one user, or the aggregate of every user with a label: exactly one of the two is set. */
+/**
+ * A places map of a chat answer. Exactly one source is set: a thread (`GET /api/threads/{threadId}/places`), a user
+ * (`GET /api/comments/by-user/{userId}/places`, `limit`), or the forums of a period (`GET /api/comments/places`,
+ * `lastHours` and `limit`; no forum: every forum).
+ */
+export type ChatPlacesMap = {
+   threadId: string | null;
+   userId: string | null;
+   forumIds: string[];
+   lastHours: number | null;
+   limit: number | null;
+};
+
 export type ChatHeatmap = {
    userId: string | null;
    label: string | null;
@@ -517,8 +520,7 @@ export type ChatAssistantMessage = {
    wordClouds: ChatWordCloud[];
    slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
-   maps: MapBlock[];
-   mapComments: MapComments[];
+   placesMaps: ChatPlacesMap[];
    commentSearches: ChatCommentSearch[];
    regoringSearches: ChatCommentSearch[];
    forumActivities: ChatForumActivity[];
@@ -622,7 +624,7 @@ export type ChatSourceField =
    | 'lastActiveUsers'
    | 'lastActiveThreads'
    | 'heatmaps'
-   | 'maps'
+   | 'placesMaps'
    | 'wordClouds'
    | 'slidingWordClouds'
    | 'userImages'
@@ -638,11 +640,6 @@ export type ChatSourceBlockSpec = {
    component: Type<unknown>;
    /** Blocks of the same grid that follow each other share a two-column grid on a wide answer. */
    grid?: string;
-   /**
-    * The block draws from what the answer carries and fetches nothing heavy (a map): a restored answer shows it at
-    * once instead of waiting for "Betöltés". Blocks that load their data from the server leave this off.
-    */
-   selfContained?: boolean;
    /** Fixed inputs on top of `block` and `ctx`, such as the comment search's `kind`. */
    inputs?: Record<string, unknown>;
 };
@@ -682,12 +679,6 @@ export type ChatBlockContext = {
    /** Bumped by "Frissítés"; 0 until the first refresh. */
    refreshTick: Signal<number>;
    refresh: () => void;
-   /** The users the answer is about, for blocks that show a user next to something (a map marker's author). */
-   users: Signal<User[]>;
-   /** The comments the answer is about, for blocks that point at one (a map marker's comment). */
-   comments: Signal<Comment[]>;
-   /** The ids of the comments the answer's map points at (its `mapComments` block); empty for older answers. */
-   mapCommentIds: Signal<string[]>;
    /** Opens the user's cadre sheet. */
    openUser: (userId: string) => void;
 };

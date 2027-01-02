@@ -1,4 +1,5 @@
 import { collectEntities } from './entity-extractor';
+import { readPlacesMap } from '../../chat/tools/show-results';
 import { EntitySelection } from './entity-selection';
 import { KnownEntities } from '../types/saved-thread';
 
@@ -62,20 +63,72 @@ describe('EntitySelection', () => {
       ['1', 7],
     ]);
   });
+});
 
-  it('completes a marker from the geocoding call that found it', () => {
-    const selection = new EntitySelection();
-    selection.recordGeocode(47.497912, 19.040235, 'c1', null, 'Budapest');
-    const marker = selection.completeMarker({
-      label: 'Budapest',
-      lat: 47.49791,
-      lon: 19.04024,
-      address: null,
-      commentId: null,
+describe('places maps', () => {
+  it('reads one source of a build_places_map result, thread first', () => {
+    expect(
+      readPlacesMap({
+        threadId: 't1',
+        userId: 'u1',
+        forumIds: ['f'],
+        lastHours: 24,
+        limit: 10,
+      }),
+    ).toEqual({
+      threadId: 't1',
       userId: null,
-      approximate: false,
-      zoom: null,
+      forumIds: [],
+      lastHours: null,
+      limit: null,
     });
-    expect(marker).toMatchObject({ commentId: 'c1', address: 'Budapest' });
+    expect(
+      readPlacesMap({
+        threadId: null,
+        userId: 'u1',
+        forumIds: [],
+        lastHours: null,
+        limit: 50,
+      }),
+    ).toEqual({
+      threadId: null,
+      userId: 'u1',
+      forumIds: [],
+      lastHours: null,
+      limit: 50,
+    });
+    expect(
+      readPlacesMap({
+        threadId: null,
+        userId: null,
+        forumIds: [' a ', 'a', 'b'],
+        lastHours: 24,
+        limit: 1000,
+      }),
+    ).toEqual({
+      threadId: null,
+      userId: null,
+      forumIds: ['a', 'b'],
+      lastHours: 24,
+      limit: 1000,
+    });
+    expect(
+      readPlacesMap({ threadId: null, userId: null, forumIds: [] }),
+    ).toBeNull();
+    expect(readPlacesMap('nope')).toBeNull();
+  });
+
+  it('attaches each map once', () => {
+    const selection = new EntitySelection();
+    const map = {
+      threadId: null,
+      userId: 'u1',
+      forumIds: [],
+      lastHours: null,
+      limit: 50,
+    };
+    selection.addPlacesMap(map);
+    selection.addPlacesMap({ ...map });
+    expect(selection.placesMaps).toEqual([map]);
   });
 });

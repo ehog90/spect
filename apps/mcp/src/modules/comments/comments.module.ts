@@ -6,6 +6,7 @@ import { ActivityTools } from './tools/activity.tools';
 import { CommentSearchTools } from './tools/comment-search.tools';
 import { CommentTools } from './tools/comment.tools';
 import { ImageTools } from './tools/image.tools';
+import { PlacesMapTools } from './tools/places-map.tools';
 import { MediaThumbnailStore } from './services/media-thumbnail-store.service';
 import { RegoringTools } from './tools/regoring.tools';
 
@@ -18,6 +19,7 @@ import { RegoringTools } from './tools/regoring.tools';
     RegoringTools,
     ImageTools,
     ActivityTools,
+    PlacesMapTools,
   ],
 })
 export class CommentsModule implements OnApplicationBootstrap {

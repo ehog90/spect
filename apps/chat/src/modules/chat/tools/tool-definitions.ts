@@ -1,10 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
-import {
-  MAX_MAP_MARKERS,
-  MAX_USER_CHOICE_OPTIONS,
-} from '../../responses/dto/chat-response.dto';
-import { LOCATE_PLACES_TOOL } from '../../responses/services/place-locator.service';
+import { MAX_USER_CHOICE_OPTIONS } from '../../responses/dto/chat-response.dto';
 import {
   DEFAULT_USER_IMAGES_LIMIT,
   MAX_BACKFILL_HOURS,
@@ -19,7 +15,8 @@ export const BUILD_COMMENT_SEARCH_TOOL = 'build_comment_search';
 /** MCP tool that only builds a regoring search; its result becomes a regoring search block. */
 export const BUILD_REGORING_SEARCH_TOOL = 'build_regoring_search';
 
-export const GEOCODE_PLACE_TOOL = 'geocode_place';
+/** MCP tool that only normalises a places map; its result becomes a places map block. */
+export const BUILD_PLACES_MAP_TOOL = 'build_places_map';
 
 /**
  * MCP tools Claude does not get, because the client does that work: for a word cloud the chat returns a word cloud
@@ -36,51 +33,7 @@ export const CLIENT_SIDE_TOOLS: ReadonlySet<string> = new Set([
   'search_regorings',
   'get_last_regorings',
   'get_user_regorings',
-  // The chat geocodes comment places itself, inside locate_places.
-  'geocode_places',
 ]);
-
-export const LOCATE_PLACES_DEFINITION: Anthropic.Beta.BetaTool = {
-  name: LOCATE_PLACES_TOOL,
-  description:
-    'Find the places named in the comments of one forum and put them on the map, in one call (háromszögelés, ' +
-    'triangulation, geolocation). Use it when the user asks for háromszögelés, geolocation (geolokáció, geolocate, ' +
-    'helymeghatározás) or the same under another name, or to process the comments of a forum for places. ' +
-    'Besides addresses and settlements it finds monuments, sights and other well-known places. The server reads the comments, ' +
-    'extracts and geocodes the places, and attaches a marker for each with its comment and author; you do not get ' +
-    'the comments or the coordinates, and you must not call show_results with maps or geocode for them. The result ' +
-    'is only the number of comments read, the number of places located and the places not found. Use geocode_place ' +
-    'for a place the user asks about directly.',
-  input_schema: {
-    type: 'object',
-    properties: {
-      forumId: {
-        type: 'string',
-        description:
-          'Disqus forum ID (short name, for example preshaz-1); search_forums finds it from a name.',
-      },
-      lastHours: {
-        type: 'number',
-        description:
-          'Read the comments of the last this many hours (at most 744). Omit for the newest comments (see limit).',
-      },
-      lastThread: {
-        type: 'boolean',
-        description:
-          'True to read the newest thread of the forum instead of a period.',
-      },
-      limit: {
-        type: 'integer',
-        minimum: 1,
-        maximum: 400,
-        description:
-          'Maximum number of comments to read, newest first (default 50 without lastHours).',
-      },
-    },
-    required: ['forumId'],
-    additionalProperties: false,
-  },
-};
 
 const idArray = (description: string) => ({
   type: 'array',
@@ -105,11 +58,13 @@ export const SHOW_RESULTS_DEFINITION: Anthropic.Beta.BetaTool = {
   name: SHOW_RESULTS_TOOL,
   description:
     'Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds ' +
-    'heatmaps and forum activity graphs the user asked for, and the maps of places (from geocode_place), and the backfill and Disqus block choices, and the user choices when it is unclear which user is meant. (Comment lists and searches are not attached here: use ' +
+    'heatmaps and forum activity graphs the user asked for, and the backfill and Disqus block choices, and the user choices when it is unclear which user is meant. (Comment lists and searches are not attached here: use ' +
     BUILD_COMMENT_SEARCH_TOOL +
-    ' for them, and ' +
+    ' for them, ' +
     BUILD_REGORING_SEARCH_TOOL +
-    ' for regorings.) The client shows users, comments and threads next to your text with ' +
+    ' for regorings, and ' +
+    BUILD_PLACES_MAP_TOOL +
+    ' for maps of places.) The client shows users, comments and threads next to your text with ' +
     'all their details (names, status, comment text and images, thread title and link). It loads and shows ' +
     'user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not ' +
     'see them. Call it once, when you know all the IDs, with the IDs of the entities your answer is about, ' +
@@ -307,65 +262,6 @@ export const SHOW_RESULTS_DEFINITION: Anthropic.Beta.BetaTool = {
             },
           },
           required: ['query', 'userIds'],
-          additionalProperties: false,
-        },
-      },
-      maps: {
-        type: 'array',
-        maxItems: MAX_MAP_MARKERS,
-        description:
-          'Places to show on a map (térkép), with the coordinates geocode_place returned: when the user asks where ' +
-          'a place is ("Hol van Sal Rei?", "Hol van a Beller Imre utca Budapesten?"), always; and when the comments ' +
-          'you were asked to analyse mention a place where someone was or is. One entry per place. ' +
-          'The client draws the map; never invent or estimate coordinates: only use lat and lon from geocode_place.',
-        items: {
-          type: 'object',
-          properties: {
-            label: {
-              type: 'string',
-              description: 'Short name of the place, for example "Bakács tér".',
-            },
-            lat: {
-              type: 'number',
-              minimum: -90,
-              maximum: 90,
-              description: 'Latitude from geocode_place.',
-            },
-            lon: {
-              type: 'number',
-              minimum: -180,
-              maximum: 180,
-              description: 'Longitude from geocode_place.',
-            },
-            address: {
-              type: 'string',
-              description:
-                'Leave it out: the server fills it from the geocoding call.',
-            },
-            commentId: {
-              type: 'string',
-              description:
-                'Disqus ID of the comment that mentions the place, the same you gave to the geocoding call. Always give it for a place from a comment (the server takes the author from it); omit only when the user asked about the place directly.',
-            },
-            userId: {
-              type: 'string',
-              description:
-                'Leave it out: the server takes the author from the comment.',
-            },
-            approximate: {
-              type: 'boolean',
-              description:
-                'True when the place is only an approximation: a vague area or direction ("Szaharától délre") shown by the nearest named region. Omit for an exact place.',
-            },
-            zoom: {
-              type: 'integer',
-              minimum: 3,
-              maximum: 18,
-              description:
-                'Suggested zoom: 5 country, 10 city, 14 district, 17 street or square. Optional.',
-            },
-          },
-          required: ['label', 'lat', 'lon'],
           additionalProperties: false,
         },
       },

@@ -277,7 +277,13 @@ export function loadChat(): StoredChat | null {
          if (m.role !== 'assistant') return m;
          // Messages saved before a block existed lack its list. The old `media` block is dropped: it was
          // replaced by `userImages`, which the UI loads itself.
-         const { media: _dropped, ...rest } = m as typeof m & { media?: unknown };
+         // The old `maps` and `mapComments` blocks are dropped too: places maps (`placesMaps`) replaced them.
+         const {
+            media: _media,
+            maps: _maps,
+            mapComments: _mapComments,
+            ...rest
+         } = m as typeof m & { media?: unknown; maps?: unknown; mapComments?: unknown };
          const filled = {
             ...rest,
             userImages: rest.userImages ?? [],
@@ -285,8 +291,7 @@ export function loadChat(): StoredChat | null {
             wordClouds: rest.wordClouds ?? [],
             slidingWordClouds: rest.slidingWordClouds ?? [],
             heatmaps: rest.heatmaps ?? [],
-            maps: rest.maps ?? [],
-            mapComments: rest.mapComments ?? [],
+            placesMaps: rest.placesMaps ?? [],
             commentSearches: (rest.commentSearches ?? []).map(migrateCommentSearch),
             regoringSearches: rest.regoringSearches ?? [],
             forumActivities: rest.forumActivities ?? [],
@@ -368,8 +373,7 @@ export function responseFields(r: ChatResponse): Partial<ChatAssistantMessage> {
       wordClouds: r.wordClouds ?? [],
       slidingWordClouds: r.slidingWordClouds ?? [],
       heatmaps: r.heatmaps ?? [],
-      maps: r.maps ?? [],
-      mapComments: r.mapComments ?? [],
+      placesMaps: r.placesMaps ?? [],
       commentSearches: r.commentSearches ?? [],
       regoringSearches: r.regoringSearches ?? [],
       forumActivities: r.forumActivities ?? [],
@@ -403,8 +407,7 @@ export function emptyAnswer(id: string, question: string, now: number): ChatAssi
       wordClouds: [],
       slidingWordClouds: [],
       heatmaps: [],
-      maps: [],
-      mapComments: [],
+      placesMaps: [],
       commentSearches: [],
       regoringSearches: [],
       forumActivities: [],

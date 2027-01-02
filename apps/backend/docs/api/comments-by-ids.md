@@ -1,8 +1,6 @@
 # Comments by IDs
 
-`POST /api/comments/by-ids` returns the comments with the given Disqus comment IDs in one request. The
-chat uses it: a [map block](chat-map.md) lists `commentIds` instead of carrying the comments, and the UI loads them
-here.
+`POST /api/comments/by-ids` returns the comments with the given Disqus comment IDs in one request.
 
 ## Request
 

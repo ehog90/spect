@@ -137,25 +137,19 @@ export type ForumActionsBlock = {
   actions: ForumAction[];
 };
 
-/** A map marker. */
-export type MapMarker = {
-  label: string;
-  lat: number;
-  lon: number;
-  address: string | null;
-  commentId: string | null;
+/**
+ * A map of the places the AI pipeline found in comments, which the client loads and draws: a thread's places
+ * (`GET /api/threads/{threadId}/places`), a user's (`GET /api/comments/by-user/{userId}/places?limit=`), or the
+ * forums' of a period (`GET /api/comments/places?hours=&limit=&forumIds=`). Exactly one source is set, as the MCP
+ * tool `build_places_map` normalised it.
+ */
+export type PlacesMapBlock = {
+  threadId: string | null;
   userId: string | null;
-  approximate: boolean;
-  zoom: number | null;
+  forumIds: string[];
+  lastHours: number | null;
+  limit: number | null;
 };
-
-export const MAX_MAP_MARKERS = 20;
-
-/** A map with markers. */
-export type MapBlock = { markers: MapMarker[] };
-
-/** The comments of the map's markers, which the client loads with `POST /api/comments/by-ids`. */
-export type MapCommentsBlock = { commentIds: string[] };
 
 export const MAX_USER_CHOICE_OPTIONS = 10;
 export const BACKFILL_OPTIONS = ['comments', 'users'];
@@ -199,8 +193,7 @@ export type ChatResponse = {
   lastActiveUsers: LastActiveUsersBlock[];
   lastActiveThreads: LastActiveThreadsBlock[];
   forumActions: ForumActionsBlock[];
-  maps: MapBlock[];
-  mapComments: MapCommentsBlock[];
+  placesMaps: PlacesMapBlock[];
   stopReason: string | null;
   summary: string | null;
 };
@@ -233,8 +226,7 @@ export const emptyResponse = (
   lastActiveUsers: [],
   lastActiveThreads: [],
   forumActions: [],
-  maps: [],
-  mapComments: [],
+  placesMaps: [],
   stopReason: null,
   summary: null,
 });

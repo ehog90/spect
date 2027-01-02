@@ -17,29 +17,11 @@ import {
 
 const MAX_HOURS = 31 * 24;
 
-/**
- * The compact comments. For places the texts are cleaned, and comments with nothing left to read are dropped and
- * counted.
- */
 const compact = (
   comments: CommentRecord[],
   withThread: boolean,
-  forGeolocation: boolean,
-) => {
-  const items: CompactComment[] = [];
-  const used: CommentRecord[] = [];
-  let skipped = 0;
-  for (const comment of comments) {
-    const item = toCompactComment(comment, withThread, forGeolocation);
-    if (forGeolocation && item.text === null) {
-      skipped++;
-      continue;
-    }
-    items.push(item);
-    used.push(comment);
-  }
-  return { items, used, skipped };
-};
+): CompactComment[] =>
+  comments.map((comment) => toCompactComment(comment, withThread));
 
 const requireForum = (forumId: string): string => {
   const forum = forumId?.trim() ?? '';
@@ -71,7 +53,6 @@ export class ForumCommentTools {
     forumId,
     lastHours,
     limit,
-    forGeolocation,
   }: z.infer<typeof schemas.getForumCommentsInput>) {
     const forum = requireForum(forumId);
     // A period given by the caller is the bound; only the default one-hour window is capped by a count.
@@ -94,21 +75,15 @@ export class ForumCommentTools {
       capped ? take + 1 : 0,
     );
     const truncated = capped && found.length > take;
-    const { items, used, skipped } = compact(
-      found.slice(0, capped ? take : undefined),
-      true,
-      forGeolocation,
-    );
-    // For places only the id, time and text matter, which saves tokens on every comment.
+    const used = found.slice(0, capped ? take : undefined);
     return {
       forumId: forum,
       from: utcDateTime(from),
       to: utcDateTime(to),
       truncated,
-      skipped,
-      threads: forGeolocation ? {} : compactThreads(used),
-      authors: forGeolocation ? {} : compactAuthors(used),
-      comments: items,
+      threads: compactThreads(used),
+      authors: compactAuthors(used),
+      comments: compact(used, true),
     };
   }
 
@@ -126,7 +101,6 @@ export class ForumCommentTools {
   async getForumLastThreadComments({
     forumId,
     limit,
-    forGeolocation,
   }: z.infer<typeof schemas.getForumLastThreadCommentsInput>) {
     const forum = requireForum(forumId);
     const [thread] = await this.threadRepository.getLastThreadsOfForum(
@@ -138,7 +112,6 @@ export class ForumCommentTools {
       return {
         forumId: forum,
         thread: null,
-        skipped: 0,
         authors: {},
         comments: [],
       };
@@ -147,13 +120,11 @@ export class ForumCommentTools {
       thread.tId ?? '',
       Math.min(Math.max(limit, 1), 200),
     );
-    const { items, used, skipped } = compact(comments, false, forGeolocation);
     return {
       forumId: forum,
       thread: toThreadDto(thread),
-      skipped,
-      authors: forGeolocation ? {} : compactAuthors(used),
-      comments: items,
+      authors: compactAuthors(comments),
+      comments: compact(comments, false),
     };
   }
 }

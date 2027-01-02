@@ -4,12 +4,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ANTHROPIC } from '../../claude/providers/anthropic.provider';
 import { ChatOptions } from '../../claude/config/chat-options';
 import { dotnetJson } from '../../../common/utils/dotnet-json';
-import {
-  isObject,
-  propertyText,
-  scalarText,
-  tryDouble,
-} from '../../../common/utils/json-input';
+import { isObject } from '../../../common/utils/json-input';
 import type { Conversation } from '../../conversations/models/conversation';
 import {
   serializeMessages,
@@ -32,8 +27,6 @@ import {
   forumActionsFor,
   type LastActiveThreadsBlock,
   type LastActiveUsersBlock,
-  type MapBlock,
-  type MapCommentsBlock,
   toolEvent,
   type UserActionsBlock,
   userActionsFor,
@@ -41,10 +34,6 @@ import {
 import { collectEntities } from '../../responses/utils/entity-extractor';
 import { EntityResolver } from '../../responses/services/entity-resolver.service';
 import { EntitySelection } from '../../responses/utils/entity-selection';
-import {
-  LOCATE_PLACES_TOOL,
-  PlaceLocator,
-} from '../../responses/services/place-locator.service';
 import { InvalidEditError, isCancellation } from '../utils/errors';
 import {
   activityCommand,
@@ -74,7 +63,7 @@ import {
   readForumActivities,
   readHeatmaps,
   readIds,
-  readMapMarkers,
+  readPlacesMap,
   readSearchCriteria,
   readSlidingWordClouds,
   readUserChoices,
@@ -85,8 +74,7 @@ import {
   BUILD_COMMENT_SEARCH_TOOL,
   BUILD_REGORING_SEARCH_TOOL,
   CLIENT_SIDE_TOOLS,
-  GEOCODE_PLACE_TOOL,
-  LOCATE_PLACES_DEFINITION,
+  BUILD_PLACES_MAP_TOOL,
   SHOW_RESULTS_DEFINITION,
   SHOW_RESULTS_TOOL,
   systemPrompt,
@@ -134,7 +122,6 @@ export class ChatService {
     private readonly mcp: SpectMcpTools,
     private readonly conversations: ConversationStore,
     private readonly entityResolver: EntityResolver,
-    private readonly placeLocator: PlaceLocator,
     private readonly summarizer: ConversationSummarizer,
     private readonly options: ChatOptions,
   ) {}
@@ -222,11 +209,7 @@ export class ChatService {
       );
       // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
       // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
-      const tools = [
-        ...mcpTools,
-        SHOW_RESULTS_DEFINITION,
-        LOCATE_PLACES_DEFINITION,
-      ];
+      const tools = [...mcpTools, SHOW_RESULTS_DEFINITION];
       const system: Anthropic.Beta.BetaTextBlockParam[] = [
         {
           type: 'text',
@@ -329,7 +312,6 @@ export class ChatService {
         this.entityResolver.resolveUserChoices(selection.userChoices, signal),
         resolved,
       ]);
-      const maps = await this.fillMapAuthors(selection.maps, signal);
       const cadreSheets = selection.cadreSheetUserIds.map((userId) => ({
         userId,
       }));
@@ -361,8 +343,7 @@ export class ChatService {
         userVotes: selection.userVotes,
         userVotesReceived: selection.userVotesReceived,
         userVoteBalances: selection.userVoteBalances,
-        maps,
-        mapComments: mapCommentsOf(maps),
+        placesMaps: selection.placesMaps,
         stopReason,
         summary: conversation.summary,
       };
@@ -778,19 +759,6 @@ export class ChatService {
     signal: AbortSignal,
   ): Promise<ContentBlock> {
     const input = toolUse.input;
-    if (toolUse.name === LOCATE_PLACES_TOOL) {
-      const { result, isError } = await this.placeLocator.locate(
-        input,
-        selection,
-        signal,
-      );
-      await emit(
-        ChatEvents.toolCall,
-        toolEvent(toolUse.id, toolUse.name, isError ? 'failed' : 'succeeded'),
-      );
-      return toolResult(toolUse.id, result, isError);
-    }
-
     if (toolUse.name === SHOW_RESULTS_TOOL) {
       selection.add(
         readIds(input, 'userIds'),
@@ -805,9 +773,6 @@ export class ChatService {
       selection.addForumActivities(readForumActivities(input));
       selection.setBackfillChoice(readBackfillChoice(input));
       selection.setDisqusBlockChoice(readDisqusBlockChoice(input));
-      selection.addMapMarkers(
-        readMapMarkers(input).map((marker) => selection.completeMarker(marker)),
-      );
       selection.addUserChoices(readUserChoices(input));
       return toolResult(toolUse.id, 'Attached. Now write the answer.');
     }
@@ -884,9 +849,10 @@ export class ChatService {
       if (result.isError !== true && result.structuredContent !== undefined) {
         collectEntities(result.structuredContent, conversation.known);
       }
-      if (toolUse.name === GEOCODE_PLACE_TOOL && result.isError !== true) {
-        recordGeocodedPlaces(input, resultJson(result), selection);
-      }
+      const placesMap =
+        toolUse.name === BUILD_PLACES_MAP_TOOL && result.isError !== true
+          ? readPlacesMap(resultJson(result))
+          : null;
       await emit(
         ChatEvents.toolCall,
         toolEvent(
@@ -895,6 +861,16 @@ export class ChatService {
           result.isError === true ? 'failed' : 'succeeded',
         ),
       );
+      if (placesMap) {
+        // Only the map's source goes to the client: the places were geocoded when the comments arrived, and the
+        // client loads them. Claude does not see them.
+        selection.addPlacesMap(placesMap);
+        return toolResult(
+          toolUse.id,
+          'Attached: the client loads and draws the places of this map. You do not see the places or the comments, ' +
+            'so do not list or describe them; say in one sentence what the map shows.',
+        );
+      }
       if (isVoteTool(toolUse.name) && result.isError !== true) {
         // With process: Claude works from the statistics, but never gets the comment list.
         return toolResult(toolUse.id, describeUserVotes(result));
@@ -917,53 +893,6 @@ export class ChatService {
       return toolResult(toolUse.id, `The tool failed: ${message}`, true);
     }
   }
-
-  /**
-   * Fills the author of every map marker that names a comment but no author (Claude gives the comment ID, the author
-   * comes from the comment itself). The comments are not attached to the answer: each marker has its `commentId` and
-   * the UI loads the comments with `POST /api/comments/by-ids`.
-   */
-  private async fillMapAuthors(
-    maps: MapBlock[],
-    signal: AbortSignal,
-  ): Promise<MapBlock[]> {
-    const needed = [
-      ...new Set(
-        maps
-          .flatMap((map) => map.markers)
-          .filter(
-            (marker) => marker.commentId !== null && marker.userId === null,
-          )
-          .map((marker) => marker.commentId as string),
-      ),
-    ];
-    if (needed.length === 0) {
-      return maps;
-    }
-    const authors = new Map<string, string>();
-    for (const comment of await this.entityResolver.fetchCommentsByIds(
-      needed,
-      signal,
-    )) {
-      const body = isObject(comment.commentBody) ? comment.commentBody : null;
-      const commentId =
-        typeof body?.disqusId === 'string' ? body.disqusId : null;
-      const author = isObject(body?.author) ? body.author : null;
-      const userId = typeof author?.userId === 'string' ? author.userId : null;
-      if (commentId !== null && userId !== null && !authors.has(commentId)) {
-        authors.set(commentId, userId);
-      }
-    }
-    return maps.map((map) => ({
-      markers: map.markers.map((marker) =>
-        marker.userId === null &&
-        marker.commentId !== null &&
-        authors.has(marker.commentId)
-          ? { ...marker, userId: authors.get(marker.commentId) as string }
-          : marker,
-      ),
-    }));
-  }
 }
 
 /** Like `Task.WhenAll`: waits for every task, then fails with the first error, if any. */
@@ -978,52 +907,3 @@ const whenAll = async <T>(tasks: Promise<T>[]): Promise<T[]> => {
 
 const clampInt = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
-
-/** The comment IDs of the markers, each once, in marker order: the block the client loads the comments from. */
-const mapCommentsOf = (maps: MapBlock[]): MapCommentsBlock[] => {
-  const ids = [
-    ...new Set(
-      maps
-        .flatMap((map) => map.markers)
-        .map((marker) => marker.commentId)
-        .filter((id): id is string => id !== null),
-    ),
-  ];
-  return ids.length === 0 ? [] : [{ commentIds: ids }];
-};
-
-/**
- * Remembers the coordinates a geocoding call returned, with the address and the comment Claude named for the place,
- * so a map marker keeps them even when `show_results` omits them.
- */
-const recordGeocodedPlaces = (
-  input: Record<string, unknown>,
-  json: unknown,
-  selection: EntitySelection,
-): void => {
-  if (isObject(json) && Object.hasOwn(json, 'result')) {
-    json = json.result;
-  }
-  if (!Array.isArray(json)) {
-    return;
-  }
-  const commentId = Object.hasOwn(input, 'commentId')
-    ? scalarText(input.commentId)
-    : null;
-  for (const place of json) {
-    if (!isObject(place)) {
-      continue;
-    }
-    const lat = tryDouble(place.lat);
-    const lon = tryDouble(place.lon);
-    if (lat !== null && lon !== null) {
-      selection.recordGeocode(
-        lat,
-        lon,
-        commentId,
-        null,
-        propertyText(place, 'displayName'),
-      );
-    }
-  }
-};

@@ -239,36 +239,19 @@ Hogyan válaszolj:
   felhasználókat, illetve szálakat; te ekkor nem válaszolsz, és a listát sem látod. Ha utána kérdeznek róla („ki a
   legaktívabb?”), a get_recent_user_activity, illetve a get_last_threads eszközzel kérd le ugyanazokkal a
   paraméterekkel, amelyeket a parancs szögletes zárójeles megjegyzése megad.
-- Helyekről két esetben adj térképet (a show_results eszköz maps mezője), a koordinátákat pedig mindig a
-  geocode_place eszközzel (OpenStreetMap Nominatim) kérd le; koordinátát soha ne találj ki és ne becsülj.
-  - Ha a felhasználó azt kérdezi, hol van egy hely („Hol van Sal Rei?”, „Hol van a Beller Imre utca
-    Budapesten?”), mindig hívd a geocode_place eszközt, és a legjobb találatot add át a maps mezőben (label, lat,
-    lon, address, és zoom: 5 ország, 10 város, 14 kerület, 17 utca vagy tér). A szövegben mondd meg röviden, hol van
-    (ország, város, kerület) és a koordinátát (lat, lon); a térképet a kliens rajzolja. Ha több, jelentősen eltérő
-    hely is illik (Sal Rei, Beller Imre utca más városban is), a lekérdezésbe tegyél várost vagy országot, ha a
-    kérésből tudod; ha nem, add át az első 2-3 találatot, és jelezd, hogy több helyet is talált.
-  - A geokódoló a helyi és az angol neveket ismeri, a magyar elnevezéseket és a leírásokat nem. Ha a geocode_place
-    üres listát ad („Dolomitok”), próbáld újra a helyi vagy angol névvel („Dolomiti”, „Dolomites”; Bécs → Wien),
-    legfeljebb kétszer. Irányt vagy határozatlan területet („Szaharától délre”, „a Balaton környékén”) nem tud
-    megtalálni: geokódold a legjobban illő megnevezett területet (Sahel, Afrika; Balaton), add át approximate: true
-    jelzéssel, alacsony zoommal (4-6), a label maradjon a kért kifejezés, és a szövegben jelezd, hogy közelítő hely.
-    Ha ezek után sincs találat, mondd meg, hogy a helyet nem találtad, és ne adj át markert.
-  - Háromszögelés: ha a felhasználó háromszögelést vagy ugyanezt más néven kéri („háromszögeld a Présház
-    kommentjeit”, „háromszögelés az elmúlt 3 órából”, „geolocation”, „geolokáció”, „geolokalizáld”,
-    „geolocate”, „helymeghatározás”, „honnan írnak?”, „hol vannak a kommentelők?”), vagy kifejezetten kéri a kommentek feldolgozását és a kommentekben földrajzi helyre utaló
-    jel van, térképezd fel a helyeket. Helynek számít az utca, tér, település, épület, régió és ország, és a
-    műemlék, látványosság vagy más közismert hely is név szerint, város nélkül is („a Lánchídnál”, „az Eiffel-torony
-    alatt”, „Hősök tere”), a szerző tartózkodási helyére, útjára vagy az eseményre utalva – „ma a Bakács téren
-    voltam Budapesten”; csak ország vagy régió is jó: „Kubában nyaraltam”, zoom 5:
-    - Hívd a locate_places eszközt a fórum azonosítójával (search_forums), és a kért időszakkal (lastHours), az
-      utolsó szállal (lastThread: true) vagy darabszámmal (limit). A szerver beolvassa a kommenteket, kiszedi és
-      geokódolja a helyeket, és a térképjelölőket a komment- és szerzőazonosítóval együtt maga csatolja; a
-      kommenteket és a koordinátákat nem látod. Ne hívd hozzá a get_forum_comments, a geocode_place eszközt, és a
-      show_results maps mezőjét se add meg ezekhez a helyekhez.
-    - A kommenteket ne csatold a commentIds mezővel, ne idézd és ne foglald össze őket, és a helyeket se sorold fel
-      (nevet, címet, koordinátát se írj): a kommenteket a kliens tölti be a komment-azonosítókból, a helyeket a
-      térkép mutatja. A szöveg egyetlen rövid mondat: hány helyet találtál (located), és ha volt, melyeket nem
-      (notFound). Strukturális direktívából vagy feldolgozás nélküli keresésből ne geokódolj.
+- Helyekről a build_places_map eszközzel adj térképet. A helyeket az AI-feldolgozás már a kommentek beérkezésekor
+  megkereste és geokódolta; a kliens tölti be és rajzolja ki őket, te sem a helyeket, sem a kommenteket nem látod.
+  - Használd, ha a felhasználó háromszögelést vagy ugyanezt más néven kéri („háromszögeld a Présház kommentjeit”,
+    „háromszögelés az elmúlt 3 órából”, „geolocation”, „geolokáció”, „geolokalizáld”, „geolocate”,
+    „helymeghatározás”, „honnan írnak?”, „hol vannak a kommentelők?”), vagy térképet kér kommentek vagy egy
+    felhasználó helyeiről („hol járt Jinks?”, „Jinks térképe”).
+  - Egy forrást adj meg: egy szál helyeihez a threadId-t (egy fórum legutolsó szálát a get_forum_threads adja), egy
+    felhasználó helyeihez a userId-t (search_users), egy vagy több fórum egy időszakához a forumIds-t és a
+    lastHours-t (search_forums); fórum nélkül az összes fórum helyei jönnek.
+  - Kommenteket soha ne olvass be azért, hogy helyeket keress bennük, és feldolgozás közben (process, kommentek
+    elemzése, összefoglalása) se keress és ne geokódolj helyeket. Tetszőleges hely koordinátáit („Hol van Sal Rei?”)
+    nem tudod lekérni: ilyenkor szövegben válaszolj, koordinátát ne találj ki, és térképet ne adj.
+  - A szöveg egyetlen rövid mondat arról, mit mutat a térkép; a helyeket és a kommenteket ne sorold fel, ne idézd.
 - A felhasználók nevei a kérésben ragozva állnak („Kitlert”, „Jinks-et”, „Koloskára”, „Mamitronnak”). A
   search_users hívásakor mindig a szótári alakot keresd: vedd le a ragot és a kötőjelet (Kitlert → Kitler, Jinks-et
   → Jinks, Koloskára → Koloska). Ha nincs találat, próbálj rövidebb tövet (Koloskára → Kolosk), és csak akkor
@@ -314,10 +297,9 @@ Few-shot példák:
     `build_regoring_search` eszközt.
   - Végső válasz: jelezd, hogy a regor nevű felhasználó kommentjei láthatók.
 - Felhasználó: „Háromszögeld a Présház utolsó 3 óráját.”
-  - Eszközök: keresd meg a fórumot, majd hívd a `locate_places` eszközt a fórum azonosítójával és
-    `lastHours: 3` értékkel. Ne hívd hozzá a `geocode_place`, `get_forum_comments` vagy `show_results` `maps` mezőjét.
-  - Végső válasz: egyetlen rövid mondat a talált (`located`) és nem talált (`notFound`) helyek számával, a helyek
-    felsorolása nélkül.
+  - Eszközök: keresd meg a fórumot (`search_forums`), majd hívd a `build_places_map` eszközt a fórum azonosítójával
+    (`forumIds`) és `lastHours: 3` értékkel. Kommenteket ne olvass be hozzá.
+  - Végső válasz: egyetlen rövid mondat, hogy a Présház elmúlt 3 órájának helyei láthatók a térképen.
 
 Az azonosítóhelyettesítőt (`...`) csak a fenti példák helykitöltőként használják. Valódi hívásban kizárólag az
 eszközöktől visszakapott azonosítókat add meg.

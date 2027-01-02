@@ -16,14 +16,14 @@ export const CompactComment = z
       .nullable()
       .optional()
       .describe(
-        'Disqus user ID of the author (AuthorUserId); its name is in Authors. Left out with forGeolocation.',
+        'Disqus user ID of the author (AuthorUserId); its name is in Authors.',
       ),
     threadId: z
       .string()
       .nullable()
       .optional()
       .describe(
-        'Disqus thread ID; its title is in Threads. Left out when the whole result is about one thread or with forGeolocation.',
+        'Disqus thread ID; its title is in Threads. Left out when the whole result is about one thread.',
       ),
     text: z.string().nullable().describe('Raw comment text.'),
     images: z
@@ -31,9 +31,7 @@ export const CompactComment = z
       .int()
       .nullable()
       .optional()
-      .describe(
-        'Number of saved images attached to the comment. Left out with forGeolocation.',
-      ),
+      .describe('Number of saved images attached to the comment.'),
   })
   .describe(
     'A comment with only what is needed to read it. Author names and thread titles are in the Authors and Threads lists of the result.',
@@ -52,12 +50,6 @@ export const ForumComments = z
       .boolean()
       .describe(
         'True when the period had more comments than limit; the newest ones are returned.',
-      ),
-    skipped: z
-      .number()
-      .int()
-      .describe(
-        'Comments left out because no text was left to read (forGeolocation only); 0 otherwise.',
       ),
     threads: z
       .record(z.string(), z.string())
@@ -107,12 +99,6 @@ export const ForumThreadComments = z
     thread: ThreadDto.nullable().describe(
       'The newest thread of the forum; null when the forum has none.',
     ),
-    skipped: z
-      .number()
-      .int()
-      .describe(
-        'Comments left out because no text was left to read (forGeolocation only); 0 otherwise.',
-      ),
     authors: z
       .record(z.string(), z.string())
       .describe(
@@ -606,12 +592,6 @@ export const getForumCommentsInput = z.object({
       'Maximum number of comments. Without lastHours: 1-200, default 50. With lastHours: no upper limit, and all comments of the period are returned when omitted.',
     )
     .default(null),
-  forGeolocation: z
-    .boolean()
-    .describe(
-      'Set true when you read the comments only to find places (háromszögelés, triangulation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left (only a picture or a link) are left out and counted in Skipped. Leave false to get the full text.',
-    )
-    .default(false),
 });
 
 export const getForumCommentsOutput = ForumComments;
@@ -625,12 +605,6 @@ export const getForumLastThreadCommentsInput = z.object({
     .int()
     .describe('Maximum number of comments (1-200, default 50).')
     .default(50),
-  forGeolocation: z
-    .boolean()
-    .describe(
-      'Set true when you read the comments only to find places (háromszögelés, triangulation): quoted lines, links and HTML are removed, texts are cut at 1500 characters, and comments with no text left are left out and counted in Skipped. Leave false to get the full text.',
-    )
-    .default(false),
 });
 
 export const getForumLastThreadCommentsOutput = ForumThreadComments;

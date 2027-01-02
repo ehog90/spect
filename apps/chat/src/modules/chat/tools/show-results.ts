@@ -11,7 +11,6 @@ import {
   clamp,
   isObject,
   propertyText,
-  tryDouble,
   tryInt32,
 } from '../../../common/utils/json-input';
 import {
@@ -22,9 +21,8 @@ import {
   type DisqusBlockChoiceBlock,
   type ForumActivityBlock,
   type HeatmapBlock,
-  MAX_MAP_MARKERS,
   MAX_USER_CHOICE_OPTIONS,
-  type MapMarker,
+  type PlacesMapBlock,
   type SlidingWordCloudBlock,
   type UserImagesBlock,
   type WordCloudBlock,
@@ -162,42 +160,36 @@ export const readBackfillChoice = (
 };
 
 /**
- * The `maps` markers of `show_results`. Entries without a label or with coordinates outside the valid range (or
- * exactly 0,0, which is what a missing value looks like) are skipped.
+ * The places map of a `build_places_map` result (the MCP tool's normalised map); null when the result is not one.
+ * Only one source is kept, in the tool's order: thread, user, then the forums of a period.
  */
-export const readMapMarkers = (input: Input): MapMarker[] => {
-  const markers: MapMarker[] = [];
-  for (const item of (arrayOf(input, 'maps') ?? []).slice(0, MAX_MAP_MARKERS)) {
-    const label = propertyText(item, 'label');
-    if (!isObject(item) || label === null) {
-      continue;
-    }
-    const lat = tryDouble(item.lat);
-    const lon = tryDouble(item.lon);
-    if (
-      lat === null ||
-      lon === null ||
-      lat < -90 ||
-      lat > 90 ||
-      lon < -180 ||
-      lon > 180 ||
-      (lat === 0 && lon === 0)
-    ) {
-      continue;
-    }
-    const zoom = intProperty(item, 'zoom');
-    markers.push({
-      label,
-      lat,
-      lon,
-      address: propertyText(item, 'address'),
-      commentId: propertyText(item, 'commentId'),
-      userId: propertyText(item, 'userId'),
-      approximate: item.approximate === true,
-      zoom: zoom === null ? null : clamp(zoom, 3, 18),
-    });
+export const readPlacesMap = (json: unknown): PlacesMapBlock | null => {
+  if (!isObject(json)) {
+    return null;
   }
-  return markers;
+  const threadId = propertyText(json, 'threadId');
+  const userId = propertyText(json, 'userId');
+  const limit = intProperty(json, 'limit');
+  if (threadId !== null) {
+    return {
+      threadId,
+      userId: null,
+      forumIds: [],
+      lastHours: null,
+      limit: null,
+    };
+  }
+  if (userId !== null) {
+    return { threadId: null, userId, forumIds: [], lastHours: null, limit };
+  }
+  const lastHours = intProperty(json, 'lastHours');
+  if (lastHours === null) {
+    return null;
+  }
+  const forumIds = (Array.isArray(json.forumIds) ? json.forumIds : [])
+    .map((id) => (typeof id === 'string' ? id.trim() : ''))
+    .filter((id, i, all) => id.length > 0 && all.indexOf(id) === i);
+  return { threadId: null, userId: null, forumIds, lastHours, limit };
 };
 
 /** The `disqusBlockChoice` object of `show_results`; null when it was not given or has no user ID. */

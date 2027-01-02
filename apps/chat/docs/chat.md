@@ -144,10 +144,8 @@ export type ChatResponse = {
    lastActiveThreads: LastActiveThreadsBlock[];
    /** The answer to `/forum`: the picked forum and the actions to offer. At most one. See `chat-forum-command.md`. */
    forumActions: ForumActionsBlock[];
-   /** At most one: places to draw on a map, with coordinates. See `chat-map.md`. */
-   maps: MapBlock[];
-   /** At most one: the IDs of the comments that name the places of `maps`. Load them with `POST /api/comments/by-ids`; the answer's `comments` never carries them. See `chat-map.md`. Older turns lack the field: read it with `?? []`. */
-   mapComments: MapCommentsBlock[];
+   /** Maps of the places found in comments (a thread's, a user's or the forums' of a period); load the places yourself. See `chat-map.md`. Older turns lack the field: read it with `?? []`. */
+   placesMaps: PlacesMapBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */

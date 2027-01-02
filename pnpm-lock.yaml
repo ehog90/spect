@@ -580,9 +580,6 @@ importers:
       '@ehog90/spect-entities':
         specifier: workspace:*
         version: link:../../packages/entities
-      '@ehog90/spect-geo':
-        specifier: workspace:*
-        version: link:../../packages/geo
       '@ehog90/spect-kafka':
         specifier: workspace:*
         version: link:../../packages/kafka

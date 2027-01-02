@@ -32,7 +32,6 @@ It needs the MCP server (`MCP_URL`), MongoDB for the conversations and a Claude 
 | `ANTHROPIC_API_KEY` | – | Claude API key. |
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | `https://api.anthropic.com` | A gateway instead (bearer token); the API key wins when both are set. |
 | `CHAT_MODEL` | `claude-haiku-5-5` | Model ID. |
-| `CHAT_PLACE_MODEL` | `CHAT_MODEL` | Model that finds the places in comments (`locate_places`). |
 | `CHAT_MAX_TOKENS` | `64000` | Output token limit of one model call, thinking included. |
 | `CHAT_EFFORT` | `medium` | `low`, `medium`, `high`, `xhigh` or `max`. |
 | `CHAT_SYSTEM_PROMPT`, `CHAT_SYSTEM_PROMPT_FILE` | `system-prompt.md` of the app | The chat instructions, as text or a file. Compose mounts [`system-prompt.md`](system-prompt.md), so a restart applies an edit. |
