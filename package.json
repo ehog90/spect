@@ -15,8 +15,8 @@
     "prepare": "test -d .git || exit 0; lefthook install"
   },
   "devDependencies": {
-    "@nx/dotnet": "24.1.1",
-    "lefthook": "^2.3.2",
-    "nx": "24.1.1"
+    "@nx/dotnet": "24.2.1",
+    "lefthook": "^2.3.3",
+    "nx": "24.2.1"
   }
 }
