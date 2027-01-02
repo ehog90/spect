@@ -294,7 +294,9 @@ const TIP_POSITIONS: ConnectedPosition[] = [
    `,
    styleUrls: ['./thread-activity-histogram.component.scss'],
    host: {
-      '[class.tah-idle]': 'chart() === null',
+      '[class.tah-idle]': 'chart() === null && !reserve()',
+      '[class.tah-reserved]': 'chart() === null && reserve()',
+      '[attr.aria-busy]': 'reserve() && counts() === null',
    },
    imports: [CdkConnectedOverlay, FaIconComponent, ForumColoringDirective],
 })
@@ -335,6 +337,11 @@ export class ThreadActivityHistogramComponent {
    public readonly streamingWindows = input<StreamingTimeWindow[] | undefined>(undefined);
    /** The thread is being streamed right now. */
    public readonly live = input(false);
+   /**
+    * Keep the full height from the start: a shimmer while loading, and every lane even without downvotes, so the card
+    * around it does not move when the data arrives.
+    */
+   public readonly reserve = input(false);
 
    /** Bucket start (ms) → counts per lane. `null` until the first response arrives. */
    public readonly counts = signal<Map<number, LaneCounts> | null>(null);
@@ -469,7 +476,7 @@ export class ThreadActivityHistogramComponent {
          }
       }
       return LANES.map((lane, index) => ({ lane, index })).filter(
-         (entry) => entry.index !== downvotesIndex || hasDownvotes,
+         (entry) => entry.index !== downvotesIndex || hasDownvotes || this.reserve(),
       );
    });
 

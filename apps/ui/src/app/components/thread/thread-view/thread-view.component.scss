@@ -1,3 +1,5 @@
+@use '../../../../styling/pill';
+
 // Layout constants mirrored from the app shell (app.component.scss / header.component.scss).
 :host {
    --chron-navbar-h: 4.25rem;
@@ -258,200 +260,36 @@
 
 // #region Header
 
-.chron-hero {
-   position: relative;
-   display: grid;
-   grid-template-columns: auto minmax(0, 1fr) auto;
-   align-items: center;
-   gap: 0.9rem 1.2rem;
-   margin-bottom: 1rem;
-   padding: clamp(1rem, 3vw, 1.6rem);
-   overflow: hidden;
-   border-radius: 1.75rem;
-   border: 1px solid var(--chron-edge);
-   color: var(--bs-primary);
-   background:
-      radial-gradient(120% 140% at 0% 0%, rgba(var(--bs-primary-rgb), 0.22), transparent 55%),
-      radial-gradient(90% 120% at 100% 100%, rgba(var(--bs-primary-rgb), 0.1), transparent 60%),
-      color-mix(in srgb, var(--bs-body-bg) 94%, var(--bs-primary));
-   box-shadow:
-      0 1.2rem 2.6rem -1.6rem rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
-
-   @media (max-width: 767.98px) {
-      grid-template-columns: auto minmax(0, 1fr);
-      border-radius: 1.4rem;
-   }
-
-   &.chron-hero--pending {
-      grid-template-columns: minmax(0, 1fr);
-   }
-
-   // Phones: glyph beside the title, pills and actions use the full card width.
-   @media (max-width: 575.98px) {
-      &:not(.chron-hero--pending) {
-         grid-template-columns: auto minmax(0, 1fr);
-         align-items: start;
-         gap: 0.15rem 0.75rem;
-         padding: 0.9rem 0.9rem 1.05rem;
-         border-radius: 1.25rem;
-
-         .chron-hero__glyph {
-            grid-column: 1;
-            grid-row: 1 / span 2;
-         }
-
-         .chron-hero__main {
-            display: contents;
-         }
-
-         .chron-hero__eyebrow {
-            grid-column: 2;
-            grid-row: 1;
-            align-self: end;
-            margin: 0;
-            font-size: 0.64rem;
-         }
-
-         .chron-hero__title {
-            grid-column: 2;
-            grid-row: 2;
-            font-size: 1.12rem;
-            line-height: 1.2;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 4;
-            line-clamp: 4;
-            overflow: hidden;
-         }
-
-         .chron-hero__meta {
-            grid-column: 1 / -1;
-            grid-row: 3;
-            gap: 0.35rem;
-            margin-top: 0.55rem;
-         }
-
-         .chron-hero__actions {
-            grid-column: 1 / -1;
-            grid-row: 4;
-            margin-top: 0.45rem;
-         }
-      }
-   }
-}
-
-.chron-hero__glyph {
-   display: grid;
-   place-items: center;
-   width: 3.6rem;
-   height: 3.6rem;
-   border-radius: 1.1rem;
-   border: 1px solid var(--chron-edge);
-   background: rgba(var(--bs-primary-rgb), 0.12);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-   font-size: 1.7rem;
-
-   @media (max-width: 575.98px) {
-      width: 2.9rem;
-      height: 2.9rem;
-      border-radius: 1rem;
-      font-size: 1.4rem;
-   }
-}
-
-.chron-hero__main {
-   min-width: 0;
-}
-
-.chron-hero__eyebrow {
-   margin: 0 0 0.25rem;
-   font-size: 0.72rem;
-   font-weight: 800;
-   letter-spacing: 0.1em;
-   text-transform: uppercase;
-   opacity: 0.65;
-}
-
-.chron-hero__title {
-   margin: 0;
-   font-size: clamp(1.3rem, 3.4vw, 2.1rem);
-   font-weight: 800;
-   line-height: 1.15;
-   letter-spacing: -0.03em;
-   text-wrap: balance;
-   overflow-wrap: anywhere;
-   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.6));
-   -webkit-background-clip: text;
-   background-clip: text;
-   -webkit-text-fill-color: transparent;
-   color: transparent;
-
-   &.chron-hero__title--muted {
-      font-size: 1.1rem;
-      letter-spacing: 0;
-      opacity: 0.8;
-   }
-}
-
-.chron-hero__meta {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.4rem;
-   margin-top: 0.7rem;
-}
-
+// The pills this page adds to regor-thread-hero.
 .chron-pill {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.4rem;
-   padding: 0.25rem 0.7rem;
-   border-radius: 999px;
-   border: 1px solid var(--chron-edge);
-   background: rgba(var(--bs-primary-rgb), 0.08);
-   font-size: 0.78rem;
-   font-weight: 700;
-   white-space: nowrap;
+   @include pill.hero-pill;
+}
 
-   @media (max-width: 575.98px) {
-      gap: 0.3rem;
-      padding: 0.18rem 0.55rem;
-      font-size: 0.72rem;
+.chron-pill--muted {
+   opacity: 0.7;
+}
+
+.chron-pill--action {
+   cursor: pointer;
+   transition: background 0.2s ease;
+
+   &:hover {
+      background: rgba(255, 255, 255, 0.22);
    }
-}
 
-.chron-pill__muted {
-   opacity: 0.6;
-}
-
-// Same red, pulsing look as the ÉLŐ badge on thread cards.
-.chron-pill--live {
-   border-color: rgba(255, 255, 255, 0.7);
-   background: var(--bs-danger);
-   color: #fff;
-   font-size: 0.72rem;
-   letter-spacing: 0.05em;
-   text-transform: uppercase;
-   box-shadow:
-      0 0 0.6rem color-mix(in srgb, var(--bs-danger) 50%, transparent),
-      0 0 0 2px color-mix(in srgb, var(--bs-danger) 40%, transparent);
-}
-
-.chron-live-dot {
-   width: 0.45rem;
-   height: 0.45rem;
-   border-radius: 50%;
-   background: #fff;
-   animation: chron-live-pulse 1.5s ease-in-out infinite;
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+   }
 }
 
 .chron-pill--typing {
-   border-color: rgba(var(--bs-primary-rgb), 0.45);
-   background: rgba(var(--bs-primary-rgb), 0.14);
-   color: var(--bs-primary);
-   font-size: 0.78rem;
-   font-weight: 700;
-   animation: chron-typing-in 0.25s ease-out;
+   min-width: 8.5rem;
+   transition: opacity 0.25s ease;
+}
+
+.chron-pill--idle {
+   opacity: 0;
 }
 
 .chron-typing-dots {
@@ -476,18 +314,6 @@
    }
 }
 
-@keyframes chron-typing-in {
-   from {
-      opacity: 0;
-      transform: translateY(0.25rem);
-   }
-
-   to {
-      opacity: 1;
-      transform: none;
-   }
-}
-
 @keyframes chron-typing-bounce {
    0%,
    60%,
@@ -502,156 +328,62 @@
    }
 }
 
-.chron-pill__count {
-   padding: 0 0.35rem;
-   border-radius: 999px;
-   background: rgba(0, 0, 0, 0.25);
-   font-variant-numeric: tabular-nums;
-}
-
-.chron-pill--pending {
-   color: var(--bs-primary);
-   font: inherit;
-   font-size: 0.78rem;
-   font-weight: 700;
-
-   @media (max-width: 575.98px) {
-      white-space: normal;
-      text-align: left;
-   }
-}
-
-button.chron-pill--pending {
-   cursor: pointer;
-   transition: background 0.2s ease;
-
-   &:hover {
-      background: rgba(var(--bs-primary-rgb), 0.2);
-   }
-
-   @media (max-width: 575.98px) {
-      min-height: 2.5rem;
-      padding: 0.35rem 0.9rem;
-   }
-}
-
-@keyframes chron-live-pulse {
-   0%,
-   100% {
-      opacity: 1;
-      transform: scale(1);
-   }
-
-   50% {
-      opacity: 0.4;
-      transform: scale(0.7);
-   }
-}
-
-.chron-hero__actions {
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: flex-end;
-   gap: 0.5rem;
-
-   @media (max-width: 767.98px) {
-      grid-column: 1 / -1;
-      justify-content: flex-start;
-   }
-}
-
-.chron-action {
-   position: relative;
-   display: inline-flex;
-   align-items: center;
-   gap: 0.45rem;
-   padding: 0.5rem 0.95rem;
-   border-radius: 999px;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-   background: rgba(var(--bs-primary-rgb), 0.07);
-   color: var(--bs-primary);
-   font: inherit;
-   font-size: 0.82rem;
-   font-weight: 700;
-   line-height: 1.2;
-   text-decoration: none;
-   white-space: nowrap;
-   cursor: pointer;
-   transition:
-      background 0.22s ease,
-      transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
-      filter 0.22s ease;
-
-   &:hover {
-      background: rgba(var(--bs-primary-rgb), 0.18);
-      color: var(--bs-primary);
-      text-decoration: none;
-      transform: translateY(-1px);
-   }
-
-   &.chron-action--primary {
-      background: var(--bs-primary);
-      border-color: transparent;
-      color: var(--bs-dark);
-      box-shadow: 0 0.35rem 0.9rem -0.3rem rgba(var(--bs-primary-rgb), 0.55);
-
-      &:hover {
-         background: var(--bs-primary);
-         color: var(--bs-dark);
-         filter: brightness(1.08);
-      }
-   }
-
-   @media (max-width: 575.98px) {
-      justify-content: center;
-      min-height: 2.75rem;
-      padding: 0.5rem 1rem;
-
-      // Secondary actions collapse to round icon buttons; the primary one fills the row.
-      &.chron-action--compact {
-         flex: 0 0 2.75rem;
-         width: 2.75rem;
-         padding: 0;
-
-         .chron-action__label {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-         }
-      }
-
-      &.chron-action--primary,
-      &.chron-action--busy {
-         flex: 1 1 auto;
-      }
-   }
-}
-
-.chron-hero__progress {
+// On the bottom edge of the header card.
+.chron-progress {
    position: absolute;
    left: 0;
    right: 0;
    bottom: 0;
    height: 3px;
-   background: rgba(var(--bs-primary-rgb), 0.1);
+   background: rgba(255, 255, 255, 0.1);
 
    span {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.5), var(--bs-primary));
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), currentColor);
       transition: width 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
    }
 
-   &.chron-hero__progress--done {
+   &.chron-progress--done {
       opacity: 0;
       transition: opacity 0.6s ease 0.8s;
    }
 }
 
 // #endregion Header
+
+// #region Loading
+
+regor-thread-hero {
+   margin-bottom: 1rem;
+}
+
+.chron-skeletons {
+   display: flex;
+   flex-direction: column;
+}
+
+// One row at ROW_ESTIMATE_PX (130px), some indented like a reply.
+.chron-skeleton {
+   height: 130px;
+   padding-bottom: 0.75rem;
+
+   .shimmer {
+      height: 100%;
+   }
+}
+
+.chron-skeleton--reply {
+   padding-left: calc(var(--chron-step) * 2);
+}
+
+.chron-state {
+   padding: 1.5rem 0;
+   text-align: center;
+   opacity: 0.8;
+}
+
+// #endregion Loading
 
 .chron-list {
    position: relative;
@@ -854,16 +586,14 @@ button.chron-pill--pending {
 }
 
 @media (prefers-reduced-motion: reduce) {
-   .chron-hero__progress span,
+   .chron-progress span,
    .chron-btn,
-   .chron-action,
+   .chron-pill--typing,
    .chron-card::after {
       transition: none;
    }
 
-   .chron-live-dot,
    .chron-typing-dots span,
-   .chron-pill--typing,
    .chron-item--fresh .chron-card::after {
       animation: none;
    }

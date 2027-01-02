@@ -1,5 +1,3 @@
-@use '../../../../styling/pill';
-
 // The app sidebar shows from 1200px; below this the content is too narrow for a side panel next to the timelines.
 $two-column: 1400px;
 
@@ -35,134 +33,6 @@ $two-column: 1400px;
    @media (min-width: $two-column) {
       position: sticky;
       top: 0.45rem;
-   }
-}
-
-.td-hero {
-   --td-tint: rgb(var(--bs-primary-rgb));
-
-   display: flex;
-   flex-direction: column;
-   gap: 0.75rem;
-   padding: 1.1rem 1.2rem;
-   border-radius: 1.4rem;
-   border: 1px solid color-mix(in srgb, var(--td-tint) 55%, white 45%);
-   background-color: color-mix(in srgb, var(--td-tint) 86%, transparent);
-   background-image: radial-gradient(
-      110% 100% at 0% 0%,
-      color-mix(in srgb, var(--td-tint) 40%, white 60%),
-      transparent 55%
-   );
-
-   @media (max-width: 575.98px) {
-      gap: 0.6rem;
-      padding: 0.75rem 0.7rem;
-      border-radius: 1rem;
-   }
-
-   regor-thread-activity-histogram {
-      --tah-plot-height: clamp(5rem, 12vw, 7.5rem);
-   }
-
-   // Wide screens: the actions sit next to the title, the histogram spans the card below.
-   @media (min-width: 1200px) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-         'head actions'
-         'pills actions'
-         'chart chart';
-      column-gap: 1.5rem;
-
-      .td-hero__head {
-         grid-area: head;
-      }
-
-      .td-pills {
-         grid-area: pills;
-      }
-
-      regor-thread-activity-histogram {
-         grid-area: chart;
-      }
-
-      .td-actions {
-         grid-area: actions;
-         align-self: start;
-         justify-content: flex-end;
-      }
-   }
-}
-
-.td-hero__head {
-   display: flex;
-   align-items: flex-start;
-   gap: 0.7rem;
-}
-
-.td-glyph {
-   flex: none;
-   margin-top: 0.25rem;
-}
-
-.td-hero__text {
-   min-width: 0;
-}
-
-.td-title {
-   margin: 0;
-   font-size: clamp(1.1rem, 2.4vw, 1.75rem);
-   font-weight: 750;
-   line-height: 1.25;
-   overflow-wrap: anywhere;
-}
-
-.td-message {
-   margin: 0.35rem 0 0;
-   font-size: 0.9rem;
-   opacity: 0.75;
-}
-
-.td-pills,
-.td-actions {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.4rem;
-}
-
-.td-pill {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.35rem;
-   padding: 0.2rem 0.65rem;
-   border-radius: 999px;
-   background: rgba(255, 255, 255, 0.12);
-   font-size: 0.78rem;
-   font-weight: 600;
-}
-
-.td-pill--live {
-   background: var(--bs-danger);
-   color: #fff;
-   text-transform: uppercase;
-   border: 1.5px solid rgba(255, 255, 255, 0.7);
-}
-
-.td-live-dot {
-   width: 0.45rem;
-   height: 0.45rem;
-   border-radius: 50%;
-   background: #fff;
-}
-
-.td-action {
-   @include pill.pill;
-
-   justify-content: center;
-
-   @media (max-width: 575.98px) {
-      flex: 1 1 0;
-      padding: 0 0.4rem;
    }
 }
 
@@ -407,6 +277,12 @@ h2 {
    height: 4.5rem;
 }
 
-.td-skeleton--hero {
-   height: 14rem;
+// The summary tiles: one row of four, two rows of two in the side column.
+.td-skeleton--summary {
+   height: 4.6rem;
+
+   @media (min-width: $two-column) {
+      max-width: 18rem;
+      height: 9.8rem;
+   }
 }

@@ -55,3 +55,29 @@
       font-size: 0.76rem;
    }
 }
+
+/* The small status pill of the thread header (regor-thread-hero), also for the pills a page adds to it. */
+@mixin hero-pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   height: 1.6rem;
+   padding: 0 0.65rem;
+   border: none;
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.12);
+   color: inherit;
+   font: inherit;
+   font-size: 0.78rem;
+   font-weight: 600;
+   line-height: 1;
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
+}
+
+@mixin hero-pill-live {
+   background: var(--bs-danger);
+   color: #fff;
+   text-transform: uppercase;
+   border: 1.5px solid rgba(255, 255, 255, 0.7);
+}

@@ -92,119 +92,87 @@
 
 <div class="chron-dock-spacer" aria-hidden="true"></div>
 
-@if (thread(); as current) {
-   <header class="chron-hero">
-      <div class="chron-hero__glyph">
-         <regor-forum-glyph [forumId]="current.forumId" />
-      </div>
-
-      <div class="chron-hero__main">
-         <p class="chron-hero__eyebrow">Hozzászólás-idővonal</p>
-         <h1 class="chron-hero__title">{{ current.cleanTitle }}</h1>
-         <div class="chron-hero__meta">
-            <span class="chron-pill" [title]="current.created | date: 'yyyy.MM.dd. HH:mm'">
-               <fa-icon [icon]="['fas', 'clock']" />
-               {{ current.created | formatToNow }}
+@if (failed()) {
+   <p class="chron-state" role="alert">
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem sikerült betölteni a thread-et: {{ threadId() }}
+   </p>
+} @else if (threadId()) {
+   <regor-thread-hero
+      [thread]="heroThread()"
+      view="timeline"
+      [commentCount]="thread() ? totalComments() : null"
+      [liveAdded]="liveAdded()"
+   >
+      <ng-container threadHeroPills>
+         @if (!thread()) {
+            <span class="chron-pill chron-pill--muted">
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Betöltés…
             </span>
-            <span class="chron-pill">
-               <fa-icon [icon]="['fas', 'comments']" />
-               {{ rows().length }}
-               @if (totalComments() > 0) {
-                  <span class="chron-pill__muted">/ {{ totalComments() }}</span>
-               }
-               betöltve
-            </span>
-            @if (isLive()) {
-               <span
-                  class="chron-pill chron-pill--live"
-                  title="Élő szál: az új hozzászólások és értékelések azonnal megjelennek"
-               >
-                  <span class="chron-live-dot"></span>
-                  Élő
-                  @if (liveAdded() > 0) {
-                     <span class="chron-pill__count">+{{ liveAdded() }}</span>
-                  }
-               </span>
-            }
-            @if (typing()) {
-               <span class="chron-pill chron-pill--typing" role="status" aria-live="polite">
+         } @else if (fetchingAll()) {
+            <button type="button" class="chron-pill chron-pill--action" (click)="stopFetchAll()">
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+               {{ rows().length }} / {{ totalComments() }} · Leállítás
+            </button>
+         } @else if (nextCursor() !== null) {
+            <button
+               type="button"
+               class="chron-pill chron-pill--action"
+               title="Az összes hozzászólás betöltése"
+               (click)="startFetchAll()"
+            >
+               <fa-icon [icon]="['fas', 'angle-double-down']" />
+               {{ rows().length }} / {{ totalComments() }} betöltve · Összes
+            </button>
+         } @else {
+            <span class="chron-pill"><fa-icon [icon]="['fas', 'check']" /> Mind betöltve</span>
+         }
+         @if (isLive()) {
+            <!-- Always there while the thread is live, only hidden: the pills do not jump when someone types. -->
+            <span
+               class="chron-pill chron-pill--typing"
+               [class.chron-pill--idle]="!typing()"
+               role="status"
+               aria-live="polite"
+            >
+               @if (typing()) {
                   <span class="chron-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                   Valaki gépel…
-               </span>
-            }
-            @if (pendingLive().length > 0) {
-               @if (fetchingAll()) {
-                  <span class="chron-pill chron-pill--pending">
-                     <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-                     {{ pendingLive().length }} új hozzászólás betöltése…
-                  </span>
-               } @else {
-                  <button type="button" class="chron-pill chron-pill--pending" (click)="startFetchAll()">
-                     <fa-icon [icon]="['fas', 'angle-double-down']" />
-                     {{ pendingLive().length }} új hozzászólás betöltésre vár
-                  </button>
                }
-            }
-         </div>
-      </div>
-
-      <div class="chron-hero__actions">
-         @if (originalUrl(); as url) {
-            <a
-               class="chron-action chron-action--compact"
-               [href]="url"
-               target="_blank"
-               rel="noopener"
-               title="Eredeti oldal"
-               aria-label="Eredeti oldal"
-            >
-               <fa-icon [icon]="['fas', 'globe']" />
-               <span class="chron-action__label">Eredeti</span>
-            </a>
+            </span>
          }
-         <a
-            class="chron-action chron-action--compact"
-            [href]="'/api/threads/chronology/' + current.threadId + '/txt'"
-            download
-            title="Letöltés TXT"
-            aria-label="Letöltés TXT"
-         >
-            <fa-icon [icon]="['fas', 'file-alt']" />
-            <span class="chron-action__label">TXT</span>
-         </a>
-         @if (nextCursor() !== null) {
+         @if (pendingLive().length > 0) {
             @if (fetchingAll()) {
-               <button type="button" class="chron-action chron-action--busy" (click)="stopFetchAll()">
+               <span class="chron-pill">
                   <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-                  <span>Leállítás</span>
-               </button>
+                  {{ pendingLive().length }} új hozzászólás betöltése…
+               </span>
             } @else {
-               <button type="button" class="chron-action chron-action--primary" (click)="startFetchAll()">
+               <button type="button" class="chron-pill chron-pill--action" (click)="startFetchAll()">
                   <fa-icon [icon]="['fas', 'angle-double-down']" />
-                  <span>Összes betöltése</span>
+                  {{ pendingLive().length }} új hozzászólás betöltésre vár
                </button>
             }
          }
-      </div>
+      </ng-container>
 
-      <div class="chron-hero__progress" [class.chron-hero__progress--done]="progress() === 100" aria-hidden="true">
-         <span [style.width.%]="progress()"></span>
+      <div class="chron-progress" [class.chron-progress--done]="thread() && progress() === 100" aria-hidden="true">
+         <span [style.width.%]="thread() ? progress() : 0"></span>
       </div>
-   </header>
-} @else if (streamMonitor().isActive) {
-   <header class="chron-hero chron-hero--pending">
-      <div class="chron-hero__main">
-         <p class="chron-hero__eyebrow">Hozzászólás-idővonal</p>
-         <h1 class="chron-hero__title chron-hero__title--muted">Thread: {{ threadId() }}</h1>
-      </div>
-   </header>
+   </regor-thread-hero>
 }
 
-@if (streamMonitor().isActive) {
-   <div class="shimmer mt-2 mb-2" aria-hidden="true"></div>
+@if (!failed() && threadId() && thread() === null) {
+   <!-- Rows of about the estimated height, so the first page takes roughly the room they held. -->
+   <div class="chron-skeletons" role="status" aria-label="Hozzászólások betöltése">
+      @for (row of skeletonRows; track row) {
+         <div class="chron-skeleton" [class.chron-skeleton--reply]="row % 3 === 1">
+            <div class="shimmer"></div>
+         </div>
+      }
+   </div>
 }
 
-@if (!streamMonitor().isActive && thread() !== null) {
+@if (thread() !== null) {
    <div class="chron-list" #listHost [style.height.px]="totalSize()">
       @for (item of virtualItems(); track item.key) {
          @let row = displayRows()[item.index];

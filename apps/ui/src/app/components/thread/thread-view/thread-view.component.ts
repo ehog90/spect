@@ -13,10 +13,8 @@ import {
    untracked,
    viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { Store } from '@ngxs/store';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { VirtualRowDirective } from '@app/directives/virtual-row.directive';
 import { ChronologyRow, Comment, CommentChronology } from '@app/types/comment.type';
@@ -36,7 +34,6 @@ import {
    patchChronologyComments,
    verticalSearchText,
 } from '@helpers/chronology.helper';
-import { dereferLink } from '@helpers/string.helper';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
@@ -44,11 +41,9 @@ import { fromEvent, merge, Subscription } from 'rxjs';
 import { bufferTime, filter, finalize, map } from 'rxjs/operators';
 import { elementScroll, observeElementOffset, observeElementRect, VirtualItem, Virtualizer } from '@tanstack/virtual-core';
 import { AppScrollService } from '@services/app-scroll.service';
-import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { CompactCommentComponent } from '@components/common/compact-comment/compact-comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
-import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
-import { GenericState } from '../../../store/generic/generic.state';
+import { ThreadHeroComponent } from '../thread-hero/thread-hero.component';
 
 const ROW_ESTIMATE_PX = 130;
 const OVERSCAN_ROWS = 6;
@@ -70,23 +65,18 @@ const LIVE_BATCH_MS = 300;
 const FRESH_MS = 4000;
 /** How long a typing tick keeps the indicator up when no comment follows. */
 const TYPING_TTL_MS = 8000;
+/** Placeholder rows while the first page loads; a screenful at ROW_ESTIMATE_PX. */
+const SKELETON_ROWS = 6;
 
 @Component({
    selector: 'regor-thread-view',
    templateUrl: './thread-view.component.html',
    styleUrls: ['./thread-view.component.scss'],
-   imports: [
-      ForumGlyphComponent,
-      CompactCommentComponent,
-      UiButtonComponent,
-      FaIconComponent,
-      VirtualRowDirective,
-      DatePipe,
-      FormatToNowPipe,
-   ],
+   imports: [CompactCommentComponent, UiButtonComponent, FaIconComponent, ThreadHeroComponent, VirtualRowDirective],
 })
 export class ThreadViewComponent implements OnInit {
    private readonly activatedRoute = inject(ActivatedRoute);
+   private readonly router = inject(Router);
    private readonly threadDataService = inject(ThreadDataService);
    private readonly destroyRef = inject(DestroyRef);
    private readonly compactQuery = window.matchMedia(COMPACT_QUERY);
@@ -94,7 +84,6 @@ export class ThreadViewComponent implements OnInit {
    public readonly compact = signal(this.compactQuery.matches);
    public readonly maxDepth = computed(() => (this.compact() ? MAX_DEPTH_COMPACT : MAX_DEPTH));
 
-   private readonly store = inject(Store);
    private readonly liveData = inject(LiveDataService);
    private readonly injector = inject(Injector);
    private readonly appScroll = inject(AppScrollService);
@@ -115,6 +104,15 @@ export class ThreadViewComponent implements OnInit {
    public readonly streamMonitor = createMonitorSignal();
    public readonly threadId = signal<string | undefined>(undefined);
    public readonly thread = signal<Thread | null>(null);
+   /** The thread handed over by the link that opened the page, shown in the header until the first page answers. */
+   private readonly linkedThread = signal<Thread | null>(null);
+   public readonly heroThread = computed(() => {
+      const linked = this.linkedThread();
+      return this.thread() ?? (linked?.threadId === this.threadId() ? linked : null);
+   });
+   /** The first page could not be loaded. */
+   public readonly failed = computed(() => this.thread() === null && this.streamMonitor().error !== null);
+   public readonly skeletonRows = Array.from({ length: SKELETON_ROWS }, (_, i) => i);
    public readonly roots = signal<CommentChronology[]>([]);
    public readonly nextCursor = signal<string | null>(null);
    public readonly loadingMore = signal(false);
@@ -122,14 +120,6 @@ export class ThreadViewComponent implements OnInit {
    /** Set when the user asks for every remaining page instead of paging with the viewport. */
    public readonly fetchAllRequested = signal(false);
    public readonly fetchingAll = computed(() => this.fetchAllRequested() && this.nextCursor() !== null);
-   private readonly externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
-   public readonly originalUrl = computed(() => {
-      const link = this.thread()?.link;
-      if (!link) {
-         return null;
-      }
-      return this.externalDereferer() ? dereferLink(link) : link;
-   });
    public readonly progress = computed(() => {
       if (!this.nextCursor()) {
          return 100;
@@ -367,9 +357,13 @@ export class ThreadViewComponent implements OnInit {
          )
          .subscribe((threadId) => {
             if (threadId) {
+               this.linkedThread.set(
+                  (this.router.currentNavigation()?.extras.state?.['thread'] as Thread | undefined) ?? null,
+               );
                this.threadId.set(threadId);
                this.showThreadChronology(threadId);
             } else {
+               this.threadId.set(undefined);
                this.cleanChronology();
             }
          });
@@ -383,13 +377,17 @@ export class ThreadViewComponent implements OnInit {
       this.chronologyQuery = this.threadDataService
          .getThreadCronology(threadId, this.pageSize)
          .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((page) => {
-            if (generation !== this.generation) {
-               return;
-            }
-            this.thread.set(page.thread);
-            this.roots.set(page.chronology);
-            this.nextCursor.set(page.nextCursor);
+         .subscribe({
+            next: (page) => {
+               if (generation !== this.generation) {
+                  return;
+               }
+               this.thread.set(page.thread);
+               this.roots.set(page.chronology);
+               this.nextCursor.set(page.nextCursor);
+            },
+            // Shown by the toast and, through the monitor, in place of the page.
+            error: () => undefined,
          });
    }
 

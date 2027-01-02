@@ -1,0 +1,109 @@
+<header
+   class="th"
+   regorForumColoring
+   [fgColor]="forum()?.visualData?.foregroundColor"
+   [style.--th-tint]="forum()?.visualData?.backgroundColor"
+   [attr.aria-busy]="thread() === null"
+>
+   @if (thread(); as t) {
+      <div class="th__head">
+         <regor-forum-glyph [forumId]="t.forumId" class="th__glyph" />
+         <div class="th__text">
+            <h1 class="th__title">{{ t.cleanTitle }}</h1>
+            @if (t.message) {
+               <p class="th__message">{{ t.message }}</p>
+            }
+         </div>
+      </div>
+
+      <div class="th__pills">
+         <span class="th-pill" [title]="t.created | date: 'yyyy.MM.dd. HH:mm'">
+            <fa-icon [icon]="['fas', 'clock']" /> {{ t.created | formatToNow }}
+         </span>
+         <span class="th-pill">
+            <fa-icon [icon]="['fas', 'comments']" /> {{ commentCount() ?? t.commentCount }} komment
+         </span>
+         @if (participants() !== undefined) {
+            <span class="th-pill" [class.th-pill--pending]="participants() === null">
+               <fa-icon [icon]="['fas', 'users']" /> {{ participants() ?? '–' }} résztvevő
+            </span>
+         }
+         @if (isLive()) {
+            <span class="th-pill th-pill--live">
+               <span class="th__live-dot"></span> Élő
+               @if (liveAdded() > 0) {
+                  <span class="th-pill__count">+{{ liveAdded() }}</span>
+               }
+            </span>
+         }
+         <ng-content select="[threadHeroPills]" />
+      </div>
+
+      <regor-thread-activity-histogram
+         [threadId]="t.threadId"
+         [created]="t.created"
+         [visualData]="forum()?.visualData"
+         [streamingWindows]="t.streamingTimeWindows"
+         [live]="isLive()"
+         [maxSlot]="12"
+         [detailed]="true"
+         [reserve]="true"
+      />
+
+      <nav class="th__actions" aria-label="Thread műveletek">
+         @if (view() === 'details') {
+            <a
+               class="th-action"
+               [routerLink]="['/thread-view']"
+               [queryParams]="{ threadId: t.threadId }"
+               [state]="{ thread: t }"
+            >
+               <fa-icon [icon]="['fas', 'timeline']" /> <span>Idővonal</span>
+            </a>
+         } @else {
+            <a class="th-action" [routerLink]="['/thread', t.threadId]" [state]="{ thread: t }">
+               <fa-icon [icon]="['fas', 'chart-column']" /> <span>Részletek</span>
+            </a>
+         }
+         @if (originalUrl(); as url) {
+            <a class="th-action" [href]="url" target="_blank" rel="noopener">
+               <fa-icon [icon]="['fas', 'globe']" /> <span>Eredeti</span>
+            </a>
+         }
+         @if (discussionUrl(); as url) {
+            <a class="th-action" [href]="url" target="_blank" rel="noopener">
+               <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph> <span>Disqus</span>
+            </a>
+         } @else if (!forum()) {
+            <!-- The Disqus link needs the forum, which may arrive after the thread: its place is kept. -->
+            <span class="th-action th-action--pending" aria-hidden="true"><span>Disqus</span></span>
+         }
+         <a class="th-action" [href]="'/api/threads/chronology/' + t.threadId + '/txt'" download>
+            <fa-icon [icon]="['fas', 'file-alt']" /> <span>TXT</span>
+         </a>
+      </nav>
+   } @else {
+      <!-- The same boxes as above, so nothing moves when the thread arrives. -->
+      <div class="th__head" role="status" aria-label="Thread betöltése">
+         <span class="th__glyph th-skel th-skel--glyph"></span>
+         <div class="th__text">
+            <span class="th-skel th-skel--title"></span>
+         </div>
+      </div>
+      <div class="th__pills" aria-hidden="true">
+         <span class="th-pill th-skel th-skel--pill"></span>
+         <span class="th-pill th-skel th-skel--pill"></span>
+         @if (participants() !== undefined) {
+            <span class="th-pill th-skel th-skel--pill"></span>
+         }
+      </div>
+      <div class="th__chart th-skel th-skel--chart" aria-hidden="true"></div>
+      <div class="th__actions" aria-hidden="true">
+         @for (action of [1, 2, 3, 4]; track action) {
+            <span class="th-action th-skel th-skel--action"></span>
+         }
+      </div>
+   }
+
+   <ng-content />
+</header>

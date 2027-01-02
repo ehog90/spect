@@ -24,6 +24,23 @@
    pointer-events: none;
 }
 
+/* Loading, or nothing to draw, with the room kept: the plot shimmers instead of collapsing. */
+:host.tah-reserved .tah-plot {
+   border-radius: 0.4rem;
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%) 0 0 / 250% 100%,
+      rgba(255, 255, 255, 0.04);
+   animation: shimmer 1.4s ease-in-out infinite;
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+:host.tah-reserved:not([aria-busy='true']) .tah-plot {
+   animation: none;
+}
+
 .tah {
    display: grid;
    grid-template-columns: auto auto minmax(0, 1fr);

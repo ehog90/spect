@@ -1,0 +1,222 @@
+@use '../../../../styling/pill';
+
+:host {
+   display: block;
+}
+
+.th {
+   --th-tint: rgb(var(--bs-primary-rgb));
+   --th-plot-height: clamp(5rem, 12vw, 7.5rem);
+
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 0.75rem;
+   padding: 1.1rem 1.2rem;
+   overflow: hidden;
+   border-radius: 1.4rem;
+   border: 1px solid color-mix(in srgb, var(--th-tint) 55%, white 45%);
+   background-color: color-mix(in srgb, var(--th-tint) 86%, transparent);
+   background-image: radial-gradient(
+      110% 100% at 0% 0%,
+      color-mix(in srgb, var(--th-tint) 40%, white 60%),
+      transparent 55%
+   );
+   transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+
+   @media (max-width: 575.98px) {
+      gap: 0.6rem;
+      padding: 0.75rem 0.7rem;
+      border-radius: 1rem;
+   }
+
+   regor-thread-activity-histogram {
+      --tah-plot-height: var(--th-plot-height);
+   }
+
+   // Wide screens: the actions sit next to the title, the histogram spans the card below.
+   @media (min-width: 1200px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+         'head actions'
+         'pills actions'
+         'chart chart';
+      column-gap: 1.5rem;
+
+      .th__head {
+         grid-area: head;
+      }
+
+      .th__pills {
+         grid-area: pills;
+      }
+
+      regor-thread-activity-histogram,
+      .th__chart {
+         grid-area: chart;
+      }
+
+      .th__actions {
+         grid-area: actions;
+         align-self: start;
+         justify-content: flex-end;
+      }
+   }
+}
+
+.th__head {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.7rem;
+}
+
+// The glyph and its placeholder take the same box, whether the forum has an icon or only an abbreviation.
+.th__glyph {
+   flex: none;
+   display: inline-grid;
+   place-items: center;
+   min-width: 1.6rem;
+   height: 1.6rem;
+   margin-top: 0.2rem;
+}
+
+.th__text {
+   flex: 1;
+   min-width: 0;
+}
+
+.th__title {
+   margin: 0;
+   font-size: clamp(1.1rem, 2.4vw, 1.75rem);
+   font-weight: 750;
+   line-height: 1.25;
+   overflow-wrap: anywhere;
+}
+
+.th__message {
+   margin: 0.35rem 0 0;
+   font-size: 0.9rem;
+   opacity: 0.75;
+}
+
+.th__pills,
+.th__actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem;
+}
+
+// The pills of the page (`[threadHeroPills]`) are styled by the page, with `pill.hero-pill`.
+.th-pill {
+   @include pill.hero-pill;
+}
+
+.th-pill--pending {
+   opacity: 0.6;
+}
+
+.th-pill--live {
+   @include pill.hero-pill-live;
+}
+
+.th__live-dot {
+   width: 0.45rem;
+   height: 0.45rem;
+   border-radius: 50%;
+   background: #fff;
+   animation: th-live-pulse 1.5s ease-in-out infinite;
+}
+
+.th-pill__count {
+   padding: 0 0.35rem;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.25);
+   font-variant-numeric: tabular-nums;
+}
+
+.th-action {
+   @include pill.pill;
+
+   justify-content: center;
+
+   @media (max-width: 575.98px) {
+      flex: 1 1 0;
+      padding: 0 0.4rem;
+   }
+}
+
+.th-action--pending {
+   visibility: hidden;
+}
+
+// #region Placeholders
+
+.th-skel {
+   border-radius: 999px;
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%) 0 0 / 250% 100%,
+      rgba(255, 255, 255, 0.08);
+   animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.th-skel--glyph {
+   width: 1.6rem;
+   border-radius: 0.45rem;
+}
+
+// One line of the title, in the title's own font size.
+.th-skel--title {
+   display: block;
+   width: min(32rem, 80%);
+   height: 1.25em;
+   font-size: clamp(1.1rem, 2.4vw, 1.75rem);
+   border-radius: 0.5rem;
+}
+
+.th-skel--pill {
+   width: 6.5rem;
+}
+
+// The histogram's plot plus its padding (thread-activity-histogram.component.scss).
+.th-skel--chart {
+   height: calc(var(--th-plot-height) + 0.95rem);
+   border-radius: 0.8rem;
+}
+
+.th-skel--action {
+   width: 6rem;
+   border: none;
+   box-shadow: none;
+   cursor: default;
+
+   &::after {
+      content: none;
+   }
+}
+
+// #endregion Placeholders
+
+@keyframes th-live-pulse {
+   0%,
+   100% {
+      opacity: 1;
+      transform: scale(1);
+   }
+
+   50% {
+      opacity: 0.4;
+      transform: scale(0.7);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .th,
+   .th-skel,
+   .th__live-dot {
+      transition: none;
+      animation: none;
+   }
+}

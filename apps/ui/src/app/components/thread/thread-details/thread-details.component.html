@@ -1,62 +1,5 @@
 @if (thread(); as t) {
-   <header
-      class="td-hero"
-      regorForumColoring
-      [fgColor]="forum()?.visualData?.foregroundColor"
-      [style.--td-tint]="forum()?.visualData?.backgroundColor"
-   >
-      <div class="td-hero__head">
-         <regor-forum-glyph [forumId]="t.forumId" class="td-glyph" />
-         <div class="td-hero__text">
-            <h1 class="td-title">{{ t.cleanTitle }}</h1>
-            @if (t.message) {
-               <p class="td-message">{{ t.message }}</p>
-            }
-         </div>
-      </div>
-
-      <div class="td-pills">
-         <span class="td-pill" [title]="t.created | date: 'yyyy.MM.dd. HH:mm'">
-            <fa-icon [icon]="['fas', 'clock']" /> {{ t.created | formatToNow }}
-         </span>
-         <span class="td-pill"><fa-icon [icon]="['fas', 'comments']" /> {{ t.commentCount }} komment</span>
-         @if (users(); as list) {
-            <span class="td-pill"><fa-icon [icon]="['fas', 'users']" /> {{ list.length }} résztvevő</span>
-         }
-         @if (isLive()) {
-            <span class="td-pill td-pill--live"><span class="td-live-dot"></span> Élő</span>
-         }
-      </div>
-
-      <regor-thread-activity-histogram
-         [threadId]="t.threadId"
-         [created]="t.created"
-         [visualData]="forum()?.visualData"
-         [streamingWindows]="t.streamingTimeWindows"
-         [live]="isLive()"
-         [maxSlot]="12"
-         [detailed]="true"
-      />
-
-      <nav class="td-actions" aria-label="Thread műveletek">
-         <a class="td-action" [routerLink]="['/thread-view']" [queryParams]="{ threadId: t.threadId }">
-            <fa-icon [icon]="['fas', 'timeline']" /> <span>Idővonal</span>
-         </a>
-         @if (originalUrl(); as url) {
-            <a class="td-action" [href]="url" target="_blank" rel="noopener">
-               <fa-icon [icon]="['fas', 'globe']" /> <span>Eredeti</span>
-            </a>
-         }
-         @if (discussionUrl(); as url) {
-            <a class="td-action" [href]="url" target="_blank" rel="noopener">
-               <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph> <span>Disqus</span>
-            </a>
-         }
-         <a class="td-action" [href]="'/api/threads/chronology/' + t.threadId + '/txt'" download>
-            <fa-icon [icon]="['fas', 'file-alt']" /> <span>TXT</span>
-         </a>
-      </nav>
-   </header>
+   <regor-thread-hero [thread]="t" view="details" [participants]="users()?.length ?? null" />
 
    <div class="td-layout">
       <aside class="td-side">
@@ -199,7 +142,7 @@
       <fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nem található a thread: {{ threadId() }}
    </p>
 } @else {
-   <div class="shimmer td-skeleton td-skeleton--hero" role="status" aria-label="Thread betöltése"></div>
-   <div class="shimmer td-skeleton"></div>
-   <div class="shimmer td-skeleton"></div>
+   <regor-thread-hero [thread]="null" view="details" [participants]="null" />
+   <div class="shimmer td-skeleton td-skeleton--summary" aria-hidden="true"></div>
+   <div class="shimmer td-skeleton" aria-hidden="true"></div>
 }
