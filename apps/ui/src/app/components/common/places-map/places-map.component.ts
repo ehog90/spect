@@ -26,6 +26,15 @@ const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyrigh
 
 /** The pin's orange, for the precision circles. */
 const PIN_COLOR = '#f5a623';
+/** Places at least this precise (street, building) pulse. */
+const PULSE_ZOOM = 17;
+
+/**
+ * How strongly a precision circle is drawn, 0 (country, zoom 3) to 1 (building, zoom 18): the less precise a place,
+ * the fainter its circle. An approximate place is fainter still.
+ */
+const circleStrength = (zoom: number, approximate: boolean): number =>
+   ((Math.min(Math.max(zoom, 3), 18) - 3) / 15) * (approximate ? 0.6 : 1);
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -78,6 +87,30 @@ type MapAuthor = { name: string; avatar: string | null };
             box-shadow:
                0 0 0 4px rgba(245, 166, 35, 0.35),
                0 0.4rem 0.9rem rgba(0, 0, 0, 0.45);
+         }
+
+         // The most precise places: a copy of the circle grows from it and fades, again and again.
+         .pm-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pm-pulse 2s ease-out infinite;
+            pointer-events: none;
+
+            @media (prefers-reduced-motion: reduce) {
+               animation: none;
+               opacity: 0;
+            }
+         }
+
+         @keyframes pm-pulse {
+            from {
+               transform: scale(1);
+               opacity: 1;
+            }
+            to {
+               transform: scale(2.6);
+               opacity: 0;
+            }
          }
 
          // An approximate place is a dashed, see-through ring: the spot is only about right.
@@ -346,20 +379,28 @@ export class PlacesMapComponent {
          map.attributionControl.setPrefix(false);
          L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
          const points = markers.map((m) => L.latLng(m.lat, m.lon));
-         // Under the pins (overlay pane) and not clickable, so the pins stay easy to hit.
+         // Under the pins (overlay pane) and not clickable, so the pins stay easy to hit. The less precise a place, the
+         // fainter its circle; the most precise ones get a second circle that pulses outwards from it.
          markers.forEach((m, i) => {
             const radius = precisionRadius(m.zoom);
-            if (radius === null) return;
-            L.circle(points[i], {
+            if (radius === null || m.zoom == null) return;
+            const strength = circleStrength(m.zoom, !!m.approximate);
+            const style = {
                radius,
                interactive: false,
                color: PIN_COLOR,
-               weight: 1.5,
-               opacity: 0.7,
-               dashArray: m.approximate ? '6 6' : undefined,
                fillColor: PIN_COLOR,
-               fillOpacity: m.approximate ? 0.06 : 0.1,
+               dashArray: m.approximate ? '6 6' : undefined,
+            };
+            L.circle(points[i], {
+               ...style,
+               weight: 1 + strength,
+               opacity: 0.15 + 0.7 * strength,
+               fillOpacity: 0.02 + 0.13 * strength,
             }).addTo(map);
+            if (m.zoom >= PULSE_ZOOM && !m.approximate) {
+               L.circle(points[i], { ...style, weight: 2, opacity: 0.9, fillOpacity: 0.25, className: 'pm-pulse' }).addTo(map);
+            }
          });
          // The default marker image is resolved by path and is missing in a bundled app, so the pin is drawn in CSS.
          const pins = markers.map((m, i) =>
