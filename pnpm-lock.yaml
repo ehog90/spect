@@ -208,8 +208,8 @@ importers:
   apps/ai-pipeline:
     dependencies:
       '@anthropic-ai/sdk':
-        specifier: ^1.18.0
-        version: 1.18.0(zod@4.6.7)
+        specifier: ^1.25.0
+        version: 1.25.0(zod@4.6.7)
       '@ehog90/spect-db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -293,8 +293,8 @@ importers:
   apps/chat:
     dependencies:
       '@anthropic-ai/sdk':
-        specifier: ^1.18.0
-        version: 1.18.0(zod@4.6.7)
+        specifier: ^1.25.0
+        version: 1.25.0(zod@4.6.7)
       '@ehog90/spect-common':
         specifier: workspace:*
         version: link:../../packages/common
@@ -1425,8 +1425,8 @@ packages:
       '@angular/core': 22.3.2
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@anthropic-ai/sdk@1.18.0':
-    resolution: {integrity: sha512-cnCZvaAgQy/Z4TPemno9sLqdt0MN9BEdEUx53ULrerYNpqtIWjGe+32f772zL+hJryxV18T4eK8MFXHc5qqNeQ==}
+  '@anthropic-ai/sdk@1.25.0':
+    resolution: {integrity: sha512-+PBRxK7amKUKyBpP32pyTOZlStogmvBf36RBeBK5osjWmpCupq9Z6FrdN+UiIR6+KdwbCR6196UWH9YOJAiuQQ==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -10557,7 +10557,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.9.1
 
-  '@anthropic-ai/sdk@1.18.0(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.25.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       json-schema-to-ts: 3.1.1
@@ -16989,7 +16989,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.15.18)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.15.18)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.15.18
@@ -17005,7 +17005,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.112.2(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.2(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.16.30
@@ -17020,7 +17020,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.4)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.4))
     optionalDependencies:
       '@swc/core': 1.16.30
@@ -17036,7 +17036,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.16.30)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
     optionalDependencies:
       '@swc/core': 1.16.30
